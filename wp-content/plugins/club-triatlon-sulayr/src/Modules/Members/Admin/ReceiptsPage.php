@@ -32,6 +32,9 @@ class ReceiptsPage {
     private const ACTION_PDF = 'sulayr_receipt_pdf';
     private const ACTION_EXPORT = 'sulayr_receipts_export';
 
+    /** Columnas ordenables del listado del mes. */
+    private const SORT_COLUMNS = [ 'recibo', 'numero', 'socio', 'total', 'pagado', 'pendiente', 'estado' ];
+
     /**
      * __construct()
      *
@@ -251,7 +254,13 @@ class ReceiptsPage {
         // Selector de mes.
         $months = array_unique( array_merge( $allowed, [ $period ] ) );
         rsort( $months );
-        printf( '<form method="get" class="sulayr-inline"><input type="hidden" name="page" value="%s"><select name="mes">', esc_attr( self::SLUG ) );
+        printf( '<form method="get" class="sulayr-inline"><input type="hidden" name="page" value="%s">', esc_attr( self::SLUG ) );
+        // Conserva el orden de la tabla al cambiar de mes.
+        [ $sort_by, $sort_dir ] = SortableTable::requested( self::SORT_COLUMNS, 'recibo' );
+        foreach ( SortableTable::args( $sort_by, $sort_dir, 'recibo' ) as $name => $value ) {
+            printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $name ), esc_attr( $value ) );
+        }
+        echo '<select name="mes">';
         foreach ( $months as $month ) {
             printf( '<option value="%s"%s>%s</option>', esc_attr( $month ), selected( $month, $period, false ), esc_html( ucfirst( Receipts::month_label( $month ) ) ) );
         }
@@ -300,12 +309,10 @@ class ReceiptsPage {
             return;
         }
 
+        // Orden lógico de la columna «Estado»: lo que hay que cobrar, primero.
+        $status_rank = array_flip( [ Receipts::STATUS_UNPAID, Receipts::STATUS_PENDING, Receipts::STATUS_PARTIAL, Receipts::STATUS_PAID, Receipts::STATUS_NOT_APPLICABLE, Receipts::STATUS_ANNULLED ] );
         $sum = [ 'total' => 0.0, 'paid' => 0.0, 'pending' => 0.0 ];
-        echo '<table class="wp-list-table widefat fixed striped sulayr-t-month"><thead><tr>';
-        foreach ( [ __( 'Recibo', SULAYR_TEXTDOMAIN ), __( 'Nº', SULAYR_TEXTDOMAIN ), __( 'Socio', SULAYR_TEXTDOMAIN ), __( 'Total', SULAYR_TEXTDOMAIN ), __( 'Pagado', SULAYR_TEXTDOMAIN ), __( 'Pendiente', SULAYR_TEXTDOMAIN ), __( 'Estado', SULAYR_TEXTDOMAIN ), '' ] as $heading ) {
-            printf( '<th scope="col">%s</th>', esc_html( $heading ) );
-        }
-        echo '</tr></thead><tbody>';
+        $rows = [];
         foreach ( $receipts as $receipt ) {
             $user_id = (int) $receipt->user_id;
             $paid = Receipts::paid( (int) $receipt->id );
@@ -315,16 +322,59 @@ class ReceiptsPage {
                 $sum['paid'] += $paid;
                 $sum['pending'] += $pending;
             }
+            $member_number = trim( (string) get_user_meta( $user_id, CustomFields::MEMBER_NUMBER, true ) );
+            $name = $this->name( $user_id );
+            $status = Receipts::display_status( $receipt );
+            $rows[] = [
+                'receipt' => $receipt,
+                'member_number' => $member_number,
+                'name' => $name,
+                'paid' => $paid,
+                'pending' => $pending,
+                'sort' => [
+                    'recibo' => (string) $receipt->number,
+                    'numero' => is_numeric( $member_number ) ? (int) $member_number : $member_number,
+                    'socio' => $name,
+                    'total' => (float) $receipt->total,
+                    'pagado' => $paid,
+                    'pendiente' => $pending,
+                    'estado' => $status_rank[ $status ] ?? count( $status_rank ),
+                ],
+            ];
+        }
+
+        [ $sort_by, $sort_dir ] = SortableTable::requested( self::SORT_COLUMNS, 'recibo' );
+        $rows = SortableTable::sort( $rows, $sort_by, $sort_dir, [ 'socio', 'recibo' ] );
+
+        $base = [ 'page' => self::SLUG, 'mes' => $period ];
+        $headings = [
+            'recibo' => __( 'Recibo', SULAYR_TEXTDOMAIN ),
+            'numero' => __( 'Nº', SULAYR_TEXTDOMAIN ),
+            'socio' => __( 'Socio', SULAYR_TEXTDOMAIN ),
+            'total' => __( 'Total', SULAYR_TEXTDOMAIN ),
+            'pagado' => __( 'Pagado', SULAYR_TEXTDOMAIN ),
+            'pendiente' => __( 'Pendiente', SULAYR_TEXTDOMAIN ),
+            'estado' => __( 'Estado', SULAYR_TEXTDOMAIN ),
+            '' => '',
+        ];
+        echo '<table class="wp-list-table widefat fixed striped sulayr-t-month"><thead><tr>';
+        foreach ( $headings as $key => $heading ) {
+            echo SortableTable::th( $heading, (string) $key, $sort_by, $sort_dir, $base ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+        }
+        echo '</tr></thead><tbody>';
+        foreach ( $rows as $row ) {
+            $receipt = $row['receipt'];
+            $user_id = (int) $receipt->user_id;
             printf(
                 '<tr><td><a href="%1$s"><strong>%2$s</strong></a></td><td>%3$s</td><td><a href="%4$s">%5$s</a></td><td>%6$s</td><td>%7$s</td><td>%8$s</td><td>%9$s</td><td><a href="%10$s" target="_blank">%11$s</a></td></tr>',
                 esc_url( self::url( $period, (int) $receipt->id ) ),
                 esc_html( (string) $receipt->number ),
-                esc_html( (string) get_user_meta( $user_id, CustomFields::MEMBER_NUMBER, true ) ),
+                esc_html( $row['member_number'] ),
                 esc_url( MembersMenu::member_url( $user_id ) ),
-                esc_html( $this->name( $user_id ) ),
+                esc_html( $row['name'] ),
                 esc_html( Receipts::money( (float) $receipt->total ) ),
-                esc_html( Receipts::money( $paid ) ),
-                esc_html( Receipts::money( $pending ) ),
+                esc_html( Receipts::money( $row['paid'] ) ),
+                esc_html( Receipts::money( $row['pending'] ) ),
                 $this->status_html( $receipt ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
                 esc_url( self::pdf_url( (int) $receipt->id ) ),
                 esc_html__( 'Ver recibo', SULAYR_TEXTDOMAIN )
