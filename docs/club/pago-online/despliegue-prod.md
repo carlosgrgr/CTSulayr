@@ -15,6 +15,25 @@ Escrito el 1 de diciembre de 2026. Todo está probado en staging ([despliegue-st
 
 Con `define( 'SULAYR_REDSYS_FEES_PAUSED', true );` en `wp-config.php`, los socios no ven «Mi tarjeta», «Guardar tarjeta» ni «Pagar con tarjeta», no se puede empezar ningún pago ni cobro de cuotas y la tarea mensual no cobra. La tienda y los avisos de Redsys siguen igual. Para activarlo cuando CBNK confirme: quitar la línea y repetir los puntos 1 y 2 del paso 8.
 
+En PROD hace falta, además de la línea, subir `src/Modules/Payments/CardPayments.php` y `CardCharges.php` del commit `a2adfb3bc` (en `main`).
+
+## Resultado en PROD (1 de diciembre de 2026)
+
+| Paso | Resultado |
+|---|---|
+| Antes de empezar | Claves del portal real: SHA-256 (cuotas) y SHA-512 (tienda) son **distintas**; la «API KEY (Librerías de integración)» no se usa. Por eso se añadió `SULAYR_REDSYS_SHOP_SECRET_KEY` (`0e0245a87`). Merge de `pago-online-c11` en `main` (de `fd9efc0a7` a `0e0245a87`): el diff del plugin coincidía con los pasos 2 y 3. Copia de seguridad de PROD en hPanel. |
+| 1 a 3 | Archivos subidos con FileZilla. |
+| 4 y 5 | Primera carga y ajustes hechos. |
+| 6 | Política de privacidad v2 publicada, versión 2 en Consentimientos y email enviado a los socios. Constantes en `wp-config.php` (comercio 186032504, terminal 001, las dos claves, `live`); «Mi tarjeta» salía en Mi cuenta. La prueba con `curl` dio `{"result":"firma_no_valida"} 400`: el cortafuegos deja pasar los avisos. |
+| 7 | Módulo de Redsys activado y configurado; transferencia bancaria desactivada. |
+| 8.1 y 8.2 | **Fallan:** «Guardar tarjeta» da `SIS0298` en la página del banco (CBNK): el terminal real no tiene «Tarjeta en Archivo». Las claves y la firma están bien (con firma mala sería `SIS0042`). Pedido al banco que active Tarjeta en Archivo con COF recurrente, operaciones de 0,00 € y MIT por REST (`DIRECTPAYMENT=true`, `EXCEP_SCA=MIT`). Pago de cuotas en pausa con `SULAYR_REDSYS_FEES_PAUSED` (`a2adfb3bc`). |
+| 8.3 a 8.5 | **Correctos:** compra en la tienda con tarjeta real aceptada y operación denegada con `1111111111111117`, con sus avisos. |
+| 9 | Sin empezar: espera a 8.1 y 8.2. |
+
+Para retomarlo: cuando CBNK confirme la activación, quitar `SULAYR_REDSYS_FEES_PAUSED`, hacer 8.1 y 8.2 (y devolver el cargo de prueba), revisar Consultas → Operaciones y Notificaciones en el portal real, y seguir con el paso 9.
+
+Durante el despliegue, la junta preparó también el borrador del registro de actividades de tratamiento (SPEC-PROTECCION-DE-DATOS §8.1), en Drive.
+
 PROD está en Hostinger, sin SSH ni WP-CLI. Las rutas de los pasos 2 y 3 son relativas a `public_html/wp-content/plugins/club-triatlon-sulayr/` (sin `staging/`).
 
 ## Antes de empezar

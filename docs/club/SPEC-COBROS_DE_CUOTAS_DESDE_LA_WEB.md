@@ -1,7 +1,7 @@
 # SPEC — Pago online: cuotas y tienda con TPV virtual
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Subido a staging y probado allí con el TPV del club en el entorno de pruebas el 1 de diciembre de 2026, con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md): todo correcto (secciones 13.3 y 14.3). En la rama `staging` (merge `8f0fc5da3`). No está en `main` ni en PROD. El 1 de diciembre de 2026 la junta aprobó los textos legales (autorización y política v2) y el club pidió las credenciales reales; el despliegue en PROD sigue [pago-online/despliegue-prod.md](pago-online/despliegue-prod.md).
+**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Subido a staging y probado allí con el TPV del club en el entorno de pruebas el 1 de diciembre de 2026, con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md): todo correcto (secciones 13.3 y 14.3). En la rama `staging` (merge `8f0fc5da3`). No está en `main` ni en PROD. El 1 de diciembre de 2026 la junta aprobó los textos legales (autorización y política v2) y el club pidió las credenciales reales; el despliegue en PROD sigue [pago-online/despliegue-prod.md](pago-online/despliegue-prod.md). **En PROD desde el 1 de diciembre de 2026** (`main`, `0e0245a87` y `a2adfb3bc`), con el TPV en el entorno real: la tienda cobra con tarjeta (compra aceptada y denegada probadas); el pago de cuotas está **en pausa** (`SULAYR_REDSYS_FEES_PAUSED`) porque el terminal real da `SIS0298` al guardar la tarjeta (sin «Tarjeta en Archivo»), pendiente de que lo active CBNK (sección 16).
 **Fecha:** 17 de noviembre de 2026 (borrador inicial del 28 de octubre de 2026)
 
 El club cobrará con el TPV virtual de su banco (Redsys) dos cosas: las cuotas mensuales de los socios, con la tarjeta guardada y sin que el socio tenga que hacer nada cada mes, y los pedidos de la tienda. Esta spec se apoya en [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md), que ya genera los recibos mensuales y lleva el control manual de pagos. Esta spec no cambia cómo se calcula un recibo: solo cómo se paga.
@@ -287,7 +287,7 @@ Pasos 1 a 3 hechos en local el 1 de diciembre de 2026 y el 2 probado en staging 
 | A | Tienda con tarjeta (sección 8). | Credenciales de pruebas. |
 | B | Tablas, cliente Redsys, URL de notificación, pago y guardado de tarjeta desde Mis recibos, validación sin importe, medio de cobro en la ficha, consentimiento, emails de bienvenida con enlace (C20). | Credenciales de pruebas y pagos MIT activados. |
 | C | Aprobar cobro, cobro mensual, reintentos, cobro de un recibo concreto, avisos, caducidad, baja (C14). | Parte B. |
-| D | Piloto con socios que no son de la junta (C25), un mes; luego arranque con todos (C26) y retirada de SportEasy de los medios de pago. | Parte C en PROD con credenciales reales. |
+| D | Piloto con socios que no son de la junta (C25), un mes; luego arranque con todos (C26) y retirada de SportEasy de los medios de pago. | Parte C en PROD con credenciales reales. Código en PROD el 1 de diciembre de 2026; bloqueada hasta que CBNK active «Tarjeta en Archivo» en el terminal real (sección 16). |
 
 ### 9.1. Criterios de aceptación
 
@@ -595,7 +595,7 @@ Configuración: Redirección activa (inSite, Bizum, transferencia, contra reembo
 
 ### 14.5. Pendiente
 
-1. Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña y la guía para la junta `docs/club/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
+1. ~~Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña~~ hecho el 1 de diciembre de 2026 (sección 16). Queda la guía para la junta `docs/club/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
 
 ---
 
@@ -620,3 +620,24 @@ Pruebas: `check-pagos.php` pasa a 133 comprobaciones (casilla corta con «Ver co
 2. Pago con tarjeta → «Información de protección de datos…»: si tiene el texto largo, cambiarlo por el nuevo (SPEC-PROTECCION-DE-DATOS §4.2), con `{url_privacidad}` en el enlace.
 3. El texto corto de la casilla, si se deja vacío, usa el de por defecto.
 
+---
+
+## 16. Despliegue en PROD (1 de diciembre de 2026)
+
+**Estado:** código en PROD; tienda en marcha; pago de cuotas en pausa hasta que el banco active «Tarjeta en Archivo». Detalle paso a paso en [pago-online/despliegue-prod.md](pago-online/despliegue-prod.md) («Resultado en PROD»).
+
+| Qué | Resultado |
+|---|---|
+| Credenciales reales | Comercio 186032504, terminal 001 (CLUB DEPORTIVO TRIATLON SULAYR), entorno `live`. El portal real da tres claves: SHA-256, SHA-512 y «API KEY (Librerías de integración)». La SHA-256 y la SHA-512 son distintas. |
+| Clave de la tienda | El módulo oficial firma con `HMAC_SHA512_V2` y las cuotas con `HMAC_SHA256_V1`. Nueva constante `SULAYR_REDSYS_SHOP_SECRET_KEY` (`RedsysConfig::shop_secret_key()`, `ShopGatewayCredentials`); sin ella, la SHA-256, que en pruebas vale para los dos algoritmos. Commit `0e0245a87`. |
+| Tienda (parte A) | Compra real aceptada y operación denegada (`1111111111111117`) correctas, con sus avisos. Transferencia desactivada (C4). |
+| Avisos de Redsys | `curl` a `/wp-json/sulayr/v1/redsys` → `{"result":"firma_no_valida"} 400`: el cortafuegos de Hostinger no los bloquea. |
+| Cuotas (partes B y C) | «Guardar tarjeta» → `SIS0298`: el terminal real no tiene «Tarjeta en Archivo» (en pruebas sí). Pedido a CBNK: Tarjeta en Archivo con COF recurrente (`IDENTIFIER=REQUIRED`, `COF_INI`, `COF_TYPE=R`), operaciones de 0,00 € y MIT por REST (`DIRECTPAYMENT=true`, `EXCEP_SCA=MIT`). |
+| Pausa | `SULAYR_REDSYS_FEES_PAUSED` (true en `wp-config.php`): `CardPayments::is_enabled()` devuelve false aunque haya credenciales, así que no sale «Mi tarjeta» ni los botones, `start()`, `start_card_save()` y `CardCharges::charge()` devuelven `sulayr_tpv_disabled` y la tarea mensual no cobra. La tienda y la ruta de avisos siguen igual. Commit `a2adfb3bc`. |
+| Protección de datos | Política v2 publicada y email enviado a los socios (L14, P3 hecha). |
+
+### 16.1. Pendiente
+
+1. Que CBNK active «Tarjeta en Archivo», 0,00 € y MIT en el terminal real.
+2. Quitar la pausa y hacer los puntos 8.1 y 8.2 de la guía (guardar tarjeta y cobro MIT con dinero real, y devolverlo).
+3. Parte D: piloto (C25).
