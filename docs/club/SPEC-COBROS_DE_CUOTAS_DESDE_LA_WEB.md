@@ -1,7 +1,7 @@
 # SPEC — Pago online: cuotas y tienda con TPV virtual
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Subido a staging y probado allí con el TPV del club en el entorno de pruebas el 1 de diciembre de 2026, con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md): todo correcto (secciones 13.3 y 14.3). En la rama `staging` (merge `8f0fc5da3`). No está en `main` ni en PROD.
+**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Subido a staging y probado allí con el TPV del club en el entorno de pruebas el 1 de diciembre de 2026, con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md): todo correcto (secciones 13.3 y 14.3). En la rama `staging` (merge `8f0fc5da3`). No está en `main` ni en PROD. El 1 de diciembre de 2026 la junta aprobó los textos legales (autorización y política v2) y el club pidió las credenciales reales; el despliegue en PROD sigue [pago-online/despliegue-prod.md](pago-online/despliegue-prod.md).
 **Fecha:** 17 de noviembre de 2026 (borrador inicial del 28 de octubre de 2026)
 
 El club cobrará con el TPV virtual de su banco (Redsys) dos cosas: las cuotas mensuales de los socios, con la tarjeta guardada y sin que el socio tenga que hacer nada cada mes, y los pedidos de la tienda. Esta spec se apoya en [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md), que ya genera los recibos mensuales y lleva el control manual de pagos. Esta spec no cambia cómo se calcula un recibo: solo cómo se paga.
@@ -320,7 +320,7 @@ Parte C:
 
 **Al técnico de Redsys**
 
-- [ ] Activar los pagos MIT (pago por referencia, COF) en el terminal. En el entorno de pruebas el terminal del club ya los acepta (24 de noviembre de 2026, sección 11.2). Falta confirmarlo en el entorno real.
+- [x] Activar los pagos MIT (pago por referencia, COF) en el terminal. En el entorno de pruebas el terminal del club ya los acepta (24 de noviembre de 2026, sección 11.2). El banco confirmó que están activos también en real (club, 1 de diciembre de 2026); se comprueba en PROD con una tarjeta de la junta, devolviendo el cargo ([pago-online/despliegue-prod.md](pago-online/despliegue-prod.md)).
 - [x] Credenciales del entorno de pruebas del club. Llegaron por email el 24 de noviembre de 2026: comercio 186032504, terminal 001. La clave de pruebas es la pública de Redsys; la real sale del portal al pasar a producción. Están en `wp-config.php` local (C29). Las URL y los parámetros de la API REST ya están confirmados con la documentación pública y el entorno de pruebas (sección 11.3).
 - [x] ¿Permite una operación de validación sin importe para guardar o cambiar la tarjeta (C11)? Sí (confirmado por el club el 1 de diciembre de 2026).
 - [x] ¿Hay comisión mínima o fija por operación además del 0,70 %? No. Solo los 5 € al mes de mantenimiento y el 0,70 % de cada operación (confirmado por el club el 1 de diciembre de 2026).
@@ -331,8 +331,9 @@ Parte C:
 
 - [x] Persona de contacto para el técnico de Redsys: Carlos García. Datos enviados al banco por email el 17 de noviembre de 2026.
 - [x] Firma del contrato del TPV: hecha (confirmado por el club el 23 de noviembre de 2026).
-- [ ] Texto de la autorización de cargos recurrentes (C12). Borrador en [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md), sección 4.1, pendiente de la junta.
-- [ ] Socios del piloto (C25).
+- [x] Texto de la autorización de cargos recurrentes (C12): aprobado por la junta el 1 de diciembre de 2026 (texto completo de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md) §4.1 y casilla corta de la sección 15).
+- [ ] Socios del piloto (C25): preseleccionados por el club (1 de diciembre de 2026). Se les pone el medio «Tarjeta (TPV)» después del despliegue en PROD.
+- [ ] Credenciales reales del TPV: pedidas por el club el 1 de diciembre de 2026.
 - [x] PROD usa PHP 8.2 (se puede subir a 8.3, 8.4 o 8.5). Tarea cron del servidor y `DISABLE_WP_CRON` configurados y funcionando en PROD (6.2), comprobado el 17 de noviembre de 2026.
 
 **Respuestas del banco** (28 de octubre al 23 de noviembre de 2026)
@@ -553,7 +554,7 @@ Con el TPV del club en el entorno de pruebas, la tarjeta de pruebas `45488100000
 ### 13.4. Pendiente
 
 1. Al desplegar en PROD: cambiar en Socios → Ajustes el texto del email «Tu tarjeta guardada caduca pronto» si está guardado («Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.»). En staging, hecho el 1 de diciembre de 2026.
-2. Los últimos dígitos de la tarjeta (13.3).
+2. Los últimos dígitos de la tarjeta (13.3): el club lo deja para después del paso a producción (1 de diciembre de 2026).
 
 ---
 
@@ -590,7 +591,7 @@ Configuración: Redirección activa (inSite, Bizum, transferencia, contra reembo
 
 ### 14.4. Diferencia con la spec
 
-- **Pago denegado o cancelado (criterio 2).** El módulo oficial deja el pedido **Cancelado**, no «pendiente de pago», haga lo que haga su ajuste «Cancelar el pedido en caso de error» (ese ajuste solo cambia a qué página vuelve el cliente). No se cobra nada y el stock no baja, porque solo se descuenta al completar el pago. Para no tocar el módulo (C3, sin programar), se acepta así; el cliente vuelve a comprar con el carrito. **Pendiente de que el club lo confirme.**
+- **Pago denegado o cancelado (criterio 2).** El módulo oficial deja el pedido **Cancelado**, no «pendiente de pago», haga lo que haga su ajuste «Cancelar el pedido en caso de error» (ese ajuste solo cambia a qué página vuelve el cliente). No se cobra nada y el stock no baja, porque solo se descuenta al completar el pago. Para no tocar el módulo (C3, sin programar), se acepta así; el cliente vuelve a comprar con el carrito. **Confirmado por el club el 1 de diciembre de 2026.**
 
 ### 14.5. Pendiente
 
@@ -600,7 +601,7 @@ Configuración: Redirección activa (inSite, Bizum, transferencia, contra reembo
 
 ## 15. Casilla de autorización más corta (1 de diciembre de 2026)
 
-**Estado:** hecho y probado en local el 1 de diciembre de 2026 en la rama `pago-online-textos-tarjeta`, que sale de `pago-online-c11`. No está en `staging`, `main` ni PROD.
+**Estado:** hecho y probado en local el 1 de diciembre de 2026 en la rama `pago-online-textos-tarjeta`, ya en `pago-online-c11` y subido a staging ese día (comprobado por el club en el navegador). Textos aprobados por la junta el 1 de diciembre de 2026. No está en `main` ni en PROD.
 
 Pedido por el club: en «Mi tarjeta» y en «Pagar con tarjeta» la casilla de la autorización de cargos (C12) era un párrafo largo. Se valoró cambiarla por «He leído y acepto la política de privacidad», pero no se hizo: esa casilla es la autorización de los cargos recurrentes (lo que permite cobrar sin el socio delante y lo que se guarda como prueba), y la política de privacidad no se acepta, se informa (SPEC-PROTECCION-DE-DATOS, L14).
 

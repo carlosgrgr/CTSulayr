@@ -1,0 +1,136 @@
+# Despliegue en PROD: pago online (cuotas y tienda con tarjeta)
+
+Cómo subir a PROD con FileZilla el pago online de [SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](../SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md) y ponerlo en marcha con el TPV del club en el **entorno real** de Redsys:
+
+- **Partes B y C:** pagar recibos desde Mis recibos, guardar la tarjeta, cobro mensual automático, reintentos y avisos (secciones 11 y 12).
+- **C11:** «Guardar tarjeta» y «Cambiar tarjeta» sin pagar nada (sección 13), con la casilla corta (sección 15).
+- **Parte A:** la tienda cobra con tarjeta con el módulo oficial de Redsys (sección 14).
+- **L18 y L19** de [SPEC-PROTECCION-DE-DATOS.md](../SPEC-PROTECCION-DE-DATOS.md), y la **política de privacidad v2** con su email a los socios (L14).
+
+Escrito el 1 de diciembre de 2026. Todo está probado en staging ([despliegue-staging.md](despliegue-staging.md) y [despliegue-staging-2.md](despliegue-staging-2.md)). El código está en la rama `pago-online-c11`.
+
+**Estado:** sin desplegar. Esperando las credenciales reales de Redsys (pedidas por el club el 1 de diciembre de 2026).
+
+PROD está en Hostinger, sin SSH ni WP-CLI. Las rutas de los pasos 2 y 3 son relativas a `public_html/wp-content/plugins/club-triatlon-sulayr/` (sin `staging/`).
+
+## Antes de empezar
+
+1. **Credenciales reales de Redsys.** Del portal de Redsys, al pasar el terminal a producción: comercio, terminal y **clave de firma SHA-256 real**. No es la de pruebas.
+2. **Merge en `main`.** PROD está como `main`, y se sube desde `main`:
+   ```bash
+   git switch main && git pull --ff-only
+   git merge pago-online-c11
+   git push
+   ```
+   Comprueba que `git diff --stat <main antes del merge> main -- wp-content/plugins` solo lista los archivos de los pasos 2 y 3, más `MANUAL-TIENDA.md` y `tests/`, que no se suben.
+3. **Copia de seguridad de PROD** (base de datos y archivos) desde hPanel.
+4. Hora tranquila: durante el paso 3 el área de socios puede dar error unos segundos.
+5. En FileZilla, **Servidor → Forzar mostrar archivos ocultos**.
+
+## Paso 1. Lo que NO se sube
+
+- La carpeta `docs/club/pago-online/staging/redsys-notify/`: es solo para staging.
+- `tests/`, `composer.json` y `MANUAL-TIENDA.md`. `vendor/` no cambia.
+- En el `wp-config.php` de PROD **no** van `SULAYR_REDSYS_NOTIFY_URL` ni `SULAYR_REDSYS_SHOP_NOTIFY_URL`: en PROD Redsys avisa directamente a la web.
+
+## Paso 2. Subir lo nuevo
+
+Nada de esto se usa hasta el paso 3.
+
+1. La carpeta entera `src/Modules/Payments/`, con su subcarpeta `Redsys/`.
+2. La carpeta entera **`wp-content/plugins/redsyspur/`** a `public_html/wp-content/plugins/redsyspur/`. Es el módulo oficial de Redsys. No se activa hasta el paso 7.
+
+## Paso 3. Sustituir lo cambiado
+
+En este orden:
+
+1. `src/Modules/Members/Database/MembersSchema.php`
+2. `src/Modules/Members/MemberConsents.php`
+3. `src/Modules/Members/MemberFields.php`
+4. `src/Modules/Members/MemberLog.php`
+5. `src/Modules/Members/MemberSettings.php`
+6. `src/Modules/Members/Receipts/Receipts.php`
+7. `src/Modules/Members/Receipts/ReceiptsAccount.php`
+8. `src/Modules/Members/Lifecycle/FeesAccount.php`
+9. `src/Modules/Members/Lifecycle/MembersDailyTask.php`
+10. `src/Modules/Members/Admin/MembersMenu.php`
+11. `src/Modules/Members/Admin/ReceiptsPage.php`
+12. `public/css/styles.css`
+13. `src/App/App.php`, **el último**: es el que activa todo lo demás.
+
+Sin credenciales en `wp-config.php` no se ve nada de pago: ni botones en Mis recibos ni «Mi tarjeta» (SPEC-COBROS §11).
+
+## Paso 4. Primera carga
+
+1. Entra en wp-admin de PROD. El plugin crea las tablas `wp_sulayr_payment_cards` y `wp_sulayr_tpv_transactions` y sube `sulayr_members_db_version` a 6. Compruébalo en phpMyAdmin.
+2. En Socios → Ajustes debe aparecer la pestaña «Pago con tarjeta».
+3. Revisa `wp-content/debug.log`: no debe haber errores nuevos del plugin del club.
+4. Entra en Mi cuenta con un socio y comprueba que Mis recibos se ve como siempre, sin nada de pago todavía.
+
+## Paso 5. Ajustes, antes de las credenciales
+
+En Socios → Ajustes:
+
+1. **Pago con tarjeta:**
+   - «Medio de cobro de los socios sin medio propio»: **Otro medio**. Durante el piloto solo cobran con tarjeta los socios a los que se les ponga a mano (C25).
+   - «Día de cobro con tarjeta», reintentos y aviso de caducidad: revisarlos.
+   - «Información de protección de datos…»: debe ser el texto corto con `{url_privacidad}` (SPEC-PROTECCION §4.2). Si está vacío, se usa ese por defecto.
+2. **Consentimientos:**
+   - «Autorización de cargos recurrentes: versión»: **2**. Vacío también vale 2.
+   - La casilla corta y el texto completo: los aprobados por la junta (por defecto ya lo son).
+3. **Emails → «Tarjeta: caduca pronto»:** debe decir «Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.».
+4. **Conservación de datos:** «Vaciar la respuesta de Redsys… a los (meses)» = 18.
+
+## Paso 6. Política de privacidad v2 y credenciales
+
+**Recordatorio: aquí se publica la política nueva y se manda el email a los socios** (L14). Tiene que estar antes de que nadie pueda guardar una tarjeta.
+
+1. **Páginas → Política de privacidad**, con el editor de código: sustituye el contenido por el de [politica-privacidad-v2.html](politica-privacidad-v2.html), sin el comentario del principio, y pon la fecha de hoy en «Última actualización».
+2. Socios → Ajustes → Consentimientos → «Política de privacidad (obligatoria): versión»: **2**. Las altas nuevas aceptan la v2; los socios actuales no tienen que volver a aceptar nada.
+3. En `public_html/wp-config.php`, antes de `/* That's all, stop editing! */`:
+
+   ```php
+   /* Pago online (SPEC-COBROS C29). TPV del club en el entorno REAL de Redsys. */
+   define( 'SULAYR_REDSYS_MERCHANT_CODE', '<comercio>' );
+   define( 'SULAYR_REDSYS_TERMINAL', '<terminal>' );
+   define( 'SULAYR_REDSYS_SECRET_KEY', '<clave SHA-256 real>' );
+   define( 'SULAYR_REDSYS_ENVIRONMENT', 'live' );
+   ```
+
+   Copia la clave exacta, sin espacios. Una clave mal copiada cuenta como «sin credenciales»: no salen los botones y los avisos de Redsys se rechazan. Desde este momento, todos los socios ven en Mis recibos «Mi tarjeta», «Guardar tarjeta» y «Pagar con tarjeta» (C21). Solo cobran solos los que tengan medio «Tarjeta (TPV)».
+4. Comprueba que Redsys puede avisar a la web:
+
+   ```bash
+   curl -s -w ' %{http_code}\n' -X POST -d 'Ds_SignatureVersion=HMAC_SHA256_V1&Ds_MerchantParameters=e30%3D&Ds_Signature=x' \
+     https://clubtriatlonsulayr.com/wp-json/sulayr/v1/redsys
+   ```
+
+   Lo correcto es `{"result":"firma_no_valida"} 400`. Si responde 403 o una página de «actividad inusual», el cortafuegos de Hostinger está bloqueando los avisos: hay que permitir esa ruta antes de seguir.
+5. **Email a los socios:** el de [email-politica-privacidad-v2.md](email-politica-privacidad-v2.md), desde el correo del club, con todos los socios en **CCO**, y con el enlace a la política publicada.
+
+## Paso 7. Tienda
+
+1. **Plugins → Activar** «Pasarela Unificada de Redsys para WooCommerce».
+2. **WooCommerce → Ajustes → Pagos → «Redirección · Pasarela Unificada de Redsys» → Gestionar:** activar, «Estado del pedido al verificarse el pago» = **Procesando**, «Nombre del Comercio» = Club Triatlón Sulayr, y guardar. El FUC, el terminal, la clave y el entorno salen de `wp-config.php`; lo que se escriba ahí no se guarda.
+3. Desactiva **Transferencia bancaria** (C4). Los pedidos ya hechos por transferencia siguen como estaban. inSite y Bizum se quedan apagadas.
+
+## Paso 8. Comprobaciones con dinero real
+
+Con una tarjeta de alguien de la junta. Lo que se cobre se devuelve desde el portal de Redsys (o con «Reembolso» en el pedido de la tienda).
+
+1. **Guardar tarjeta:** con ese socio, en Mis recibos → «Guardar tarjeta». El banco pide 0,00 € y la autenticación de la tarjeta. Al volver: «Tarjeta guardada… No se ha cobrado nada».
+2. **Cobro con la tarjeta guardada (MIT):** en un recibo pendiente de ese socio, en Socios → Recibos → el recibo → «Cobrar … con la tarjeta guardada». Debe quedar pagado con «Tarjeta (TPV)». Esto confirma los pagos MIT en real. Después devuelve el cargo en el portal de Redsys y apunta la corrección en el recibo si hace falta.
+3. **Tienda:** una compra pequeña pagada con tarjeta: el pedido queda «Procesando» con las notas «[REDSYS] Autorizada…». Reembólsala.
+4. En el portal de Redsys (real), Consultas → Operaciones: salen las tres.
+5. `debug.log` sin errores nuevos del plugin del club. El módulo de Redsys deja avisos propios (`Order properties should not be accessed directly`, `strlen(): Passing null`); no afectan.
+
+## Paso 9. Piloto (C25)
+
+1. A cada socio del piloto, en su ficha → «Medio de cobro»: **Tarjeta (TPV)**.
+2. Que guarden su tarjeta en Mis recibos.
+3. Cuando estén los recibos del mes: Socios → Recibos → **«Aprobar cobro de <mes>»**. Reciben el aviso y el día de cobro se les carga solo (la tarea cron del servidor ya está configurada, SPEC-COBROS §6.2).
+
+## Al terminar
+
+- Apunta la fecha y el resultado en este documento, en SPEC-COBROS (estado y sección 9, parte D), en SPEC-PROTECCION-DE-DATOS (P3: política publicada y email enviado), en `docs/FASES.md` y en `AGENT.md` («Club members module»).
+- Pendiente para después: que Redsys mande la tarjeta enmascarada en sus avisos (SPEC-COBROS §13.3) y la consulta automática de una operación sin respuesta (§11.4, aplazada).

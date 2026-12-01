@@ -1,6 +1,6 @@
 # Email a los socios: política de privacidad, versión 2
 
-**Estado:** borrador del 1 de diciembre de 2026, pendiente de la junta (SPEC-PROTECCION-DE-DATOS.md, L14 y §4.3). No se ha enviado.
+**Estado:** aprobado por la junta el 1 de diciembre de 2026 (SPEC-PROTECCION-DE-DATOS.md, L14 y §4.3). Se envía en el despliegue a PROD ([despliegue-prod.md](despliegue-prod.md)). No se ha enviado.
 
 Se manda **después** de publicar la versión 2 de la política ([politica-privacidad-v2.html](politica-privacidad-v2.html)) y **antes** de que el cobro de cuotas con tarjeta llegue a PROD. Es solo informativo: los socios no tienen que volver a aceptar nada, porque la base del tratamiento es la relación con el club (L14).
 
