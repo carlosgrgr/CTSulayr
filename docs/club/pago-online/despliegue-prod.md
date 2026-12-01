@@ -9,7 +9,11 @@ Cómo subir a PROD con FileZilla el pago online de [SPEC-COBROS_DE_CUOTAS_DESDE_
 
 Escrito el 1 de diciembre de 2026. Todo está probado en staging ([despliegue-staging.md](despliegue-staging.md) y [despliegue-staging-2.md](despliegue-staging-2.md)). El código está en la rama `pago-online-c11`.
 
-**Estado:** sin desplegar. Redsys confirmó el paso a real el 1 de diciembre de 2026: comercio **186032504**, terminal **001** (CLUB DEPORTIVO TRIATLON SULAYR).
+**Estado:** desplegado en PROD el 1 de diciembre de 2026 hasta el paso 8, con el pago de cuotas **en pausa**. Redsys confirmó el paso a real ese día: comercio **186032504**, terminal **001** (CLUB DEPORTIVO TRIATLON SULAYR). La tienda cobra con tarjeta en real (compra aceptada y denegada probadas). «Guardar tarjeta» dio **SIS0298**: el terminal real no tiene «Tarjeta en Archivo» (pago por referencia). Pedido a CBNK que active Tarjeta en Archivo con COF recurrente, operaciones de 0,00 € y MIT por REST. Mientras tanto, `SULAYR_REDSYS_FEES_PAUSED` en `wp-config.php` (ver «Pausa» abajo).
+
+## Pausa del pago de cuotas
+
+Con `define( 'SULAYR_REDSYS_FEES_PAUSED', true );` en `wp-config.php`, los socios no ven «Mi tarjeta», «Guardar tarjeta» ni «Pagar con tarjeta», no se puede empezar ningún pago ni cobro de cuotas y la tarea mensual no cobra. La tienda y los avisos de Redsys siguen igual. Para activarlo cuando CBNK confirme: quitar la línea y repetir los puntos 1 y 2 del paso 8.
 
 PROD está en Hostinger, sin SSH ni WP-CLI. Las rutas de los pasos 2 y 3 son relativas a `public_html/wp-content/plugins/club-triatlon-sulayr/` (sin `staging/`).
 
