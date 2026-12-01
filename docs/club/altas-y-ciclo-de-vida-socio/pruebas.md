@@ -93,6 +93,7 @@ Con un socio de prueba propio (créalo con «Nueva alta» y un email `@example.c
 Con socios de prueba propios (`@example.com`). En Socios → Ajustes → Recibos pon un «Primer mes con recibos» para poder generar. Al generar un mes se crean recibos de todos los socios activos de la copia: no actives el aviso por email del recibo mensual con socios reales.
 
 - [x] **Socios → Recibos**: generar el mes; la tabla y los totales se ven bien. Abrir un recibo: líneas, «Ver recibo (PDF)», línea manual, apuntar pago (Bizum y monedero) y borrar un pago con motivo. (12/11/2026)
+- [ ] **Ordenar los listados** (spec 20.10): en Socios y en Socios → Recibos, cada cabecera ordena al pulsarla y el segundo clic invierte el orden. «Estado» sigue el orden lógico (en recibos, «Impagado» primero). Al cambiar el filtro de estado o el mes se mantiene el orden. Las cabeceras se leen bien en el fondo oscuro.
 - [x] El PDF se ve bien en el ordenador y en el móvil (logo, datos del club y del socio, líneas, total y estado). (12/11/2026)
 - [x] **Exportar a Excel (CSV)** se abre en Excel con columnas separadas, tildes y euros con coma. (12/11/2026)
 - [x] **Ficha del socio**: bloques «Recibos», «Subvenciones», «Retribución mensual de la junta» y «Welcome pack». Crear y terminar una subvención; el recibo del mes sale «desfasado» y se regenera. (12/11/2026)

@@ -1,4 +1,5 @@
 wp-content/uploads/ast-block-templates-json/
+wp-content/uploads/sb-instagram-feed-images/
 *.log
 wp-config.php
 # Documentos privados del club: solo se versiona la protección del directorio.

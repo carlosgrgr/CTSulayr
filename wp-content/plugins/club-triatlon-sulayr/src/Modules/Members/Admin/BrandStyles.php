@@ -79,6 +79,12 @@ class BrandStyles {
             /* Tablas */
             .sulayr-brand .widefat{border:1px solid var(--s-linea);border-radius:6px;overflow:hidden;border-collapse:separate;border-spacing:0;box-shadow:none}
             .sulayr-brand .widefat thead th,.sulayr-brand .widefat thead td{background:var(--s-noche);color:var(--s-nieve);font-family:var(--s-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;border-bottom:0}
+            .sulayr-brand .widefat thead th.sulayr-sortable{padding:0}
+            .sulayr-brand .widefat thead th.sulayr-sortable a{display:flex;align-items:center;gap:6px;padding:8px 10px;color:var(--s-nieve);text-decoration:none}
+            .sulayr-brand .widefat thead th.sulayr-sortable a:hover,.sulayr-brand .widefat thead th.sulayr-sortable a:focus{color:var(--s-cielo)}
+            .sulayr-brand .widefat thead th.sulayr-sortable .sulayr-sort-arrow{font-size:9px;opacity:.35}
+            .sulayr-brand .widefat thead th.sulayr-sortable a:hover .sulayr-sort-arrow{opacity:.7}
+            .sulayr-brand .widefat thead th.sulayr-sorted a,.sulayr-brand .widefat thead th.sulayr-sorted .sulayr-sort-arrow{color:var(--s-cielo);opacity:1}
             .sulayr-brand .widefat tfoot th{background:var(--s-nieve);color:var(--s-noche);font-weight:600}
             .sulayr-brand .widefat.striped>tbody>:nth-child(odd){background:#fff}
             .sulayr-brand .widefat.striped>tbody>:nth-child(even){background:var(--s-nieve)}

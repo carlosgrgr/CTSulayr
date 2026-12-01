@@ -305,6 +305,9 @@ class MembersMenu {
             $filter = CustomFields::STATUS_LEFT;
         }
 
+        // Orden lógico de la columna «Estado» (el del filtro).
+        $status_rank = array_flip( array_keys( $statuses ) );
+
         $users = get_users( [ 'role' => 'athlete', 'number' => -1 ] );
         $rows = [];
         $counts = array_fill_keys( array_keys( $statuses ), 0 );
@@ -337,20 +340,32 @@ class MembersMenu {
             }
 
             $type = (string) get_user_meta( $user->ID, CustomFields::MEMBER_TYPE, true );
+            $number = trim( (string) get_user_meta( $user->ID, CustomFields::MEMBER_NUMBER, true ) );
+            $name = HelperService::get_user_full_name( $user->ID ) ?: $user->display_name;
+            $type_label = $types[ $type ] ?? $type;
             $rows[] = [
                 'id' => $user->ID,
-                'number' => (string) get_user_meta( $user->ID, CustomFields::MEMBER_NUMBER, true ),
-                'name' => HelperService::get_user_full_name( $user->ID ) ?: $user->display_name,
+                'number' => $number,
+                'name' => $name,
                 'email' => $user->user_email,
-                'type' => $types[ $type ] ?? $type,
+                'type' => $type_label,
                 'status' => StatusPeriods::label( $status ),
                 'services' => $services,
+                'sort' => [
+                    'numero' => is_numeric( $number ) ? (int) $number : $number,
+                    'nombre' => $name,
+                    'email' => $user->user_email,
+                    'tipo' => $type_label,
+                    'estado' => $status_rank[ $status ] ?? count( $status_rank ),
+                    'servicios' => implode( ', ', $services ),
+                ],
             ];
         }
 
-        usort( $rows, function ( $a, $b ) {
-            return (int) $a['number'] <=> (int) $b['number'] ?: strcmp( $a['name'], $b['name'] );
-        } );
+        $sort_columns = [ 'numero', 'nombre', 'email', 'tipo', 'estado', 'servicios' ];
+        [ $sort_by, $sort_dir ] = SortableTable::requested( $sort_columns, 'numero' );
+        $rows = SortableTable::sort( $rows, $sort_by, $sort_dir, [ 'nombre', 'numero' ] );
+        $sort_args = SortableTable::args( $sort_by, $sort_dir, 'numero' );
 
         echo '<p class="sulayr-eyebrow">' . esc_html( (string) MemberSettings::get( 'club_name' ) ) . '</p><h1>' . esc_html__( 'Socios', SULAYR_TEXTDOMAIN ) . '</h1>';
 
@@ -388,7 +403,7 @@ class MembersMenu {
         foreach ( $statuses as $key => $label ) {
             $links[] = sprintf(
                 '<li><a href="%s"%s>%s <span class="count">(%d)</span></a></li>',
-                esc_url( add_query_arg( [ 'page' => self::SLUG, 'estado' => $key ], admin_url( 'admin.php' ) ) ),
+                esc_url( add_query_arg( array_merge( [ 'page' => self::SLUG, 'estado' => $key ], $sort_args ), admin_url( 'admin.php' ) ) ),
                 $key === $filter ? ' class="current"' : '',
                 esc_html( $label ),
                 (int) $counts[ $key ]
@@ -396,7 +411,7 @@ class MembersMenu {
         }
         $links[] = sprintf(
             '<li><a href="%s"%s>%s</a></li>',
-            esc_url( add_query_arg( [ 'page' => self::SLUG, 'estado' => 'todos' ], admin_url( 'admin.php' ) ) ),
+            esc_url( add_query_arg( array_merge( [ 'page' => self::SLUG, 'estado' => 'todos' ], $sort_args ), admin_url( 'admin.php' ) ) ),
             'todos' === $filter ? ' class="current"' : '',
             esc_html__( 'Todos', SULAYR_TEXTDOMAIN )
         );
@@ -408,9 +423,21 @@ class MembersMenu {
             return;
         }
 
+        $base = [ 'page' => self::SLUG, 'estado' => $filter ];
+        if ( $retention_only ) {
+            $base['conservacion'] = 1;
+        }
+        $headings = [
+            'numero' => __( 'Nº', SULAYR_TEXTDOMAIN ),
+            'nombre' => __( 'Nombre', SULAYR_TEXTDOMAIN ),
+            'email' => __( 'Email', SULAYR_TEXTDOMAIN ),
+            'tipo' => __( 'Tipo', SULAYR_TEXTDOMAIN ),
+            'estado' => __( 'Estado', SULAYR_TEXTDOMAIN ),
+            'servicios' => __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ),
+        ];
         echo '<table class="wp-list-table widefat fixed striped sulayr-t-members"><thead><tr>';
-        foreach ( [ __( 'Nº', SULAYR_TEXTDOMAIN ), __( 'Nombre', SULAYR_TEXTDOMAIN ), __( 'Email', SULAYR_TEXTDOMAIN ), __( 'Tipo', SULAYR_TEXTDOMAIN ), __( 'Estado', SULAYR_TEXTDOMAIN ), __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ) ] as $i => $heading ) {
-            printf( '<th scope="col"%s>%s</th>', 0 === $i ? ' style="width:50px"' : '', esc_html( $heading ) );
+        foreach ( $headings as $key => $heading ) {
+            echo SortableTable::th( $heading, $key, $sort_by, $sort_dir, $base, 'numero' === $key ? ' style="width:64px"' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
         }
         echo '</tr></thead><tbody>';
         foreach ( $rows as $row ) {

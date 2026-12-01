@@ -1,7 +1,7 @@
 # SPEC — Alta y ciclo de vida del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026.
+**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026. Listados de socios y recibos ordenables (20.10) en la rama `feature/ordering-socios-recibos-lists`, comprobados en local el 1 de diciembre de 2026; sin merge en `main` y no desplegados en PROD.
 **Fecha:** 11 de noviembre de 2026
 
 Esta spec sustituye el alta manual de socios (WhatsApp + Excel + alta a mano en la web) por un proceso en la web del club (blog 1): solicitud, aprobación, cambios, congelaciones, bajas, recibos mensuales y listados. Conserva el histórico de altas, bajas y cambios de servicios, y deja los Excel de Drive solo para ingresos y gastos del club.
@@ -1134,3 +1134,23 @@ Pedido por el club: el listado por tarifa solo mostraba los servicios de hoy, y 
 
 Comprobado en local con tres cambios programados para el 1 de diciembre de 2026 dentro de una transacción deshecha al final (servicios, congelación y baja): el listado pasa de 47 a 45, el cambio de servicios sale marcado en su grupo nuevo con «antes: …» y los otros dos en «Salen del listado». El mes actual no cambia.
 
+
+### 20.10. Listados de socios y recibos ordenables (1 de diciembre de 2026)
+
+**Estado:** en la rama `feature/ordering-socios-recibos-lists`, comprobada en local el 1 de diciembre de 2026. Sin merge en `main`. No desplegada en PROD.
+
+Pedido por el club: ordenar por cualquier columna, en los dos sentidos, el listado de socios (Socios) y el de recibos del mes (Socios → Recibos). No cambia requisitos: solo cómo se ven los listados.
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Cabeceras ordenables | `Admin\SortableTable` | El clic en la cabecera ordena la columna en sentido ascendente; otro clic invierte el orden. El orden va en la URL (`orden`, `dir`) y se aplica en PHP, porque los listados no tienen paginación. Valores no válidos: orden por defecto. Con valores iguales: nombre y después nº. |
+| Listado de socios | `Admin\MembersMenu::render_list()` | Nº, nombre, email, tipo, estado y servicios vigentes. Por defecto, nº ascendente, como antes. El filtro de estado conserva el orden. |
+| Recibos del mes | `Admin\ReceiptsPage::render_month()` | Recibo, nº, socio, total, pagado, pendiente y estado. «Ver recibo» no se ordena. Por defecto, número de recibo ascendente, como antes. El selector de mes conserva el orden. |
+| Estilos | `Admin\BrandStyles` | Enlaces de la cabecera en Nieve, columna activa y flecha en Cielo. |
+
+- **Estado, en orden lógico y no alfabético.** Socios: activo, congelado, pendiente, baja (el orden del filtro). Recibos: impagado, pendiente, pagado parcialmente, pagado, no aplica, anulado. Se ordena por el estado que se ve (`Receipts::display_status()`), así que «Impagado» depende de la fecha límite.
+- **Vacíos al final** en los dos sentidos: socios sin nº y socios sin servicios vigentes.
+- **Textos sin tildes ni mayúsculas** y en orden natural: «Álvaro» va con la A y R-2026-0002 va antes que R-2026-0010. También corrige el desempate por nombre del orden por defecto, que antes ponía las tildes al final.
+- **No cambian:** la exportación a CSV (8.7) sigue por número de recibo, y «← Volver a socios» y «← Recibos de …» vuelven al orden por defecto.
+
+Comprobado en local con WP-CLI, como administrador: 82 socios (todos los estados) y 48 recibos de noviembre de 2026 ordenados por cada columna en los dos sentidos, nombres con tilde en su sitio, «Impagado» primero y parámetros no válidos con el orden por defecto, sin avisos de PHP.
