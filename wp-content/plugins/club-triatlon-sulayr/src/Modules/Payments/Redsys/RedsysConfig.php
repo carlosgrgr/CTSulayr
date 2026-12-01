@@ -12,8 +12,15 @@ namespace ClubTriatlonSulayr\Modules\Payments\Redsys;
  *     define( 'SULAYR_REDSYS_TERMINAL', '1' );
  *     define( 'SULAYR_REDSYS_SECRET_KEY', '...' );
  *     define( 'SULAYR_REDSYS_ENVIRONMENT', 'test' ); // o 'live'
+ *     define( 'SULAYR_REDSYS_SHOP_SECRET_KEY', '...' ); // clave SHA-512, solo la tienda
  *
  * El entorno real solo se usa si se pone 'live' de forma explícita.
+ *
+ * Las cuotas firman con HMAC_SHA256_V1 y la clave SHA-256. El módulo oficial
+ * de la tienda firma con HMAC_SHA512_V2 y necesita la clave SHA-512, que en el
+ * entorno real es otra (portal de Redsys, 1 de diciembre de 2026). Sin
+ * SULAYR_REDSYS_SHOP_SECRET_KEY la tienda usa la SHA-256, que en pruebas vale
+ * porque la clave genérica de Redsys es la misma para los dos algoritmos.
  *
  * Las URLs son las públicas de Redsys. Hay que confirmarlas con el manual
  * que dé el técnico.
@@ -49,6 +56,9 @@ class RedsysConfig {
     /** @var string */
     private $environment;
 
+    /** @var string */
+    private $shop_secret_key;
+
     /**
      * __construct()
      *
@@ -56,14 +66,16 @@ class RedsysConfig {
      * @param   string $terminal      Terminal.
      * @param   string $secret_key    Clave SHA-256 del comercio (en base64).
      * @param   string $environment   ENV_TEST o ENV_LIVE. Cualquier otro valor es pruebas.
+     * @param   string $shop_secret_key Clave SHA-512 para la tienda. Vacía: la SHA-256.
      * @access 	public
      * @package	club-triatlon-sulayr
      */
-    public function __construct( string $merchant_code, string $terminal, string $secret_key, string $environment = self::ENV_TEST ) {
+    public function __construct( string $merchant_code, string $terminal, string $secret_key, string $environment = self::ENV_TEST, string $shop_secret_key = '' ) {
         $this->merchant_code = trim( $merchant_code );
         $this->terminal = trim( $terminal );
         $this->secret_key = trim( $secret_key );
         $this->environment = self::ENV_LIVE === $environment ? self::ENV_LIVE : self::ENV_TEST;
+        $this->shop_secret_key = trim( $shop_secret_key );
     }
 
     /**
@@ -82,7 +94,8 @@ class RedsysConfig {
             $read( 'SULAYR_REDSYS_MERCHANT_CODE' ),
             $read( 'SULAYR_REDSYS_TERMINAL' ),
             $read( 'SULAYR_REDSYS_SECRET_KEY' ),
-            $read( 'SULAYR_REDSYS_ENVIRONMENT' )
+            $read( 'SULAYR_REDSYS_ENVIRONMENT' ),
+            $read( 'SULAYR_REDSYS_SHOP_SECRET_KEY' )
         );
     }
 
@@ -126,6 +139,17 @@ class RedsysConfig {
     /** @return string */
     public function secret_key(): string {
         return $this->secret_key;
+    }
+
+    /**
+     * Clave con la que firma el módulo de la tienda (HMAC_SHA512_V2, ver arriba).
+     *
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function shop_secret_key(): string {
+        return '' !== $this->shop_secret_key ? $this->shop_secret_key : $this->secret_key;
     }
 
     /** @return string */

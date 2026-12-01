@@ -9,13 +9,36 @@ Cómo subir a PROD con FileZilla el pago online de [SPEC-COBROS_DE_CUOTAS_DESDE_
 
 Escrito el 1 de diciembre de 2026. Todo está probado en staging ([despliegue-staging.md](despliegue-staging.md) y [despliegue-staging-2.md](despliegue-staging-2.md)). El código está en la rama `pago-online-c11`.
 
-**Estado:** sin desplegar. Esperando las credenciales reales de Redsys (pedidas por el club el 1 de diciembre de 2026).
+**Estado:** desplegado en PROD el 1 de diciembre de 2026 hasta el paso 8, con el pago de cuotas **en pausa**. Redsys confirmó el paso a real ese día: comercio **186032504**, terminal **001** (CLUB DEPORTIVO TRIATLON SULAYR). La tienda cobra con tarjeta en real (compra aceptada y denegada probadas). «Guardar tarjeta» dio **SIS0298**: el terminal real no tiene «Tarjeta en Archivo» (pago por referencia). Pedido a CBNK que active Tarjeta en Archivo con COF recurrente, operaciones de 0,00 € y MIT por REST. Mientras tanto, `SULAYR_REDSYS_FEES_PAUSED` en `wp-config.php` (ver «Pausa» abajo).
+
+## Pausa del pago de cuotas
+
+Con `define( 'SULAYR_REDSYS_FEES_PAUSED', true );` en `wp-config.php`, los socios no ven «Mi tarjeta», «Guardar tarjeta» ni «Pagar con tarjeta», no se puede empezar ningún pago ni cobro de cuotas y la tarea mensual no cobra. La tienda y los avisos de Redsys siguen igual. Para activarlo cuando CBNK confirme: quitar la línea y repetir los puntos 1 y 2 del paso 8.
+
+En PROD hace falta, además de la línea, subir `src/Modules/Payments/CardPayments.php` y `CardCharges.php` del commit `a2adfb3bc` (en `main`).
+
+## Resultado en PROD (1 de diciembre de 2026)
+
+| Paso | Resultado |
+|---|---|
+| Antes de empezar | Claves del portal real: SHA-256 (cuotas) y SHA-512 (tienda) son **distintas**; la «API KEY (Librerías de integración)» no se usa. Por eso se añadió `SULAYR_REDSYS_SHOP_SECRET_KEY` (`0e0245a87`). Merge de `pago-online-c11` en `main` (de `fd9efc0a7` a `0e0245a87`): el diff del plugin coincidía con los pasos 2 y 3. Copia de seguridad de PROD en hPanel. |
+| 1 a 3 | Archivos subidos con FileZilla. |
+| 4 y 5 | Primera carga y ajustes hechos. |
+| 6 | Política de privacidad v2 publicada, versión 2 en Consentimientos y email enviado a los socios. Constantes en `wp-config.php` (comercio 186032504, terminal 001, las dos claves, `live`); «Mi tarjeta» salía en Mi cuenta. La prueba con `curl` dio `{"result":"firma_no_valida"} 400`: el cortafuegos deja pasar los avisos. |
+| 7 | Módulo de Redsys activado y configurado; transferencia bancaria desactivada. |
+| 8.1 y 8.2 | **Fallan:** «Guardar tarjeta» da `SIS0298` en la página del banco (CBNK): el terminal real no tiene «Tarjeta en Archivo». Las claves y la firma están bien (con firma mala sería `SIS0042`). Pedido al banco que active Tarjeta en Archivo con COF recurrente, operaciones de 0,00 € y MIT por REST (`DIRECTPAYMENT=true`, `EXCEP_SCA=MIT`). Pago de cuotas en pausa con `SULAYR_REDSYS_FEES_PAUSED` (`a2adfb3bc`). |
+| 8.3 a 8.5 | **Correctos:** compra en la tienda con tarjeta real aceptada y operación denegada con `1111111111111117`, con sus avisos. |
+| 9 | Sin empezar: espera a 8.1 y 8.2. |
+
+Para retomarlo: cuando CBNK confirme la activación, quitar `SULAYR_REDSYS_FEES_PAUSED`, hacer 8.1 y 8.2 (y devolver el cargo de prueba), revisar Consultas → Operaciones y Notificaciones en el portal real, y seguir con el paso 9.
+
+Durante el despliegue, la junta preparó también el borrador del registro de actividades de tratamiento (SPEC-PROTECCION-DE-DATOS §8.1), en Drive.
 
 PROD está en Hostinger, sin SSH ni WP-CLI. Las rutas de los pasos 2 y 3 son relativas a `public_html/wp-content/plugins/club-triatlon-sulayr/` (sin `staging/`).
 
 ## Antes de empezar
 
-1. **Credenciales reales de Redsys.** Del portal de Redsys, al pasar el terminal a producción: comercio, terminal y **clave de firma SHA-256 real**. No es la de pruebas.
+1. **Claves reales de Redsys.** En el portal real (https://canales.redsys.es/portal, usuario `186032504-001`; la primera vez, «He olvidado mi contraseña»): Configuración de comercio → «Ver Clave de firma». Salen tres: **SHA-256** (cuotas), **SHA-512** (tienda) y «API KEY (Librerías de integración)», que no se usa. En el entorno real la SHA-256 y la SHA-512 son distintas: hacen falta las dos. No son las de pruebas.
 2. **Merge en `main`.** PROD está como `main`, y se sube desde `main`:
    ```bash
    git switch main && git pull --ff-only
@@ -91,13 +114,14 @@ En Socios → Ajustes:
 
    ```php
    /* Pago online (SPEC-COBROS C29). TPV del club en el entorno REAL de Redsys. */
-   define( 'SULAYR_REDSYS_MERCHANT_CODE', '<comercio>' );
-   define( 'SULAYR_REDSYS_TERMINAL', '<terminal>' );
+   define( 'SULAYR_REDSYS_MERCHANT_CODE', '186032504' );
+   define( 'SULAYR_REDSYS_TERMINAL', '001' );
    define( 'SULAYR_REDSYS_SECRET_KEY', '<clave SHA-256 real>' );
+   define( 'SULAYR_REDSYS_SHOP_SECRET_KEY', '<clave SHA-512 real>' );
    define( 'SULAYR_REDSYS_ENVIRONMENT', 'live' );
    ```
 
-   Copia la clave exacta, sin espacios. Una clave mal copiada cuenta como «sin credenciales»: no salen los botones y los avisos de Redsys se rechazan. Desde este momento, todos los socios ven en Mis recibos «Mi tarjeta», «Guardar tarjeta» y «Pagar con tarjeta» (C21). Solo cobran solos los que tengan medio «Tarjeta (TPV)».
+   La SHA-256 es la de las cuotas; la SHA-512, la de la tienda (el módulo de Redsys firma con `HMAC_SHA512_V2`). Si se cambian entre sí, o falta la SHA-512, la tienda da error de firma (SIS0042) aunque las cuotas funcionen. Copia las claves exactas, sin espacios. Una clave mal copiada cuenta como «sin credenciales»: no salen los botones y los avisos de Redsys se rechazan. Desde este momento, todos los socios ven en Mis recibos «Mi tarjeta», «Guardar tarjeta» y «Pagar con tarjeta» (C21). Solo cobran solos los que tengan medio «Tarjeta (TPV)».
 4. Comprueba que Redsys puede avisar a la web:
 
    ```bash
@@ -121,8 +145,9 @@ Con una tarjeta de alguien de la junta. Lo que se cobre se devuelve desde el por
 1. **Guardar tarjeta:** con ese socio, en Mis recibos → «Guardar tarjeta». El banco pide 0,00 € y la autenticación de la tarjeta. Al volver: «Tarjeta guardada… No se ha cobrado nada».
 2. **Cobro con la tarjeta guardada (MIT):** en un recibo pendiente de ese socio, en Socios → Recibos → el recibo → «Cobrar … con la tarjeta guardada». Debe quedar pagado con «Tarjeta (TPV)». Esto confirma los pagos MIT en real. Después devuelve el cargo en el portal de Redsys y apunta la corrección en el recibo si hace falta.
 3. **Tienda:** una compra pequeña pagada con tarjeta: el pedido queda «Procesando» con las notas «[REDSYS] Autorizada…». Reembólsala.
-4. En el portal de Redsys (real), Consultas → Operaciones: salen las tres.
-5. `debug.log` sin errores nuevos del plugin del club. El módulo de Redsys deja avisos propios (`Order properties should not be accessed directly`, `strlen(): Passing null`); no afectan.
+4. **Operación denegada** (la pide Redsys para terminar la puesta en marcha): una compra pequeña en la tienda pagada con la tarjeta `1111111111111117`. Redsys la deniega y el pedido no queda pagado.
+5. En el portal de Redsys (real), Consultas → Operaciones: salen las cuatro. En **Notificaciones**: los avisos a la web son correctos.
+6. `debug.log` sin errores nuevos del plugin del club. El módulo de Redsys deja avisos propios (`Order properties should not be accessed directly`, `strlen(): Passing null`); no afectan.
 
 ## Paso 9. Piloto (C25)
 

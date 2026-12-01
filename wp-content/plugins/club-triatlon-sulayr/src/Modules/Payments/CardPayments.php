@@ -81,14 +81,32 @@ class CardPayments {
     }
 
     /**
-     * El pago con tarjeta está disponible (hay credenciales).
+     * El pago de cuotas con tarjeta está disponible: hay credenciales y no está en pausa.
+     *
+     * SULAYR_REDSYS_FEES_PAUSED (wp-config.php, true) lo apaga para los socios
+     * sin tocar las credenciales: no salen «Mi tarjeta», «Guardar tarjeta» ni
+     * «Pagar con tarjeta», no se empieza ningún pago ni cobro y la tarea
+     * mensual no cobra. La tienda (ShopGatewayCredentials) y los avisos de
+     * Redsys siguen funcionando. Se añadió en PROD el 1 de diciembre de 2026
+     * porque el terminal real daba SIS0298 (sin «Tarjeta en Archivo»).
      *
      * @return 	bool
      * @access 	public
      * @package	club-triatlon-sulayr
      */
     public static function is_enabled(): bool {
-        return self::config()->is_configured();
+        return self::config()->is_configured() && false === self::is_paused();
+    }
+
+    /**
+     * El pago de cuotas con tarjeta está en pausa (SULAYR_REDSYS_FEES_PAUSED).
+     *
+     * @return 	bool
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function is_paused(): bool {
+        return defined( 'SULAYR_REDSYS_FEES_PAUSED' ) && true === (bool) SULAYR_REDSYS_FEES_PAUSED;
     }
 
     /**
@@ -186,7 +204,7 @@ class CardPayments {
      */
     public static function start( int $user_id, int $receipt_id, bool $authorized, string $given_by = MemberConsents::BY_MEMBER ) {
         $config = self::config();
-        if ( false === $config->is_configured() ) {
+        if ( false === self::is_enabled() ) {
             return new \WP_Error( 'sulayr_tpv_disabled', __( 'El pago con tarjeta todavía no está disponible.', SULAYR_TEXTDOMAIN ) );
         }
 
@@ -250,7 +268,7 @@ class CardPayments {
      */
     public static function start_card_save( int $user_id, bool $authorized, string $given_by = MemberConsents::BY_MEMBER ) {
         $config = self::config();
-        if ( false === $config->is_configured() ) {
+        if ( false === self::is_enabled() ) {
             return new \WP_Error( 'sulayr_tpv_disabled', __( 'El pago con tarjeta todavía no está disponible.', SULAYR_TEXTDOMAIN ) );
         }
         // Un socio de baja no guarda tarjeta (C14).

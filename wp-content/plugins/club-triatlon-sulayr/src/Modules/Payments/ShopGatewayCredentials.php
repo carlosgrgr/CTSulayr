@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * al leerlos por los de wp-config.php (los mismos que usan las cuotas, C2) y
  * los vacía al guardarlos, así la base de datos nunca lleva la clave y una
  * copia de PROD en local no cobra de verdad. Sin credenciales en wp-config.php
- * no toca nada.
+ * no toca nada. El módulo firma con SHA-512: la clave es la de
+ * SULAYR_REDSYS_SHOP_SECRET_KEY si está (RedsysConfig::shop_secret_key()).
  *
  * SULAYR_REDSYS_SHOP_NOTIFY_URL (wp-config.php, solo en staging) cambia la URL
  * a la que Redsys avisa de los pedidos, como SULAYR_REDSYS_NOTIFY_URL en las
@@ -80,7 +81,7 @@ class ShopGatewayCredentials {
 
         $settings['fuc'] = $config->merchant_code();
         $settings['terminal'] = $config->terminal();
-        $settings['claveFirma'] = $config->secret_key();
+        $settings['claveFirma'] = $config->shop_secret_key();
         $settings['entorno'] = $config->is_live() ? 'PROD' : 'TEST';
 
         return $settings;

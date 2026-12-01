@@ -62,8 +62,8 @@ class CardCharges {
         global $wpdb;
 
         $config = CardPayments::config();
-        if ( false === $config->is_configured() ) {
-            return new \WP_Error( 'sulayr_tpv_disabled', __( 'El pago con tarjeta no está configurado.', SULAYR_TEXTDOMAIN ) );
+        if ( false === CardPayments::is_enabled() ) {
+            return new \WP_Error( 'sulayr_tpv_disabled', __( 'El pago con tarjeta no está configurado o está en pausa.', SULAYR_TEXTDOMAIN ) );
         }
         if ( false === in_array( $type, [ TpvTransactions::TYPE_RECURRING, TpvTransactions::TYPE_RETRY ], true ) ) {
             return new \WP_Error( 'sulayr_tpv_type', __( 'Tipo de cobro no válido.', SULAYR_TEXTDOMAIN ) );
