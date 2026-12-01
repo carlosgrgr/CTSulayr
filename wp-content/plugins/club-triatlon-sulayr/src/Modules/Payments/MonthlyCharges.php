@@ -293,7 +293,7 @@ class MonthlyCharges {
     public static function run(): array {
         global $wpdb;
 
-        $result = [ 'notices' => 0, 'charged' => 0, 'failed' => 0, 'unknown' => 0, 'retried' => 0, 'leaves' => 0, 'expired' => 0, 'expiring' => 0 ];
+        $result = [ 'notices' => 0, 'charged' => 0, 'failed' => 0, 'unknown' => 0, 'retried' => 0, 'leaves' => 0, 'expired' => 0, 'expiring' => 0, 'references_erased' => 0, 'responses_purged' => 0 ];
         if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', self::LOCK ) ) ) {
             return $result;
         }
@@ -308,6 +308,9 @@ class MonthlyCharges {
             }
             self::run_leaves( $result );
             self::run_expiry( $today, $result );
+            // Conservación (L18 y L19 de SPEC-PROTECCION-DE-DATOS).
+            $result['references_erased'] = PaymentCards::erase_inactive_references();
+            $result['responses_purged'] = TpvTransactions::purge_old_responses( (int) MemberSettings::get( 'retention_tpv_response_months' ) );
         } finally {
             $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::LOCK ) );
         }

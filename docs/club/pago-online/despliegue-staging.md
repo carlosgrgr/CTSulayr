@@ -11,7 +11,7 @@ Escrito el 24 de noviembre de 2026. El código está en la rama `pago-online-par
 
 Fuera de este despliegue:
 
-- **Parte A, la tienda con tarjeta.** El módulo oficial de Redsys (`wp-content/plugins/redsyspur/`) está en la rama, pero no se ha configurado ni probado, y falta el filtro de C29. No se sube.
+- **Parte A, la tienda con tarjeta.** No se sube en esta guía. Va en la segunda subida, [despliegue-staging-2.md](despliegue-staging-2.md), con C11 y L18 y L19 (1 de diciembre de 2026).
 - **El entorno real de Redsys.** En staging se usan siempre las credenciales de pruebas. «Pasar a Producción» en el portal de Redsys se hace después, cuando todo haya funcionado aquí.
 
 Todas las rutas de los pasos 1 y 2 son relativas a `public_html/staging/wp-content/plugins/club-triatlon-sulayr/` en el servidor.

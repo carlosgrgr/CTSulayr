@@ -18,19 +18,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - «Pagar con tarjeta» en cada recibo pendiente o parcial (C21), con la
  *   autorización de cargos recurrentes (C12) y la información de protección
  *   de datos al lado.
- * - Bloque «Mi tarjeta»: la tarjeta guardada y «Quitar tarjeta» (C13).
+ * - Bloque «Mi tarjeta»: la tarjeta guardada, «Guardar tarjeta» o «Cambiar
+ *   tarjeta» sin pagar nada (validación sin importe, C11) y «Quitar tarjeta»
+ *   (C13).
  * - Avisos al volver del banco. La vuelta no apunta nada (§5.1, paso 4).
  *
  * Sin credenciales de Redsys en wp-config.php no se enseña nada de pago,
  * salvo la tarjeta si el socio ya tenía una.
- *
- * «Guardar tarjeta» sin pagar nada (validación sin importe, C11) espera a que
- * el técnico de Redsys confirme que se puede. Mientras, la tarjeta se guarda
- * o se cambia pagando un recibo.
  */
 class CardAccount {
 
     private const PAY_ACTION = 'sulayr_card_pay';
+    private const SAVE_ACTION = 'sulayr_card_save';
     private const REMOVE_ACTION = 'sulayr_card_remove';
     private const NOTICE_TRANSIENT = 'sulayr_card_notice_';
 
@@ -68,6 +67,21 @@ class CardAccount {
 
             $given_by = MemberConsents::BY_GUARDIAN === ( $_POST['given_by'] ?? '' ) ? MemberConsents::BY_GUARDIAN : MemberConsents::BY_MEMBER;
             $result = CardPayments::start( get_current_user_id(), $receipt_id, ! empty( $_POST['authorized'] ), $given_by );
+            if ( is_wp_error( $result ) ) {
+                $this->back( [ 'error', $result->get_error_message() ] );
+            }
+
+            $this->redirect_to_bank( $result['url'], $result['fields'] );
+        }
+
+        if ( ! empty( $_POST[ self::SAVE_ACTION ] ) ) {
+            check_admin_referer( self::SAVE_ACTION );
+            if ( false === FeesAccount::is_athlete() ) {
+                return;
+            }
+
+            $given_by = MemberConsents::BY_GUARDIAN === ( $_POST['given_by'] ?? '' ) ? MemberConsents::BY_GUARDIAN : MemberConsents::BY_MEMBER;
+            $result = CardPayments::start_card_save( get_current_user_id(), ! empty( $_POST['authorized'] ), $given_by );
             if ( is_wp_error( $result ) ) {
                 $this->back( [ 'error', $result->get_error_message() ] );
             }
@@ -115,21 +129,22 @@ class CardAccount {
                 esc_html( sprintf( __( '%1$s, guardada el %2$s.', SULAYR_TEXTDOMAIN ), PaymentCards::describe( $card ), MemberDates::show( substr( (string) $card->created_at, 0, 10 ) ) ) )
             );
             if ( PaymentCards::is_expired( $card, current_time( 'Y-m-d' ) ) ) {
-                echo '<div class="sulayr-alert sulayr-alert-warning" role="status">' . esc_html__( 'Tu tarjeta ha caducado. Paga tu próximo recibo con una tarjeta nueva para guardarla.', SULAYR_TEXTDOMAIN ) . '</div>';
+                echo '<div class="sulayr-alert sulayr-alert-warning" role="status">' . esc_html__( 'Tu tarjeta ha caducado. Guarda una nueva con «Cambiar tarjeta»: no se cobra nada.', SULAYR_TEXTDOMAIN ) . '</div>';
             }
         } elseif ( false === CardPayments::is_left( $user_id ) ) {
-            echo '<p>' . esc_html__( 'No tienes ninguna tarjeta guardada. Se guarda cuando pagas un recibo con tarjeta.', SULAYR_TEXTDOMAIN ) . '</p>';
+            echo '<p>' . esc_html__( 'No tienes ninguna tarjeta guardada. Puedes guardarla ahora sin pagar nada, o al pagar un recibo con tarjeta.', SULAYR_TEXTDOMAIN ) . '</p>';
         }
 
         if ( ChargeMethod::is_tpv( $user_id ) && false === CardPayments::is_left( $user_id ) ) {
             printf( '<p class="sulayr-fees-note">%s</p>', esc_html( sprintf( __( 'Tus cuotas se cobran con tu tarjeta guardada a partir del día %d de cada mes, después de avisarte por email.', SULAYR_TEXTDOMAIN ), (int) MemberSettings::get( 'tpv_charge_day' ) ) ) );
             if ( null === $card ) {
-                echo '<div class="sulayr-alert sulayr-alert-warning" role="status">' . esc_html__( 'Sin tarjeta guardada no podemos cobrarte las cuotas. Paga tu recibo pendiente con tarjeta para guardarla.', SULAYR_TEXTDOMAIN ) . '</div>';
+                echo '<div class="sulayr-alert sulayr-alert-warning" role="status">' . esc_html__( 'Sin tarjeta guardada no podemos cobrarte las cuotas. Guárdala con el botón «Guardar tarjeta»: no se cobra nada.', SULAYR_TEXTDOMAIN ) . '</div>';
             }
         }
 
+        $this->render_save_form( $user_id, null !== $card );
+
         if ( null !== $card ) {
-            echo '<p class="sulayr-fees-note">' . esc_html( $this->change_card_text( $user_id ) ) . '</p>';
             printf(
                 '<form method="post" onsubmit="return confirm(%s);">',
                 esc_attr( wp_json_encode( __( '¿Quitar tu tarjeta? Dejarás de pagar las cuotas automáticamente.', SULAYR_TEXTDOMAIN ) ) )
@@ -142,32 +157,63 @@ class CardAccount {
     }
 
     /**
-     * Cómo usar otra tarjeta (C13): solo se guarda una nueva al pagar con ella
-     * un recibo pendiente, así que el texto depende de si hay uno que se pueda
-     * pagar ahora y de si las cuotas se cobran solas con la tarjeta guardada.
+     * «Guardar tarjeta» o «Cambiar tarjeta» sin pagar nada (C11): la
+     * autorización de cargos (C12) y el botón que lleva al banco.
      *
-     * @param   int $user_id Socio.
-     * @return 	string
+     * @param   int  $user_id  Socio.
+     * @param   bool $has_card Ya tiene una tarjeta guardada.
+     * @return 	void
      * @access 	private
      * @package	club-triatlon-sulayr
      */
-    private function change_card_text( int $user_id ): string {
-        if ( CardPayments::is_enabled() ) {
-            foreach ( Receipts::for_user( $user_id ) as $receipt ) {
-                if ( Receipts::outstanding( $receipt ) > 0 && Receipts::is_editable( $receipt ) && false === TpvTransactions::in_flight( (int) $receipt->id ) ) {
-                    return __( '¿Quieres usar otra tarjeta? Paga tu recibo pendiente con el botón «Pagar con tarjeta» de más abajo y escribe en el banco los datos de la tarjeta nueva. Se guardará en lugar de esta.', SULAYR_TEXTDOMAIN );
-                }
-            }
+    private function render_save_form( int $user_id, bool $has_card ): void {
+        if ( false === CardPayments::is_enabled() || CardPayments::is_left( $user_id ) ) {
+            return;
         }
 
-        if ( ChargeMethod::is_tpv( $user_id ) && false === CardPayments::is_left( $user_id ) ) {
-            return sprintf(
-                __( '¿Quieres usar otra tarjeta? Ahora no tienes recibos pendientes. Cuando te llegue el email de aviso del próximo recibo, entra aquí antes del día %d y págalo con la tarjeta nueva: se guardará en lugar de esta. Si no lo haces, el recibo se cobrará en esta tarjeta.', SULAYR_TEXTDOMAIN ),
-                (int) MemberSettings::get( 'tpv_charge_day' )
+        echo '<form method="post" class="sulayr-card-save">';
+        wp_nonce_field( self::SAVE_ACTION );
+        printf( '<input type="hidden" name="%s" value="1">', esc_attr( self::SAVE_ACTION ) );
+        if ( $has_card ) {
+            echo '<p class="sulayr-fees-note">' . esc_html__( '¿Quieres usar otra tarjeta? Pulsa «Cambiar tarjeta» y escribe en el banco los datos de la nueva. No se cobra nada y se guardará en lugar de esta.', SULAYR_TEXTDOMAIN ) . '</p>';
+        }
+        $this->render_authorization( $user_id, 'save' );
+        printf(
+            '<p><button type="submit" class="button sulayr-card-save-button">%s</button></p></form>',
+            esc_html( $has_card ? __( 'Cambiar tarjeta', SULAYR_TEXTDOMAIN ) : __( 'Guardar tarjeta', SULAYR_TEXTDOMAIN ) )
+        );
+    }
+
+    /**
+     * Casilla de autorización de cargos (C12), quién la da si hay tutor e
+     * información de protección de datos.
+     *
+     * @param   int    $user_id Socio.
+     * @param   string $suffix  Para que los id del formulario no se repitan.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_authorization( int $user_id, string $suffix ): void {
+        $field_id = 'sulayr-card-authorized-' . $suffix;
+        printf(
+            '<div class="form-check"><input class="form-check-input" type="checkbox" id="%1$s" name="authorized" value="1" required> <label class="form-check-label" for="%1$s">%2$s</label></div>',
+            esc_attr( $field_id ),
+            esc_html( CardPayments::authorization_text() )
+        );
+        $guardian = CardPayments::guardian_name( $user_id );
+        if ( '' !== $guardian ) {
+            printf(
+                '<p><label for="sulayr-card-by-%1$s">%2$s</label> <select class="form-select" id="sulayr-card-by-%1$s" name="given_by"><option value="%3$s">%4$s</option><option value="%5$s">%6$s</option></select></p>',
+                esc_attr( $suffix ),
+                esc_html__( 'Lo autoriza:', SULAYR_TEXTDOMAIN ),
+                esc_attr( MemberConsents::BY_MEMBER ),
+                esc_html__( 'El socio o la socia', SULAYR_TEXTDOMAIN ),
+                esc_attr( MemberConsents::BY_GUARDIAN ),
+                esc_html( sprintf( __( 'El tutor (%s)', SULAYR_TEXTDOMAIN ), $guardian ) )
             );
         }
-
-        return __( '¿Quieres usar otra tarjeta? Cuando tengas un recibo pendiente, págalo aquí con la tarjeta nueva: se guardará en lugar de esta.', SULAYR_TEXTDOMAIN );
+        printf( '<div class="sulayr-card-privacy">%s</div>', wp_kses_post( wpautop( (string) MemberSettings::get( 'tpv_privacy_notice' ) ) ) );
     }
 
     /**
@@ -198,25 +244,7 @@ class CardAccount {
         printf( '<input type="hidden" name="%s" value="1"><input type="hidden" name="receipt_id" value="%d">', esc_attr( self::PAY_ACTION ), $receipt_id );
 
         if ( $save_card ) {
-            $field_id = 'sulayr-card-authorized-' . $receipt_id;
-            printf(
-                '<div class="form-check"><input class="form-check-input" type="checkbox" id="%1$s" name="authorized" value="1" required> <label class="form-check-label" for="%1$s">%2$s</label></div>',
-                esc_attr( $field_id ),
-                esc_html( CardPayments::authorization_text() )
-            );
-            $guardian = CardPayments::guardian_name( $user_id );
-            if ( '' !== $guardian ) {
-                printf(
-                    '<p><label for="sulayr-card-by-%1$d">%2$s</label> <select class="form-select" id="sulayr-card-by-%1$d" name="given_by"><option value="%3$s">%4$s</option><option value="%5$s">%6$s</option></select></p>',
-                    $receipt_id,
-                    esc_html__( 'Lo autoriza:', SULAYR_TEXTDOMAIN ),
-                    esc_attr( MemberConsents::BY_MEMBER ),
-                    esc_html__( 'El socio o la socia', SULAYR_TEXTDOMAIN ),
-                    esc_attr( MemberConsents::BY_GUARDIAN ),
-                    esc_html( sprintf( __( 'El tutor (%s)', SULAYR_TEXTDOMAIN ), $guardian ) )
-                );
-            }
-            printf( '<div class="sulayr-card-privacy">%s</div>', wp_kses_post( wpautop( (string) MemberSettings::get( 'tpv_privacy_notice' ) ) ) );
+            $this->render_authorization( $user_id, (string) $receipt_id );
         }
 
         printf(
@@ -248,12 +276,40 @@ class CardAccount {
             return;
         }
 
+        if ( TpvTransactions::TYPE_VALIDATION === $transaction->type ) {
+            $this->card_save_notice( $transaction, $back, $user_id );
+            return;
+        }
+
         if ( TpvTransactions::STATUS_AUTHORIZED === $transaction->status ) {
             $this->alert( 'success', sprintf( __( 'Pago de %s hecho. ¡Gracias!', SULAYR_TEXTDOMAIN ), Receipts::money( (float) $transaction->amount ) ) );
         } elseif ( TpvTransactions::STATUS_SENT === $transaction->status && 'ok' === $back ) {
             $this->alert( 'warning', __( 'Estamos esperando la confirmación del banco. En unos minutos el pago aparecerá en tu recibo.', SULAYR_TEXTDOMAIN ) );
         } else {
             $this->alert( 'error', __( 'El pago no se ha completado y no se ha cobrado nada. Puedes intentarlo de nuevo.', SULAYR_TEXTDOMAIN ) );
+        }
+    }
+
+    /**
+     * Aviso al volver del banco de «Guardar tarjeta» o «Cambiar tarjeta» (C11).
+     *
+     * @param   object $transaction Operación de validación.
+     * @param   string $back        ok o ko.
+     * @param   int    $user_id     Socio.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function card_save_notice( object $transaction, string $back, int $user_id ): void {
+        $card = PaymentCards::active( $user_id );
+        if ( TpvTransactions::STATUS_AUTHORIZED === $transaction->status && null !== $card && (int) $card->transaction_id === (int) $transaction->id ) {
+            $this->alert( 'success', sprintf( __( 'Tarjeta guardada: %s. No se ha cobrado nada.', SULAYR_TEXTDOMAIN ), PaymentCards::describe( $card ) ) );
+        } elseif ( TpvTransactions::STATUS_AUTHORIZED === $transaction->status ) {
+            $this->alert( 'error', __( 'El banco ha validado la tarjeta, pero no nos ha devuelto sus datos y no se ha guardado. No se ha cobrado nada. Vuelve a intentarlo o escríbenos.', SULAYR_TEXTDOMAIN ) );
+        } elseif ( TpvTransactions::STATUS_SENT === $transaction->status && 'ok' === $back ) {
+            $this->alert( 'warning', __( 'Estamos esperando la confirmación del banco. En unos minutos verás aquí tu tarjeta.', SULAYR_TEXTDOMAIN ) );
+        } else {
+            $this->alert( 'error', __( 'No se ha guardado la tarjeta y no se ha cobrado nada. Puedes intentarlo de nuevo.', SULAYR_TEXTDOMAIN ) );
         }
     }
 

@@ -79,9 +79,25 @@ class RedsysRedirectTest extends TestCase {
         $this->assertTrue( ( new RedsysSignature( self::KEY ) )->verify( $fields['Ds_MerchantParameters'], $fields['Ds_Signature'] ) );
     }
 
-    public function test_importe_cero_no_se_admite(): void {
+    public function test_importe_cero_sin_guardar_la_tarjeta_no_se_admite(): void {
         $this->expectException( \InvalidArgumentException::class );
-        RedsysRequest::redirect_params( $this->config(), '2611Q0000007', 0, 'x', 'n', 'o', 'k' );
+        RedsysRequest::redirect_params( $this->config(), '2611Q0000007', 0, 'x', 'n', 'o', 'k', false );
+    }
+
+    public function test_importe_negativo_no_se_admite(): void {
+        $this->expectException( \InvalidArgumentException::class );
+        RedsysRequest::redirect_params( $this->config(), '2611Q0000007', -1, 'x', 'n', 'o', 'k' );
+    }
+
+    public function test_guardar_la_tarjeta_sin_importe(): void {
+        // C11: validación sin importe, misma operación de autorización con importe 0.
+        $params = RedsysRequest::redirect_params( $this->config(), '2612Q0000008', 0, 'Guardar tarjeta', 'n', 'o', 'k', true );
+
+        $this->assertSame( '0', $params['DS_MERCHANT_AMOUNT'] );
+        $this->assertSame( '0', $params['DS_MERCHANT_TRANSACTIONTYPE'] );
+        $this->assertSame( 'REQUIRED', $params['DS_MERCHANT_IDENTIFIER'] );
+        $this->assertSame( 'S', $params['DS_MERCHANT_COF_INI'] );
+        $this->assertSame( 'R', $params['DS_MERCHANT_COF_TYPE'] );
     }
 
     public function test_notificacion_autorizada(): void {

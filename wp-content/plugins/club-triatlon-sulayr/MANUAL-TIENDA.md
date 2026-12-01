@@ -62,7 +62,17 @@ Exportar otra vez el mismo pedido no da error: añade otra nota con la nueva fec
 
 Los administradores y los gestores de la tienda. Los deportistas y los clientes no tienen acceso a la lista de pedidos.
 
-## 8. Comprobación técnica tras desplegar
+## 8. Pago con tarjeta
+
+Desde el pago online ([SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](../../../docs/club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md), parte A), la tienda cobra con tarjeta en la página segura del banco (Redsys), con el módulo oficial **Pasarela Unificada de Redsys para WooCommerce**. La transferencia bancaria se desactiva (C4); los pedidos que ya se hicieron por transferencia siguen como estaban.
+
+- **Pago correcto:** el pedido pasa solo a **Procesando**, con una nota «[REDSYS] Autorizada …» y el número de pedido enviado a Redsys. Lo ves también en el portal de Redsys (**Consultas → Operaciones**).
+- **Pago denegado:** el módulo deja el pedido **Cancelado**, con la nota «El pedido ha finalizado con errores». No se cobra nada y el stock no se descuenta. El cliente puede volver a comprar.
+- **Pago abandonado** (cierra la página del banco): Redsys no avisa y el pedido se queda **Pendiente de pago**, sin cobrar.
+- **Credenciales:** el comercio, el terminal y la clave no se escriben en los ajustes del módulo. Salen de `wp-config.php`, las mismas que el cobro de cuotas (C29). Si alguien las escribe en **WooCommerce → Ajustes → Pagos → Pagar con Tarjeta**, no se guardan.
+
+## 9. Comprobación técnica tras desplegar
 
 1. Abre un tritraje en la tienda: debe aparecer la caja **Nombre a estampar (opcional)**. En otra prenda, como la sudadera, no debe aparecer.
 2. En **WooCommerce → Pedidos**, el desplegable **Acciones en lote** debe incluir **Exportar equipación a CSV**.
+3. En la página de pago, la única forma de pago es **Pagar con Tarjeta**.

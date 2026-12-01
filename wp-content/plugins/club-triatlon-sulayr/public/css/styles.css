@@ -1695,8 +1695,12 @@ nav.woocommerce-MyAccount-navigation {
     margin-top: .75rem;
     padding-top: .75rem;
 }
-.sulayr-fees .sulayr-card-pay .form-check-label {
+.sulayr-fees .sulayr-card-pay .form-check-label,
+.sulayr-fees .sulayr-card-save .form-check-label {
     font-size: .9rem;
+}
+.sulayr-fees .sulayr-card-save {
+    margin-top: .5rem;
 }
 .sulayr-fees .sulayr-card-privacy {
     color: var(--sj-noche);

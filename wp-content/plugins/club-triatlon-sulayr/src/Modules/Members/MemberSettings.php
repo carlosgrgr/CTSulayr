@@ -64,6 +64,7 @@ class MemberSettings {
         'retention_rejected_days' => 30,
         'retention_pending_days' => 60,
         'retention_former_years' => 6,
+        'retention_tpv_response_months' => 18,
         'welcome_items' => [
             [ 'label' => 'Camiseta' ],
             [ 'label' => 'Pantalón' ],
@@ -116,7 +117,7 @@ class MemberSettings {
         'email_tpv_failed_subject' => 'No hemos podido cobrar tu recibo de {mes}',
         'email_tpv_failed_body' => "<p>Hola {nombre}:</p>\n<p>El banco no ha aceptado el cargo de {importe} en tu tarjeta {tarjeta} por tu recibo {numero} de {mes}.</p>\n<p>{siguiente_intento}</p>\n<p>Puedes pagarlo ahora con otra tarjeta desde Mi cuenta → Mis recibos. Así también cambias la tarjeta guardada.</p>\n<p>{enlace_mis_recibos}</p>",
         'email_tpv_expiring_subject' => 'Tu tarjeta guardada caduca pronto',
-        'email_tpv_expiring_body' => "<p>Hola {nombre}:</p>\n<p>La tarjeta {tarjeta} que tienes guardada para pagar tus cuotas caduca el {fecha_caducidad}. A partir de entonces no podremos cobrarte con ella.</p>\n<p>Guarda otra pagando tu próximo recibo con tarjeta desde Mi cuenta → Mis recibos.</p>\n<p>{enlace_mis_recibos}</p>",
+        'email_tpv_expiring_body' => "<p>Hola {nombre}:</p>\n<p>La tarjeta {tarjeta} que tienes guardada para pagar tus cuotas caduca el {fecha_caducidad}. A partir de entonces no podremos cobrarte con ella.</p>\n<p>Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.</p>\n<p>{enlace_mis_recibos}</p>",
         'consent_cargos_recurrentes_text' => 'Autorizo al Club Triatlón Sulayr a guardar la referencia de esta tarjeta en su TPV virtual (Redsys) y a cargar en ella, sin que yo tenga que hacer nada, el importe pendiente de cada recibo mensual de mis cuotas. El cargo se hace a partir del día {dia_cobro} de cada mes, después de avisarme por email con el importe y el desglose. Si el cargo falla, se reintenta hasta dos veces en el mismo mes. Puedo retirar esta autorización cuando quiera con «Quitar tarjeta» en Mi cuenta → Mis recibos. Retirarla no anula las cuotas que ya deba.',
         'consent_cargos_recurrentes_version' => '1',
         'tpv_privacy_notice' => '<p><strong>Protección de datos.</strong> Responsable: Club Triatlón Sulayr. Finalidad: cobrar tus cuotas con la tarjeta que elijas. Base: tu relación con el club como socio. El club no ve ni guarda el número de tu tarjeta. Solo guarda la referencia que da Redsys, los últimos dígitos y la caducidad. Destinatarios: la entidad bancaria del TPV y Redsys. Derechos: acceso, rectificación, supresión y los demás, en clubtriatlonsulayr@gmail.com. Más información en la política de privacidad.</p>',
@@ -490,6 +491,7 @@ class MemberSettings {
         $fields[] = $this->number( 'retention_rejected_days', __( 'Borrar solicitudes rechazadas a los (días)', SULAYR_TEXTDOMAIN ), $d['retention_rejected_days'] );
         $fields[] = $this->number( 'retention_pending_days', __( 'Borrar solicitudes pendientes sin tocar a los (días)', SULAYR_TEXTDOMAIN ), $d['retention_pending_days'] );
         $fields[] = $this->number( 'retention_former_years', __( 'Avisar de antiguos socios con más de (años) de baja', SULAYR_TEXTDOMAIN ), $d['retention_former_years'] );
+        $fields[] = $this->number( 'retention_tpv_response_months', __( 'Vaciar la respuesta de Redsys de las operaciones con tarjeta a los (meses)', SULAYR_TEXTDOMAIN ), $d['retention_tpv_response_months'], __( 'Plazo máximo de reclamación de un cargo con tarjeta. La operación se queda con su importe, número de pedido y resultado.', SULAYR_TEXTDOMAIN ), 1, '', 1, 120 );
 
         acf_add_local_field_group( [
             'key' => 'group_sulayr_members_settings',

@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *    firma y, si está autorizada, apunta el pago y guarda la tarjeta.
  * 3. La vuelta a Mis recibos no apunta nada: solo enseña el estado.
  *
+ * start_card_save() hace lo mismo sin importe ni recibo, solo para guardar o
+ * cambiar la tarjeta (C11).
+ *
  * La URL de notificación es /wp-json/sulayr/v1/redsys (§5.3).
  */
 class CardPayments {
@@ -198,6 +201,60 @@ class CardPayments {
             add_query_arg( [ 'pago' => 'ok', 'op' => (int) $transaction->id ], $back ),
             add_query_arg( [ 'pago' => 'ko', 'op' => (int) $transaction->id ], $back ),
             $save_card
+        );
+
+        return [
+            'url' => $config->redirect_url(),
+            'fields' => $fields,
+            'transaction' => $transaction,
+        ];
+    }
+
+    /**
+     * Empieza a guardar o cambiar la tarjeta sin pagar nada (C11): validación
+     * sin importe por redirección. La notificación la guarda como la de un
+     * pago (apply()), sin apuntar nada en ningún recibo.
+     *
+     * @param   int    $user_id    Socio (el usuario conectado).
+     * @param   bool   $authorized Marcó la autorización de cargos recurrentes (C12).
+     * @param   string $given_by   MemberConsents::BY_MEMBER o BY_GUARDIAN.
+     * @return 	array{url: string, fields: array<string, string>, transaction: object}|\WP_Error
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function start_card_save( int $user_id, bool $authorized, string $given_by = MemberConsents::BY_MEMBER ) {
+        $config = self::config();
+        if ( false === $config->is_configured() ) {
+            return new \WP_Error( 'sulayr_tpv_disabled', __( 'El pago con tarjeta todavía no está disponible.', SULAYR_TEXTDOMAIN ) );
+        }
+        // Un socio de baja no guarda tarjeta (C14).
+        if ( self::is_left( $user_id ) ) {
+            return new \WP_Error( 'sulayr_tpv_left', __( 'No se puede guardar una tarjeta estando de baja.', SULAYR_TEXTDOMAIN ) );
+        }
+        if ( false === $authorized ) {
+            return new \WP_Error( 'sulayr_tpv_authorization', __( 'Marca la autorización de cargos para guardar la tarjeta.', SULAYR_TEXTDOMAIN ) );
+        }
+        if ( MemberConsents::BY_GUARDIAN === $given_by && '' === self::guardian_name( $user_id ) ) {
+            $given_by = MemberConsents::BY_MEMBER;
+        }
+
+        $transaction = TpvTransactions::create( $user_id, TpvTransactions::TYPE_VALIDATION, 0.0 );
+        if ( is_wp_error( $transaction ) ) {
+            return $transaction;
+        }
+
+        MemberConsents::record( MemberConsents::RECURRING_CHARGES, true, $given_by, $user_id );
+
+        $back = ReceiptsAccount::url();
+        $fields = RedsysRequest::redirect_fields(
+            $config,
+            (string) $transaction->ds_order,
+            0,
+            __( 'Guardar tarjeta para las cuotas (sin cargo)', SULAYR_TEXTDOMAIN ),
+            self::notify_url(),
+            add_query_arg( [ 'pago' => 'ok', 'op' => (int) $transaction->id ], $back ),
+            add_query_arg( [ 'pago' => 'ko', 'op' => (int) $transaction->id ], $back ),
+            true
         );
 
         return [

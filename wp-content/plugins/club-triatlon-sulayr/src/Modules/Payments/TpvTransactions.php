@@ -281,6 +281,25 @@ class TpvTransactions {
     }
 
     /**
+     * Vacía la respuesta guardada de Redsys de las operaciones cerradas más
+     * antiguas que $months meses (L19 de SPEC-PROTECCION-DE-DATOS). La fila se
+     * queda: importe, Ds_Order, estado, código de respuesta y de autorización.
+     * Idempotente: lo llama la tarea diaria.
+     *
+     * @param   int $months Meses (mínimo 1).
+     * @return 	int Operaciones limpiadas.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function purge_old_responses( int $months ): int {
+        global $wpdb;
+
+        $before = ( new \DateTimeImmutable( current_time( 'Y-m-d' ) ) )->modify( sprintf( '-%d months', max( 1, $months ) ) )->format( 'Y-m-d 00:00:00' );
+
+        return (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table() . " SET response = '' WHERE response <> '' AND status <> %s AND created_at < %s", self::STATUS_SENT, $before ) );
+    }
+
+    /**
      * Nombre de la tabla.
      *
      * @return 	string
