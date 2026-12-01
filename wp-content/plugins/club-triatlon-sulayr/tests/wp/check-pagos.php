@@ -165,7 +165,7 @@ try {
     // Consentimiento de cargos recurrentes (C12).
     $consent_id = MemberConsents::record( MemberConsents::RECURRING_CHARGES, true, MemberConsents::BY_MEMBER, $user_id );
     $latest = MemberConsents::latest( $user_id, MemberConsents::RECURRING_CHARGES );
-    $check( 'Autorización de cargos guardada con versión', $consent_id > 0 && null !== $latest && '1' === (string) $latest->version && 1 === (int) $latest->accepted );
+    $check( 'Autorización de cargos guardada con versión', $consent_id > 0 && null !== $latest && MemberConsents::version( MemberConsents::RECURRING_CHARGES ) === (string) $latest->version && 1 === (int) $latest->accepted );
     $check( 'La autorización no sale en el formulario de alta', false === isset( MemberConsents::types()[ MemberConsents::RECURRING_CHARGES ] ) );
     $check( 'Nombre de la autorización', 'Autorización de cargos recurrentes' === MemberConsents::label( MemberConsents::RECURRING_CHARGES ) );
     $check( 'Texto de la autorización con {dia_cobro}', false !== strpos( MemberConsents::text( MemberConsents::RECURRING_CHARGES ), '{dia_cobro}' ) );
@@ -342,6 +342,9 @@ try {
     $html = ob_get_clean();
     $check( 'C11: vuelta del banco → «Tarjeta guardada» sin cobro', false !== strpos( $html, 'Tarjeta guardada: **** 9999' ) && false !== strpos( $html, 'No se ha cobrado nada' ) );
     $check( 'C11: con tarjeta sale «Cambiar tarjeta» con la autorización', false !== strpos( $html, 'Cambiar tarjeta</button>' ) && false !== strpos( $html, 'sulayr-card-authorized-save' ) && false !== strpos( $html, 'Quitar tarjeta' ) );
+    $check( 'Casilla corta con «Ver condiciones» y el texto completo desplegable', false !== strpos( $html, esc_html( CardPayments::authorization_short_text() ) . '</label><details class="sulayr-card-terms"><summary>Ver condiciones</summary>' ) && false !== strpos( $html, esc_html( CardPayments::authorization_text() ) ) );
+    $check( 'Protección de datos con enlace a la política de privacidad', false !== strpos( $html, 'href="' . esc_url( get_privacy_policy_url() ?: home_url( '/politica-de-privacidad/' ) ) . '"' ) && false === strpos( $html, '{url_privacidad}' ) );
+    $check( 'Autorización de cargos en la versión 2 por defecto', '2' === MemberConsents::version( MemberConsents::RECURRING_CHARGES ) );
     $_GET = [ 'pago' => 'ko', 'op' => (string) $deny['transaction']->id ];
     ob_start();
     do_action( 'sulayr_receipts_account_top', $user_id );

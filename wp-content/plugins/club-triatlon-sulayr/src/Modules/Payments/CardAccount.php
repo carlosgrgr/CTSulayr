@@ -197,8 +197,10 @@ class CardAccount {
     private function render_authorization( int $user_id, string $suffix ): void {
         $field_id = 'sulayr-card-authorized-' . $suffix;
         printf(
-            '<div class="form-check"><input class="form-check-input" type="checkbox" id="%1$s" name="authorized" value="1" required> <label class="form-check-label" for="%1$s">%2$s</label></div>',
+            '<div class="form-check"><input class="form-check-input" type="checkbox" id="%1$s" name="authorized" value="1" required> <label class="form-check-label" for="%1$s">%2$s</label><details class="sulayr-card-terms"><summary>%3$s</summary><p>%4$s</p></details></div>',
             esc_attr( $field_id ),
+            esc_html( CardPayments::authorization_short_text() ),
+            esc_html__( 'Ver condiciones', SULAYR_TEXTDOMAIN ),
             esc_html( CardPayments::authorization_text() )
         );
         $guardian = CardPayments::guardian_name( $user_id );
@@ -213,7 +215,7 @@ class CardAccount {
                 esc_html( sprintf( __( 'El tutor (%s)', SULAYR_TEXTDOMAIN ), $guardian ) )
             );
         }
-        printf( '<div class="sulayr-card-privacy">%s</div>', wp_kses_post( wpautop( (string) MemberSettings::get( 'tpv_privacy_notice' ) ) ) );
+        printf( '<div class="sulayr-card-privacy">%s</div>', wp_kses_post( wpautop( CardPayments::privacy_notice() ) ) );
     }
 
     /**

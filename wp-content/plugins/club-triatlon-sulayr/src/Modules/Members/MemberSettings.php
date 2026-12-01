@@ -119,8 +119,10 @@ class MemberSettings {
         'email_tpv_expiring_subject' => 'Tu tarjeta guardada caduca pronto',
         'email_tpv_expiring_body' => "<p>Hola {nombre}:</p>\n<p>La tarjeta {tarjeta} que tienes guardada para pagar tus cuotas caduca el {fecha_caducidad}. A partir de entonces no podremos cobrarte con ella.</p>\n<p>Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.</p>\n<p>{enlace_mis_recibos}</p>",
         'consent_cargos_recurrentes_text' => 'Autorizo al Club Triatlón Sulayr a guardar la referencia de esta tarjeta en su TPV virtual (Redsys) y a cargar en ella, sin que yo tenga que hacer nada, el importe pendiente de cada recibo mensual de mis cuotas. El cargo se hace a partir del día {dia_cobro} de cada mes, después de avisarme por email con el importe y el desglose. Si el cargo falla, se reintenta hasta dos veces en el mismo mes. Puedo retirar esta autorización cuando quiera con «Quitar tarjeta» en Mi cuenta → Mis recibos. Retirarla no anula las cuotas que ya deba.',
-        'consent_cargos_recurrentes_version' => '1',
-        'tpv_privacy_notice' => '<p><strong>Protección de datos.</strong> Responsable: Club Triatlón Sulayr. Finalidad: cobrar tus cuotas con la tarjeta que elijas. Base: tu relación con el club como socio. El club no ve ni guarda el número de tu tarjeta. Solo guarda la referencia que da Redsys, los últimos dígitos y la caducidad. Destinatarios: la entidad bancaria del TPV y Redsys. Derechos: acceso, rectificación, supresión y los demás, en clubtriatlonsulayr@gmail.com. Más información en la política de privacidad.</p>',
+        'consent_cargos_recurrentes_version' => '2',
+        // Texto de la casilla; el completo de arriba se despliega con «Ver condiciones».
+        'consent_cargos_recurrentes_short' => 'Autorizo al Club Triatlón Sulayr a guardar esta tarjeta y a cobrar en ella mis cuotas mensuales.',
+        'tpv_privacy_notice' => '<p><strong>Protección de datos.</strong> Responsable: Club Triatlón Sulayr. Tratamos tus datos de pago para cobrar tus cuotas. El club no ve ni guarda el número de tu tarjeta. Puedes ejercer tus derechos en clubtriatlonsulayr@gmail.com. Más información en la <a href="{url_privacidad}">política de privacidad</a>.</p>',
     ];
 
     /**
@@ -469,6 +471,9 @@ class MemberSettings {
                 'default_value' => $d[ "consent_{$key}_text" ],
             ];
             $fields[] = $this->text( "consent_{$key}_version", "consent_{$key}_version", sprintf( __( '%s: versión', SULAYR_TEXTDOMAIN ), $label ), $d[ "consent_{$key}_version" ] );
+            if ( 'cargos_recurrentes' === $key ) {
+                $fields[] = $this->text( 'consent_cargos_recurrentes_short', 'consent_cargos_recurrentes_short', __( 'Autorización de cargos recurrentes: texto de la casilla (el completo se despliega con «Ver condiciones»)', SULAYR_TEXTDOMAIN ), $d['consent_cargos_recurrentes_short'] );
+            }
         }
 
         $fields[] = $this->tab( 'tpv', __( 'Pago con tarjeta', SULAYR_TEXTDOMAIN ) );
@@ -485,7 +490,7 @@ class MemberSettings {
         $fields[] = $this->number( 'tpv_retry_first', __( 'Primer reintento (días después del cobro)', SULAYR_TEXTDOMAIN ), $d['tpv_retry_first'], '', 1, '', 1, 15 );
         $fields[] = $this->number( 'tpv_retry_second', __( 'Segundo reintento (días después del cobro)', SULAYR_TEXTDOMAIN ), $d['tpv_retry_second'], '', 1, '', 1, 15 );
         $fields[] = $this->number( 'tpv_expiry_notice_days', __( 'Avisar de la caducidad de la tarjeta con (días)', SULAYR_TEXTDOMAIN ), $d['tpv_expiry_notice_days'], '', 1, '', 1, 90 );
-        $fields[] = $this->wysiwyg( 'tpv_privacy_notice', __( 'Información de protección de datos junto a la casilla de autorización', SULAYR_TEXTDOMAIN ), $d['tpv_privacy_notice'] );
+        $fields[] = $this->wysiwyg( 'tpv_privacy_notice', __( 'Información de protección de datos junto a la casilla de autorización (marcador {url_privacidad}: enlace a la política de privacidad)', SULAYR_TEXTDOMAIN ), $d['tpv_privacy_notice'] );
 
         $fields[] = $this->tab( 'retention', __( 'Conservación de datos', SULAYR_TEXTDOMAIN ) );
         $fields[] = $this->number( 'retention_rejected_days', __( 'Borrar solicitudes rechazadas a los (días)', SULAYR_TEXTDOMAIN ), $d['retention_rejected_days'] );

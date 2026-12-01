@@ -148,6 +148,32 @@ class CardPayments {
     }
 
     /**
+     * Texto corto de la casilla de autorización. El completo (authorization_text())
+     * se despliega debajo con «Ver condiciones».
+     *
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function authorization_short_text(): string {
+        return str_replace( '{dia_cobro}', (string) (int) MemberSettings::get( 'tpv_charge_day' ), wp_strip_all_tags( (string) MemberSettings::get( 'consent_cargos_recurrentes_short' ), true ) );
+    }
+
+    /**
+     * Información de protección de datos junto a la casilla, con el enlace a la
+     * política de privacidad en {url_privacidad}.
+     *
+     * @return 	string HTML.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function privacy_notice(): string {
+        $url = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
+
+        return str_replace( '{url_privacidad}', esc_url( '' !== $url ? $url : home_url( '/politica-de-privacidad/' ) ), (string) MemberSettings::get( 'tpv_privacy_notice' ) );
+    }
+
+    /**
      * Empieza el pago de un recibo propio (C21).
      *
      * @param   int    $user_id    Socio que paga (el usuario conectado).
