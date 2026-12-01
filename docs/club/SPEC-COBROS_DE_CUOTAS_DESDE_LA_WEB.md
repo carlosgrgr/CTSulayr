@@ -608,6 +608,7 @@ Pedido por el club: en «Mi tarjeta» y en «Pagar con tarjeta» la casilla de l
 |---|---|---|
 | Casilla corta | `CardAccount::render_authorization()`, `CardPayments::authorization_short_text()` | «Autorizo al Club Triatlón Sulayr a guardar esta tarjeta y a cobrar en ella mis cuotas mensuales.», con «Ver condiciones» debajo (un desplegable `<details>`) que enseña el texto completo de siempre. Vale para «Guardar tarjeta», «Cambiar tarjeta» y «Pagar con tarjeta». |
 | Ajustes | `MemberSettings` | Nuevo `consent_cargos_recurrentes_short` en Socios → Ajustes → Consentimientos. La versión por defecto de la autorización pasa a `2`. |
+| «Quitar tarjeta» | `CardAccount`, `public/css/styles.css` | Pasa a botón secundario (borde, sin relleno), para que no destaque igual que «Cambiar tarjeta». |
 | Protección de datos | `CardPayments::privacy_notice()` | Texto por defecto más corto con el marcador `{url_privacidad}`, que se cambia por el enlace a la página de privacidad de WordPress. |
 
 Pruebas: `check-pagos.php` pasa a 133 comprobaciones (casilla corta con «Ver condiciones», enlace a la política sin el marcador y versión 2), en verde con `check-cobro-mensual.php` y los 117 tests PHPUnit.
