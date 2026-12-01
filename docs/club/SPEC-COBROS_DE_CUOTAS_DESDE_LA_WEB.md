@@ -1,7 +1,7 @@
 # SPEC — Pago online: cuotas y tienda con TPV virtual
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Todo se prueba junto en staging con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md). No está en `staging`, `main` ni PROD.
+**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Subido a staging y probado allí con el TPV del club en el entorno de pruebas el 1 de diciembre de 2026, con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md): todo correcto (secciones 13.3 y 14.3). En la rama `staging` (merge `8f0fc5da3`). No está en `main` ni en PROD.
 **Fecha:** 17 de noviembre de 2026 (borrador inicial del 28 de octubre de 2026)
 
 El club cobrará con el TPV virtual de su banco (Redsys) dos cosas: las cuotas mensuales de los socios, con la tarjeta guardada y sin que el socio tenga que hacer nada cada mes, y los pedidos de la tienda. Esta spec se apoya en [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md), que ya genera los recibos mensuales y lleva el control manual de pagos. Esta spec no cambia cómo se calcula un recibo: solo cómo se paga.
@@ -276,7 +276,7 @@ Parte A. Sin código propio.
 
 Si el módulo oficial no sirve en PROD, se valora una pasarela propia con el cliente de la sección 5 antes de seguir.
 
-Pasos 1 a 3 hechos en local el 1 de diciembre de 2026 (sección 14). Los pasos 4 y 5 van con el paso a producción.
+Pasos 1 a 3 hechos en local el 1 de diciembre de 2026 y el 2 probado en staging ese día (sección 14). Los pasos 4 y 5 van con el paso a producción.
 
 ---
 
@@ -520,7 +520,7 @@ Pantallas y emails revisados por el club en el navegador el 23 de noviembre de 2
 
 ## 13. C11: guardar o cambiar la tarjeta sin pagar
 
-**Estado:** hecho en la rama `pago-online-c11` (sale de `pago-online-parte-c`) el 1 de diciembre de 2026 y probado en local. Falta la prueba de punta a punta con el banco en staging (13.3). No está en `staging`, `main` ni PROD.
+**Estado:** hecho en la rama `pago-online-c11` (sale de `pago-online-parte-c`) el 1 de diciembre de 2026, probado en local y en staging con el banco ese mismo día (13.3). En `staging`; no está en `main` ni en PROD.
 
 El club confirmó el 1 de diciembre de 2026 que el terminal admite la validación sin importe. Es la misma operación de autorización por redirección (§5.1, `DS_MERCHANT_TRANSACTIONTYPE=0`) con `DS_MERCHANT_AMOUNT=0` y la petición de referencia (`IDENTIFIER=REQUIRED`, `COF_INI=S`, `COF_TYPE=R`). El entorno de pruebas de Redsys la acepta y enseña la pantalla de pago con 0,00 € (comprobado el 1 de diciembre de 2026 con el comercio del club; una petición mal formada da SIS0432).
 
@@ -537,16 +537,29 @@ El club confirmó el 1 de diciembre de 2026 que el terminal admite la validació
 
 - `tests/wp/check-pagos.php`: 121 comprobaciones (130 con las de L18 y L19 de la spec de protección de datos), en verde, con 18 nuevas de C11 (sin credenciales, sin autorización, de baja, parámetros con importe 0, notificación autorizada sin pago, repetida, denegada, cambio de tarjeta, importe distinto y los botones y avisos de Mis recibos). `check-cobro-mensual.php` y los 117 tests PHPUnit (3 nuevos), en verde.
 
-### 13.3. Pendiente
+### 13.3. Probado en staging (1 de diciembre de 2026)
 
-1. Prueba de punta a punta en staging con la tarjeta de pruebas: «Guardar tarjeta» sin tarjeta, «Cambiar tarjeta» con otra y una validación denegada. Comprobar que la notificación llega con `Ds_Amount` 0 y trae referencia, `Cof_Txnid` y caducidad, y que un cobro MIT posterior funciona con la tarjeta guardada así.
-2. Al desplegar: cambiar en Socios → Ajustes el texto del email «Tu tarjeta guardada caduca pronto» si está guardado («Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.»).
+Con el TPV del club en el entorno de pruebas, la tarjeta de pruebas `4548810000000003` y el 3DS simulado de Redsys, con un socio de prueba:
+
+1. «Guardar tarjeta» sin tarjeta: Redsys enseña **0,00 €** y «Registrar Tarjeta» y autoriza (`2612Q0000011`, 344082). La notificación llega por `redsys-notify/` con importe 0 y trae referencia, `Cof_Txnid` y caducidad: tarjeta guardada, autorización de cargos registrada y ningún pago. Aviso «Tarjeta guardada: … No se ha cobrado nada».
+2. Cobro con esa tarjeta: «Cobrar 42,00 € con la tarjeta guardada» en el recibo R-2026-0096 → pagado con «Tarjeta (TPV)» (`2612Q0000015`, MIT, 059335). Una tarjeta guardada sin pagar sirve para el cobro automático.
+3. «Cambiar tarjeta»: otra validación de 0,00 € autorizada (`2612Q0000012`); la anterior pasa a `sustituida`.
+4. Validación denegada en el 3DS: Redsys deniega (184) y ofrece reintentar; al pulsar «Cancelar», la web dice «No se ha guardado la tarjeta y no se ha cobrado nada» y la tarjeta anterior sigue.
+5. L18: en `wp_sulayr_payment_cards`, la `sustituida` no tiene referencia ni `Cof_Txnid`; la `activa`, sí.
+6. Todas las operaciones salen en el portal de Redsys. Ningún correo salió de staging (`[staging] Correo NO enviado`, también el de cobro realizado).
+
+**Detalle encontrado: la tarjeta se ve sin sus últimos dígitos.** Redsys conoce la tarjeta enmascarada (el portal enseña `454881******0003`), pero su notificación no la trae, así que «Mi tarjeta» y el botón de cobro dicen «Tarjeta (cad. 12/49)» en lugar de «**** 0003 (cad. 12/49)». No afecta al cobro. Puede pasar también en los pagos de recibos (la sección 11.2 no lo anotó). Pendiente: ver en el portal de Redsys si se puede activar el envío de la tarjeta enmascarada en las notificaciones, o preguntarlo al banco.
+
+### 13.4. Pendiente
+
+1. Al desplegar en PROD: cambiar en Socios → Ajustes el texto del email «Tu tarjeta guardada caduca pronto» si está guardado («Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.»). En staging, hecho el 1 de diciembre de 2026.
+2. Los últimos dígitos de la tarjeta (13.3).
 
 ---
 
 ## 14. Parte A: tienda con tarjeta
 
-**Estado:** configurada y probada en local el 1 de diciembre de 2026, en la rama `pago-online-c11`. Falta la prueba con el banco en staging ([pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md)). No está en `staging`, `main` ni PROD.
+**Estado:** configurada y probada en local el 1 de diciembre de 2026, en la rama `pago-online-c11`, y en staging con el banco ese mismo día (14.3). En `staging`; no está en `main` ni en PROD.
 
 ### 14.1. Qué hay
 
@@ -565,12 +578,21 @@ El club confirmó el 1 de diciembre de 2026 que el terminal admite la validació
 - Guardar los ajustes con un comercio y una clave escritos a mano: en la base de datos quedan vacíos.
 - Los pedidos de prueba se borraron.
 
-### 14.3. Diferencia con la spec
+### 14.3. Probado en staging (1 de diciembre de 2026)
 
-- **Pago denegado (criterio 2).** El módulo oficial deja el pedido **Cancelado**, no «pendiente de pago», haga lo que haga su ajuste «Cancelar el pedido en caso de error» (ese ajuste solo cambia a qué página vuelve el cliente). No se cobra nada y el stock no baja, porque solo se descuenta al completar el pago. Para no tocar el módulo (C3, sin programar), se acepta así; el cliente vuelve a comprar con el carrito. **Pendiente de que el club lo confirme.**
+Configuración: Redirección activa (inSite, Bizum, transferencia, contra reembolso y cheque desactivados), estado «Procesando», nombre del comercio; el FUC y el entorno de pruebas salen de `wp-config.php`. Compras con la tarjeta de pruebas desde el socio de prueba:
 
-### 14.4. Pendiente
+1. **Pagado:** pedido 2901 (dos tritrajes con nombre, 211,00 €), Redsys autoriza (`00002901z897`, 344106), el aviso entra por `redsys-notify/?tienda=1` y el pedido queda **Procesando** y pagado con «Pagar con Tarjeta» y las notas «[REDSYS] Autorizada …» (criterio 1). El nombre a estampar sale en cada línea y en «Exportar equipación a CSV».
+2. **Denegado en el 3DS:** pedido 2902 **Cancelado** («[REDSYS] Denegada 9915»), sin cobro; el cliente vuelve al carrito con la compra.
+3. **Cancelado en la página del banco:** pedido 2903 también **Cancelado**: al pulsar «Cancelar», Redsys sí avisa a la web. Solo si el cliente cierra la página sin pulsar nada, Redsys no avisa y el pedido se queda «Pendiente de pago».
+4. En la página de pago solo sale «Pagar con Tarjeta» (criterio 3, salvo la casilla de condiciones, que ya estaba).
+5. Las operaciones salen en el portal de Redsys. El módulo deja en `debug.log` avisos propios (`Order properties should not be accessed directly` y `strlen(): Passing null` en `redsyspur/`); no afectan al cobro.
 
-1. Pruebas con el banco en staging: pago autorizado, denegado y cancelado; el CSV de Inverse y el nombre del tritraje en un pedido pagado con tarjeta.
-2. Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña y la guía para la junta `docs/club/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
+### 14.4. Diferencia con la spec
+
+- **Pago denegado o cancelado (criterio 2).** El módulo oficial deja el pedido **Cancelado**, no «pendiente de pago», haga lo que haga su ajuste «Cancelar el pedido en caso de error» (ese ajuste solo cambia a qué página vuelve el cliente). No se cobra nada y el stock no baja, porque solo se descuenta al completar el pago. Para no tocar el módulo (C3, sin programar), se acepta así; el cliente vuelve a comprar con el carrito. **Pendiente de que el club lo confirme.**
+
+### 14.5. Pendiente
+
+1. Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña y la guía para la junta `docs/club/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
 

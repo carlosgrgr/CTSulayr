@@ -11,7 +11,9 @@ Qué entra:
 
 Escrito el 1 de diciembre de 2026. El código está en la rama `pago-online-c11`, que sale de `pago-online-parte-c` (la que ya está en staging).
 
-**Estado:** sin subir.
+**Estado:** subido a staging el 1 de diciembre de 2026 desde la rama `staging` (merge `8f0fc5da3`). Pasos 1 a 5 hechos y pruebas del paso 6 terminadas ese día, todas correctas (resultados en SPEC-COBROS §13.3 y §14.3). La prueba 9 no da «Pendiente de pago», sino **Cancelado** (ver el paso 6). Queda la revisión de la política por la junta (prueba 13).
+
+**Incidencia del 1 de diciembre de 2026.** Esa mañana se subieron a staging los listados ordenables desde `main`, y `MembersMenu.php` y `ReceiptsPage.php` de `main` no llevan los enganches del pago online: en staging desaparecieron «Aprobar cobro», «Cobrar con la tarjeta guardada» y las operaciones con tarjeta. Se arregló volviendo a subir esos dos archivos desde la rama `staging`. **Mientras el pago online no esté en `main`, a staging se sube siempre desde la rama `staging`**, también lo que venga de `main`.
 
 Todas las rutas de los pasos 1 y 2 son relativas a `public_html/staging/wp-content/plugins/club-triatlon-sulayr/` en el servidor, salvo que se diga otra cosa.
 
@@ -101,8 +103,8 @@ Tarjeta de pruebas de Redsys: `4548810000000003`, caducidad `12/49`, CVV `123`. 
 **Tienda con tarjeta**
 
 7. **Pedido pagado.** Compra un tritraje con nombre a estampar y paga con la tarjeta de pruebas. El pedido debe quedar **Procesando**, con las notas «[REDSYS] Autorizada …». El nombre del tritraje sale en el pedido y en **Exportar equipación a CSV**.
-8. **Pago denegado.** Otro pedido, con fallo en el 3DS. El pedido queda **Cancelado** (el módulo lo hace así, SPEC-COBROS §14.3) y no se cobra.
-9. **Pago cancelado.** Otro pedido y, en la página del banco, «Cancelar». El pedido se queda **Pendiente de pago**.
+8. **Pago denegado.** Otro pedido, con fallo en el 3DS. El pedido queda **Cancelado** (el módulo lo hace así, SPEC-COBROS §14.4) y no se cobra.
+9. **Pago cancelado.** Otro pedido y, en la página del banco, «Cancelar». El pedido queda **Cancelado**: al pulsar «Cancelar», Redsys avisa a la web igual que en un pago denegado. Solo si se cierra la página sin pulsar nada se queda «Pendiente de pago». (Corregido el 1 de diciembre de 2026, tras la prueba.)
 10. En la página de pago de la tienda solo sale «Pagar con Tarjeta».
 
 **Todo junto**
@@ -113,6 +115,8 @@ Tarjeta de pruebas de Redsys: `4548810000000003`, caducidad `12/49`, CVV `123`. 
 
 ## Al terminar
 
-- Apunta la fecha y el resultado en SPEC-COBROS §13.3 y §14.4, en el estado de esta guía y en `docs/FASES.md`.
-- Que el club confirme que un pago denegado en la tienda deje el pedido Cancelado (SPEC-COBROS §14.3).
+- ~~Apunta la fecha y el resultado~~: hecho el 1 de diciembre de 2026 (SPEC-COBROS §13.3 y §14.3, esta guía y `docs/FASES.md`).
+- Que el club confirme que un pago denegado o cancelado en la tienda deje el pedido Cancelado (SPEC-COBROS §14.4).
+- Ver si Redsys puede mandar la tarjeta enmascarada en sus notificaciones (SPEC-COBROS §13.3).
+- Limpiar staging si se quiere: pedidos 2901 a 2903, los recibos de diciembre de 2026 generados para la prueba, el socio de prueba (id 165) y el usuario de red `claudepruebas` (id 164, ya sin acceso al sitio).
 - La versión 2 de la política se publica en PROD solo con la aprobación de la junta, y entonces se sube a 2 «Versión de la política de privacidad» y se manda el email (L14), antes de activar el cobro de cuotas con tarjeta en PROD.
