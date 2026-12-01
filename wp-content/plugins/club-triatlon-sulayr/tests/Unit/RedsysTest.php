@@ -141,4 +141,13 @@ class RedsysTest extends TestCase {
         $padded = new RedsysConfig( '186032504', '001', '  ' . self::KEY . "\n" );
         $this->assertTrue( $padded->is_configured(), 'Los espacios alrededor se quitan.' );
     }
+
+    public function test_clave_de_la_tienda(): void {
+        $same = new RedsysConfig( '186032504', '001', self::KEY, RedsysConfig::ENV_LIVE );
+        $this->assertSame( self::KEY, $same->shop_secret_key(), 'Sin clave SHA-512, la tienda usa la SHA-256.' );
+
+        $own = new RedsysConfig( '186032504', '001', self::KEY, RedsysConfig::ENV_LIVE, "  clave-sha512 \n" );
+        $this->assertSame( 'clave-sha512', $own->shop_secret_key() );
+        $this->assertSame( self::KEY, $own->secret_key(), 'Las cuotas siguen con la SHA-256.' );
+    }
 }

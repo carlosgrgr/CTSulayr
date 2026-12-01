@@ -158,7 +158,7 @@ Cerradas con el club el 17 de noviembre de 2026. C2, C5, C9, C12, C13, C17, C22 
 | # | Decisión |
 |---|---|
 | C28 | Aprobar el cobro, cobrar un recibo concreto y cambiar el medio de cobro requieren `sulayr_manage_members` (administrador y gestor de socios). El deportista solo ve y paga sus recibos y gestiona su tarjeta. |
-| C29 | Las credenciales de Redsys (comercio, terminal, clave SHA-256 y entorno de pruebas o real) van en `wp-config.php`, nunca en la base de datos ni en el repositorio. También las del módulo de la tienda: el plugin del club sustituye con un filtro los valores que el módulo guarda en sus ajustes por los de `wp-config.php`. Así una copia de la base de datos de PROD en local nunca lleva la clave real ni cobra de verdad. |
+| C29 | Las credenciales de Redsys (comercio, terminal, clave SHA-256, clave SHA-512 de la tienda y entorno de pruebas o real) van en `wp-config.php`, nunca en la base de datos ni en el repositorio. También las del módulo de la tienda: el plugin del club sustituye con un filtro los valores que el módulo guarda en sus ajustes por los de `wp-config.php`. Así una copia de la base de datos de PROD en local nunca lleva la clave real ni cobra de verdad. |
 | C30 | Cada cobro y cada cambio de tarjeta queda en el registro de cambios del socio (D58). |
 
 ---
@@ -359,7 +359,7 @@ Hecho el 17 de noviembre de 2026 y probado en local (`72ab9dd6d`).
 
 | Pieza | Código | Qué hace |
 |---|---|---|
-| Credenciales (C29) | `Payments\Redsys\RedsysConfig` | Lee `SULAYR_REDSYS_MERCHANT_CODE`, `SULAYR_REDSYS_TERMINAL`, `SULAYR_REDSYS_SECRET_KEY` y `SULAYR_REDSYS_ENVIRONMENT` de `wp-config.php`. Solo `live` exacto usa el entorno real; cualquier otro valor es pruebas. Una clave que no es base64 de 24 bytes cuenta como sin credenciales (`has_valid_key()`); antes daba un error fatal al recibir un aviso (staging, 25 de noviembre de 2026). URLs públicas de Redsys, a confirmar con el manual. |
+| Credenciales (C29) | `Payments\Redsys\RedsysConfig` | Lee `SULAYR_REDSYS_MERCHANT_CODE`, `SULAYR_REDSYS_TERMINAL`, `SULAYR_REDSYS_SECRET_KEY` y `SULAYR_REDSYS_ENVIRONMENT` de `wp-config.php`, y `SULAYR_REDSYS_SHOP_SECRET_KEY` (clave SHA-512, solo para la tienda, `shop_secret_key()`). Solo `live` exacto usa el entorno real; cualquier otro valor es pruebas. Una clave que no es base64 de 24 bytes cuenta como sin credenciales (`has_valid_key()`); antes daba un error fatal al recibir un aviso (staging, 25 de noviembre de 2026). URLs públicas de Redsys, a confirmar con el manual. |
 | Firma (§5.3) | `Payments\Redsys\RedsysSignature` | HMAC SHA-256 con la clave derivada por 3DES del pedido. Comprueba firmas en base64 normal y «URL» con `hash_equals`. |
 | Pedido e importes (§5.3) | `Payments\Redsys\RedsysOrder` | `Ds_Order` = `AAMM` + `Q` + id con 7 cifras; céntimos; `Ds_Response` de 0000 a 0099 = autorizada. |
 | Tablas (§4.2) | `MembersSchema` versión 5 | `sulayr_payment_cards` y `sulayr_tpv_transactions`. `ds_order` admite NULL hasta que se conoce el id, con índice único. |
@@ -567,7 +567,7 @@ Con el TPV del club en el entorno de pruebas, la tarjeta de pruebas `45488100000
 | Qué | Dónde | Notas |
 |---|---|---|
 | Módulo | `wp-content/plugins/redsyspur/` | «Pasarela Unificada de Redsys para WooCommerce» 2.1.5, sin tocar. Ya estaba en el repositorio desde el paso B3. Funciona en local con WooCommerce 11.3 y PHP 8.4; PROD usa PHP 8.2. Solo se activa la pasarela de redirección («Pagar con Tarjeta»); inSite y Bizum se quedan apagadas. |
-| Credenciales (C29) | `Payments\ShopGatewayCredentials` | Sustituye al leerlos el comercio, el terminal, la clave y el entorno de los ajustes del módulo por las constantes `SULAYR_REDSYS_*`, también si el módulo aún no ha guardado ajustes. Al guardar los ajustes, los vacía: la clave nunca llega a la base de datos. Sin constantes no toca nada. |
+| Credenciales (C29) | `Payments\ShopGatewayCredentials` | Sustituye al leerlos el comercio, el terminal, la clave y el entorno de los ajustes del módulo por las constantes `SULAYR_REDSYS_*`, también si el módulo aún no ha guardado ajustes. El módulo firma con `HMAC_SHA512_V2`: la clave es `SULAYR_REDSYS_SHOP_SECRET_KEY` (SHA-512 del portal), y sin ella la SHA-256 de las cuotas, que solo vale en pruebas (la clave genérica de Redsys es la misma para los dos algoritmos; en real son distintas, 1 de diciembre de 2026). Al guardar los ajustes, los vacía: la clave nunca llega a la base de datos. Sin constantes no toca nada. |
 | Aviso en staging | `ShopGatewayCredentials::notify_url()`, `staging/redsys-notify/index.php` | Con `SULAYR_REDSYS_SHOP_NOTIFY_URL` (solo staging), el módulo pide a Redsys que avise a `redsys-notify/?tienda=1`, que pasa el aviso a `/?wc-api=WC_redsys` por fuera de la contraseña de Hostinger. Sin `?tienda`, la carpeta sigue pasando los avisos de cuotas a la ruta REST. |
 | Ajustes del módulo | WooCommerce → Ajustes → Pagos → «Pagar con Tarjeta» | Activada, «Estado del pedido al verificarse el pago» = Procesando, nombre del comercio «Club Triatlón Sulayr». El resto, por defecto. Son datos de la base de datos: se repiten a mano en staging y en PROD. |
 

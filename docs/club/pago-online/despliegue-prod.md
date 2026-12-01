@@ -9,13 +9,13 @@ Cómo subir a PROD con FileZilla el pago online de [SPEC-COBROS_DE_CUOTAS_DESDE_
 
 Escrito el 1 de diciembre de 2026. Todo está probado en staging ([despliegue-staging.md](despliegue-staging.md) y [despliegue-staging-2.md](despliegue-staging-2.md)). El código está en la rama `pago-online-c11`.
 
-**Estado:** sin desplegar. Esperando las credenciales reales de Redsys (pedidas por el club el 1 de diciembre de 2026).
+**Estado:** sin desplegar. Redsys confirmó el paso a real el 1 de diciembre de 2026: comercio **186032504**, terminal **001** (CLUB DEPORTIVO TRIATLON SULAYR).
 
 PROD está en Hostinger, sin SSH ni WP-CLI. Las rutas de los pasos 2 y 3 son relativas a `public_html/wp-content/plugins/club-triatlon-sulayr/` (sin `staging/`).
 
 ## Antes de empezar
 
-1. **Credenciales reales de Redsys.** Del portal de Redsys, al pasar el terminal a producción: comercio, terminal y **clave de firma SHA-256 real**. No es la de pruebas.
+1. **Claves reales de Redsys.** En el portal real (https://canales.redsys.es/portal, usuario `186032504-001`; la primera vez, «He olvidado mi contraseña»): Configuración de comercio → «Ver Clave de firma». Salen tres: **SHA-256** (cuotas), **SHA-512** (tienda) y «API KEY (Librerías de integración)», que no se usa. En el entorno real la SHA-256 y la SHA-512 son distintas: hacen falta las dos. No son las de pruebas.
 2. **Merge en `main`.** PROD está como `main`, y se sube desde `main`:
    ```bash
    git switch main && git pull --ff-only
@@ -91,13 +91,14 @@ En Socios → Ajustes:
 
    ```php
    /* Pago online (SPEC-COBROS C29). TPV del club en el entorno REAL de Redsys. */
-   define( 'SULAYR_REDSYS_MERCHANT_CODE', '<comercio>' );
-   define( 'SULAYR_REDSYS_TERMINAL', '<terminal>' );
+   define( 'SULAYR_REDSYS_MERCHANT_CODE', '186032504' );
+   define( 'SULAYR_REDSYS_TERMINAL', '001' );
    define( 'SULAYR_REDSYS_SECRET_KEY', '<clave SHA-256 real>' );
+   define( 'SULAYR_REDSYS_SHOP_SECRET_KEY', '<clave SHA-512 real>' );
    define( 'SULAYR_REDSYS_ENVIRONMENT', 'live' );
    ```
 
-   Copia la clave exacta, sin espacios. Una clave mal copiada cuenta como «sin credenciales»: no salen los botones y los avisos de Redsys se rechazan. Desde este momento, todos los socios ven en Mis recibos «Mi tarjeta», «Guardar tarjeta» y «Pagar con tarjeta» (C21). Solo cobran solos los que tengan medio «Tarjeta (TPV)».
+   La SHA-256 es la de las cuotas; la SHA-512, la de la tienda (el módulo de Redsys firma con `HMAC_SHA512_V2`). Si se cambian entre sí, o falta la SHA-512, la tienda da error de firma (SIS0042) aunque las cuotas funcionen. Copia las claves exactas, sin espacios. Una clave mal copiada cuenta como «sin credenciales»: no salen los botones y los avisos de Redsys se rechazan. Desde este momento, todos los socios ven en Mis recibos «Mi tarjeta», «Guardar tarjeta» y «Pagar con tarjeta» (C21). Solo cobran solos los que tengan medio «Tarjeta (TPV)».
 4. Comprueba que Redsys puede avisar a la web:
 
    ```bash
@@ -121,8 +122,9 @@ Con una tarjeta de alguien de la junta. Lo que se cobre se devuelve desde el por
 1. **Guardar tarjeta:** con ese socio, en Mis recibos → «Guardar tarjeta». El banco pide 0,00 € y la autenticación de la tarjeta. Al volver: «Tarjeta guardada… No se ha cobrado nada».
 2. **Cobro con la tarjeta guardada (MIT):** en un recibo pendiente de ese socio, en Socios → Recibos → el recibo → «Cobrar … con la tarjeta guardada». Debe quedar pagado con «Tarjeta (TPV)». Esto confirma los pagos MIT en real. Después devuelve el cargo en el portal de Redsys y apunta la corrección en el recibo si hace falta.
 3. **Tienda:** una compra pequeña pagada con tarjeta: el pedido queda «Procesando» con las notas «[REDSYS] Autorizada…». Reembólsala.
-4. En el portal de Redsys (real), Consultas → Operaciones: salen las tres.
-5. `debug.log` sin errores nuevos del plugin del club. El módulo de Redsys deja avisos propios (`Order properties should not be accessed directly`, `strlen(): Passing null`); no afectan.
+4. **Operación denegada** (la pide Redsys para terminar la puesta en marcha): una compra pequeña en la tienda pagada con la tarjeta `1111111111111117`. Redsys la deniega y el pedido no queda pagado.
+5. En el portal de Redsys (real), Consultas → Operaciones: salen las cuatro. En **Notificaciones**: los avisos a la web son correctos.
+6. `debug.log` sin errores nuevos del plugin del club. El módulo de Redsys deja avisos propios (`Order properties should not be accessed directly`, `strlen(): Passing null`); no afectan.
 
 ## Paso 9. Piloto (C25)
 
