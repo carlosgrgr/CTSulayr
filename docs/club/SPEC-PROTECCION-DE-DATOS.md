@@ -1,7 +1,7 @@
 # SPEC — Protección de datos (RGPD y LOPDGDD)
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr` (web del club, blog 1), con efectos en `sulayr-reservas` (blog 2)
-**Estado:** En definición desde el 17 de noviembre de 2026. Alcance y forma de trabajo decididos con el club (L1 a L9). Las decisiones L10 a L27 son propuestas pendientes de confirmar. P2 hecha en parte dentro del pago online (rama `pago-online-parte-b`, 17 de noviembre de 2026, sección 7); P1, P3 y P4 sin empezar. El 1 de diciembre de 2026 el club confirmó L18 y L19, implementadas ese día en la rama `pago-online-c11` (P2 completa; L18 comprobada en staging ese día); los borradores de P3 (política v2 y email, §4.3 y L14) están preparados en `docs/club/pago-online/` para revisarlos en staging, sin aprobar por la junta. L10 a L17 y L20 a L27 siguen pendientes de confirmar.
+**Estado:** En definición desde el 17 de noviembre de 2026. Alcance y forma de trabajo decididos con el club (L1 a L9). Las decisiones L10 a L27 son propuestas pendientes de confirmar. P2 hecha en parte dentro del pago online (rama `pago-online-parte-b`, 17 de noviembre de 2026, sección 7); P1, P3 y P4 sin empezar. El 1 de diciembre de 2026 el club confirmó L18 y L19, implementadas ese día en la rama `pago-online-c11` (P2 completa; L18 comprobada en staging ese día); los borradores de P3 (política v2 y email, §4.3 y L14) están preparados en `docs/club/pago-online/` para revisarlos en staging, sin aprobar por la junta. L10 a L17 y L20 a L27 siguen pendientes de confirmar. El 1 de diciembre de 2026 la junta aprobó la política de privacidad v2, el email a los socios y el texto de la autorización de cargos (§4.1, también la casilla corta); se publican y se manda el email al desplegar el pago online en PROD.
 **Fecha:** 17 de noviembre de 2026
 
 Esta spec es la prioridad 5 de [PRIORIDADES.md](../PRIORIDADES.md). Cubre dos cosas:
@@ -218,7 +218,7 @@ En WooCommerce → Ajustes → Cuentas y privacidad: los valores de L20 y L21 (c
 |---|---|---|
 | P1 | Anonimización (sección 5), pantalla, capacidad, ajustes de conservación y filtro de cuentas inactivas. Configurar los plazos de WooCommerce. | Ninguno. Se puede hacer ya. |
 | P2 | Tipo `cargos_recurrentes`, casilla y primera capa en Mis recibos, ajustes de textos, L13, L18 y L19. | Va dentro de la parte B del pago online. Hecho el 17 de noviembre de 2026 en la rama `pago-online-parte-b` (paso B2 del pago online), con los borradores de 4.1 y 4.2 como textos por defecto: tipo, casilla obligatoria al pagar con tarjeta (L11), selector de quién autoriza si hay tutor, primera capa, ajustes y L13 (quitar la tarjeta guarda la revocación). L18 y L19, confirmadas por el club, hechas el 1 de diciembre de 2026 en la rama `pago-online-c11`. |
-| P3 | Política de privacidad, versión 2, y email a los socios (L14). | Textos aprobados por la junta. Antes de que la parte B del pago online llegue a PROD. Borradores preparados el 1 de diciembre de 2026: [politica-privacidad-v2.html](pago-online/politica-privacidad-v2.html) y [email-politica-privacidad-v2.md](pago-online/email-politica-privacidad-v2.md). Se revisan en staging; no se publica nada en PROD ni se manda el email sin la aprobación de la junta. |
+| P3 | Política de privacidad, versión 2, y email a los socios (L14). | Textos aprobados por la junta. Antes de que la parte B del pago online llegue a PROD. Borradores preparados el 1 de diciembre de 2026: [politica-privacidad-v2.html](pago-online/politica-privacidad-v2.html) y [email-politica-privacidad-v2.md](pago-online/email-politica-privacidad-v2.md). Se revisan en staging; no se publica nada en PROD ni se manda el email sin la aprobación de la junta. **Aprobados por la junta el 1 de diciembre de 2026.** Se publican y se manda el email en el despliegue a PROD ([despliegue-prod.md](pago-online/despliegue-prod.md)). |
 | P4 | Documentos internos (sección 8). | Revisión de la junta. |
 
 ### 7.1. Criterios de aceptación
@@ -271,7 +271,7 @@ Modelo de una página que firman los miembros de la junta y los colaboradores co
 **Al club**
 
 - [ ] Confirmar las propuestas L10 a L27.
-- [ ] Revisar los borradores de 4.1, 4.2 y 4.3.
+- [x] Revisar los borradores de 4.1, 4.2 y 4.3: aprobados por la junta el 1 de diciembre de 2026.
 - [x] ¿Sigue SportEasy para algo después del piloto del pago online (gestión deportiva) o se deja del todo? **No:** se da de baja cuando el nuevo sistema esté funcionando, y entonces se quita la línea entera de la política (§4.3, punto 5). Respondido por el club el 23 de noviembre de 2026.
 - [x] ¿Qué relación hay con CN Nazarí en cuanto a datos? ¿Recibe datos de los nadadores del club o solo ve el sistema de reservas? **Solo ve el sistema de reservas**; no tiene acceso a la web del club. Respondido el 23 de noviembre de 2026.
 - [x] Quién de la junta es el contacto de privacidad y recibe los avisos de brechas. **El club:** clubtriatlonsulayr@gmail.com, 613 091 095. Respondido el 23 de noviembre de 2026.
