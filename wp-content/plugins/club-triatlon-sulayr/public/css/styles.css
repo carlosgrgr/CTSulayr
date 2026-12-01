@@ -1714,6 +1714,23 @@ nav.woocommerce-MyAccount-navigation {
 .sulayr-fees .sulayr-card-terms p {
     margin: .35rem 0 0;
 }
+/* «Quitar tarjeta»: secundario, para que no destaque como «Cambiar tarjeta». */
+.sulayr-fees .sulayr-card-block button.sulayr-card-remove-button,
+.woocommerce .sulayr-fees .sulayr-card-block button.sulayr-card-remove-button {
+    background: transparent;
+    border: 1px solid var(--sj-linea, #D6DCE5);
+    color: var(--sj-noche, #0B1638);
+    box-shadow: none;
+    font-weight: 500;
+}
+.sulayr-fees .sulayr-card-block button.sulayr-card-remove-button:hover,
+.sulayr-fees .sulayr-card-block button.sulayr-card-remove-button:focus,
+.woocommerce .sulayr-fees .sulayr-card-block button.sulayr-card-remove-button:hover,
+.woocommerce .sulayr-fees .sulayr-card-block button.sulayr-card-remove-button:focus {
+    background: var(--sulayr-nieve, #F3F7FA);
+    border-color: var(--sj-noche, #0B1638);
+    color: var(--sj-noche, #0B1638);
+}
 .sulayr-fees .sulayr-card-privacy {
     color: var(--sj-noche);
     font-size: .8rem;

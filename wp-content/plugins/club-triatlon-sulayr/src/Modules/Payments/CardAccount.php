@@ -150,7 +150,7 @@ class CardAccount {
                 esc_attr( wp_json_encode( __( '¿Quitar tu tarjeta? Dejarás de pagar las cuotas automáticamente.', SULAYR_TEXTDOMAIN ) ) )
             );
             wp_nonce_field( self::REMOVE_ACTION );
-            printf( '<input type="hidden" name="%s" value="1"><p><button type="submit" class="button">%s</button></p></form>', esc_attr( self::REMOVE_ACTION ), esc_html__( 'Quitar tarjeta', SULAYR_TEXTDOMAIN ) );
+            printf( '<input type="hidden" name="%s" value="1"><p><button type="submit" class="button sulayr-card-remove-button">%s</button></p></form>', esc_attr( self::REMOVE_ACTION ), esc_html__( 'Quitar tarjeta', SULAYR_TEXTDOMAIN ) );
         }
 
         echo '</div>';
