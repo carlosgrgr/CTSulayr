@@ -28,7 +28,7 @@ Staging contiene datos reales de socios: DNI, teléfonos, recibos y documentos p
 |---|---|
 | Correos reales a socios (altas, recibos, reservas) | El mu-plugin corta `wp_mail()` y deja el correo en `debug.log`. Además, WP Mail SMTP queda en «Do not send» (`WPMS_DO_NOT_SEND`). Si se quiere, el script anonimiza los emails de los usuarios. |
 | Tareas diarias (`sulayr_members_daily`: recibos, monedero, correos; `sulayr_billing_daily` en reservas) | `DISABLE_WP_CRON`. Las tareas se lanzan a mano desde Socios → «Ejecutar ahora». |
-| Cobros | El pago de cuotas con tarjeta (SPEC-COBROS) usa en staging solo el TPV del club en el **entorno de pruebas** de Redsys (`SULAYR_REDSYS_ENVIRONMENT = 'test'`), así que no se mueve dinero ni se aceptan tarjetas reales. Nunca se ponen en staging las credenciales reales. La copia de PROD no tiene socios con medio «Tarjeta (TPV)» ni tarjetas guardadas, así que «Aprobar cobro» no cobra a nadie hasta que se prepare un socio de prueba. En WooCommerce → Ajustes → Pagos hay que dejar desactivado todo lo que no sea transferencia o pago en mano: el módulo de Redsys de la tienda (parte A) no se sube todavía. |
+| Cobros | El pago de cuotas con tarjeta (SPEC-COBROS) usa en staging solo el TPV del club en el **entorno de pruebas** de Redsys (`SULAYR_REDSYS_ENVIRONMENT = 'test'`), así que no se mueve dinero ni se aceptan tarjetas reales. Nunca se ponen en staging las credenciales reales. La copia de PROD no tiene socios con medio «Tarjeta (TPV)» ni tarjetas guardadas, así que «Aprobar cobro» no cobra a nadie hasta que se prepare un socio de prueba. La tienda cobra con el módulo de Redsys (parte A, subido el 1 de diciembre de 2026): sus credenciales salen de las mismas constantes de `wp-config.php` (C29), así que en staging también va al entorno de pruebas. En WooCommerce → Ajustes → Pagos solo está activa «Redirección · Pasarela Unificada de Redsys»; la transferencia y las demás, desactivadas (C4). Sus avisos entran por `redsys-notify/?tienda=1` ([pago-online/despliegue-staging-2.md](club/pago-online/despliegue-staging-2.md)). Mientras el pago online no esté en `main`, a staging se sube siempre desde la rama `staging`. |
 | Estadísticas de Analytics/GTM | El script borra los códigos de Scripts Manager en los dos sitios. |
 | Que Google indexe staging | El script pone `blog_public = 0`. El mu-plugin lo fuerza y envía `X-Robots-Tag: noindex`. La contraseña de acceso también lo impide. |
 | Datos personales visibles en internet (RGPD) | Contraseña de acceso a todo staging (paso 5). |
@@ -113,7 +113,7 @@ Las comprobaciones de los pasos 1 y 2 se probaron en local el 24 de noviembre de
 - [ ] WP Mail SMTP → Ajustes → Varios muestra «Do not send» activado por constante.
 - [ ] Ajustes → Lectura → «Disuade a los motores de búsqueda» está marcado en los dos sitios.
 - [ ] Scripts Manager está vacío en los dos sitios.
-- [ ] WooCommerce → Ajustes → Pagos: no hay ninguna pasarela que cobre de verdad.
+- [ ] WooCommerce → Ajustes → Pagos: no hay ninguna pasarela que cobre de verdad. La de Redsys de la tienda va al entorno de pruebas (`SULAYR_REDSYS_ENVIRONMENT = 'test'`).
 - [ ] Si están puestas las constantes `SULAYR_REDSYS_*` en `wp-config.php`, `SULAYR_REDSYS_ENVIRONMENT` es `'test'`.
 - [ ] El código fuente de una página no contiene `//clubtriatlonsulayr.com` en enlaces, imágenes ni CSS.
 
