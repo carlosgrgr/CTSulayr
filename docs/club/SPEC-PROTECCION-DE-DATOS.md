@@ -1,7 +1,7 @@
 # SPEC — Protección de datos (RGPD y LOPDGDD)
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr` (web del club, blog 1), con efectos en `sulayr-reservas` (blog 2)
-**Estado:** En definición desde el 17 de noviembre de 2026. Alcance y forma de trabajo decididos con el club (L1 a L9). Las decisiones L10 a L27 son propuestas pendientes de confirmar. P2 hecha en parte dentro del pago online (rama `pago-online-parte-b`, 17 de noviembre de 2026, sección 7); P1, P3 y P4 sin empezar. El 1 de diciembre de 2026 el club confirmó L18 y L19, implementadas ese día en la rama `pago-online-c11` (P2 completa); los borradores de P3 (política v2 y email, §4.3 y L14) están preparados en `docs/club/pago-online/` para revisarlos en staging, sin aprobar por la junta. L10 a L17 y L20 a L27 siguen pendientes de confirmar.
+**Estado:** En definición desde el 17 de noviembre de 2026. Alcance y forma de trabajo decididos con el club (L1 a L9). Las decisiones L10 a L27 son propuestas pendientes de confirmar. P2 hecha en parte dentro del pago online (rama `pago-online-parte-b`, 17 de noviembre de 2026, sección 7); P1, P3 y P4 sin empezar. El 1 de diciembre de 2026 el club confirmó L18 y L19, implementadas ese día en la rama `pago-online-c11` (P2 completa; L18 comprobada en staging ese día); los borradores de P3 (política v2 y email, §4.3 y L14) están preparados en `docs/club/pago-online/` para revisarlos en staging, sin aprobar por la junta. L10 a L17 y L20 a L27 siguen pendientes de confirmar.
 **Fecha:** 17 de noviembre de 2026
 
 Esta spec es la prioridad 5 de [PRIORIDADES.md](../PRIORIDADES.md). Cubre dos cosas:
