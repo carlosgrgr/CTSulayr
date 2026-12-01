@@ -7,6 +7,8 @@ namespace ClubTriatlonSulayr\Modules\Payments\Redsys;
  * Pago con el socio delante, por redirección: arma los tres campos del
  * formulario y pide guardar la tarjeta para cobros recurrentes iniciados por
  * el comercio (DS_MERCHANT_IDENTIFIER=REQUIRED, COF_INI=S y COF_TYPE=R).
+ * Con importe 0 es la validación sin importe que solo guarda la tarjeta
+ * (C11): misma operación de autorización, sin cargo.
  *
  * Cobro sin el socio (MIT): el cuerpo JSON de la API REST
  * (trataPeticionREST) con la referencia guardada.
@@ -27,7 +29,7 @@ class RedsysRequest {
      *
      * @param   RedsysConfig $config      Credenciales.
      * @param   string       $order       Ds_Order.
-     * @param   int          $cents       Importe en céntimos.
+     * @param   int          $cents       Importe en céntimos (0 solo para guardar la tarjeta, C11).
      * @param   string       $description Descripción para el socio (máx. 125).
      * @param   string       $notify_url  URL de notificación (HTTPS en PROD).
      * @param   string       $ok_url      Vuelta si el pago va bien.
@@ -138,8 +140,9 @@ class RedsysRequest {
      * @package	club-triatlon-sulayr
      */
     public static function redirect_params( RedsysConfig $config, string $order, int $cents, string $description, string $notify_url, string $ok_url, string $ko_url, bool $save_card = true ): array {
-        if ( $cents <= 0 ) {
-            throw new \InvalidArgumentException( 'El importe de un pago con redirección tiene que ser mayor que 0.' );
+        // Importe 0: validación sin importe para guardar la tarjeta (C11); sin guardarla no tiene sentido.
+        if ( $cents < 0 || ( 0 === $cents && false === $save_card ) ) {
+            throw new \InvalidArgumentException( 'El importe de un pago con redirección tiene que ser mayor que 0, salvo para guardar la tarjeta.' );
         }
 
         $params = [

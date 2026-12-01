@@ -6,8 +6,10 @@
  *
  * Crea un socio y recibos de prueba, comprueba esquema, medio de cobro,
  * tarjetas, operaciones, pago con medio «tpv», consentimiento y ajustes
- * (paso B1), y el pago desde Mis recibos con notificaciones simuladas y
- * firmadas con la clave pública de pruebas de Redsys (paso B2). Lo borra todo
+ * (paso B1), el pago desde Mis recibos con notificaciones simuladas y
+ * firmadas con la clave pública de pruebas de Redsys (paso B2) y guardar o
+ * cambiar la tarjeta sin pagar (C11), y la conservación de tarjetas y
+ * operaciones (L18 y L19 de SPEC-PROTECCION-DE-DATOS). Lo borra todo
  * al terminar. No llama a Redsys ni envía emails.
  */
 
@@ -295,6 +297,100 @@ try {
     $mails = [];
     PaymentCards::remove( $user_id );
     $check( 'B2: con «Otro medio» no se avisa', 0 === count( $mails ) );
+
+    // ---------------------------------------------------------------
+    // C11: guardar o cambiar la tarjeta sin pagar (validación sin importe).
+    // ---------------------------------------------------------------
+    CardPayments::use_config( new RedsysConfig( '', '', '' ) );
+    $check( 'C11: sin credenciales no se puede guardar la tarjeta', is_wp_error( CardPayments::start_card_save( $user_id, true ) ) );
+    CardPayments::use_config( new RedsysConfig( '999008881', '1', $test_key ) );
+    $check( 'C11: sin la autorización de cargos no se va al banco (C12)', is_wp_error( CardPayments::start_card_save( $user_id, false ) ) );
+    update_user_meta( $user_id, \ClubTriatlonSulayr\Infrastructure\CustomFields::USER_PROFILE_ATHLETE_STATUS, \ClubTriatlonSulayr\Infrastructure\CustomFields::STATUS_LEFT );
+    $check( 'C11: un socio de baja no guarda tarjeta (C14)', is_wp_error( CardPayments::start_card_save( $user_id, true ) ) );
+    delete_user_meta( $user_id, \ClubTriatlonSulayr\Infrastructure\CustomFields::USER_PROFILE_ATHLETE_STATUS );
+
+    $consents_before = count( MemberConsents::rows( $user_id ) );
+    $save = CardPayments::start_card_save( $user_id, true );
+    $save_params = is_array( $save ) ? RedsysSignature::decode_params( $save['fields']['Ds_MerchantParameters'] ) : [];
+    $check( 'C11: empieza con importe 0, autorización y pidiendo la referencia', is_array( $save ) && '0' === ( $save_params['DS_MERCHANT_AMOUNT'] ?? '' ) && '0' === ( $save_params['DS_MERCHANT_TRANSACTIONTYPE'] ?? '' ) && 'REQUIRED' === ( $save_params['DS_MERCHANT_IDENTIFIER'] ?? '' ) && 'S' === ( $save_params['DS_MERCHANT_COF_INI'] ?? '' ) );
+    $save_tx = $save['transaction'];
+    $check( 'C11: operación de validación sin recibo', TpvTransactions::TYPE_VALIDATION === $save_tx->type && 0 === (int) $save_tx->receipt_id && 0.0 === (float) $save_tx->amount );
+    $check( 'C11: la autorización queda guardada (C12)', count( MemberConsents::rows( $user_id ) ) === $consents_before + 1 && 1 === (int) MemberConsents::latest( $user_id, MemberConsents::RECURRING_CHARGES )->accepted );
+
+    $save_base = [ 'Ds_Order' => $save_tx->ds_order, 'Ds_Amount' => '0', 'Ds_Merchant_Identifier' => 'REF-C11', 'Ds_Merchant_Cof_Txnid' => 'TXN-C11', 'Ds_Card_Number' => '454881******0004', 'Ds_ExpiryDate' => '3002' ] + $base;
+    $payments_before = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Receipts::payments_table() );
+    $check( 'C11: notificación autorizada con importe 0', CardPayments::RESULT_AUTHORIZED === CardPayments::handle_notification( $notify( $save_base ) ) );
+    $card = PaymentCards::active( $user_id );
+    $check( 'C11: tarjeta guardada con su referencia', null !== $card && 'REF-C11' === $card->identifier && 'TXN-C11' === $card->cof_txnid && '3002' === $card->expiry && (int) $save_tx->id === (int) $card->transaction_id );
+    $check( 'C11: no se apunta ningún pago', (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Receipts::payments_table() ) === $payments_before );
+    $check( 'C11: notificación repetida no hace nada', CardPayments::RESULT_DUPLICATE === CardPayments::handle_notification( $notify( $save_base ) ) );
+
+    // Cambiar tarjeta: sustituye a la anterior (C13). Una denegada no la toca.
+    $deny = CardPayments::start_card_save( $user_id, true );
+    $check( 'C11: denegada → la tarjeta guardada no cambia', CardPayments::RESULT_DENIED === CardPayments::handle_notification( $notify( [ 'Ds_Order' => $deny['transaction']->ds_order, 'Ds_Response' => '0190', 'Ds_Merchant_Identifier' => 'NO' ] + $save_base ) ) && 'REF-C11' === PaymentCards::active( $user_id )->identifier );
+    $change = CardPayments::start_card_save( $user_id, true );
+    CardPayments::handle_notification( $notify( [ 'Ds_Order' => $change['transaction']->ds_order, 'Ds_Merchant_Identifier' => 'REF-C11-B', 'Ds_Card_Number' => '454881******9999' ] + $save_base ) );
+    $check( 'C11: «Cambiar tarjeta» sustituye a la anterior (C13)', 'REF-C11-B' === PaymentCards::active( $user_id )->identifier && PaymentCards::STATUS_REPLACED === PaymentCards::get( (int) $card->id )->status );
+    $odd = CardPayments::start_card_save( $user_id, true );
+    $check( 'C11: autorizada con importe distinto de 0 → error y tarjeta sin cambiar', CardPayments::RESULT_MISMATCH === CardPayments::handle_notification( $notify( [ 'Ds_Order' => $odd['transaction']->ds_order, 'Ds_Amount' => '100', 'Ds_Merchant_Identifier' => 'NO' ] + $save_base ) ) && 'REF-C11-B' === PaymentCards::active( $user_id )->identifier );
+
+    // Mis recibos: botones y avisos.
+    wp_set_current_user( $user_id );
+    $_GET = [ 'pago' => 'ok', 'op' => (string) $change['transaction']->id ];
+    ob_start();
+    do_action( 'sulayr_receipts_account_top', $user_id );
+    $html = ob_get_clean();
+    $check( 'C11: vuelta del banco → «Tarjeta guardada» sin cobro', false !== strpos( $html, 'Tarjeta guardada: **** 9999' ) && false !== strpos( $html, 'No se ha cobrado nada' ) );
+    $check( 'C11: con tarjeta sale «Cambiar tarjeta» con la autorización', false !== strpos( $html, 'Cambiar tarjeta</button>' ) && false !== strpos( $html, 'sulayr-card-authorized-save' ) && false !== strpos( $html, 'Quitar tarjeta' ) );
+    $_GET = [ 'pago' => 'ko', 'op' => (string) $deny['transaction']->id ];
+    ob_start();
+    do_action( 'sulayr_receipts_account_top', $user_id );
+    $html = ob_get_clean();
+    $check( 'C11: vuelta con la validación denegada → no se ha guardado', false !== strpos( $html, 'No se ha guardado la tarjeta' ) );
+    $_GET = [];
+    PaymentCards::remove( $user_id );
+    ob_start();
+    do_action( 'sulayr_receipts_account_top', $user_id );
+    $html = ob_get_clean();
+    $check( 'C11: sin tarjeta sale «Guardar tarjeta»', false !== strpos( $html, 'Guardar tarjeta</button>' ) && false === strpos( $html, 'Cambiar tarjeta</button>' ) );
+    update_user_meta( $user_id, \ClubTriatlonSulayr\Infrastructure\CustomFields::USER_PROFILE_ATHLETE_STATUS, \ClubTriatlonSulayr\Infrastructure\CustomFields::STATUS_LEFT );
+    ob_start();
+    do_action( 'sulayr_receipts_account_top', $user_id );
+    $html = ob_get_clean();
+    $check( 'C11: de baja no sale «Guardar tarjeta»', false === strpos( $html, 'Guardar tarjeta</button>' ) );
+    delete_user_meta( $user_id, \ClubTriatlonSulayr\Infrastructure\CustomFields::USER_PROFILE_ATHLETE_STATUS );
+
+    // ---------------------------------------------------------------
+    // Conservación: L18 y L19 de SPEC-PROTECCION-DE-DATOS.
+    // ---------------------------------------------------------------
+    $check( 'L18: la tarjeta sustituida no guarda referencia ni Cof_Txnid', '' === PaymentCards::get( (int) $card->id )->identifier && '' === PaymentCards::get( (int) $card->id )->cof_txnid && '**** 0004' === PaymentCards::get( (int) $card->id )->masked );
+    $l18 = PaymentCards::save( $user_id, 'REF-L18', 'TXN-L18', '1234', '3001', 0 );
+    PaymentCards::remove( $user_id );
+    $check( 'L18: la tarjeta quitada tampoco', '' === PaymentCards::get( (int) $l18 )->identifier && '' === PaymentCards::get( (int) $l18 )->cof_txnid );
+    $l18b = PaymentCards::save( $user_id, 'REF-L18B', 'TXN-L18B', '1234', '0001', 0 );
+    PaymentCards::expire( PaymentCards::get( (int) $l18b ) );
+    $check( 'L18: la caducada tampoco', '' === PaymentCards::get( (int) $l18b )->identifier );
+    // Una tarjeta cerrada antes de L18 que aún guarda la referencia.
+    $wpdb->update( PaymentCards::table(), [ 'identifier' => 'VIEJA', 'cof_txnid' => 'VIEJO' ], [ 'id' => (int) $l18 ] );
+    $active_l18 = PaymentCards::save( $user_id, 'REF-ACTIVA', 'TXN-ACTIVA', '1234', '3001', 0 );
+    $check( 'L18: la limpieza vacía las cerradas y no toca la activa', PaymentCards::erase_inactive_references() >= 1 && '' === PaymentCards::get( (int) $l18 )->identifier && 'REF-ACTIVA' === PaymentCards::get( (int) $active_l18 )->identifier );
+    $check( 'L18: repetirla no hace nada con las de este socio', '' === PaymentCards::get( (int) $l18 )->cof_txnid && 'TXN-ACTIVA' === PaymentCards::get( (int) $active_l18 )->cof_txnid );
+    PaymentCards::remove( $user_id );
+
+    $old_tx = TpvTransactions::create( $user_id, TpvTransactions::TYPE_VALIDATION, 0.0 );
+    TpvTransactions::close( (int) $old_tx->id, TpvTransactions::STATUS_AUTHORIZED, [ 'Ds_Response' => '0000', 'Ds_AuthorisationCode' => '999999' ] );
+    $new_tx = TpvTransactions::create( $user_id, TpvTransactions::TYPE_VALIDATION, 0.0 );
+    TpvTransactions::close( (int) $new_tx->id, TpvTransactions::STATUS_AUTHORIZED, [ 'Ds_Response' => '0000' ] );
+    $sent_tx = TpvTransactions::create( $user_id, TpvTransactions::TYPE_VALIDATION, 0.0 );
+    TpvTransactions::note_unknown( (int) $sent_tx->id, [ 'motivo' => 'sin respuesta' ] );
+    $wpdb->query( $wpdb->prepare( 'UPDATE ' . TpvTransactions::table() . ' SET created_at = %s WHERE id IN (%d, %d)', '2001-01-01 10:00:00', (int) $old_tx->id, (int) $sent_tx->id ) );
+    $check( 'L19: ajuste por defecto 18 meses', 18 === (int) MemberSettings::get( 'retention_tpv_response_months' ) );
+    TpvTransactions::purge_old_responses( 18 );
+    $old_after = TpvTransactions::get( (int) $old_tx->id );
+    $check( 'L19: la respuesta de una operación antigua se vacía y quedan código y autorización', '' === $old_after->response && '0000' === $old_after->ds_response && '999999' === $old_after->auth_code && TpvTransactions::STATUS_AUTHORIZED === $old_after->status );
+    $check( 'L19: la reciente no se toca', '' !== TpvTransactions::get( (int) $new_tx->id )->response );
+    $check( 'L19: una «enviada» sin cerrar no se toca', '' !== TpvTransactions::get( (int) $sent_tx->id )->response );
+    wp_set_current_user( $other_user );
 
     // ---------------------------------------------------------------
     // Paso B3: cobro con la tarjeta guardada, sin el socio (§5.2).

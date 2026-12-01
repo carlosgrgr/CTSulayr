@@ -267,7 +267,9 @@ class PaymentCards {
     }
 
     /**
-     * Cierra una tarjeta activa con un estado.
+     * Cierra una tarjeta activa con un estado y le vacía la referencia y el
+     * Cof_Txnid (L18 de SPEC-PROTECCION-DE-DATOS): una tarjeta que no está
+     * activa no se vuelve a usar. Quedan la tarjeta enmascarada y la caducidad.
      *
      * @param   int    $id     Tarjeta.
      * @param   string $status Estado final.
@@ -278,7 +280,22 @@ class PaymentCards {
     private static function close( int $id, string $status ): void {
         global $wpdb;
 
-        $wpdb->update( self::table(), [ 'status' => $status, 'closed_at' => current_time( 'mysql' ) ], [ 'id' => $id, 'status' => self::STATUS_ACTIVE ], [ '%s', '%s' ], [ '%d', '%s' ] );
+        $wpdb->update( self::table(), [ 'status' => $status, 'closed_at' => current_time( 'mysql' ), 'identifier' => '', 'cof_txnid' => '' ], [ 'id' => $id, 'status' => self::STATUS_ACTIVE ], [ '%s', '%s', '%s', '%s' ], [ '%d', '%s' ] );
+    }
+
+    /**
+     * Vacía la referencia y el Cof_Txnid de las tarjetas que ya no están
+     * activas (L18). close() ya lo hace; esto limpia las cerradas antes de
+     * L18. Idempotente: lo llama la tarea diaria.
+     *
+     * @return 	int Tarjetas limpiadas.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function erase_inactive_references(): int {
+        global $wpdb;
+
+        return (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::table() . " SET identifier = '', cof_txnid = '' WHERE status <> %s AND ( identifier <> '' OR cof_txnid <> '' )", self::STATUS_ACTIVE ) );
     }
 
     /**

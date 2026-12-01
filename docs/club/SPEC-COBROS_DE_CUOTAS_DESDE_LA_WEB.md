@@ -1,7 +1,7 @@
 # SPEC — Pago online: cuotas y tienda con TPV virtual
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas.
+**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Todo se prueba junto en staging con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md). No está en `staging`, `main` ni PROD.
 **Fecha:** 17 de noviembre de 2026 (borrador inicial del 28 de octubre de 2026)
 
 El club cobrará con el TPV virtual de su banco (Redsys) dos cosas: las cuotas mensuales de los socios, con la tarjeta guardada y sin que el socio tenga que hacer nada cada mes, y los pedidos de la tienda. Esta spec se apoya en [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md), que ya genera los recibos mensuales y lleva el control manual de pagos. Esta spec no cambia cómo se calcula un recibo: solo cómo se paga.
@@ -276,6 +276,8 @@ Parte A. Sin código propio.
 
 Si el módulo oficial no sirve en PROD, se valora una pasarela propia con el cliente de la sección 5 antes de seguir.
 
+Pasos 1 a 3 hechos en local el 1 de diciembre de 2026 (sección 14). Los pasos 4 y 5 van con el paso a producción.
+
 ---
 
 ## 9. Entrega por partes
@@ -320,10 +322,10 @@ Parte C:
 
 - [ ] Activar los pagos MIT (pago por referencia, COF) en el terminal. En el entorno de pruebas el terminal del club ya los acepta (24 de noviembre de 2026, sección 11.2). Falta confirmarlo en el entorno real.
 - [x] Credenciales del entorno de pruebas del club. Llegaron por email el 24 de noviembre de 2026: comercio 186032504, terminal 001. La clave de pruebas es la pública de Redsys; la real sale del portal al pasar a producción. Están en `wp-config.php` local (C29). Las URL y los parámetros de la API REST ya están confirmados con la documentación pública y el entorno de pruebas (sección 11.3).
-- [ ] ¿Permite una operación de validación sin importe para guardar o cambiar la tarjeta (C11)?
-- [ ] ¿Hay comisión mínima o fija por operación además del 0,70 %?
-- [ ] ¿Cómo se consulta el estado de una operación sin respuesta (5.2, paso 3)? El módulo de Redsys usa una API de consultas aparte (`apis.redsys.es/.../operation/search`) con un `RedsysClientId` y un `RedsysClientSecret` propios, sin entorno de pruebas. Hay que pedirlos.
-- [ ] ¿Hace falta `DS_MERCHANT_COF_INI=N` en los cobros MIT? La documentación no lo pide y el entorno de pruebas acepta el cobro con él y sin él. La web lo manda (§5.2).
+- [x] ¿Permite una operación de validación sin importe para guardar o cambiar la tarjeta (C11)? Sí (confirmado por el club el 1 de diciembre de 2026).
+- [x] ¿Hay comisión mínima o fija por operación además del 0,70 %? No. Solo los 5 € al mes de mantenimiento y el 0,70 % de cada operación (confirmado por el club el 1 de diciembre de 2026).
+- [ ] ¿Cómo se consulta el estado de una operación sin respuesta (5.2, paso 3)? El módulo de Redsys usa una API de consultas aparte (`apis.redsys.es/.../operation/search`) con un `RedsysClientId` y un `RedsysClientSecret` propios, sin entorno de pruebas. Hay que pedirlos. **Aplazada** por el club el 1 de diciembre de 2026: de momento se queda el cierre a mano por un gestor tras mirar la operación en el portal de Redsys (sección 12.2).
+- [x] ¿Hace falta `DS_MERCHANT_COF_INI=N` en los cobros MIT? No es obligatorio: la documentación no lo pide y el entorno de pruebas acepta el cobro con él y sin él (sección 11.2). La web lo sigue mandando (§5.2). Cerrada el 1 de diciembre de 2026.
 
 **Al club**
 
@@ -339,7 +341,7 @@ Parte C:
 - [x] Cuota de alta: no. Permanencia: no.
 - [x] Rebaja de los 5 €/mes: no.
 - [x] Bizum: no lo tienen de momento.
-- [ ] Comisión mínima o fija por operación: sin respuesta (pasa al técnico).
+- [x] Comisión mínima o fija por operación: no hay (1 de diciembre de 2026, ver arriba).
 - [x] Entorno de pruebas y manual: los da el técnico de Redsys al activar el servicio.
 - [x] TPV virtual dado de alta (23 de noviembre de 2026). El módulo de WooCommerce no hace pagos recurrentes; las cuotas, con integración propia por tokenización MIT (sección 1.3).
 - Devoluciones de cobros rechazados sin coste. Abono en cuenta al día siguiente. Para contratar piden la URL del club (`https://clubtriatlonsulayr.com/`).
@@ -384,7 +386,7 @@ Hecho el 17 de noviembre de 2026 y probado en local con notificaciones simuladas
 Decisiones de implementación (no cambian la spec):
 
 - **Sin credenciales no se ve nada de pago.** Con `SULAYR_REDSYS_*` vacías no salen los botones ni el bloque «Mi tarjeta», salvo que el socio ya tenga una tarjeta guardada.
-- **Guardar o cambiar la tarjeta sin pagar (C11) queda pendiente** de que el técnico confirme la validación sin importe. Mientras, la tarjeta se guarda o se cambia pagando un recibo, y Mis recibos lo explica.
+- **Guardar o cambiar la tarjeta sin pagar (C11).** Hecho en la rama `pago-online-c11` el 1 de diciembre de 2026: botones «Guardar tarjeta» y «Cambiar tarjeta» en «Mi tarjeta» (sección 13). También se sigue guardando al pagar un recibo.
 - **Pago abandonado.** Si el socio cierra la página del banco, Redsys no avisa y la operación se queda «enviada». Una operación de redirección deja de bloquear el recibo a los 30 minutos (`TpvTransactions::REDIRECT_TIMEOUT_MINUTES`). Si su notificación llega después, se procesa igual. Los cobros sin el socio (§5.2) bloquean siempre.
 - **Cobro sin recibo pendiente.** Si un gestor apuntó el pago a mano mientras el socio pagaba, la operación queda autorizada pero sin pago en el recibo, y se avisa al club por email para que devuelva el cobro o lo pase al monedero (C24).
 - **Importe distinto.** Si Redsys autoriza otro importe, no se apunta nada, la operación queda en «error» y se avisa al club.
@@ -455,8 +457,8 @@ Pruebas:
 
 ### 11.4. Pendiente
 
-- **Consulta de una operación sin respuesta.** Con la API de consultas de Redsys, cuando el técnico dé sus credenciales (sección 10). Mientras, un gestor la cierra a mano tras mirarla en el portal de Redsys (sección 12.2).
-- **C11.** «Guardar tarjeta» sin pagar, si el técnico confirma la validación sin importe.
+- **Consulta de una operación sin respuesta.** Con la API de consultas de Redsys, que necesita credenciales propias (sección 10). Aplazada por el club el 1 de diciembre de 2026: un gestor la cierra a mano tras mirarla en el portal de Redsys (sección 12.2).
+- ~~**C11.** «Guardar tarjeta» sin pagar~~: hecho en la sección 13.
 - ~~Emails de C23~~ y ~~parte C~~: hechos en la sección 12.
 
 ---
@@ -510,6 +512,65 @@ Mis recibos ya tenía lo de la sección 7 desde el paso B2 (día de cobro y avis
 
 ### 12.4. Pendiente
 
-- **Consulta automática de un cobro sin respuesta** (sección 11.4). Mientras, el cierre a mano de la sección 12.2.
+- **Consulta automática de un cobro sin respuesta** (sección 11.4). Aplazada el 1 de diciembre de 2026; se queda el cierre a mano de la sección 12.2.
 
 Pantallas y emails revisados por el club en el navegador el 23 de noviembre de 2026.
+
+---
+
+## 13. C11: guardar o cambiar la tarjeta sin pagar
+
+**Estado:** hecho en la rama `pago-online-c11` (sale de `pago-online-parte-c`) el 1 de diciembre de 2026 y probado en local. Falta la prueba de punta a punta con el banco en staging (13.3). No está en `staging`, `main` ni PROD.
+
+El club confirmó el 1 de diciembre de 2026 que el terminal admite la validación sin importe. Es la misma operación de autorización por redirección (§5.1, `DS_MERCHANT_TRANSACTIONTYPE=0`) con `DS_MERCHANT_AMOUNT=0` y la petición de referencia (`IDENTIFIER=REQUIRED`, `COF_INI=S`, `COF_TYPE=R`). El entorno de pruebas de Redsys la acepta y enseña la pantalla de pago con 0,00 € (comprobado el 1 de diciembre de 2026 con el comercio del club; una petición mal formada da SIS0432).
+
+### 13.1. Qué hay
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Petición | `RedsysRequest::redirect_params()` | Admite importe 0 solo si se pide guardar la tarjeta. Negativo, o 0 sin guardarla, sigue dando error. |
+| Servicio | `CardPayments::start_card_save()` | Operación `validacion` sin recibo e importe 0. Exige credenciales y la autorización de cargos (C12, se guarda con versión y quién la da). Un socio de baja no puede (C14). La notificación la procesa `apply()` como la de un pago: guarda la tarjeta (sustituye la anterior, C13) y no apunta ningún pago. Autorizada con un importe distinto de 0 → error y aviso al club, como en los pagos. |
+| Mi cuenta → Mis recibos | `CardAccount::render_save_form()` | En «Mi tarjeta»: «Guardar tarjeta» si no tiene y «Cambiar tarjeta» si tiene, con la casilla de autorización, el selector del tutor y la información de protección de datos (compartidos con «Pagar con tarjeta» en `render_authorization()`). No sale sin credenciales ni a un socio de baja. Avisos al volver: «Tarjeta guardada: … No se ha cobrado nada», esperando al banco o no guardada. |
+| Textos | `CardAccount`, `MemberSettings` | Los que decían «paga un recibo para guardar o cambiar la tarjeta» ahora remiten a los botones. Desaparece `change_card_text()` (sección 11.2). El texto por defecto del email «Tu tarjeta guardada caduca pronto» cambia, pero el guardado en Socios → Ajustes manda: hay que cambiarlo a mano al desplegar (13.3). |
+
+### 13.2. Pruebas
+
+- `tests/wp/check-pagos.php`: 121 comprobaciones (130 con las de L18 y L19 de la spec de protección de datos), en verde, con 18 nuevas de C11 (sin credenciales, sin autorización, de baja, parámetros con importe 0, notificación autorizada sin pago, repetida, denegada, cambio de tarjeta, importe distinto y los botones y avisos de Mis recibos). `check-cobro-mensual.php` y los 117 tests PHPUnit (3 nuevos), en verde.
+
+### 13.3. Pendiente
+
+1. Prueba de punta a punta en staging con la tarjeta de pruebas: «Guardar tarjeta» sin tarjeta, «Cambiar tarjeta» con otra y una validación denegada. Comprobar que la notificación llega con `Ds_Amount` 0 y trae referencia, `Cof_Txnid` y caducidad, y que un cobro MIT posterior funciona con la tarjeta guardada así.
+2. Al desplegar: cambiar en Socios → Ajustes el texto del email «Tu tarjeta guardada caduca pronto» si está guardado («Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.»).
+
+---
+
+## 14. Parte A: tienda con tarjeta
+
+**Estado:** configurada y probada en local el 1 de diciembre de 2026, en la rama `pago-online-c11`. Falta la prueba con el banco en staging ([pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md)). No está en `staging`, `main` ni PROD.
+
+### 14.1. Qué hay
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Módulo | `wp-content/plugins/redsyspur/` | «Pasarela Unificada de Redsys para WooCommerce» 2.1.5, sin tocar. Ya estaba en el repositorio desde el paso B3. Funciona en local con WooCommerce 11.3 y PHP 8.4; PROD usa PHP 8.2. Solo se activa la pasarela de redirección («Pagar con Tarjeta»); inSite y Bizum se quedan apagadas. |
+| Credenciales (C29) | `Payments\ShopGatewayCredentials` | Sustituye al leerlos el comercio, el terminal, la clave y el entorno de los ajustes del módulo por las constantes `SULAYR_REDSYS_*`, también si el módulo aún no ha guardado ajustes. Al guardar los ajustes, los vacía: la clave nunca llega a la base de datos. Sin constantes no toca nada. |
+| Aviso en staging | `ShopGatewayCredentials::notify_url()`, `staging/redsys-notify/index.php` | Con `SULAYR_REDSYS_SHOP_NOTIFY_URL` (solo staging), el módulo pide a Redsys que avise a `redsys-notify/?tienda=1`, que pasa el aviso a `/?wc-api=WC_redsys` por fuera de la contraseña de Hostinger. Sin `?tienda`, la carpeta sigue pasando los avisos de cuotas a la ruta REST. |
+| Ajustes del módulo | WooCommerce → Ajustes → Pagos → «Pagar con Tarjeta» | Activada, «Estado del pedido al verificarse el pago» = Procesando, nombre del comercio «Club Triatlón Sulayr». El resto, por defecto. Son datos de la base de datos: se repiten a mano en staging y en PROD. |
+
+### 14.2. Comprobado en local (1 de diciembre de 2026)
+
+- Con las credenciales de pruebas del club en `wp-config.php`, el formulario que genera el módulo para un pedido de 42,50 € lleva el comercio 186032504 y Redsys lo acepta y enseña su pantalla de pago con ese importe. Sus números de pedido empiezan por ceros (`00002872z640`) y no chocan con los de las cuotas (`AAMMQ…`, C2).
+- Aviso autorizado simulado y firmado como lo firma Redsys: el pedido pasa a **Procesando** y pagado (criterio 1). El aviso repetido se rechaza («la orden ya está creada»).
+- El mismo aviso entrando por una copia local de `redsys-notify/?tienda=1`: igual. Los avisos de cuotas por la carpeta siguen respondiendo como antes.
+- Guardar los ajustes con un comercio y una clave escritos a mano: en la base de datos quedan vacíos.
+- Los pedidos de prueba se borraron.
+
+### 14.3. Diferencia con la spec
+
+- **Pago denegado (criterio 2).** El módulo oficial deja el pedido **Cancelado**, no «pendiente de pago», haga lo que haga su ajuste «Cancelar el pedido en caso de error» (ese ajuste solo cambia a qué página vuelve el cliente). No se cobra nada y el stock no baja, porque solo se descuenta al completar el pago. Para no tocar el módulo (C3, sin programar), se acepta así; el cliente vuelve a comprar con el carrito. **Pendiente de que el club lo confirme.**
+
+### 14.4. Pendiente
+
+1. Pruebas con el banco en staging: pago autorizado, denegado y cancelado; el CSV de Inverse y el nombre del tritraje en un pedido pagado con tarjeta.
+2. Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña y la guía para la junta `docs/club/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
+
