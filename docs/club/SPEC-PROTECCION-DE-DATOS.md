@@ -129,7 +129,11 @@ Si es menor, la casilla la marca el tutor y el texto empieza por «Como tutor de
 
 Versión inicial: `1`. Cada cambio del texto sube la versión. Las autorizaciones ya dadas siguen valiendo con su versión.
 
+**Versión 2 (1 de diciembre de 2026, rama `pago-online-textos-tarjeta`).** Pedido por el club: la casilla era demasiado larga. Ahora la casilla dice solo «Autorizo al Club Triatlón Sulayr a guardar esta tarjeta y a cobrar en ella mis cuotas mensuales.», y justo debajo «Ver condiciones» despliega el texto completo de arriba, que no cambia. La casilla sigue siendo la autorización de cargos (no «acepto la política de privacidad»: la política se informa, no se acepta, L14). El texto corto se cambia en Socios → Ajustes → Consentimientos.
+
 ### 4.2. Primera capa de información (borrador)
+
+**Desde la versión 2 de la casilla (1 de diciembre de 2026)** el texto por defecto es más corto y enlaza a la política: «**Protección de datos.** Responsable: Club Triatlón Sulayr. Tratamos tus datos de pago para cobrar tus cuotas. El club no ve ni guarda el número de tu tarjeta. Puedes ejercer tus derechos en clubtriatlonsulayr@gmail.com. Más información en la [política de privacidad]({url_privacidad}).» `{url_privacidad}` es la página de privacidad de WordPress. El borrador original, más largo, queda abajo como referencia.
 
 Bajo la casilla, en letra pequeña:
 

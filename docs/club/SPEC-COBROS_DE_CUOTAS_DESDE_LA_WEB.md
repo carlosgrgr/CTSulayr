@@ -596,3 +596,25 @@ Configuración: Redirección activa (inSite, Bizum, transferencia, contra reembo
 
 1. Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña y la guía para la junta `docs/club/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
 
+---
+
+## 15. Casilla de autorización más corta (1 de diciembre de 2026)
+
+**Estado:** hecho y probado en local el 1 de diciembre de 2026 en la rama `pago-online-textos-tarjeta`, que sale de `pago-online-c11`. No está en `staging`, `main` ni PROD.
+
+Pedido por el club: en «Mi tarjeta» y en «Pagar con tarjeta» la casilla de la autorización de cargos (C12) era un párrafo largo. Se valoró cambiarla por «He leído y acepto la política de privacidad», pero no se hizo: esa casilla es la autorización de los cargos recurrentes (lo que permite cobrar sin el socio delante y lo que se guarda como prueba), y la política de privacidad no se acepta, se informa (SPEC-PROTECCION-DE-DATOS, L14).
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Casilla corta | `CardAccount::render_authorization()`, `CardPayments::authorization_short_text()` | «Autorizo al Club Triatlón Sulayr a guardar esta tarjeta y a cobrar en ella mis cuotas mensuales.», con «Ver condiciones» debajo (un desplegable `<details>`) que enseña el texto completo de siempre. Vale para «Guardar tarjeta», «Cambiar tarjeta» y «Pagar con tarjeta». |
+| Ajustes | `MemberSettings` | Nuevo `consent_cargos_recurrentes_short` en Socios → Ajustes → Consentimientos. La versión por defecto de la autorización pasa a `2`. |
+| Protección de datos | `CardPayments::privacy_notice()` | Texto por defecto más corto con el marcador `{url_privacidad}`, que se cambia por el enlace a la página de privacidad de WordPress. |
+
+Pruebas: `check-pagos.php` pasa a 133 comprobaciones (casilla corta con «Ver condiciones», enlace a la política sin el marcador y versión 2), en verde con `check-cobro-mensual.php` y los 117 tests PHPUnit.
+
+**Al desplegar** (staging y PROD), los ajustes guardados mandan sobre los textos por defecto. En Socios → Ajustes:
+
+1. Consentimientos → «Autorización de cargos recurrentes: versión»: poner **2**.
+2. Pago con tarjeta → «Información de protección de datos…»: si tiene el texto largo, cambiarlo por el nuevo (SPEC-PROTECCION-DE-DATOS §4.2), con `{url_privacidad}` en el enlace.
+3. El texto corto de la casilla, si se deja vacío, usa el de por defecto.
+
