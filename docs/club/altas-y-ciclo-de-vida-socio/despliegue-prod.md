@@ -159,7 +159,7 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 
 ## Actualización: servicio de Competición (spec 21)
 
-**Pendiente.** Implementado en la rama `competicion`; antes hay que pasarlo a `main`.
+**Hecha el 2 de diciembre de 2026** en staging y en PROD, y probado en los dos.
 
 Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una copia de seguridad de esos archivos:
 

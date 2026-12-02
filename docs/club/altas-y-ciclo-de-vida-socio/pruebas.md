@@ -170,4 +170,4 @@ En local, con Competición creada como en 21.2 y un socio de prueba con Entrenam
 
 En PROD, después del despliegue:
 
-- [ ] Competición creada con el precio real y las casillas de 21.2; el primer deportista asignado recibe el email y su recibo sale bien.
+- [x] Competición creada con el precio real y las casillas de 21.2; el primer deportista asignado recibe el email y su recibo sale bien.

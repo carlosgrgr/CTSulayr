@@ -1158,7 +1158,7 @@ Comprobado en local con WP-CLI, como administrador: 82 socios (todos los estados
 
 ## 21. Servicios que solo asigna un gestor: Competición (2 de diciembre de 2026)
 
-**Estado:** definida el 2 de diciembre de 2026 e implementada ese día en la rama `competicion` (21.5). Comprobada en local con WP-CLI y en el navegador ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 11). No está en `main` ni en PROD. Prioridad 5 de [PRIORIDADES.md](../PRIORIDADES.md).
+**Estado:** cerrada. Definida el 2 de diciembre de 2026 e implementada ese día (21.5). Comprobada en local con WP-CLI y en el navegador ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 11). En `main` y `staging` (`1690ae576`) y desplegada en staging y PROD el 2 de diciembre de 2026, donde también se probó. Prioridad 5 de [PRIORIDADES.md](../PRIORIDADES.md).
 
 Cada temporada, la junta y el comité deportivo eligen a los deportistas de la sección de competición. La elección se hace fuera de la web. Hoy no hay forma de reflejarla en la web ni de cobrarla en los recibos.
 
@@ -1238,7 +1238,7 @@ Referencias del 2 de diciembre de 2026; rutas bajo `src/Modules/Members/`.
 
 ### 21.5. Implementación (2 de diciembre de 2026)
 
-**Estado:** en la rama `competicion`, que sale de `main` (`814a39572`). Comprobada en local con WP-CLI ese día y a mano en el navegador ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 11). No está en `main` ni en PROD.
+**Estado:** en `main` y `staging` (`1690ae576`). Comprobada en local con WP-CLI ese día y a mano en el navegador ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 11). Desplegada y probada en staging y PROD el 2 de diciembre de 2026.
 
 | Qué | Dónde | Notas |
 |---|---|---|
