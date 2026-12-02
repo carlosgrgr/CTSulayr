@@ -1,6 +1,6 @@
 # Prioridades
 
-Dec 2, 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está definido, y el punto 6 está en definición.
+Dec 2, 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está en desarrollo, y el punto 6 está en definición.
 
 Este documento fija el orden de lo que falta por definir. No es una spec y no cambia requisitos ya escritos. Una fila de aquí no se implementa hasta que tenga su propio documento.
 
@@ -13,7 +13,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 2     | Tienda online                      | Cerrada, desplegada en PROD | [SPEC-TIENDA-ONLINE.md](club/SPEC-TIENDA-ONLINE.md)                                 |
 | 3     | Pago online                        | En PROD; cuotas en pausa    | [SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md) |
 | 4     | Rentabilidad frente a SportEasy    | Valorada                    | [SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md) |
-| 5     | Servicio de Competición            | Definido, sin implementar   | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
+| 5     | Servicio de Competición            | En desarrollo (`competicion`) | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
 | 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
 
 
@@ -47,7 +47,7 @@ Las cifras y la cuenta están en la spec de pago online. El banco respondió el 
 
 Añadido el 2 de diciembre de 2026, delante del consentimiento legal. Cada temporada, la junta y el comité deportivo eligen a los deportistas de la sección de competición. Competición será un servicio más de `club-triatlon-sulayr`, que solo asigna un gestor de socios y que se cobra en los recibos mensuales. Su precio solo lo ven el deportista que lo tiene y los gestores.
 
-Definido el 2 de diciembre de 2026 en la sección 21 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) (decisiones S1 a S15), con sus pruebas y los pasos de despliegue en PROD. Sin implementar. El código nuevo es genérico:
+Definido el 2 de diciembre de 2026 en la sección 21 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) (decisiones S1 a S15), con sus pruebas y los pasos de despliegue en PROD. Implementado el 2 de diciembre de 2026 en la rama `competicion`, que sale de `main`, y comprobado en local con WP-CLI. No está en `main` ni en PROD. El código nuevo es genérico:
 
 - la casilla «Solo lo asigna un gestor» en el servicio;
 - emails al asignar, al quitar y al anular un cambio programado;

@@ -151,6 +151,8 @@ El proceso completo de B, C y D juntas está en [despliegue-prod.md](despliegue-
 
 ### 11. Servicio de Competición (spec 21)
 
+La lógica ya está comprobada en local con WP-CLI (spec 21.5, 2/12/2026). Falta probarlo a mano en el navegador.
+
 En local, con Competición creada como en 21.2 y un socio de prueba con Entrenamientos:
 
 - [ ] El formulario público no muestra Competición aunque «Aparece en el formulario público» esté marcado. (S-a)
@@ -161,7 +163,7 @@ En local, con Competición creada como en 21.2 y un socio de prueba con Entrenam
 - [ ] Una petición manipulada sin Competición la conserva; una con Competición de un socio que no la tiene se rechaza. (S-b)
 - [ ] Con una solicitud pendiente, el gestor no puede asignar ni quitar Competición. Aprobar una solicitud incompatible con los servicios vigentes da el error de incompatibilidad. (S-f)
 - [ ] Anular el cambio programado envía `service_change_cancelled`; quitar Competición envía `service_removed`. Un alta con Competición solo envía `welcome` y una baja del club solo `leave`. (S-e)
-- [ ] Socios → Listas → «Por servicio» lista a los de Competición del mes actual y del siguiente, copia el texto y exporta el CSV. (S-g)
+- [ ] Socios → «Por servicio» lista a los de Competición del mes actual y del siguiente, copia el texto y exporta el CSV. (S-g)
 - [ ] Con «Fin de temporada» a 15 días o menos, sale el aviso en Socios; se descarta y no vuelve esa temporada; sin nadie con Competición no sale. (S-h)
 - [ ] Congelación inmediata: el recibo del mes conserva Competición y el mes siguiente no hay recibo. (S-i)
 - [ ] Ningún otro socio ve el precio de Competición (formulario público, Mis cuotas, perfil, emails del entrenador).

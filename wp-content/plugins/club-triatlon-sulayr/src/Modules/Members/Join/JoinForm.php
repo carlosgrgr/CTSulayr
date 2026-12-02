@@ -376,40 +376,82 @@ class JoinForm {
      * @param   array<int, string>   $selected    Servicio => opción elegida.
      * @param   string               $price_date  Fecha del precio Y-m-d.
      * @param   string               $member_type Tipo de socio para el precio.
+     * @param   int[]                $locked      Servicios marcados que el socio no puede quitar (S9).
      * @return 	void
      * @access 	public
      * @package	club-triatlon-sulayr
      */
-    public static function render_services( array $services, array $selected, string $price_date, string $member_type = ServiceCatalog::GENERAL ): void {
+    public static function render_services( array $services, array $selected, string $price_date, string $member_type = ServiceCatalog::GENERAL, array $locked = [] ): void {
         $name = function ( string $key ): string {
             return self::INPUT . '[' . $key . ']';
         };
         foreach ( $services as $service ) {
-            $checked = $service->is_base || isset( $selected[ $service->id ] );
+            $fixed = $service->is_base || in_array( $service->id, $locked, true );
+            $checked = $fixed || isset( $selected[ $service->id ] );
             $price = ServiceCatalog::price_for( $service, $member_type, $price_date );
+            $note = '';
+            if ( $service->is_base ) {
+                $note = __( '(incluida siempre)', SULAYR_TEXTDOMAIN );
+            } elseif ( $fixed ) {
+                $note = __( '(lo asigna el club)', SULAYR_TEXTDOMAIN );
+            }
             printf(
                 '<div class="sulayr-join-service form-check" data-service="%1$d" data-incompatible="%2$s"><input class="form-check-input" type="checkbox" id="sulayr-join-service-%1$d" name="%3$s[]" value="%1$d"%4$s%5$s> <label class="form-check-label" for="sulayr-join-service-%1$d"><strong>%6$s</strong>%7$s%8$s</label>',
                 (int) $service->id,
                 esc_attr( implode( ',', $service->incompatible ) ),
                 esc_attr( $name( 'services' ) ),
                 $checked ? ' checked' : '',
-                $service->is_base ? ' disabled' : '',
+                $fixed ? ' disabled' : '',
                 esc_html( $service->title ),
                 null !== $price ? ' · ' . esc_html( number_format_i18n( $price['amount'], 2 ) . ' €/mes' ) : '',
-                $service->is_base ? ' <span class="sulayr-join-note">' . esc_html__( '(incluida siempre)', SULAYR_TEXTDOMAIN ) . '</span>' : ''
+                '' !== $note ? ' <span class="sulayr-join-note">' . esc_html( $note ) . '</span>' : ''
             );
-            if ( $service->is_base ) {
+            if ( $fixed ) {
                 printf( '<input type="hidden" name="%s[]" value="%d">', esc_attr( $name( 'services' ) ), (int) $service->id );
             }
+            $clashes = self::incompatible_titles( $service, $services );
+            if ( ! empty( $clashes ) ) {
+                printf(
+                    '<div class="sulayr-join-note sulayr-join-blocked-note" hidden>%s</div>',
+                    esc_html( sprintf( __( 'No se puede combinar con %s.', SULAYR_TEXTDOMAIN ), implode( ', ', array_map( function ( string $title ): string {
+                        return '«' . $title . '»';
+                    }, $clashes ) ) ) )
+                );
+            }
             if ( ! empty( $service->options ) ) {
-                printf( '<div class="sulayr-join-options"><label for="sulayr-join-option-%1$d">%2$s</label> <select class="form-select" id="sulayr-join-option-%1$d" name="%3$s[%1$d]"><option value="">%4$s</option>', (int) $service->id, esc_html__( 'Opción', SULAYR_TEXTDOMAIN ), esc_attr( $name( 'options' ) ), esc_html__( '— Elige —', SULAYR_TEXTDOMAIN ) );
+                $current = $selected[ $service->id ] ?? '';
+                printf( '<div class="sulayr-join-options"><label for="sulayr-join-option-%1$d">%2$s</label> <select class="form-select" id="sulayr-join-option-%1$d" name="%3$s[%1$d]"%5$s><option value="">%4$s</option>', (int) $service->id, esc_html__( 'Opción', SULAYR_TEXTDOMAIN ), esc_attr( $name( 'options' ) ), esc_html__( '— Elige —', SULAYR_TEXTDOMAIN ), $fixed && ! $service->is_base ? ' disabled' : '' );
                 foreach ( $service->options as $key => $label ) {
-                    printf( '<option value="%s"%s>%s</option>', esc_attr( $key ), selected( $selected[ $service->id ] ?? '', $key, false ), esc_html( $label ) );
+                    printf( '<option value="%s"%s>%s</option>', esc_attr( $key ), selected( $current, $key, false ), esc_html( $label ) );
                 }
                 echo '</select></div>';
+                if ( $fixed && ! $service->is_base ) {
+                    printf( '<input type="hidden" name="%1$s[%2$d]" value="%3$s">', esc_attr( $name( 'options' ) ), (int) $service->id, esc_attr( $current ) );
+                }
             }
             echo '</div>';
         }
+    }
+
+    /**
+     * Nombres de los servicios de la lista que no se pueden combinar con uno
+     * (en los dos sentidos de «Incompatible con»).
+     *
+     * @param   Service   $service  Servicio.
+     * @param   Service[] $services Servicios que se muestran.
+     * @return 	string[]
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function incompatible_titles( Service $service, array $services ): array {
+        $titles = [];
+        foreach ( $services as $other ) {
+            if ( $other->id !== $service->id && ( in_array( $other->id, $service->incompatible, true ) || in_array( $service->id, $other->incompatible, true ) ) ) {
+                $titles[] = $other->title;
+            }
+        }
+
+        return $titles;
     }
 
     /**

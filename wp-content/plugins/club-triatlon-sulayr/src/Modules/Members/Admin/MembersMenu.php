@@ -15,7 +15,9 @@ use ClubTriatlonSulayr\Modules\Members\MemberLog;
 use ClubTriatlonSulayr\Modules\Members\MemberTasks;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
 use ClubTriatlonSulayr\Modules\Members\MemberServices;
+use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
+use ClubTriatlonSulayr\Modules\Members\ServiceRoster;
 use ClubTriatlonSulayr\Modules\Members\StatusPeriods;
 use ClubTriatlonSulayr\Services\HelperService;
 
@@ -37,6 +39,7 @@ class MembersMenu {
 
     public const ACTION_TASK_DONE = 'sulayr_member_task_done';
     private const ACTION_RUN_DAILY = 'sulayr_members_run_daily';
+    private const ACTION_SEASON_DISMISS = 'sulayr_season_notice_dismiss';
 
     private MemberActions $actions;
     private ReceiptsPage $receipts;
@@ -57,10 +60,64 @@ class MembersMenu {
         add_action( 'edit_user_profile', [ $this, 'render_profile_link' ], 1 );
         add_action( 'admin_post_' . self::ACTION_TASK_DONE, [ $this, 'handle_task_done' ] );
         add_action( 'admin_post_' . self::ACTION_RUN_DAILY, [ $this, 'handle_run_daily' ] );
+        add_action( 'admin_post_' . self::ACTION_SEASON_DISMISS, [ $this, 'handle_season_dismiss' ] );
+        add_action( 'admin_notices', [ $this, 'render_season_notice' ] );
         new BrandStyles();
         $this->actions = new MemberActions();
         $this->receipts = new ReceiptsPage();
         $this->lists = new ListsPage();
+    }
+
+    /**
+     * Aviso de fin de temporada (spec 21, S14) en las pantallas de Socios:
+     * quién sigue en un servicio que solo asigna un gestor.
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function render_season_notice(): void {
+        $page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo decide si se pinta.
+        if ( 0 !== strpos( $page, self::SLUG ) || false === current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
+            return;
+        }
+
+        $notice = ServiceRoster::season_notice( get_current_user_id() );
+        if ( null === $notice ) {
+            return;
+        }
+
+        $parts = [];
+        foreach ( $notice['members'] as $service => $names ) {
+            $parts[] = '<strong>' . esc_html( $service ) . '</strong> (' . count( $names ) . '): ' . esc_html( implode( ', ', $names ) );
+        }
+        printf(
+            '<div class="notice notice-warning"><p>%1$s</p><p>%2$s</p><p><a class="button" href="%3$s">%4$s</a> <a class="button-link" href="%5$s">%6$s</a></p></div>',
+            esc_html( sprintf( __( 'Fin de temporada el %s. Estos socios siguen en servicios que solo asigna un gestor; no se quitan solos:', SULAYR_TEXTDOMAIN ), MemberDates::show( $notice['end'] ) ) ),
+            implode( '<br>', $parts ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado arriba.
+            esc_url( ListsPage::service_url() ),
+            esc_html__( 'Ver por servicio', SULAYR_TEXTDOMAIN ),
+            esc_url( wp_nonce_url( add_query_arg( 'action', self::ACTION_SEASON_DISMISS, admin_url( 'admin-post.php' ) ), self::ACTION_SEASON_DISMISS ) ),
+            esc_html__( 'Descartar hasta la próxima temporada', SULAYR_TEXTDOMAIN )
+        );
+    }
+
+    /**
+     * Descarta el aviso de fin de temporada para el gestor actual.
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function handle_season_dismiss(): void {
+        check_admin_referer( self::ACTION_SEASON_DISMISS );
+        if ( false === current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
+            wp_die( esc_html__( 'No tienes permiso para acceder a esta página.', SULAYR_TEXTDOMAIN ), 403 );
+        }
+
+        ServiceRoster::dismiss_season_notice( get_current_user_id() );
+        wp_safe_redirect( wp_get_referer() ?: admin_url( 'admin.php?page=' . self::SLUG ) );
+        exit;
     }
 
     /**
@@ -195,6 +252,7 @@ class MembersMenu {
             ReceiptsPage::SLUG,
             ListsPage::TASKS_SLUG,
             ListsPage::COACH_SLUG,
+            ListsPage::SERVICE_SLUG,
             ListsPage::WELCOME_SLUG,
             'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME,
             'post-new.php?post_type=' . ServicePostType::POST_TYPE_NAME,

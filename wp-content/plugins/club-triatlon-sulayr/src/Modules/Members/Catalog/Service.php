@@ -19,6 +19,8 @@ class Service {
     public bool $prorated;
     public bool $cancel_on_freeze;
     public bool $public;
+    /** Solo lo asigna un gestor (spec 21, S9). */
+    public bool $manager_only;
     /** @var array<string, string> clave => nombre */
     public array $options;
     /** @var int[] */

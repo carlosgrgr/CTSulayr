@@ -1,11 +1,13 @@
 <?php
 namespace ClubTriatlonSulayr\Modules\Members\Admin;
 
+use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
 use ClubTriatlonSulayr\Modules\Members\CoachList;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
 use ClubTriatlonSulayr\Modules\Members\MemberTasks;
+use ClubTriatlonSulayr\Modules\Members\ServiceRoster;
 use ClubTriatlonSulayr\Modules\Members\WelcomePack;
 use ClubTriatlonSulayr\Services\HelperService;
 
@@ -15,16 +17,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Listados de seguimiento (§9): «Tareas pendientes» (9.1), «Entrenador»
- * (9.2, D54) y «Welcome pack» (9.3, D55), más el bloque de welcome pack de
- * la ficha del socio.
+ * (9.2, D54), «Por servicio» (21, S13) y «Welcome pack» (9.3, D55), más el
+ * bloque de welcome pack de la ficha del socio.
  */
 class ListsPage {
 
     public const TASKS_SLUG = 'sulayr-socios-tareas';
     public const COACH_SLUG = 'sulayr-socios-entrenador';
     public const WELCOME_SLUG = 'sulayr-socios-welcome-pack';
+    public const SERVICE_SLUG = 'sulayr-socios-por-servicio';
 
     private const ACTION = 'sulayr_member_lists';
+    private const ACTION_CSV = 'sulayr_service_roster_csv';
 
     /**
      * __construct()
@@ -36,6 +40,7 @@ class ListsPage {
     public function __construct() {
         add_action( 'admin_menu', [ $this, 'register' ], 10 );
         add_action( 'admin_post_' . self::ACTION, [ $this, 'handle' ] );
+        add_action( 'admin_post_' . self::ACTION_CSV, [ $this, 'handle_csv' ] );
     }
 
     /**
@@ -50,7 +55,116 @@ class ListsPage {
         $badge = $pending > 0 ? ' <span class="awaiting-mod">' . (int) $pending . '</span>' : '';
         add_submenu_page( MembersMenu::SLUG, __( 'Tareas pendientes', SULAYR_TEXTDOMAIN ), __( 'Tareas pendientes', SULAYR_TEXTDOMAIN ) . $badge, MemberRoles::MANAGE_MEMBERS, self::TASKS_SLUG, [ $this, 'render_tasks' ] );
         add_submenu_page( MembersMenu::SLUG, __( 'Listado del entrenador', SULAYR_TEXTDOMAIN ), __( 'Entrenador', SULAYR_TEXTDOMAIN ), MemberRoles::MANAGE_MEMBERS, self::COACH_SLUG, [ $this, 'render_coach' ] );
+        add_submenu_page( MembersMenu::SLUG, __( 'Socios por servicio', SULAYR_TEXTDOMAIN ), __( 'Por servicio', SULAYR_TEXTDOMAIN ), MemberRoles::MANAGE_MEMBERS, self::SERVICE_SLUG, [ $this, 'render_by_service' ] );
         add_submenu_page( MembersMenu::SLUG, __( 'Welcome pack', SULAYR_TEXTDOMAIN ), __( 'Welcome pack', SULAYR_TEXTDOMAIN ), MemberRoles::MANAGE_MEMBERS, self::WELCOME_SLUG, [ $this, 'render_welcome' ] );
+    }
+
+    /**
+     * URL de «Por servicio».
+     *
+     * @param   int  $service_id Servicio (0 = el primero «solo gestor» o el primero del catálogo).
+     * @param   bool $next       Mes siguiente.
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function service_url( int $service_id = 0, bool $next = false ): string {
+        return add_query_arg( array_filter( [ 'page' => self::SERVICE_SLUG, 'servicio' => $service_id ?: null, 'mes' => $next ? 'siguiente' : null ] ), admin_url( 'admin.php' ) );
+    }
+
+    /**
+     * CSV de «Por servicio».
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function handle_csv(): void {
+        check_admin_referer( self::ACTION_CSV );
+        if ( false === current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
+            wp_die( esc_html__( 'No tienes permiso para acceder a esta página.', SULAYR_TEXTDOMAIN ), 403 );
+        }
+
+        $service = ServiceCatalog::get( absint( $_GET['servicio'] ?? 0 ) );
+        if ( null === $service ) {
+            wp_die( esc_html__( 'Servicio no encontrado.', SULAYR_TEXTDOMAIN ), 404 );
+        }
+
+        ServiceRoster::stream_csv( $service, 'siguiente' === sanitize_key( wp_unslash( $_GET['mes'] ?? '' ) ) );
+    }
+
+    /**
+     * «Por servicio» (S13): socios activos o congelados de un servicio, este
+     * mes o el siguiente, con texto para copiar y CSV.
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function render_by_service(): void {
+        $services = ServiceCatalog::all();
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Filtros de lectura.
+        $service_id = absint( $_GET['servicio'] ?? 0 );
+        $next = 'siguiente' === sanitize_key( wp_unslash( $_GET['mes'] ?? '' ) );
+        // phpcs:enable
+        if ( 0 === $service_id ) {
+            $first = ServiceRoster::manager_only_services()[0] ?? ( $services[0] ?? null );
+            $service_id = null !== $first ? $first->id : 0;
+        }
+        $service = ServiceCatalog::get( $service_id );
+
+        echo '<div class="wrap sulayr-members sulayr-brand">';
+        RequestsPage::print_notice();
+        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Seguimiento', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Socios por servicio', SULAYR_TEXTDOMAIN ) . '</h1>';
+
+        printf( '<form method="get" class="sulayr-inline"><input type="hidden" name="page" value="%s"><select name="servicio">', esc_attr( self::SERVICE_SLUG ) );
+        foreach ( $services as $option ) {
+            printf( '<option value="%d"%s>%s</option>', (int) $option->id, selected( $option->id, $service_id, false ), esc_html( $option->title ) );
+        }
+        printf(
+            '</select> <select name="mes"><option value="">%s</option><option value="siguiente"%s>%s</option></select> <button type="submit" class="button">%s</button></form>',
+            esc_html__( 'Mes actual', SULAYR_TEXTDOMAIN ),
+            selected( $next, true, false ),
+            esc_html__( 'Mes siguiente (con los cambios programados)', SULAYR_TEXTDOMAIN ),
+            esc_html__( 'Ver', SULAYR_TEXTDOMAIN )
+        );
+
+        if ( null === $service ) {
+            echo '<p>' . esc_html__( 'No hay servicios en el catálogo.', SULAYR_TEXTDOMAIN ) . '</p></div>';
+            return;
+        }
+
+        $members = ServiceRoster::members( $service, $next );
+        printf( '<h2>%s (%d)</h2>', esc_html( $service->title ), count( $members ) );
+        if ( empty( $members ) ) {
+            echo '<p>' . esc_html__( 'Ningún socio activo o congelado tiene este servicio.', SULAYR_TEXTDOMAIN ) . '</p></div>';
+            return;
+        }
+
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Nº', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Nombre', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Email', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Teléfono', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Opción', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Estado', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
+        foreach ( $members as $user_id => $member ) {
+            printf(
+                '<tr><td>%s</td><td><a href="%s">%s</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
+                esc_html( $member['number'] ),
+                esc_url( MembersMenu::member_url( (int) $user_id ) ),
+                esc_html( $member['name'] ),
+                esc_html( $member['email'] ),
+                esc_html( $member['phone'] ),
+                esc_html( $member['option'] ),
+                esc_html( $member['status'] )
+            );
+        }
+        echo '</tbody></table>';
+
+        echo '<h2>' . esc_html__( 'Texto para copiar', SULAYR_TEXTDOMAIN ) . '</h2>';
+        printf( '<textarea id="sulayr-service-text" class="large-text code" rows="12" readonly>%s</textarea>', esc_textarea( ServiceRoster::text( $service, $members ) ) );
+        printf(
+            '<p><button type="button" class="button" onclick="var t=document.getElementById(\'sulayr-service-text\');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand(\'copy\');});this.textContent=\'%s\';">%s</button> <a class="button button-primary sulayr-cta" href="%s">%s</a></p></div>',
+            esc_js( __( 'Copiado', SULAYR_TEXTDOMAIN ) ),
+            esc_html__( 'Copiar texto', SULAYR_TEXTDOMAIN ),
+            esc_url( wp_nonce_url( add_query_arg( array_filter( [ 'action' => self::ACTION_CSV, 'servicio' => $service->id, 'mes' => $next ? 'siguiente' : null ] ), admin_url( 'admin-post.php' ) ), self::ACTION_CSV ) ),
+            esc_html__( 'Exportar CSV', SULAYR_TEXTDOMAIN )
+        );
     }
 
     /**

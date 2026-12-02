@@ -57,7 +57,8 @@ class ServiceCatalog {
         $service->prices = self::read_prices( $id );
         $service->prorated = self::read_bool( CustomFields::SERVICE_PRORATED, $id, true );
         $service->cancel_on_freeze = (bool) get_field( CustomFields::SERVICE_CANCEL_ON_FREEZE, $id );
-        $service->public = (bool) get_field( CustomFields::SERVICE_PUBLIC, $id );
+        $service->manager_only = (bool) get_field( CustomFields::SERVICE_MANAGER_ONLY, $id );
+        $service->public = $service->manager_only ? false : (bool) get_field( CustomFields::SERVICE_PUBLIC, $id );
         $service->options = self::read_options( $id );
         $service->incompatible = array_map( 'intval', (array) ( get_field( CustomFields::SERVICE_INCOMPATIBLE, $id ) ?: [] ) );
         $service->grants_swimming = (bool) get_field( CustomFields::SERVICE_GRANTS_SWIMMING, $id );

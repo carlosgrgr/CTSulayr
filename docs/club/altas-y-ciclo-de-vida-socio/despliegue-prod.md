@@ -159,13 +159,22 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 
 ## Actualización: servicio de Competición (spec 21)
 
-**Pendiente: sin implementar.** La lista de archivos que hay que subir y sobrescribir se completa al terminar la implementación.
+**Pendiente.** Implementado en la rama `competicion`; antes hay que pasarlo a `main`.
 
 Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una copia de seguridad de esos archivos:
 
-1. Subir los archivos nuevos y sobrescribir los que cambian (lista pendiente).
+1. Subir el archivo nuevo `src/Modules/Members/ServiceRoster.php` y sobrescribir:
+   - `public/js/join-form.js`
+   - `src/Infrastructure/CustomFields.php`
+   - `src/Modules/Members/Admin/ListsPage.php` y `src/Modules/Members/Admin/MembersMenu.php`
+   - `src/Modules/Members/Catalog/Service.php`, `ServiceCatalog.php`, `ServiceFields.php` y `ServicePostType.php`
+   - `src/Modules/Members/Join/JoinForm.php`
+   - `src/Modules/Members/Lifecycle/FeesAccount.php` y `src/Modules/Members/Lifecycle/MemberChanges.php`
+   - `src/Modules/Members/MemberSettings.php` y `src/Modules/Members/MemberSummary.php`
+
+   No cambia el esquema de la base de datos.
 2. En **Socios → Ajustes → Emails**, revisar los textos de `service_assigned`, `service_removed` y `service_change_cancelled`.
-3. En **Socios → Ajustes**, poner la fecha de «Fin de temporada».
+3. En **Socios → Ajustes → Socios y plazos**, poner la fecha de «Fin de temporada».
 4. En **Socios → Servicios**, crear «Competición»: precio general mensual con su fecha «desde»; marcar «Solo lo asigna un gestor»; desmarcar «Se prorratea», «Se anula al congelar en el mes en curso», «Da acceso a reservas de natación» y «Aparece en el listado del entrenador»; «Incompatible con»: Entrenamientos.
 5. Comprobar con un socio de prueba las pruebas de PROD de [pruebas.md](pruebas.md) (sección 11).
 6. Actualizar la línea **Estado** y la sección 21 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md` y `AGENT.md` con la fecha del despliegue.

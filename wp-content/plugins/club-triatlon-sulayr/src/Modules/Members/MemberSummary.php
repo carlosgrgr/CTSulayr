@@ -20,7 +20,7 @@ class MemberSummary {
      *
      * @param   int    $user_id Socio.
      * @param   string $date    Y-m-d ('' = hoy).
-     * @return 	array{services: string[], has_training: bool, training_option_key: string, training_option_label: string, swimming: bool, status: string, type: string}
+     * @return 	array{services: string[], items: array, has_training: bool, training_option_key: string, training_option_label: string, swimming: bool, status: string, type: string}
      * @access 	public
      * @package	club-triatlon-sulayr
      */
@@ -123,6 +123,7 @@ class MemberSummary {
      * @package	club-triatlon-sulayr
      */
     private static function with_services( array $summary, array $items ): array {
+        $summary['items'] = $items;
         $swimming = false;
         foreach ( $items as $item ) {
             $summary['services'][] = MemberServices::label( $item['service_id'], $item['option_key'] );

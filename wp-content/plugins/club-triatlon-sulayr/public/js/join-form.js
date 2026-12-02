@@ -58,6 +58,10 @@
                     if ( ! box.checked ) {
                         box.disabled = blocked;
                     }
+                    var note = row.querySelector( '.sulayr-join-blocked-note' );
+                    if ( note ) {
+                        note.hidden = ! ( blocked && ! box.checked );
+                    }
                 }
                 var options = row.querySelector( '.sulayr-join-options' );
                 if ( options ) {
