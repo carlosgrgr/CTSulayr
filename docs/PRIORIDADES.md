@@ -1,6 +1,6 @@
 # Prioridades
 
-Nov 17, 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado y el punto 5 está en definición.
+Dec 2, 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está en desarrollo, y el punto 6 está en definición.
 
 Este documento fija el orden de lo que falta por definir. No es una spec y no cambia requisitos ya escritos. Una fila de aquí no se implementa hasta que tenga su propio documento.
 
@@ -13,7 +13,8 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 2     | Tienda online                      | Cerrada, desplegada en PROD | [SPEC-TIENDA-ONLINE.md](club/SPEC-TIENDA-ONLINE.md)                                 |
 | 3     | Pago online                        | En PROD; cuotas en pausa    | [SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md) |
 | 4     | Rentabilidad frente a SportEasy    | Valorada                    | [SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md) |
-| 5     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
+| 5     | Servicio de Competición            | En desarrollo (`competicion`) | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
+| 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
 
 
 El documento cercano no es la definición de la tarea. Hay que confirmar si vale o si la tarea es otra cosa.
@@ -42,7 +43,18 @@ Valorada el 28 de octubre de 2026. SportEasy se usa solo para cobrar. La diferen
 
 Las cifras y la cuenta están en la spec de pago online. El banco respondió el 17 de noviembre de 2026: permite el cobro automático (pagos MIT, sin coste adicional) y no rebaja los 5 € al mes. La diferencia de dinero con SportEasy se queda en unos 20 € al año arriba o abajo.
 
-## 5. Consentimiento legal (RGPD y LOPD)
+## 5. Servicio de Competición
+
+Añadido el 2 de diciembre de 2026, delante del consentimiento legal. Cada temporada, la junta y el comité deportivo eligen a los deportistas de la sección de competición. Competición será un servicio más de `club-triatlon-sulayr`, que solo asigna un gestor de socios y que se cobra en los recibos mensuales. Su precio solo lo ven el deportista que lo tiene y los gestores.
+
+Definido el 2 de diciembre de 2026 en la sección 21 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) (decisiones S1 a S15), con sus pruebas y los pasos de despliegue en PROD. Implementado el 2 de diciembre de 2026 en la rama `competicion`, que sale de `main`, y comprobado en local con WP-CLI y en el navegador. No está en `main` ni en PROD. El código nuevo es genérico:
+
+- la casilla «Solo lo asigna un gestor» en el servicio;
+- emails al asignar, al quitar y al anular un cambio programado;
+- la pestaña «Por servicio» en Socios → Listas, con CSV;
+- un recordatorio de fin de temporada para los gestores.
+
+## 6. Consentimiento legal (RGPD y LOPD)
 
 [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md), en definición desde el 17 de noviembre de 2026. Alcance decidido con el club ese día (L1 a L9): lo que el pago online exige (autorización de cargos recurrentes, información y cambios en la política de privacidad) y la conservación real (anonimizar a los antiguos socios con un botón del gestor, y plazos de la tienda, el TPV, el registro de cambios y las cuentas sin socio). Los textos legales los redacta Claude como borradores y los aprueba la junta. Los documentos internos (registro de actividades, encargados, brechas, derechos y confidencialidad) se preparan como borradores en Drive. Quedan fuera el sitio de reservas y las herramientas de exportar y borrar de WordPress. Las propuestas L10 a L27 están pendientes de confirmar, salvo L18 y L19, confirmadas e implementadas el 1 de diciembre de 2026 (rama `pago-online-c11`). Ese día se prepararon la política de privacidad v2 y el email a los socios (`docs/club/pago-online/`), y la junta los aprobó junto con el texto de la autorización de cargos; se publicaron, y se mandó el email, en el despliegue a PROD del 1 de diciembre de 2026. Ese día se preparó el borrador del registro de actividades de tratamiento (en Drive).
 

@@ -2,6 +2,8 @@
 namespace ClubTriatlonSulayr\Modules\Members\Lifecycle;
 
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
+use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
+use ClubTriatlonSulayr\Modules\Members\Join\JoinForm;
 use ClubTriatlonSulayr\Modules\Members\Database\MembersSchema;
 use ClubTriatlonSulayr\Modules\Members\Join\MemberMailer;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
@@ -151,13 +153,26 @@ class MemberChanges {
             return $error;
         }
 
+        $date = $immediate ? current_time( 'Y-m-d' ) : $effective;
+        if ( self::TYPE_SERVICES === $type ) {
+            $diff = self::manager_only_diff( self::services_before( $user_id, $date ), (array) ( $data['services'] ?? [] ) );
+            if ( ! empty( $diff['added'] ) || ! empty( $diff['removed'] ) ) {
+                // S12: primero se resuelve la solicitud del socio.
+                if ( null !== self::pending_for_user( $user_id ) ) {
+                    return new \WP_Error( 'sulayr_change_pending', __( 'El socio tiene una solicitud pendiente: apruébala o recházala antes de asignar o quitar un servicio que solo asigna un gestor.', SULAYR_TEXTDOMAIN ) );
+                }
+                $data['manager_only'] = $diff;
+            }
+        }
+
         $data['origin'] = self::BY_MANAGER;
         $data['immediate'] = $immediate;
         $data['immediate_reason'] = $immediate_reason;
-        $date = $immediate ? current_time( 'Y-m-d' ) : $effective;
 
         $id = self::insert( $user_id, $type, self::STATUS_APPROVED, $data, $date, true );
-        self::after_decision( self::get( $id ), true );
+        $row = self::get( $id );
+        self::notify_manager_only( $row, 'assigned' );
+        self::after_decision( $row, true );
 
         return $id;
     }
@@ -182,6 +197,9 @@ class MemberChanges {
         $error = self::check_date( $effective, $immediate, $immediate_reason, self::min_date_for( $row ) );
         if ( null === $error && $immediate ) {
             $error = self::check_unpaid( (int) $row->user_id );
+        }
+        if ( null === $error && self::TYPE_SERVICES === $row->type ) {
+            $error = self::check_services( (array) ( $row->fields['services'] ?? [] ) );
         }
         if ( null !== $error ) {
             return $error;
@@ -280,6 +298,7 @@ class MemberChanges {
 
         self::update( $id, [ 'status' => self::STATUS_ANNULLED, 'reason' => substr( trim( $reason ), 0, 255 ) ] );
         MemberLog::record( (int) $row->user_id, MemberLog::AREA_STATUS, __( 'Cambio programado', SULAYR_TEXTDOMAIN ), self::describe( $row ), __( 'Anulado', SULAYR_TEXTDOMAIN ), $reason );
+        self::notify_manager_only( $row, 'cancelled' );
 
         return true;
     }
@@ -638,12 +657,20 @@ class MemberChanges {
      * @package	club-triatlon-sulayr
      */
     private static function apply_services( int $user_id, array $services, string $date, string $origin ): void {
+        // Lo que pide el socio no toca los servicios «solo gestor» (S9): se quedan como estén al aplicarlo.
+        $member = MemberServices::ORIGIN_REQUEST === $origin;
         $desired = [];
         foreach ( $services as $item ) {
+            if ( $member && self::is_manager_only( (int) $item['service_id'] ) ) {
+                continue;
+            }
             $desired[ (int) $item['service_id'] . '|' . (string) $item['option_key'] ] = $item;
         }
 
         foreach ( MemberServices::open_rows( $user_id ) as $row ) {
+            if ( $member && self::is_manager_only( (int) $row->service_id ) ) {
+                continue;
+            }
             $key = (int) $row->service_id . '|' . (string) $row->option_key;
             if ( isset( $desired[ $key ] ) ) {
                 unset( $desired[ $key ] );
@@ -721,6 +748,134 @@ class MemberChanges {
         }
 
         return null;
+    }
+
+    /**
+     * True si el servicio solo lo asigna un gestor (S9).
+     *
+     * @param   int $service_id Servicio.
+     * @return 	bool
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function is_manager_only( int $service_id ): bool {
+        $service = ServiceCatalog::get( $service_id );
+
+        return null !== $service && $service->manager_only;
+    }
+
+    /**
+     * Servicios que tendrá el socio justo antes de $date: los del último cambio
+     * de servicios programado hasta ese día o, si no hay, los abiertos.
+     *
+     * @param   int    $user_id Socio.
+     * @param   string $date    Fecha efectiva Y-m-d.
+     * @return 	array<int, array{service_id: int, option_key: string}>
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function services_before( int $user_id, string $date ): array {
+        $services = array_map( function ( $row ) {
+            return [ 'service_id' => (int) $row->service_id, 'option_key' => (string) $row->option_key ];
+        }, MemberServices::open_rows( $user_id ) );
+
+        foreach ( self::scheduled_for_user( $user_id ) as $row ) {
+            if ( self::TYPE_SERVICES === $row->type && (string) $row->effective_date <= $date ) {
+                $services = (array) ( $row->fields['services'] ?? [] );
+            }
+        }
+
+        return $services;
+    }
+
+    /**
+     * Servicios «solo gestor» que se añaden y que se quitan entre dos listas.
+     *
+     * @param   array $before Servicios de antes.
+     * @param   array $after  Servicios de después.
+     * @return 	array{added: int[], removed: int[]}
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function manager_only_diff( array $before, array $after ): array {
+        $ids = function ( array $list ): array {
+            return array_values( array_unique( array_filter( array_map( function ( $item ) {
+                return (int) $item['service_id'];
+            }, $list ), function ( int $id ): bool {
+                return self::is_manager_only( $id );
+            } ) ) );
+        };
+        $old = $ids( $before );
+        $new = $ids( $after );
+
+        return [
+            'added' => array_values( array_diff( $new, $old ) ),
+            'removed' => array_values( array_diff( $old, $new ) ),
+        ];
+    }
+
+    /**
+     * Emails de S11 para un cambio del gestor que añade o quita servicios
+     * «solo gestor»: al socio (y su tutor) y una copia al club.
+     *
+     * @param   object $row  Cambio con ->fields['manager_only'].
+     * @param   string $when «assigned» al programarlo o «cancelled» al anularlo.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function notify_manager_only( object $row, string $when ): void {
+        $diff = (array) ( $row->fields['manager_only'] ?? [] );
+        if ( empty( $diff['added'] ) && empty( $diff['removed'] ) ) {
+            return;
+        }
+
+        $user_id = (int) $row->user_id;
+        $date = (string) $row->effective_date;
+        $type = MemberTypes::for_month( $user_id, substr( $date, 0, 7 ) );
+        $to = self::recipients( $user_id );
+        $club = [ (string) MemberSettings::get( 'club_email' ) ];
+
+        foreach ( [ 'added' => 'service_assigned', 'removed' => 'service_removed' ] as $kind => $key ) {
+            foreach ( (array) ( $diff[ $kind ] ?? [] ) as $service_id ) {
+                $service = ServiceCatalog::get( (int) $service_id );
+                if ( null === $service ) {
+                    continue;
+                }
+                $price = ServiceCatalog::price_for( $service, '' !== $type ? $type : ServiceCatalog::GENERAL, $date );
+                $placeholders = [
+                    'nombre' => (string) get_user_meta( $user_id, 'first_name', true ),
+                    'nombre_completo' => self::name( $user_id ),
+                    'servicio' => $service->title,
+                    'precio' => null !== $price ? number_format_i18n( $price['amount'], 2 ) . ' €' : '—',
+                    'fecha_efectiva' => MemberDates::show( $date ),
+                    'cambio' => 'added' === $kind ? __( 'el alta', SULAYR_TEXTDOMAIN ) : __( 'la baja', SULAYR_TEXTDOMAIN ),
+                ];
+                $mail = 'cancelled' === $when ? 'service_change_cancelled' : $key;
+                MemberMailer::send( $mail, $to, $placeholders );
+                MemberMailer::send( $mail, $club, $placeholders );
+            }
+        }
+    }
+
+    /**
+     * Vuelve a comprobar una lista de servicios con el catálogo de hoy
+     * (incompatibles, opciones) antes de aprobarla (S12).
+     *
+     * @param   array $services Servicios [ service_id, option_key ].
+     * @return 	\WP_Error|null
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function check_services( array $services ): ?\WP_Error {
+        $input = [ 'services' => [], 'options' => [] ];
+        foreach ( $services as $item ) {
+            $input['services'][] = (int) $item['service_id'];
+            $input['options'][ (int) $item['service_id'] ] = (string) $item['option_key'];
+        }
+        $parsed = JoinForm::parse_services( $input, JoinForm::CONTEXT_ADMIN, ServiceCatalog::all() );
+
+        return '' !== $parsed['error'] ? new \WP_Error( 'sulayr_change_services', $parsed['error'] ) : null;
     }
 
     /**

@@ -162,6 +162,14 @@ class ServiceFields {
                     'allow_null' => 1,
                 ],
                 [
+                    'key' => self::key( CustomFields::SERVICE_MANAGER_ONLY ),
+                    'label' => __( 'Solo lo asigna un gestor', SULAYR_TEXTDOMAIN ),
+                    'name' => CustomFields::SERVICE_MANAGER_ONLY,
+                    'type' => 'true_false',
+                    'ui' => 1,
+                    'instructions' => __( 'El socio no puede pedirlo ni quitárselo. No sale en el formulario público, y en Mis cuotas solo lo ve quien lo tiene, sin poder desmarcarlo.', SULAYR_TEXTDOMAIN ),
+                ],
+                [
                     'key' => self::key( CustomFields::SERVICE_GRANTS_SWIMMING ),
                     'label' => __( 'Da acceso a reservas de natación', SULAYR_TEXTDOMAIN ),
                     'name' => CustomFields::SERVICE_GRANTS_SWIMMING,

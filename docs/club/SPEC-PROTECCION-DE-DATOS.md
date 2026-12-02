@@ -4,7 +4,7 @@
 **Estado:** En definición desde el 17 de noviembre de 2026. Alcance y forma de trabajo decididos con el club (L1 a L9). Las decisiones L10 a L27 son propuestas pendientes de confirmar. P2 hecha en parte dentro del pago online (rama `pago-online-parte-b`, 17 de noviembre de 2026, sección 7); P1, P3 y P4 sin empezar. El 1 de diciembre de 2026 el club confirmó L18 y L19, implementadas ese día en la rama `pago-online-c11` (P2 completa; L18 comprobada en staging ese día); los borradores de P3 (política v2 y email, §4.3 y L14) están preparados en `docs/club/pago-online/` para revisarlos en staging, sin aprobar por la junta. L10 a L17 y L20 a L27 siguen pendientes de confirmar. El 1 de diciembre de 2026 la junta aprobó la política de privacidad v2, el email a los socios y el texto de la autorización de cargos (§4.1, también la casilla corta); se publican y se manda el email al desplegar el pago online en PROD. **El 1 de diciembre de 2026 se publicó la política v2 en PROD (versión 2 en Consentimientos) y se mandó el email a los socios: P3 hecha.** Ese día se preparó también el borrador del registro de actividades de tratamiento (P4, §8.1), revisado por el club y guardado en Drive.
 **Fecha:** 17 de noviembre de 2026
 
-Esta spec es la prioridad 5 de [PRIORIDADES.md](../PRIORIDADES.md). Cubre dos cosas:
+Esta spec es la prioridad 6 de [PRIORIDADES.md](../PRIORIDADES.md). Cubre dos cosas:
 
 1. Lo que el pago online ([SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md)) exige en protección de datos: la autorización de cargos recurrentes (C12), la información al socio y los cambios en la política de privacidad.
 2. La conservación real de los datos. Hoy el plazo de antiguos socios solo avisa (D36 de la spec de altas). Esta spec define cómo se anonimizan y los plazos que faltan.
@@ -65,7 +65,7 @@ Decididas con el club el 17 de noviembre de 2026.
 
 | # | Decisión |
 |---|---|
-| L1 | La prioridad 5 cubre el pago online y la conservación real. |
+| L1 | La prioridad 6 cubre el pago online y la conservación real. |
 | L2 | Quedan fuera el sitio de reservas (salvo la anonimización de socios) y las herramientas de exportar y borrar de WordPress. |
 | L3 | Los textos legales los redacta Claude como borradores en esta spec. Los revisa y aprueba la junta. |
 | L4 | Los documentos internos (registro de actividades, encargos y brechas) se preparan como borradores con la plantilla Word de Sulayr en Drive. La spec solo los enumera (sección 8). |

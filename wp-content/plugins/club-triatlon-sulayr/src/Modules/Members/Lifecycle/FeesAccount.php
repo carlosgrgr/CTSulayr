@@ -170,7 +170,12 @@ class FeesAccount {
         }
 
         if ( 'servicios' === $action && CustomFields::STATUS_ACTIVE === $status ) {
-            $parsed = JoinForm::parse_services( (array) wp_unslash( $_POST[ JoinForm::INPUT ] ?? [] ), JoinForm::CONTEXT_PUBLIC, self::selectable_services( $user_id ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parse_services limpia cada valor.
+            $input = self::keep_manager_only( (array) wp_unslash( $_POST[ JoinForm::INPUT ] ?? [] ), $user_id ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parse_services limpia cada valor.
+            if ( null === $input ) {
+                $this->redirect( [ 'error', __( 'Ese servicio solo lo asigna el club.', SULAYR_TEXTDOMAIN ) ] );
+                return;
+            }
+            $parsed = JoinForm::parse_services( $input, JoinForm::CONTEXT_PUBLIC, self::selectable_services( $user_id ) );
             if ( '' !== $parsed['error'] ) {
                 $this->redirect( [ 'error', $parsed['error'] ] );
             }
@@ -299,7 +304,7 @@ class FeesAccount {
             echo '<form method="post" class="sulayr-join-form">';
             wp_nonce_field( self::ACTION );
             printf( '<input type="hidden" name="%s" value="servicios">', esc_attr( self::ACTION ) );
-            JoinForm::render_services( self::selectable_services( $user_id ), $selected, MemberChanges::proposed_date(), '' !== $type ? $type : ServiceCatalog::GENERAL );
+            JoinForm::render_services( self::selectable_services( $user_id ), $selected, MemberChanges::proposed_date(), '' !== $type ? $type : ServiceCatalog::GENERAL, self::own_manager_only( $user_id ) );
             printf( '<p><button type="submit" class="button">%s</button></p></form></div>', esc_html__( 'Pedir el cambio', SULAYR_TEXTDOMAIN ) );
         }
 
@@ -346,7 +351,64 @@ class FeesAccount {
     }
 
     /**
-     * Servicios que puede marcar el socio: los públicos y los que ya tiene.
+     * Servicios «solo gestor» (S9) en lo que pide el socio: conserva los que
+     * tiene, con su opción, aunque no lleguen, y devuelve null si pide uno que
+     * no tiene.
+     *
+     * @param   array $input   Datos enviados (services, options).
+     * @param   int   $user_id Socio.
+     * @return 	array|null
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function keep_manager_only( array $input, int $user_id ): ?array {
+        $own = [];
+        foreach ( self::current_services( $user_id ) as $item ) {
+            $own[ (int) $item['service_id'] ] = (string) $item['option_key'];
+        }
+
+        $chosen = array_map( 'intval', (array) ( $input['services'] ?? [] ) );
+        foreach ( $chosen as $id ) {
+            $service = ServiceCatalog::get( $id );
+            if ( null !== $service && $service->manager_only && false === isset( $own[ $id ] ) ) {
+                return null;
+            }
+        }
+
+        $options = (array) ( $input['options'] ?? [] );
+        foreach ( self::own_manager_only( $user_id ) as $id ) {
+            $chosen[] = $id;
+            $options[ $id ] = $own[ $id ];
+        }
+        $input['services'] = array_values( array_unique( $chosen ) );
+        $input['options'] = $options;
+
+        return $input;
+    }
+
+    /**
+     * Servicios «solo gestor» que tiene el socio.
+     *
+     * @param   int $user_id Socio.
+     * @return 	int[]
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function own_manager_only( int $user_id ): array {
+        $ids = [];
+        foreach ( self::current_services( $user_id ) as $item ) {
+            $service = ServiceCatalog::get( (int) $item['service_id'] );
+            if ( null !== $service && $service->manager_only ) {
+                $ids[] = $service->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Servicios que puede marcar el socio: los públicos y los que ya tiene
+     * (los «solo gestor» que tiene salen marcados y bloqueados).
      *
      * @param   int $user_id Socio.
      * @return 	Service[]

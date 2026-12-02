@@ -58,6 +58,7 @@ class CustomFields
     const SERVICE_PRORATED = 'sulayr_service_prorated';
     const SERVICE_CANCEL_ON_FREEZE = 'sulayr_service_cancel_on_freeze';
     const SERVICE_PUBLIC = 'sulayr_service_public';
+    const SERVICE_MANAGER_ONLY = 'sulayr_service_manager_only';
     const SERVICE_OPTIONS = 'sulayr_service_options';
     const SERVICE_OPTION_KEY = 'key';
     const SERVICE_OPTION_LABEL = 'label';

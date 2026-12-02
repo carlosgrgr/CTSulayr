@@ -29,6 +29,7 @@ class MemberSettings {
         'enrollment_fee_return' => 10,
         'enrollment_promotions' => [],
         'notice_days' => 5,
+        'season_end' => '',
         'join_rate_limit' => 3,
         'join_form_intro' => '<p>Rellena este formulario para hacerte socio/a del club. Revisaremos tu solicitud y te escribiremos por email cuando esté aprobada.</p>',
         'join_success_message' => '<p>¡Gracias! Hemos recibido tu solicitud. Te escribiremos por email cuando la revisemos.</p>',
@@ -93,6 +94,13 @@ class MemberSettings {
         'email_change_result_body' => "<p>Hola {nombre}:</p>\n<p>Tu solicitud de {tipo} ha sido {resultado}. {detalle}</p>",
         'email_leave_subject' => 'Confirmación de baja en el Club Triatlón Sulayr',
         'email_leave_body' => "<p>Hola {nombre}:</p>\n<p>Confirmamos tu baja en el club con fecha {fecha_efectiva}. ¡Gracias por estos años con nosotros!</p>",
+        // Servicios que solo asigna un gestor (spec 21, S11).
+        'email_service_assigned_subject' => 'Ya formas parte de {servicio} del Club Triatlón Sulayr',
+        'email_service_assigned_body' => "<p>Hola {nombre}:</p>\n<p>El club te ha incluido en {servicio} desde el {fecha_efectiva}. Desde ese mes, tu recibo mensual incluirá {servicio}: {precio} al mes.</p>\n<p>Lo verás en Mi cuenta → Mis cuotas. Si tienes dudas, responde a este email.</p>",
+        'email_service_removed_subject' => 'Fin de {servicio} en el Club Triatlón Sulayr',
+        'email_service_removed_body' => "<p>Hola {nombre}:</p>\n<p>Dejas de estar en {servicio} desde el {fecha_efectiva}. Desde ese mes, tu recibo mensual ya no lo incluirá.</p>\n<p>Si tienes dudas, responde a este email.</p>",
+        'email_service_change_cancelled_subject' => 'Cambio anulado: {servicio}',
+        'email_service_change_cancelled_body' => "<p>Hola {nombre}:</p>\n<p>El club ha anulado {cambio} en {servicio} que te anunciamos para el {fecha_efectiva}. Tus servicios y tu recibo mensual siguen como estaban.</p>\n<p>Si tienes dudas, responde a este email.</p>",
         'email_coach_subject' => 'Deportistas con plan de entrenamiento',
         'email_coach_body' => "<p>Listado actualizado de deportistas con plan de entrenamiento:</p>\n{listado}",
         'email_receipt_subject' => 'Tu recibo de {mes} del Club Triatlón Sulayr',
@@ -280,6 +288,15 @@ class MemberSettings {
                 ],
             ],
             $this->number( 'notice_days', __( 'Días de aviso para cambios y bajas', SULAYR_TEXTDOMAIN ), $d['notice_days'], __( 'Días antes de fin de mes. Si se avisa más tarde, el cambio se aplica un mes después.', SULAYR_TEXTDOMAIN ) ),
+            [
+                'key' => 'field_sulayr_members_season_end',
+                'label' => __( 'Fin de temporada', SULAYR_TEXTDOMAIN ),
+                'name' => 'season_end',
+                'type' => 'date_picker',
+                'display_format' => 'd/m',
+                'return_format' => 'Y-m-d',
+                'instructions' => __( 'Se usan el día y el mes; el año no importa. Desde 15 días antes, Socios avisa a los gestores de quién sigue en un servicio que solo asigna un gestor. Vacío: sin aviso.', SULAYR_TEXTDOMAIN ),
+            ],
 
             $this->tab( 'join_form', __( 'Formulario de alta', SULAYR_TEXTDOMAIN ) ),
             [
@@ -414,7 +431,7 @@ class MemberSettings {
                 'label' => __( 'Marcadores', SULAYR_TEXTDOMAIN ),
                 'name' => '',
                 'type' => 'message',
-                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}', SULAYR_TEXTDOMAIN ),
+                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}', SULAYR_TEXTDOMAIN ),
             ],
         ];
 
@@ -424,6 +441,9 @@ class MemberSettings {
             'request_club' => __( 'Aviso al club de nueva solicitud', SULAYR_TEXTDOMAIN ),
             'change_result' => __( 'Resultado de solicitud de cambio o baja', SULAYR_TEXTDOMAIN ),
             'leave' => __( 'Confirmación de baja', SULAYR_TEXTDOMAIN ),
+            'service_assigned' => __( 'Servicio asignado por un gestor', SULAYR_TEXTDOMAIN ),
+            'service_removed' => __( 'Servicio quitado por un gestor', SULAYR_TEXTDOMAIN ),
+            'service_change_cancelled' => __( 'Cambio de servicio anulado por un gestor', SULAYR_TEXTDOMAIN ),
             'coach' => __( 'Listado del entrenador', SULAYR_TEXTDOMAIN ),
             'receipt' => __( 'Recibo mensual (si está activado el aviso)', SULAYR_TEXTDOMAIN ),
             'tpv_notice' => __( 'Tarjeta: aviso previo del cargo', SULAYR_TEXTDOMAIN ),

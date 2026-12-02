@@ -135,6 +135,9 @@ class ServicePostType {
             if ( $service->public ) {
                 $flags[] = __( 'En el formulario', SULAYR_TEXTDOMAIN );
             }
+            if ( $service->manager_only ) {
+                $flags[] = __( 'Solo gestor', SULAYR_TEXTDOMAIN );
+            }
             if ( $service->grants_swimming ) {
                 $flags[] = __( 'Da acceso a reservas', SULAYR_TEXTDOMAIN );
             }

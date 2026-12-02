@@ -1,7 +1,7 @@
 # SPEC — Alta y ciclo de vida del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026. Listados de socios y recibos ordenables (20.10) en `staging` y `main` (`5cb917667`), desplegados en staging y PROD el 1 de diciembre de 2026.
+**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026. Listados de socios y recibos ordenables (20.10) en `staging` y `main` (`5cb917667`), desplegados en staging y PROD el 1 de diciembre de 2026. Servicios que solo asigna un gestor (Competición, sección 21) definidos e implementados el 2 de diciembre de 2026 en la rama `competicion`, comprobados en local con WP-CLI; no están en `main` ni en PROD.
 **Fecha:** 11 de noviembre de 2026
 
 Esta spec sustituye el alta manual de socios (WhatsApp + Excel + alta a mano en la web) por un proceso en la web del club (blog 1): solicitud, aprobación, cambios, congelaciones, bajas, recibos mensuales y listados. Conserva el histórico de altas, bajas y cambios de servicios, y deja los Excel de Drive solo para ingresos y gastos del club.
@@ -1154,3 +1154,102 @@ Pedido por el club: ordenar por cualquier columna, en los dos sentidos, el lista
 - **No cambian:** la exportación a CSV (8.7) sigue por número de recibo, y «← Volver a socios» y «← Recibos de …» vuelven al orden por defecto.
 
 Comprobado en local con WP-CLI, como administrador: 82 socios (todos los estados) y 48 recibos de noviembre de 2026 ordenados por cada columna en los dos sentidos, nombres con tilde en su sitio, «Impagado» primero y parámetros no válidos con el orden por defecto, sin avisos de PHP.
+
+
+## 21. Servicios que solo asigna un gestor: Competición (2 de diciembre de 2026)
+
+**Estado:** definida el 2 de diciembre de 2026 e implementada ese día en la rama `competicion` (21.5). Comprobada en local con WP-CLI y en el navegador ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 11). No está en `main` ni en PROD. Prioridad 5 de [PRIORIDADES.md](../PRIORIDADES.md).
+
+Cada temporada, la junta y el comité deportivo eligen a los deportistas de la sección de competición. La elección se hace fuera de la web. Hoy no hay forma de reflejarla en la web ni de cobrarla en los recibos.
+
+Competición será un servicio más del catálogo (4.3), creado desde wp-admin como los demás. Tiene dos diferencias: solo lo asigna un gestor de socios, y su precio solo lo ven el deportista que lo tiene y los gestores. El código nuevo es genérico, una casilla del servicio y no un caso especial de Competición, para poder usarlo con otros servicios por invitación.
+
+### 21.1. Decisiones cerradas con el club (2 de diciembre de 2026)
+
+**Configuración del servicio (sin código)**
+
+| # | Decisión |
+|---|---|
+| S1 | Precio mensual único para todos los tipos de socio: una sola fila `general` en los precios. La junta paga el precio general, como los demás. Las subidas se hacen con una fila nueva con su fecha «desde» (D13); los meses anteriores no cambian. |
+| S2 | Se cobra el mes completo, sin prorrateo: casilla «Se prorratea» desmarcada. Como los cambios del gestor empiezan el día 1 (D25), solo importa en un alta «al momento». |
+| S3 | Exige la cuota base. Ya es obligatoria para todos: el servicio «Es la cuota base» no se puede desmarcar. |
+| S4 | Incompatible con Entrenamientos («Incompatible con»). El bloqueo actual basta: el gestor desmarca Entrenamientos y marca Competición en el mismo cambio (y al revés al quitarlo, si el deportista vuelve a Entrenamientos). Entrenamientos se cierra el día anterior y Competición empieza ese día (6.1). |
+| S5 | No da acceso a reservas de natación ni sale en el listado del entrenador (D54). Los deportistas de competición tienen su propio listado (S13), aparte de los de Entrenamientos. |
+| S6 | No se marca «Se anula al congelar en el mes en curso». Si un gestor congela al deportista, el mes en curso se cobra entero y desde el mes siguiente no hay recibo (D29, D30). D23 no cambia. |
+| S7 | No caduca al acabar la temporada. Lo quita un gestor a mano (con el recordatorio de S14). |
+| S8 | Se puede asignar a cualquier tipo de socio. Hoy los tipos son Normal y Junta directiva, y todos son deportistas. Si algún día hay un tipo que no compite, se restringe entonces. |
+
+**Código nuevo**
+
+| # | Decisión |
+|---|---|
+| S9 | Casilla nueva del servicio: «Solo lo asigna un gestor». Con ella marcada: (1) no sale en el formulario público, aunque «Aparece en el formulario público» esté marcado; (2) en Mis cuotas, quien no lo tiene no lo ve; (3) quien lo tiene lo ve marcado y bloqueado, sin poder quitarlo; (4) el servidor lo vuelve a añadir si la solicitud llega sin él y la rechaza si llega con él sin tenerlo. El gestor lo ve y lo asigna como cualquier otro servicio. |
+| S10 | Nota de incompatibilidad genérica: un servicio deshabilitado por incompatible muestra «No se puede combinar con «X»», con los nombres sacados de «Incompatible con». Vale para cualquier pareja, en Mis cuotas y en los formularios de alta. |
+| S11 | Tres emails nuevos, editables en Socios → Ajustes → Emails: `service_assigned`, `service_removed` y `service_change_cancelled`. Se envían cuando un gestor programa (o anula) un cambio que añade o quita un servicio «solo gestor», al programarlo y no al aplicarlo. Llevan el nombre del servicio, el precio mensual en la fecha de inicio y la fecha. Van al socio y a su tutor si es menor (`MemberChanges::recipients()`), con copia al email del club. Nunca se envían en un alta (ya va `welcome`, con el texto de bienvenida del servicio) ni en una baja del club (ya va `leave`). |
+| S12 | Bloqueos: no se puede asignar ni quitar un servicio «solo gestor» mientras el socio tenga una solicitud pendiente; primero se resuelve la solicitud. Además, al aprobar cualquier solicitud se vuelven a comprobar las incompatibilidades con los servicios que tenga el socio en la fecha efectiva (hoy solo se comprueban al pedirla). |
+| S13 | Pantalla nueva «Por servicio» en el menú Socios (junto a «Entrenador»), para el gestor de socios (`sulayr_manage_members`): selector de servicio, mes actual o mes siguiente (con la previsión de `MemberSummary::projected()`, como en 20.9), nombre, nº y email, botón para copiar y exportación a CSV. El gestor se la pasa al comité deportivo; no hay rol de comité. |
+| S14 | Recordatorio de fin de temporada: ajuste «Fin de temporada» (día y mes, se repite cada año) en Socios → Ajustes. Desde 15 días antes y hasta 30 días después, las pantallas de Socios muestran a los gestores un aviso con quién sigue teniendo un servicio «solo gestor» y un enlace a «Por servicio». Se puede descartar para esa temporada y desaparece solo cuando ya no queda nadie. No manda email ni quita nada. |
+| S15 | El gestor también puede asignar un servicio «solo gestor» en el alta o el reingreso (formulario del gestor y aprobación de solicitudes), con las mismas reglas. |
+
+**Ya funciona sin cambios:** precios con fecha «desde», cálculo del recibo, cambio de servicios por el gestor (día 1 de un mes futuro o «al momento» con el recibo sin pagar, 6.1 y 6.3; sin fechas pasadas), cobro del mes completo, congelación solo por el gestor (Mis cuotas solo deja pedir cambios de servicios y la baja), y el precio privado. El precio no llega a otros socios: no hay endpoints REST ni tablas de precios públicas; Mis cuotas, Mis recibos, el PDF y el perfil solo los ve el propio socio; los emails de cobro van al socio y a su tutor; el email del entrenador solo lista servicios con «listado del entrenador».
+
+### 21.2. Funcionamiento
+
+1. **Precio.** Un gestor crea Competición en Socios → Servicios con su precio general y las casillas de S1 a S6 y S9.
+2. **Selección.** La junta y el comité deportivo eligen a los deportistas fuera de la web.
+3. **Alta.** En la ficha de cada elegido, «Cambiar servicios o tipo de socio»: desmarca Entrenamientos si lo tiene, marca Competición y elige «Desde el 1 de <mes>» (o «al momento»). Al guardar, el deportista recibe `service_assigned`.
+4. **Cobro.** Desde ese mes, el recibo incluye la línea de Competición.
+5. **Baja.** Un gestor la desmarca en un cambio (y marca Entrenamientos si vuelve a ellos). El deportista recibe `service_removed`. El último mes cobrado es el anterior a la fecha del cambio. Si es el deportista quien quiere salir, se lo pide al gestor fuera de la web.
+6. **Fin de temporada.** El aviso de S14 recuerda a los gestores quién sigue en la sección.
+
+| Quién | Ve el servicio | Ve el precio | Puede asignarlo o quitarlo |
+|---|---|---|---|
+| Deportista sin Competición | No | No | No |
+| Deportista con Competición | Sí, en Mis cuotas y Mis recibos, marcado y bloqueado al pedir un cambio | Sí, solo el suyo | No |
+| Formulario público de alta | No | No | — |
+| Gestor de socios | Sí | Sí | Sí |
+
+### 21.3. Dónde tocar
+
+Referencias del 2 de diciembre de 2026; rutas bajo `src/Modules/Members/`.
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Casilla «Solo lo asigna un gestor» | `Catalog/ServiceFields.php` (junto a `public`, 164-170), `Catalog/ServiceCatalog.php`, `Catalog/Service.php`, columna de `Catalog/ServicePostType.php` | Campo ACF booleano; `Service` expone la propiedad. |
+| Formulario público | `Join/JoinForm.php:42-46` | Filtrar también los «solo gestor». |
+| Mis cuotas | `Lifecycle/FeesAccount.php` (`selectable_services` 356-363, petición 172-180, `render_services`) | Ocultar si no lo tiene; marcado y bloqueado si lo tiene; regla 4 de S9 en el servidor. |
+| Nota de incompatibilidad | `Join/JoinForm.php` (`render_services` 371-410), `public/js/join-form.js:44-60` | Texto desde `data-incompatible`. |
+| Emails | `Join/MemberMailer.php`, `MemberSettings.php` (plantillas por defecto 86-120 y pantalla de Emails), `Lifecycle/MemberChanges.php` (`schedule()` 144-163, anular 275-285) | Detectar si el cambio añade o quita un servicio «solo gestor». |
+| Bloqueos de S12 | `Admin/MemberActions.php:217-262`, `Lifecycle/MemberChanges.php` (`approve()` 175-204) | Revalidar con `JoinForm::parse_services()`. |
+| Pestaña «Por servicio» | `Admin/ListsPage.php`, `MemberSummary::projected()`, `Receipts/ReceiptExport.php` como modelo del CSV | Agrupa por servicio, no por los grupos fijos de «Sulayr Info → por tarifa». |
+| Recordatorio | `MemberSettings.php` (ajuste), `Admin/MembersMenu.php` (aviso) | Descarte por temporada guardado por usuario o en una opción. |
+
+### 21.4. Criterios de aceptación
+
+- S-a. Con la casilla marcada, el servicio no sale en el formulario público ni en Mis cuotas de quien no lo tiene, aunque «Aparece en el formulario público» esté marcado.
+- S-b. Quien lo tiene lo ve con su precio en Mis cuotas, marcado y bloqueado en el formulario de cambio; una petición manipulada sin él lo conserva y una con él sin tenerlo se rechaza.
+- S-c. Entrenamientos sale deshabilitado con «No se puede combinar con «Competición»» para quien tiene Competición.
+- S-d. El gestor intercambia Entrenamientos y Competición en un cambio; el recibo del mes efectivo tiene Competición a mes completo y no Entrenamientos.
+- S-e. Asignar, quitar y anular el cambio programado envía `service_assigned`, `service_removed` y `service_change_cancelled` con servicio, precio y fecha, al socio, al tutor si es menor y al club. Un alta con Competición solo envía `welcome`; una baja del club solo `leave`.
+- S-f. Con una solicitud pendiente no se puede asignar ni quitar Competición; al aprobar una solicitud incompatible con los servicios vigentes, se rechaza la aprobación con el error de incompatibilidad.
+- S-g. Socios → «Por servicio» lista a los deportistas de Competición del mes actual y del siguiente, copia el texto y exporta el CSV.
+- S-h. 15 días antes del fin de temporada sale el aviso con quién tiene Competición; se descarta para la temporada y desaparece si nadie lo tiene.
+- S-i. Una congelación inmediata deja Competición cobrada en el mes en curso y sin recibo desde el mes siguiente.
+
+### 21.5. Implementación (2 de diciembre de 2026)
+
+**Estado:** en la rama `competicion`, que sale de `main` (`814a39572`). Comprobada en local con WP-CLI ese día y a mano en el navegador ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 11). No está en `main` ni en PROD.
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Casilla «Solo lo asigna un gestor» | `Catalog\ServiceFields`, `Catalog\Service::$manager_only`, `Catalog\ServiceCatalog::get()`, columna «Solo gestor» en `Catalog\ServicePostType` | Meta `sulayr_service_manager_only` (`CustomFields::SERVICE_MANAGER_ONLY`). Con ella, `Service::$public` es siempre falso: no hace falta tocar el formulario público ni el filtro de Mis cuotas. |
+| Servicio marcado y bloqueado | `Join\JoinForm::render_services()` (parámetro `$locked`) | Como la cuota base: casilla desactivada con un campo oculto, nota «(lo asigna el club)» y su opción fija. |
+| Nota de incompatibilidad | `JoinForm::render_services()`, `public/js/join-form.js` | Un `div.sulayr-join-blocked-note` por servicio con incompatibles, oculto; el JavaScript lo muestra cuando el servicio está bloqueado. Sale también en el alta y en la ficha del gestor. |
+| Reglas de Mis cuotas (S9.4) | `Lifecycle\FeesAccount::keep_manager_only()` | Antes de `parse_services()`: rechaza «Ese servicio solo lo asigna el club.» si pide uno que no tiene y añade los que tiene, con su opción. |
+| Solicitud del socio al aplicarse | `Lifecycle\MemberChanges::apply_services()` | Con origen «solicitud» no abre ni cierra servicios «solo gestor»: se quedan como estén ese día. Así una solicitud nunca deshace lo que decidió el gestor. |
+| Emails (S11) | `MemberChanges::schedule()`, `annul()`, `notify_manager_only()`; plantillas en `MemberSettings` | Al programar un cambio de servicios, compara con los servicios que tendrá el socio justo antes de la fecha (el último cambio programado hasta ese día o los abiertos) y guarda en el cambio `manager_only` = altas y bajas «solo gestor». Un email por servicio al socio y su tutor y otro igual al email del club. Marcadores: `{nombre}`, `{nombre_completo}`, `{servicio}`, `{precio}` (del tipo de socio de ese mes), `{fecha_efectiva}` y `{cambio}`. |
+| Bloqueos (S12) | `MemberChanges::schedule()`, `approve()`, `check_services()` | Error `sulayr_change_pending` si el cambio toca un servicio «solo gestor» con una solicitud pendiente. Al aprobar un cambio de servicios se vuelve a pasar `JoinForm::parse_services()` con el catálogo de hoy. |
+| «Por servicio» (S13) | `Admin\ListsPage::render_by_service()`, `handle_csv()`; `ServiceRoster::members()`, `text()`, `stream_csv()` | Socios activos y congelados del servicio, hoy o el día 1 del mes siguiente con `MemberSummary::projected()` (que ahora también devuelve `items`, los servicios con su opción). Columnas: nº, nombre, email, teléfono, opción y estado. CSV con `;` y BOM, como el de recibos. Por defecto sale el primer servicio «solo gestor». |
+| Recordatorio (S14) | `MemberSettings` (ajuste `season_end`, en «Socios y plazos»), `ServiceRoster::season_end()`, `season_notice()`, `MembersMenu::render_season_notice()`, `handle_season_dismiss()` | `admin_notices` en las páginas `sulayr-socios*`. El descarte se guarda por gestor en la meta `sulayr_season_notice_dismissed` con la fecha de fin de esa temporada. |
+
+Comprobado en local con WP-CLI el 2 de diciembre de 2026, con un servicio Competición creado dentro de una transacción deshecha al final y un socio activo con Entrenamientos: no sale en el formulario público aunque «Aparece en el formulario público» esté marcado; quien no lo tiene no lo ve ni puede pedirlo; el cambio del gestor de Entrenamientos a Competición manda los dos emails (socio y club) con el precio y anularlo manda el de anulación; con Competición sale marcada, bloqueada y con precio, y Entrenamientos con «No se puede combinar con «Competición»»; una petición sin ella la conserva y una con Entrenamientos da el error de incompatibilidad; con una solicitud pendiente el gestor no puede quitarla; una solicitud aplicada no toca Competición; aprobar una solicitud incompatible se rechaza; «Por servicio» lo lista en el mes actual y el siguiente; el aviso sale a 10 días del fin de temporada, se descarta y no sale a 40 días. Las pruebas unitarias del plugin pasan (118). Sin restos en la base de datos.
