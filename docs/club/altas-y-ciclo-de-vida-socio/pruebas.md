@@ -148,3 +148,24 @@ El proceso completo de B, C y D juntas está en [despliegue-prod.md](despliegue-
 
 - [ ] Herramientas → Salud del sitio sin avisos de WP-Cron. (**pendiente: 13 de noviembre de 2026**)
 - [ ] Si se aprobó un alta con fecha futura, ese día pasa a «Activo». (**pendiente: el día de la fecha de alta**)
+
+### 11. Servicio de Competición (spec 21)
+
+En local, con Competición creada como en 21.2 y un socio de prueba con Entrenamientos:
+
+- [ ] El formulario público no muestra Competición aunque «Aparece en el formulario público» esté marcado. (S-a)
+- [ ] Un socio sin Competición no la ve en Mis cuotas. (S-a)
+- [ ] El gestor cambia Entrenamientos por Competición desde el 1 del mes siguiente: llega `service_assigned` (al socio, al tutor si es menor y al club) con servicio, precio y fecha. (S-e)
+- [ ] Ese mes, el recibo tiene Competición a mes completo y no Entrenamientos. (S-d)
+- [ ] Con Competición, Mis cuotas la muestra con su precio, marcada y bloqueada; Entrenamientos sale deshabilitado con «No se puede combinar con «Competición»». (S-b, S-c)
+- [ ] Una petición manipulada sin Competición la conserva; una con Competición de un socio que no la tiene se rechaza. (S-b)
+- [ ] Con una solicitud pendiente, el gestor no puede asignar ni quitar Competición. Aprobar una solicitud incompatible con los servicios vigentes da el error de incompatibilidad. (S-f)
+- [ ] Anular el cambio programado envía `service_change_cancelled`; quitar Competición envía `service_removed`. Un alta con Competición solo envía `welcome` y una baja del club solo `leave`. (S-e)
+- [ ] Socios → Listas → «Por servicio» lista a los de Competición del mes actual y del siguiente, copia el texto y exporta el CSV. (S-g)
+- [ ] Con «Fin de temporada» a 15 días o menos, sale el aviso en Socios; se descarta y no vuelve esa temporada; sin nadie con Competición no sale. (S-h)
+- [ ] Congelación inmediata: el recibo del mes conserva Competición y el mes siguiente no hay recibo. (S-i)
+- [ ] Ningún otro socio ve el precio de Competición (formulario público, Mis cuotas, perfil, emails del entrenador).
+
+En PROD, después del despliegue:
+
+- [ ] Competición creada con el precio real y las casillas de 21.2; el primer deportista asignado recibe el email y su recibo sale bien.

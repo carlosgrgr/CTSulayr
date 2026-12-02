@@ -156,3 +156,16 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 4. En **Socios → Ajustes**, email del recibo mensual: cambia «Mi cuenta → Mis cuotas» por «Mi cuenta → Mis recibos» y `{enlace_mis_cuotas}` por `{enlace_mis_recibos}`.
 5. Entra con un socio de prueba: «Mis recibos» lista todos sus recibos (también los de 0 €, «No aplica») y «Ver recibo» abre el PDF; «Mis cuotas» muestra el resumen con «Ver mis recibos».
 
+
+## Actualización: servicio de Competición (spec 21)
+
+**Pendiente: sin implementar.** La lista de archivos que hay que subir y sobrescribir se completa al terminar la implementación.
+
+Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una copia de seguridad de esos archivos:
+
+1. Subir los archivos nuevos y sobrescribir los que cambian (lista pendiente).
+2. En **Socios → Ajustes → Emails**, revisar los textos de `service_assigned`, `service_removed` y `service_change_cancelled`.
+3. En **Socios → Ajustes**, poner la fecha de «Fin de temporada».
+4. En **Socios → Servicios**, crear «Competición»: precio general mensual con su fecha «desde»; marcar «Solo lo asigna un gestor»; desmarcar «Se prorratea», «Se anula al congelar en el mes en curso», «Da acceso a reservas de natación» y «Aparece en el listado del entrenador»; «Incompatible con»: Entrenamientos.
+5. Comprobar con un socio de prueba las pruebas de PROD de [pruebas.md](pruebas.md) (sección 11).
+6. Actualizar la línea **Estado** y la sección 21 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md` y `AGENT.md` con la fecha del despliegue.
