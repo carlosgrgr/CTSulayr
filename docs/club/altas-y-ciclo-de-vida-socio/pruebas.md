@@ -151,22 +151,22 @@ El proceso completo de B, C y D juntas está en [despliegue-prod.md](despliegue-
 
 ### 11. Servicio de Competición (spec 21)
 
-La lógica ya está comprobada en local con WP-CLI (spec 21.5, 2/12/2026). Falta probarlo a mano en el navegador.
+La lógica se comprobó en local con WP-CLI (spec 21.5) y a mano en el navegador el 2 de diciembre de 2026, con el usuario 4 como socio de prueba y los emails retenidos en MailHog. Los cambios «al momento» piden marcar «Confirmo que el recibo de este mes no está pagado» y escribir un motivo. Solo se comprobaron con WP-CLI: el error al aprobar una solicitud incompatible (los formularios no dejan provocarlo), que el alta y la baja del club no mandan los emails nuevos y que el aviso no sale si nadie tiene Competición.
 
 En local, con Competición creada como en 21.2 y un socio de prueba con Entrenamientos:
 
-- [ ] El formulario público no muestra Competición aunque «Aparece en el formulario público» esté marcado. (S-a)
-- [ ] Un socio sin Competición no la ve en Mis cuotas. (S-a)
-- [ ] El gestor cambia Entrenamientos por Competición desde el 1 del mes siguiente: llega `service_assigned` (al socio, al tutor si es menor y al club) con servicio, precio y fecha. (S-e)
-- [ ] Ese mes, el recibo tiene Competición a mes completo y no Entrenamientos. (S-d)
-- [ ] Con Competición, Mis cuotas la muestra con su precio, marcada y bloqueada; Entrenamientos sale deshabilitado con «No se puede combinar con «Competición»». (S-b, S-c)
-- [ ] Una petición manipulada sin Competición la conserva; una con Competición de un socio que no la tiene se rechaza. (S-b)
-- [ ] Con una solicitud pendiente, el gestor no puede asignar ni quitar Competición. Aprobar una solicitud incompatible con los servicios vigentes da el error de incompatibilidad. (S-f)
-- [ ] Anular el cambio programado envía `service_change_cancelled`; quitar Competición envía `service_removed`. Un alta con Competición solo envía `welcome` y una baja del club solo `leave`. (S-e)
-- [ ] Socios → «Por servicio» lista a los de Competición del mes actual y del siguiente, copia el texto y exporta el CSV. (S-g)
-- [ ] Con «Fin de temporada» a 15 días o menos, sale el aviso en Socios; se descarta y no vuelve esa temporada; sin nadie con Competición no sale. (S-h)
-- [ ] Congelación inmediata: el recibo del mes conserva Competición y el mes siguiente no hay recibo. (S-i)
-- [ ] Ningún otro socio ve el precio de Competición (formulario público, Mis cuotas, perfil, emails del entrenador).
+- [x] El formulario público no muestra Competición aunque «Aparece en el formulario público» esté marcado. (S-a)
+- [x] Un socio sin Competición no la ve en Mis cuotas. (S-a)
+- [x] El gestor cambia Entrenamientos por Competición desde el 1 del mes siguiente: llega `service_assigned` (al socio, al tutor si es menor y al club) con servicio, precio y fecha. (S-e)
+- [x] Ese mes, el recibo tiene Competición a mes completo y no Entrenamientos. (S-d)
+- [x] Con Competición, Mis cuotas la muestra con su precio, marcada y bloqueada; Entrenamientos sale deshabilitado con «No se puede combinar con «Competición»». (S-b, S-c)
+- [x] Una petición manipulada sin Competición la conserva; una con Competición de un socio que no la tiene se rechaza. (S-b)
+- [x] Con una solicitud pendiente, el gestor no puede asignar ni quitar Competición. Aprobar una solicitud incompatible con los servicios vigentes da el error de incompatibilidad. (S-f)
+- [x] Anular el cambio programado envía `service_change_cancelled`; quitar Competición envía `service_removed`. Un alta con Competición solo envía `welcome` y una baja del club solo `leave`. (S-e)
+- [x] Socios → «Por servicio» lista a los de Competición del mes actual y del siguiente, copia el texto y exporta el CSV. (S-g)
+- [x] Con «Fin de temporada» a 15 días o menos, sale el aviso en Socios; se descarta y no vuelve esa temporada; sin nadie con Competición no sale. (S-h)
+- [x] Congelación inmediata: el recibo del mes conserva Competición y el mes siguiente no hay recibo. (S-i)
+- [x] Ningún otro socio ve el precio de Competición (formulario público, Mis cuotas, perfil, emails del entrenador).
 
 En PROD, después del despliegue:
 

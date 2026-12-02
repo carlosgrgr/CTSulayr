@@ -47,7 +47,7 @@ Las cifras y la cuenta están en la spec de pago online. El banco respondió el 
 
 Añadido el 2 de diciembre de 2026, delante del consentimiento legal. Cada temporada, la junta y el comité deportivo eligen a los deportistas de la sección de competición. Competición será un servicio más de `club-triatlon-sulayr`, que solo asigna un gestor de socios y que se cobra en los recibos mensuales. Su precio solo lo ven el deportista que lo tiene y los gestores.
 
-Definido el 2 de diciembre de 2026 en la sección 21 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) (decisiones S1 a S15), con sus pruebas y los pasos de despliegue en PROD. Implementado el 2 de diciembre de 2026 en la rama `competicion`, que sale de `main`, y comprobado en local con WP-CLI. No está en `main` ni en PROD. El código nuevo es genérico:
+Definido el 2 de diciembre de 2026 en la sección 21 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) (decisiones S1 a S15), con sus pruebas y los pasos de despliegue en PROD. Implementado el 2 de diciembre de 2026 en la rama `competicion`, que sale de `main`, y comprobado en local con WP-CLI y en el navegador. No está en `main` ni en PROD. El código nuevo es genérico:
 
 - la casilla «Solo lo asigna un gestor» en el servicio;
 - emails al asignar, al quitar y al anular un cambio programado;
