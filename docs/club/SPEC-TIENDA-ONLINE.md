@@ -1,7 +1,7 @@
 # SPEC — Tienda online: nombre en los tritrajes y exportación de pedidos
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Cerrada el 9 de noviembre de 2026. Decisiones D1 a D12 (sección 2). T1 a T3 en `main` (`2f9e0503f`) y T4 en `main` (`79ce29b9b`), las dos desplegadas en PROD el 9 de noviembre de 2026 (sección 9). Guía para la junta con capturas: `docs/club/guia-tienda-sulayr.html`, publicada en `https://clubtriatlonsulayr.com/docs/guia-tienda-sulayr.html`.
+**Estado:** Cerrada el 9 de noviembre de 2026. Decisiones D1 a D12 (sección 2). T1 a T3 en `main` (`2f9e0503f`) y T4 en `main` (`79ce29b9b`), las dos desplegadas en PROD el 9 de noviembre de 2026 (sección 9). Guía para la junta con capturas: `docs/club/tienda-online/guia-tienda-sulayr.html`, publicada en `https://clubtriatlonsulayr.com/docs/guia-tienda-sulayr.html`.
 **Fecha:** 9 de noviembre de 2026
 
 La tienda ya funciona con WooCommerce en el sitio del club (blog 1): catálogo de equipación 2025-2026, carrito y compra. Esta spec cubre lo que falta: que el cliente pueda indicar un nombre para estampar en los tritrajes, y que el club pueda exportar los pedidos seleccionados a CSV para enviarlos al fabricante (Inverse).
@@ -19,7 +19,7 @@ La tienda ya funciona con WooCommerce en el sitio del club (blog 1): catálogo d
   | 2682 | Tritraje FEM tirantes espalda abierta    | 99,00 €  |
   | 2688 | Tritraje FEM manga corta espalda abierta | 116,00 € |
 
-  Fuente: exportación de productos de PROD del 9 de noviembre de 2026 (`docs/club/products/wc-product-export-9-11-2026-1794246993880.csv`). El 9 de noviembre de 2026 se importó en local, sin imágenes; el importador de WooCommerce asigna IDs nuevos, así que en local los tritrajes son 2566, 2572, 2578 y 2584. Los IDs de esta tabla son los de PROD.
+  Fuente: exportación de productos de PROD del 9 de noviembre de 2026 (`docs/club/tienda-online/products/wc-product-export-9-11-2026-1794246993880.csv`). El 9 de noviembre de 2026 se importó en local, sin imágenes; el importador de WooCommerce asigna IDs nuevos, así que en local los tritrajes son 2566, 2572, 2578 y 2584. Los IDs de esta tabla son los de PROD.
 - **Carrito y compra.** Las páginas «Carrito» y «Finalizar compra» usan los shortcodes clásicos `[woocommerce_cart]` y `[woocommerce_checkout]`, no los bloques. La ficha de producto es la plantilla clásica de WooCommerce con Astra. Los hooks clásicos de WooCommerce funcionan en todo el recorrido.
 - **Pedidos.** En local, WooCommerce guarda los pedidos en las tablas HPOS (`woocommerce_custom_orders_table_enabled = yes`). La pantalla de pedidos es `admin.php?page=wc-orders`. El código debe funcionar también con la pantalla clásica `edit.php?post_type=shop_order`, por si PROD no tuviera HPOS activo.
 - **Código.** La integración con WooCommerce del plugin está en `Modules/WooCommerce/WooCommerceIntegration.php` (área del deportista en Mi cuenta). Las clases se registran en `App::load_classes()`.

@@ -170,4 +170,29 @@ En local, con Competición creada como en 21.2 y un socio de prueba con Entrenam
 
 En PROD, después del despliegue:
 
-- [ ] Competición creada con el precio real y las casillas de 21.2; el primer deportista asignado recibe el email y su recibo sale bien.
+- [x] Competición creada con el precio real y las casillas de 21.2; el primer deportista asignado recibe el email y su recibo sale bien.
+
+### 12. Gestión de socios, fase 1 (spec 22)
+
+Probado en local el 4 de diciembre de 2026 en la rama `gestion-socios-fase1`, con Chrome sin interfaz, el usuario 4 como socio y gestor y los emails retenidos en MailHog. La lógica (G-c, G-g a G-o) la cubre `tests/wp/check-gestion-socios.php`.
+
+En local:
+
+- [x] Escribir «garcía», «garc» o un DNI filtra al momento sin recargar, sin distinguir tildes ni mayúsculas, incluye socios de baja y muestra «Buscando en todos los estados». (G-a)
+- [x] Servicio «Natación» con «Con impagado» deja 4 socios; los contadores de estado cambian; la URL guarda los filtros y al recargar sale igual; ordenar una columna los conserva. (G-b)
+- [x] El contador «N socios de M» cambia al buscar y filtrar.
+- [x] Avisos con datos reales: «Impagado» en rojo, «Pendiente» en ámbar, «Sin tarjeta» (usuario 4, medio «Tarjeta»), «Baja el 01/01/2027» (Diego Lardón, congelado hasta esa fecha: no sale «Vuelve el»). Solicitud pendiente vencida en rojo, comprobada con una solicitud de prueba. (G-d)
+- [x] El listado hace 30 consultas con 82 socios, sin consultas por socio (`MemberListData` en 0,1 s; la página, 0,46 s). (G-e, local)
+- [x] Desde el listado filtrado, la ficha muestra «1 / 82» y «Siguiente» lleva al socio siguiente; «Volver a socios» vuelve al mismo listado; entrando a la ficha sin pasar por el listado no salen. (G-f)
+- [x] «Editar datos» con un teléfono incorrecto vuelve abierto, con el error y lo escrito; sin cambios dice «No has cambiado nada». (G-h)
+- [x] El gestor cambia el email del usuario 4: WordPress avisa a la dirección antigua y reservas tiene el email nuevo. (G-i)
+- [x] En Mi cuenta → Detalles de la cuenta, nombre y apellidos son de solo lectura con la nota; quitando el bloqueo a mano, el servidor no los cambia. (G-m)
+- [x] Pedir un email nuevo en Detalles de la cuenta: sale solo el aviso del enlace y «Pendiente de confirmar · Cancelar»; llega el email de confirmación con el botón; el enlace abierto sin sesión cambia el email (cuenta, facturación y reservas) y avisa a la antigua; abierto otra vez da «no es válido o ha caducado»; «Cancelar» lo anula. (G-l)
+- [x] El menú de Mi cuenta del usuario 4 tiene «Gestión del club», que lleva a Socios. (G24)
+- [x] A 360 px de ancho, el listado, los filtros, la ficha, el formulario de datos y Solicitudes no se salen de la pantalla; las tablas se desplazan dentro de su caja. (G-p)
+
+En PROD, después del despliegue:
+
+- [ ] El listado carga en menos de los 1,9 s medidos el 4 de diciembre de 2026. (G-e)
+- [ ] Un cambio de email desde Mi cuenta con una dirección propia: llega el enlace, al abrirlo cambia en el club y en reservas, y la dirección antigua recibe el aviso.
+- [ ] Un gestor de tienda o de ranking que no gestiona socios ve «Gestión del club» y llega a su pantalla.

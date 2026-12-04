@@ -58,7 +58,7 @@ class MemberActions {
         $pending = MemberChanges::pending_for_user( $user_id );
         if ( null !== $pending ) {
             echo '<div class="notice notice-warning inline sulayr-actions-box"><p><strong>' . esc_html__( 'Solicitud del socio pendiente', SULAYR_TEXTDOMAIN ) . ':</strong> ' . esc_html( MemberChanges::describe( $pending ) ) . '</p>';
-            printf( '<p>%s</p>', esc_html( sprintf( __( 'Pedida el %1$s. Fecha calculada: %2$s.', SULAYR_TEXTDOMAIN ), MemberDates::show( substr( (string) $pending->created_at, 0, 10 ) ), MemberDates::show( (string) $pending->effective_date ) ) ) );
+            printf( '<p>%s %s</p>', esc_html( sprintf( __( 'Pedida el %1$s. Fecha calculada: %2$s.', SULAYR_TEXTDOMAIN ), MemberDates::show( substr( (string) $pending->created_at, 0, 10 ) ), MemberDates::show( (string) $pending->effective_date ) ) ), MembersMenu::deadline_html( (string) $pending->effective_date ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
             $this->open_form( $user_id, 'aprobar', [ 'change_id' => (int) $pending->id ] );
             $this->effective_fields( MemberChanges::min_date_for( $pending ), true );
             printf( '<p><button type="submit" class="button button-primary sulayr-cta">%s</button></p></form>', esc_html__( 'Aprobar y avisar al socio', SULAYR_TEXTDOMAIN ) );

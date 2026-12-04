@@ -124,6 +124,8 @@ class MemberSettings {
         'email_tpv_charged_body' => "<p>Hola {nombre}:</p>\n<p>Hemos cobrado {importe} en tu tarjeta {tarjeta} por tu recibo {numero} de {mes}. Ya está pagado.</p>\n<p>Tienes el recibo en PDF en Mi cuenta → Mis recibos.</p>\n<p>{enlace_mis_recibos}</p>",
         'email_tpv_failed_subject' => 'No hemos podido cobrar tu recibo de {mes}',
         'email_tpv_failed_body' => "<p>Hola {nombre}:</p>\n<p>El banco no ha aceptado el cargo de {importe} en tu tarjeta {tarjeta} por tu recibo {numero} de {mes}.</p>\n<p>{siguiente_intento}</p>\n<p>Puedes pagarlo ahora con otra tarjeta desde Mi cuenta → Mis recibos. Así también cambias la tarjeta guardada.</p>\n<p>{enlace_mis_recibos}</p>",
+        'email_confirm_subject' => 'Confirma tu nuevo email en el Club Triatlón Sulayr',
+        'email_confirm_body' => "<p>Hola {nombre}:</p>\n<p>Has pedido cambiar el email de tu cuenta del club a {email_nuevo}. Confírmalo con este botón:</p>\n<p>{enlace}</p>\n<p>El enlace caduca el {caduca}. Hasta que lo abras, sigues entrando con tu email de siempre. Si no has sido tú, ignora este mensaje.</p>",
         'email_tpv_expiring_subject' => 'Tu tarjeta guardada caduca pronto',
         'email_tpv_expiring_body' => "<p>Hola {nombre}:</p>\n<p>La tarjeta {tarjeta} que tienes guardada para pagar tus cuotas caduca el {fecha_caducidad}. A partir de entonces no podremos cobrarte con ella.</p>\n<p>Guarda otra desde Mi cuenta → Mis recibos con el botón «Cambiar tarjeta». No se cobra nada.</p>\n<p>{enlace_mis_recibos}</p>",
         'consent_cargos_recurrentes_text' => 'Autorizo al Club Triatlón Sulayr a guardar la referencia de esta tarjeta en su TPV virtual (Redsys) y a cargar en ella, sin que yo tenga que hacer nada, el importe pendiente de cada recibo mensual de mis cuotas. El cargo se hace a partir del día {dia_cobro} de cada mes, después de avisarme por email con el importe y el desglose. Si el cargo falla, se reintenta hasta dos veces en el mismo mes. Puedo retirar esta autorización cuando quiera con «Quitar tarjeta» en Mi cuenta → Mis recibos. Retirarla no anula las cuotas que ya deba.',
@@ -431,7 +433,7 @@ class MemberSettings {
                 'label' => __( 'Marcadores', SULAYR_TEXTDOMAIN ),
                 'name' => '',
                 'type' => 'message',
-                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}', SULAYR_TEXTDOMAIN ),
+                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}. Cambio de email: {nombre}, {email_nuevo}, {enlace}, {caduca}', SULAYR_TEXTDOMAIN ),
             ],
         ];
 
@@ -450,6 +452,7 @@ class MemberSettings {
             'tpv_charged' => __( 'Tarjeta: cobro realizado', SULAYR_TEXTDOMAIN ),
             'tpv_failed' => __( 'Tarjeta: cobro fallido', SULAYR_TEXTDOMAIN ),
             'tpv_expiring' => __( 'Tarjeta: caduca pronto', SULAYR_TEXTDOMAIN ),
+            'confirm' => __( 'Confirmación del cambio de email (Mi cuenta)', SULAYR_TEXTDOMAIN ),
         ];
         foreach ( $emails as $key => $label ) {
             $fields[] = $this->text( "email_{$key}_subject", "email_{$key}_subject", sprintf( __( '%s: asunto', SULAYR_TEXTDOMAIN ), $label ), $d[ "email_{$key}_subject" ] );

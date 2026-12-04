@@ -6,3 +6,4 @@ wp-config.php
 wp-content/uploads/sulayr-documentos/*
 !wp-content/uploads/sulayr-documentos/.htaccess
 !wp-content/uploads/sulayr-documentos/index.html
+docs/credenciales_local.md

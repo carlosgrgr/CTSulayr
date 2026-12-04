@@ -153,6 +153,7 @@ class App {
     private function load_members(): void {
         new MembersSchema();
         new MemberLog();
+        new \ClubTriatlonSulayr\Modules\Members\ReservationsProfileSync();
         new MemberRoles();
         new MemberSettings();
         new MemberFields();
@@ -176,6 +177,7 @@ class App {
             new \ClubTriatlonSulayr\Modules\Payments\ChargesPanel();
         } else {
             new PublicJoinForm();
+            new \ClubTriatlonSulayr\Modules\Members\Lifecycle\AccountDetails();
             new ImageConsentAccount();
             new \ClubTriatlonSulayr\Modules\Payments\CardAccount();
         }

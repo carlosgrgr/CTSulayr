@@ -208,6 +208,11 @@ class MemberChanges {
         $data = $row->fields;
         $data['immediate'] = $immediate;
         $data['immediate_reason'] = $immediate_reason;
+        // Aprobada vencida: el email explica la fecha nueva (G23).
+        $requested = (string) $row->effective_date;
+        if ( false === $immediate && $effective !== $requested && self::DEADLINE_LATE === self::deadline( $requested, current_time( 'Y-m-d' ) )['state'] ) {
+            $data['requested_date'] = $requested;
+        }
         self::update( $id, [
             'status' => self::STATUS_APPROVED,
             'effective_date' => $immediate ? current_time( 'Y-m-d' ) : $effective,
@@ -562,6 +567,69 @@ class MemberChanges {
         return (string) $row->type;
     }
 
+    /** Días antes de la fecha límite en que una solicitud se marca como próxima (G22). */
+    public const DEADLINE_WARNING_DAYS = 3;
+
+    public const DEADLINE_OK = 'ok';
+    public const DEADLINE_SOON = 'proxima';
+    public const DEADLINE_LATE = 'vencida';
+
+    /**
+     * Fecha límite para decidir una solicitud pendiente (spec 22, G22).
+     *
+     * Es el día anterior a su fecha calculada: hasta ese día, aprobarla
+     * mantiene la fecha; después, `min_date_for()` la pasa al mes siguiente.
+     *
+     * @param   string $effective Fecha calculada de la solicitud, Y-m-d.
+     * @param   string $today     Hoy, Y-m-d.
+     * @return 	array{date: string, state: string, next: string} Fecha límite, estado y fecha que tendría si se aprueba hoy.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function deadline( string $effective, string $today ): array {
+        $limit = MemberDates::add_days( $effective, -1 );
+        if ( $today > $limit ) {
+            $state = self::DEADLINE_LATE;
+        } elseif ( $today >= MemberDates::add_days( $limit, -self::DEADLINE_WARNING_DAYS ) ) {
+            $state = self::DEADLINE_SOON;
+        } else {
+            $state = self::DEADLINE_OK;
+        }
+
+        return [
+            'date' => $limit,
+            'state' => $state,
+            'next' => self::DEADLINE_LATE === $state ? MemberDates::first_of_month_after( $today ) : $effective,
+        ];
+    }
+
+    /**
+     * Texto de la fecha límite (G22).
+     *
+     * @param   array $deadline Resultado de deadline().
+     * @param   string $effective Fecha calculada, Y-m-d.
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function deadline_text( array $deadline, string $effective ): string {
+        if ( self::DEADLINE_LATE === $deadline['state'] ) {
+            return sprintf(
+                /* translators: 1: fecha si se aprueba hoy, 2: fecha pedida. */
+                __( 'Vencida: si la apruebas hoy, se aplicará el %1$s (el socio pidió el %2$s).', SULAYR_TEXTDOMAIN ),
+                MemberDates::show( $deadline['next'] ),
+                MemberDates::show( $effective )
+            );
+        }
+
+        return sprintf(
+            /* translators: 1: fecha límite, 2: fecha calculada. */
+            __( 'Decidir hasta el %1$s para que se aplique el %2$s.', SULAYR_TEXTDOMAIN ),
+            MemberDates::show( $deadline['date'] ),
+            MemberDates::show( $effective )
+        );
+    }
+
     /**
      * Fecha mínima para aprobar una petición: la calculada al pedirla, o el
      * día 1 del mes siguiente si esa ya pasó.
@@ -614,7 +682,14 @@ class MemberChanges {
         } elseif ( false === $direct ) {
             MemberMailer::send( 'change_result', self::recipients( $user_id ), $placeholders + [
                 'resultado' => __( 'aprobada', SULAYR_TEXTDOMAIN ),
-                'detalle' => sprintf( __( 'Se aplica desde el %s.', SULAYR_TEXTDOMAIN ), MemberDates::show( (string) $row->effective_date ) ),
+                'detalle' => empty( $row->fields['requested_date'] )
+                    ? sprintf( __( 'Se aplica desde el %s.', SULAYR_TEXTDOMAIN ), MemberDates::show( (string) $row->effective_date ) )
+                    : sprintf(
+                        /* translators: 1: fecha aplicada, 2: fecha pedida. */
+                        __( 'Se aplica desde el %1$s en lugar del %2$s, porque la solicitud se ha resuelto después de esa fecha.', SULAYR_TEXTDOMAIN ),
+                        MemberDates::show( (string) $row->effective_date ),
+                        MemberDates::show( (string) $row->fields['requested_date'] )
+                    ),
             ] );
         }
 
