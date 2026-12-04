@@ -241,7 +241,7 @@ class Receipts {
             return 0.0;
         }
 
-        return max( 0.0, round( (float) $receipt->total - self::paid( (int) $receipt->id ), 2 ) );
+        return ReceiptRules::outstanding( (string) $receipt->status, (float) $receipt->total, self::paid( (int) $receipt->id ) );
     }
 
     /**
@@ -281,12 +281,7 @@ class Receipts {
      * @package	club-triatlon-sulayr
      */
     public static function display_status( object $receipt ): string {
-        $status = (string) $receipt->status;
-        if ( in_array( $status, [ self::STATUS_PENDING, self::STATUS_PARTIAL ], true ) && current_time( 'Y-m-d' ) >= self::limit_date( (string) $receipt->period ) ) {
-            return self::STATUS_UNPAID;
-        }
-
-        return $status;
+        return ReceiptRules::display_status( (string) $receipt->status, (string) $receipt->period, current_time( 'Y-m-d' ), (int) MemberSettings::get( 'penalty_day' ) );
     }
 
     /**
@@ -298,10 +293,7 @@ class Receipts {
      * @package	club-triatlon-sulayr
      */
     public static function limit_date( string $period ): string {
-        $first = new \DateTimeImmutable( $period . '-01' );
-        $day = min( max( 1, (int) MemberSettings::get( 'penalty_day' ) ), (int) $first->format( 't' ) );
-
-        return $first->format( 'Y-m-' ) . sprintf( '%02d', $day );
+        return ReceiptRules::limit_date( $period, (int) MemberSettings::get( 'penalty_day' ) );
     }
 
     /**

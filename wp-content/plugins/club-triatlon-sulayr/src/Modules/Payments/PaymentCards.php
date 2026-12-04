@@ -190,12 +190,7 @@ class PaymentCards {
      * @package	club-triatlon-sulayr
      */
     public static function last_valid_day( object $card ): string {
-        $expiry = (string) $card->expiry;
-        if ( false === self::valid_expiry( $expiry ) ) {
-            return '';
-        }
-
-        return ( new \DateTimeImmutable( '20' . substr( $expiry, 0, 2 ) . '-' . substr( $expiry, 2, 2 ) . '-01' ) )->format( 'Y-m-t' );
+        return CardRules::last_valid_day( (string) $card->expiry );
     }
 
     /**
@@ -208,13 +203,7 @@ class PaymentCards {
      * @package	club-triatlon-sulayr
      */
     public static function is_expired( object $card, string $today ): bool {
-        $expiry = (string) $card->expiry;
-        if ( false === self::valid_expiry( $expiry ) ) {
-            return false;
-        }
-
-        // AAMM → «20AA-MM», comparable como texto con el «AAAA-MM» de hoy.
-        return '20' . substr( $expiry, 0, 2 ) . '-' . substr( $expiry, 2, 2 ) < substr( $today, 0, 7 );
+        return CardRules::is_expired( (string) $card->expiry, $today );
     }
 
     /**
@@ -324,6 +313,6 @@ class PaymentCards {
      * @package	club-triatlon-sulayr
      */
     private static function valid_expiry( string $expiry ): bool {
-        return 1 === preg_match( '/^\d{2}(0[1-9]|1[0-2])$/', $expiry );
+        return CardRules::valid_expiry( $expiry );
     }
 }

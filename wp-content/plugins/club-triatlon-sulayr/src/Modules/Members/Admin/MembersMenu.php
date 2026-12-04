@@ -19,6 +19,8 @@ use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
 use ClubTriatlonSulayr\Modules\Members\ServiceRoster;
 use ClubTriatlonSulayr\Modules\Members\StatusPeriods;
+use ClubTriatlonSulayr\Modules\Members\Lifecycle\MemberChanges;
+use ClubTriatlonSulayr\Modules\Payments\ChargeMethod;
 use ClubTriatlonSulayr\Services\HelperService;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,10 +64,27 @@ class MembersMenu {
         add_action( 'admin_post_' . self::ACTION_RUN_DAILY, [ $this, 'handle_run_daily' ] );
         add_action( 'admin_post_' . self::ACTION_SEASON_DISMISS, [ $this, 'handle_season_dismiss' ] );
         add_action( 'admin_notices', [ $this, 'render_season_notice' ] );
+        add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
         new BrandStyles();
         $this->actions = new MemberActions();
         $this->receipts = new ReceiptsPage();
         $this->lists = new ListsPage();
+    }
+
+    /**
+     * Script del listado y de la ficha (spec 22, G3 a G6 y G12).
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function enqueue(): void {
+        $page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo decide si se carga.
+        if ( self::SLUG !== $page ) {
+            return;
+        }
+
+        wp_enqueue_script( 'sulayr-members', SULAYR_ADMIN_ASSETS . '/js/members.js', [], \ClubTriatlonSulayr\App\App::asset_version( 'admin/js/members.js' ), true );
     }
 
     /**
@@ -338,94 +357,49 @@ class MembersMenu {
     }
 
     /**
-     * Listado de socios con filtro por estado.
+     * Listado de socios con búsqueda y filtros (spec 22, G3 a G11).
+     *
+     * Pinta todos los deportistas y oculta los que no cumplen los filtros de
+     * la URL; el JavaScript (`admin/js/members.js`) filtra al escribir, sin
+     * recargar. Sin JavaScript, el formulario de filtros recarga la página.
      *
      * @return 	void
      * @access 	private
      * @package	club-triatlon-sulayr
      */
     private function render_list(): void {
-        $statuses = [
-            CustomFields::STATUS_ACTIVE => StatusPeriods::label( CustomFields::STATUS_ACTIVE ),
-            CustomFields::STATUS_FROZEN => StatusPeriods::label( CustomFields::STATUS_FROZEN ),
-            CustomFields::STATUS_PENDING => StatusPeriods::label( CustomFields::STATUS_PENDING ),
-            CustomFields::STATUS_LEFT => StatusPeriods::label( CustomFields::STATUS_LEFT ),
-        ];
-        $filter = isset( $_GET['estado'] ) ? sanitize_key( wp_unslash( $_GET['estado'] ) ) : CustomFields::STATUS_ACTIVE; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filtro de lectura.
-        if ( 'todos' !== $filter && false === isset( $statuses[ $filter ] ) ) {
-            $filter = CustomFields::STATUS_ACTIVE;
-        }
-
-        // D36: antiguos socios con más años de baja que el plazo de conservación (solo aviso).
-        $retention_years = max( 1, (int) MemberSettings::get( 'retention_former_years' ) );
-        $retention_limit = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -' . $retention_years . ' years' ) );
-        $retention_only = ! empty( $_GET['conservacion'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filtro de lectura.
-        $retention_count = 0;
-        if ( $retention_only ) {
-            $filter = CustomFields::STATUS_LEFT;
-        }
-
-        // Orden lógico de la columna «Estado» (el del filtro).
-        $status_rank = array_flip( array_keys( $statuses ) );
-
-        $users = get_users( [ 'role' => 'athlete', 'number' => -1 ] );
-        $rows = [];
-        $counts = array_fill_keys( array_keys( $statuses ), 0 );
+        $statuses = self::list_statuses();
         $today = current_time( 'Y-m-d' );
+        $rows = MemberListData::rows( $today );
+        $filters = self::list_filters();
         $types = MemberSettings::member_types();
+        $retention_years = max( 1, (int) MemberSettings::get( 'retention_former_years' ) );
 
-        foreach ( $users as $user ) {
-            $status = (string) get_user_meta( $user->ID, CustomFields::USER_PROFILE_ATHLETE_STATUS, true );
-            if ( '' === $status ) {
-                $status = CustomFields::STATUS_ACTIVE;
-            }
-            if ( isset( $counts[ $status ] ) ) {
-                $counts[ $status ]++;
-            }
-            $leave = (string) get_user_meta( $user->ID, CustomFields::MEMBER_LEAVE_DATE, true );
-            $over_retention = CustomFields::STATUS_LEFT === $status && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $leave ) && $leave < $retention_limit;
-            if ( $over_retention ) {
+        // Contadores por estado con el resto de filtros (G5) y avisos de cabecera.
+        $counts = array_fill_keys( array_keys( $statuses ), 0 );
+        $retention_count = 0;
+        foreach ( $rows as $row ) {
+            if ( $row['retention'] ) {
                 $retention_count++;
             }
-            if ( 'todos' !== $filter && $status !== $filter ) {
-                continue;
+            if ( isset( $counts[ $row['status'] ] ) && self::row_matches( $row, $filters, true ) ) {
+                $counts[ $row['status'] ]++;
             }
-            if ( $retention_only && false === $over_retention ) {
-                continue;
-            }
-
-            $services = [];
-            foreach ( MemberServices::active_on( $user->ID, $today ) as $row ) {
-                $services[] = MemberServices::label( (int) $row->service_id, (string) $row->option_key );
-            }
-
-            $type = (string) get_user_meta( $user->ID, CustomFields::MEMBER_TYPE, true );
-            $number = trim( (string) get_user_meta( $user->ID, CustomFields::MEMBER_NUMBER, true ) );
-            $name = HelperService::get_user_full_name( $user->ID ) ?: $user->display_name;
-            $type_label = $types[ $type ] ?? $type;
-            $rows[] = [
-                'id' => $user->ID,
-                'number' => $number,
-                'name' => $name,
-                'email' => $user->user_email,
-                'type' => $type_label,
-                'status' => StatusPeriods::label( $status ),
-                'services' => $services,
-                'sort' => [
-                    'numero' => is_numeric( $number ) ? (int) $number : $number,
-                    'nombre' => $name,
-                    'email' => $user->user_email,
-                    'tipo' => $type_label,
-                    'estado' => $status_rank[ $status ] ?? count( $status_rank ),
-                    'servicios' => implode( ', ', $services ),
-                ],
-            ];
         }
 
-        $sort_columns = [ 'numero', 'nombre', 'email', 'tipo', 'estado', 'servicios' ];
+        $status_rank = array_flip( array_keys( $statuses ) );
+        foreach ( $rows as $id => $row ) {
+            $rows[ $id ]['sort'] = [
+                'numero' => is_numeric( $row['number'] ) ? (int) $row['number'] : $row['number'],
+                'nombre' => $row['name'],
+                'tipo' => $row['type_label'],
+                'estado' => $status_rank[ $row['status'] ] ?? count( $status_rank ),
+                'servicios' => implode( ', ', $row['services'] ),
+            ];
+        }
+        $sort_columns = [ 'numero', 'nombre', 'tipo', 'estado', 'servicios' ];
         [ $sort_by, $sort_dir ] = SortableTable::requested( $sort_columns, 'numero' );
         $rows = SortableTable::sort( $rows, $sort_by, $sort_dir, [ 'nombre', 'numero' ] );
-        $sort_args = SortableTable::args( $sort_by, $sort_dir, 'numero' );
 
         echo '<p class="sulayr-eyebrow">' . esc_html( (string) MemberSettings::get( 'club_name' ) ) . '</p><h1>' . esc_html__( 'Socios', SULAYR_TEXTDOMAIN ) . '</h1>';
 
@@ -433,7 +407,7 @@ class MembersMenu {
             printf(
                 '<div class="notice notice-warning inline"><p>%s <a href="%s">%s</a></p></div>',
                 esc_html( sprintf( _n( '%1$d antiguo socio lleva más de %2$d años de baja (plazo de conservación de datos). El sistema no borra nada.', '%1$d antiguos socios llevan más de %2$d años de baja (plazo de conservación de datos). El sistema no borra nada.', $retention_count, SULAYR_TEXTDOMAIN ), $retention_count, $retention_years ) ),
-                esc_url( add_query_arg( [ 'page' => self::SLUG, 'conservacion' => 1 ], admin_url( 'admin.php' ) ) ),
+                esc_url( add_query_arg( [ 'page' => self::SLUG, 'estado' => CustomFields::STATUS_LEFT, 'situacion' => 'conservacion' ], admin_url( 'admin.php' ) ) ),
                 esc_html__( 'Ver cuáles', SULAYR_TEXTDOMAIN )
             );
         }
@@ -449,70 +423,372 @@ class MembersMenu {
             esc_html__( 'Ejecutar ahora', SULAYR_TEXTDOMAIN )
         );
 
-        $pending = JoinRequests::count_pending();
+        // Altas, cambios y bajas pendientes, como el globo del menú (G11).
+        $pending = RequestsPage::pending_count();
         if ( $pending > 0 ) {
             printf(
                 '<div class="notice notice-info inline"><p><a href="%s">%s</a></p></div>',
                 esc_url( RequestsPage::url() ),
-                esc_html( sprintf( _n( 'Hay %d solicitud de alta pendiente.', 'Hay %d solicitudes de alta pendientes.', $pending, SULAYR_TEXTDOMAIN ), $pending ) )
+                esc_html( sprintf( _n( 'Hay %d solicitud pendiente.', 'Hay %d solicitudes pendientes.', $pending, SULAYR_TEXTDOMAIN ), $pending ) )
             );
         }
 
-        echo '<ul class="subsubsub">';
-        $links = [];
+        $this->render_list_filters( $filters, $statuses, $counts, $types, $retention_count > 0, $retention_years );
+
+        $base = array_merge( [ 'page' => self::SLUG ], self::filter_args( $filters ) );
+        $headings = [
+            'numero' => __( 'Nº', SULAYR_TEXTDOMAIN ),
+            'nombre' => __( 'Nombre', SULAYR_TEXTDOMAIN ),
+            'tipo' => __( 'Tipo', SULAYR_TEXTDOMAIN ),
+            'estado' => __( 'Estado', SULAYR_TEXTDOMAIN ),
+            'servicios' => __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ),
+            '' => __( 'Avisos', SULAYR_TEXTDOMAIN ),
+        ];
+        echo '<div class="sulayr-table-scroll"><table class="wp-list-table widefat fixed striped sulayr-t-members" id="sulayr-members-table"><thead><tr>';
+        foreach ( $headings as $key => $heading ) {
+            echo SortableTable::th( $heading, (string) $key, $sort_by, $sort_dir, $base, 'numero' === $key ? ' style="width:64px"' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+        }
+        echo '</tr></thead><tbody>';
+        $visible = 0;
+        foreach ( $rows as $row ) {
+            $show = self::row_matches( $row, $filters, false );
+            if ( $show ) {
+                $visible++;
+            }
+            $flags = array_keys( array_filter( [
+                'deuda' => $row['debt']['amount'] > 0,
+                'impagado' => $row['debt']['unpaid'],
+                'solicitud' => null !== $row['pending'],
+                'cambio' => null !== $row['next'],
+                'conservacion' => $row['retention'],
+            ] ) );
+            printf(
+                '<tr data-id="%1$d" data-search="%2$s" data-status="%3$s" data-type="%4$s" data-services="%5$s" data-flags="%6$s" data-method="%7$s"%8$s><td>%9$s</td><td><a href="%10$s" class="sulayr-member-link"><strong>%11$s</strong></a><br><span class="sulayr-member-email">%12$s</span></td><td>%13$s</td><td>%14$s</td><td>%15$s</td><td>%16$s</td></tr>',
+                (int) $row['id'],
+                esc_attr( $row['search'] ),
+                esc_attr( $row['status'] ),
+                esc_attr( $row['type'] ),
+                esc_attr( implode( ' ', $row['service_keys'] ) ),
+                esc_attr( implode( ' ', $flags ) ),
+                esc_attr( $row['method'] ),
+                $show ? '' : ' hidden',
+                esc_html( $row['number'] ),
+                esc_url( add_query_arg( 'nav', 1, self::member_url( (int) $row['id'] ) ) ),
+                esc_html( $row['name'] ),
+                esc_html( $row['email'] ),
+                esc_html( $row['type_label'] ),
+                self::status_badge( $row['status'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+                esc_html( implode( ', ', $row['services'] ) ?: '—' ),
+                self::flags_html( $row ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+            );
+        }
+        echo '</tbody></table></div>';
+        printf( '<p class="sulayr-members-empty"%s>%s</p>', $visible > 0 ? ' hidden' : '', esc_html__( 'No hay socios con estos filtros.', SULAYR_TEXTDOMAIN ) );
+    }
+
+    /**
+     * Formulario de búsqueda y filtros (G3 a G5).
+     *
+     * @param   array $filters         Filtros actuales.
+     * @param   array $statuses        Estados y sus nombres.
+     * @param   array $counts          Socios por estado con los demás filtros.
+     * @param   array $types           Tipos de socio.
+     * @param   bool  $retention       Si hay antiguos socios fuera del plazo de conservación.
+     * @param   int   $retention_years Plazo de conservación en años.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_list_filters( array $filters, array $statuses, array $counts, array $types, bool $retention, int $retention_years ): void {
+        printf( '<form method="get" class="sulayr-member-filters" id="sulayr-member-filters"><input type="hidden" name="page" value="%s">', esc_attr( self::SLUG ) );
+        [ $sort_by, $sort_dir ] = SortableTable::requested( [ 'numero', 'nombre', 'tipo', 'estado', 'servicios' ], 'numero' );
+        foreach ( SortableTable::args( $sort_by, $sort_dir, 'numero' ) as $name => $value ) {
+            printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $name ), esc_attr( $value ) );
+        }
+
+        printf(
+            '<p class="sulayr-filter-search"><label for="sulayr-member-search" class="screen-reader-text">%1$s</label><input type="search" id="sulayr-member-search" name="q" value="%2$s" placeholder="%3$s" autocomplete="off"> <span class="description sulayr-search-all"%4$s>%5$s</span></p>',
+            esc_html__( 'Buscar socio', SULAYR_TEXTDOMAIN ),
+            esc_attr( $filters['q'] ),
+            esc_attr__( 'Buscar por nombre, email, nº, DNI o teléfono', SULAYR_TEXTDOMAIN ),
+            '' === $filters['q'] ? ' hidden' : '',
+            esc_html__( 'Buscando en todos los estados.', SULAYR_TEXTDOMAIN )
+        );
+
+        echo '<div class="sulayr-filter-row"><fieldset class="sulayr-filter-status"><legend>' . esc_html__( 'Estado', SULAYR_TEXTDOMAIN ) . '</legend>';
         foreach ( $statuses as $key => $label ) {
-            $links[] = sprintf(
-                '<li><a href="%s"%s>%s <span class="count">(%d)</span></a></li>',
-                esc_url( add_query_arg( array_merge( [ 'page' => self::SLUG, 'estado' => $key ], $sort_args ), admin_url( 'admin.php' ) ) ),
-                $key === $filter ? ' class="current"' : '',
+            printf(
+                '<label class="sulayr-check"><input type="checkbox" name="estado[]" value="%1$s"%2$s> %3$s <span class="count" data-count-status="%1$s">(%4$d)</span></label>',
+                esc_attr( $key ),
+                checked( in_array( $key, $filters['estado'], true ), true, false ),
                 esc_html( $label ),
                 (int) $counts[ $key ]
             );
         }
-        $links[] = sprintf(
-            '<li><a href="%s"%s>%s</a></li>',
-            esc_url( add_query_arg( array_merge( [ 'page' => self::SLUG, 'estado' => 'todos' ], $sort_args ), admin_url( 'admin.php' ) ) ),
-            'todos' === $filter ? ' class="current"' : '',
-            esc_html__( 'Todos', SULAYR_TEXTDOMAIN )
-        );
-        echo implode( ' | ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado arriba.
-        echo '</ul><br class="clear">';
+        echo '</fieldset>';
 
-        if ( empty( $rows ) ) {
-            echo '<p>' . esc_html__( 'No hay socios en este estado.', SULAYR_TEXTDOMAIN ) . '</p>';
-            return;
+        echo '<label class="sulayr-filter-field">' . esc_html__( 'Tipo', SULAYR_TEXTDOMAIN ) . ' <select name="tipo"><option value="">' . esc_html__( 'Todos', SULAYR_TEXTDOMAIN ) . '</option>';
+        foreach ( $types as $key => $label ) {
+            printf( '<option value="%s"%s>%s</option>', esc_attr( $key ), selected( $filters['tipo'], $key, false ), esc_html( $label ) );
         }
+        echo '</select></label>';
 
-        $base = [ 'page' => self::SLUG, 'estado' => $filter ];
-        if ( $retention_only ) {
-            $base['conservacion'] = 1;
+        echo '<label class="sulayr-filter-field">' . esc_html__( 'Servicio', SULAYR_TEXTDOMAIN ) . ' <select name="servicio"><option value="">' . esc_html__( 'Todos', SULAYR_TEXTDOMAIN ) . '</option>';
+        foreach ( ServiceCatalog::all() as $service ) {
+            printf( '<option value="%d"%s>%s</option>', (int) $service->id, selected( $filters['servicio'], (string) $service->id, false ), esc_html( $service->title ) );
+            foreach ( $service->options as $option_key => $option_label ) {
+                $value = (int) $service->id . ':' . $option_key;
+                printf( '<option value="%s"%s>%s</option>', esc_attr( $value ), selected( $filters['servicio'], $value, false ), esc_html( $service->title . ' · ' . $option_label ) );
+            }
         }
-        $headings = [
-            'numero' => __( 'Nº', SULAYR_TEXTDOMAIN ),
-            'nombre' => __( 'Nombre', SULAYR_TEXTDOMAIN ),
-            'email' => __( 'Email', SULAYR_TEXTDOMAIN ),
-            'tipo' => __( 'Tipo', SULAYR_TEXTDOMAIN ),
-            'estado' => __( 'Estado', SULAYR_TEXTDOMAIN ),
-            'servicios' => __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ),
-        ];
-        echo '<table class="wp-list-table widefat fixed striped sulayr-t-members"><thead><tr>';
-        foreach ( $headings as $key => $heading ) {
-            echo SortableTable::th( $heading, $key, $sort_by, $sort_dir, $base, 'numero' === $key ? ' style="width:64px"' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+        echo '</select></label>';
+
+        echo '<label class="sulayr-filter-field">' . esc_html__( 'Cobro', SULAYR_TEXTDOMAIN ) . ' <select name="cobro"><option value="">' . esc_html__( 'Todos', SULAYR_TEXTDOMAIN ) . '</option>';
+        foreach ( ChargeMethod::choices() as $key => $label ) {
+            printf( '<option value="%s"%s>%s</option>', esc_attr( $key ), selected( $filters['cobro'], $key, false ), esc_html( $label ) );
         }
-        echo '</tr></thead><tbody>';
-        foreach ( $rows as $row ) {
+        echo '</select></label></div>';
+
+        $situations = self::situations( $retention_years );
+        if ( false === $retention && false === in_array( 'conservacion', $filters['situacion'], true ) ) {
+            unset( $situations['conservacion'] );
+        }
+        echo '<div class="sulayr-filter-row"><fieldset class="sulayr-filter-situation"><legend>' . esc_html__( 'Situación', SULAYR_TEXTDOMAIN ) . '</legend>';
+        foreach ( $situations as $key => $label ) {
             printf(
-                '<tr><td>%s</td><td><a href="%s"><strong>%s</strong></a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
-                esc_html( $row['number'] ),
-                esc_url( self::member_url( $row['id'] ) ),
-                esc_html( $row['name'] ),
-                esc_html( $row['email'] ),
-                esc_html( $row['type'] ),
-                esc_html( $row['status'] ),
-                esc_html( implode( ', ', $row['services'] ) ?: '—' )
+                '<label class="sulayr-check"><input type="checkbox" name="situacion[]" value="%s"%s> %s</label>',
+                esc_attr( $key ),
+                checked( in_array( $key, $filters['situacion'], true ), true, false ),
+                esc_html( $label )
             );
         }
-        echo '</tbody></table>';
+        printf(
+            '</fieldset><p class="sulayr-filter-actions"><button type="submit" class="button sulayr-filter-submit">%s</button> <a class="button-link sulayr-filter-reset" href="%s">%s</a></p></div></form>',
+            esc_html__( 'Filtrar', SULAYR_TEXTDOMAIN ),
+            esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ),
+            esc_html__( 'Quitar filtros', SULAYR_TEXTDOMAIN )
+        );
+    }
+
+    /**
+     * Estados del filtro, en el orden de la columna.
+     *
+     * @return 	array<string, string>
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function list_statuses(): array {
+        return [
+            CustomFields::STATUS_ACTIVE => StatusPeriods::label( CustomFields::STATUS_ACTIVE ),
+            CustomFields::STATUS_FROZEN => StatusPeriods::label( CustomFields::STATUS_FROZEN ),
+            CustomFields::STATUS_PENDING => StatusPeriods::label( CustomFields::STATUS_PENDING ),
+            CustomFields::STATUS_LEFT => StatusPeriods::label( CustomFields::STATUS_LEFT ),
+        ];
+    }
+
+    /**
+     * Opciones de «Situación» (G5).
+     *
+     * @param   int $retention_years Plazo de conservación en años.
+     * @return 	array<string, string>
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function situations( int $retention_years ): array {
+        return [
+            'deuda' => __( 'Con deuda', SULAYR_TEXTDOMAIN ),
+            'impagado' => __( 'Con impagado', SULAYR_TEXTDOMAIN ),
+            'solicitud' => __( 'Con solicitud pendiente', SULAYR_TEXTDOMAIN ),
+            'cambio' => __( 'Con cambio programado', SULAYR_TEXTDOMAIN ),
+            /* translators: %d: años del plazo de conservación. */
+            'conservacion' => sprintf( __( 'Más de %d años de baja', SULAYR_TEXTDOMAIN ), $retention_years ),
+        ];
+    }
+
+    /**
+     * Filtros pedidos en la URL (G6). Acepta los enlaces antiguos (`estado=todos`, `conservacion=1`).
+     *
+     * @return 	array{q: string, estado: string[], tipo: string, servicio: string, situacion: string[], cobro: string}
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function list_filters(): array {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Filtros de lectura.
+        $list = function ( string $name ): array {
+            $value = wp_unslash( $_GET[ $name ] ?? '' );
+            $items = is_array( $value ) ? $value : explode( ',', (string) $value );
+
+            return array_values( array_filter( array_map( 'sanitize_key', $items ) ) );
+        };
+
+        $statuses = array_keys( self::list_statuses() );
+        $estado = $list( 'estado' );
+        if ( in_array( 'todos', $estado, true ) ) {
+            $estado = $statuses;
+        }
+        $estado = array_values( array_intersect( $statuses, $estado ) );
+        if ( empty( $estado ) && ! isset( $_GET['estado'] ) ) {
+            $estado = [ CustomFields::STATUS_ACTIVE ];
+        }
+
+        $situacion = array_values( array_intersect( array_keys( self::situations( 1 ) ), $list( 'situacion' ) ) );
+        if ( ! empty( $_GET['conservacion'] ) ) {
+            $situacion[] = 'conservacion';
+            $estado = [ CustomFields::STATUS_LEFT ];
+        }
+
+        $servicio = sanitize_text_field( wp_unslash( $_GET['servicio'] ?? '' ) );
+        $cobro = sanitize_key( wp_unslash( $_GET['cobro'] ?? '' ) );
+
+        $filters = [
+            'q' => trim( sanitize_text_field( wp_unslash( $_GET['q'] ?? '' ) ) ),
+            'estado' => $estado,
+            'tipo' => sanitize_key( wp_unslash( $_GET['tipo'] ?? '' ) ),
+            'servicio' => 1 === preg_match( '/^\d+(:[a-z0-9_-]+)?$/', $servicio ) ? $servicio : '',
+            'situacion' => array_values( array_unique( $situacion ) ),
+            'cobro' => isset( ChargeMethod::choices()[ $cobro ] ) ? $cobro : '',
+        ];
+        // phpcs:enable
+
+        return $filters;
+    }
+
+    /**
+     * Filtros como argumentos de URL, para los enlaces de orden.
+     *
+     * @param   array $filters Filtros.
+     * @return 	array<string, string>
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function filter_args( array $filters ): array {
+        return array_filter( [
+            'q' => $filters['q'],
+            'estado' => [ CustomFields::STATUS_ACTIVE ] === $filters['estado'] ? '' : ( implode( ',', $filters['estado'] ) ?: 'ninguno' ),
+            'tipo' => $filters['tipo'],
+            'servicio' => $filters['servicio'],
+            'situacion' => implode( ',', $filters['situacion'] ),
+            'cobro' => $filters['cobro'],
+        ], 'strlen' );
+    }
+
+    /**
+     * ¿Cumple el socio los filtros? Misma lógica que `members.js`.
+     *
+     * Con texto en la búsqueda, el estado no filtra (G4).
+     *
+     * @param   array $row           Fila de MemberListData.
+     * @param   array $filters       Filtros.
+     * @param   bool  $ignore_status Para los contadores por estado.
+     * @return 	bool
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function row_matches( array $row, array $filters, bool $ignore_status ): bool {
+        $query = MemberListData::normalize( $filters['q'] );
+        if ( '' !== $query ) {
+            foreach ( explode( ' ', $query ) as $word ) {
+                if ( false === strpos( $row['search'], $word ) ) {
+                    return false;
+                }
+            }
+        } elseif ( false === $ignore_status && false === in_array( $row['status'], $filters['estado'], true ) ) {
+            return false;
+        }
+
+        if ( '' !== $filters['tipo'] && $row['type'] !== $filters['tipo'] ) {
+            return false;
+        }
+        if ( '' !== $filters['servicio'] && false === in_array( $filters['servicio'], $row['service_keys'], true ) ) {
+            return false;
+        }
+        if ( '' !== $filters['cobro'] && $row['method'] !== $filters['cobro'] ) {
+            return false;
+        }
+
+        $flags = [
+            'deuda' => $row['debt']['amount'] > 0,
+            'impagado' => $row['debt']['unpaid'],
+            'solicitud' => null !== $row['pending'],
+            'cambio' => null !== $row['next'],
+            'conservacion' => $row['retention'],
+        ];
+        foreach ( $filters['situacion'] as $flag ) {
+            if ( empty( $flags[ $flag ] ) ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Distintivo de estado (G7).
+     *
+     * @param   string $status Estado.
+     * @return 	string HTML.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function status_badge( string $status ): string {
+        return sprintf( '<span class="sulayr-member-status sulayr-member-status-%s">%s</span>', esc_attr( $status ), esc_html( StatusPeriods::label( $status ) ) );
+    }
+
+    /**
+     * Columna «Avisos» (G7 a G9, G22).
+     *
+     * @param   array $row Fila de MemberListData.
+     * @return 	string HTML.
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function flags_html( array $row ): string {
+        $url = self::member_url( (int) $row['id'] );
+        $flag = function ( string $color, string $text, string $anchor = '' ) use ( $url ): string {
+            $html = sprintf( '<span class="sulayr-flag sulayr-flag-%s">%s</span>', esc_attr( $color ), esc_html( $text ) );
+
+            return '' !== $anchor ? sprintf( '<a href="%s" class="sulayr-flag-link">%s</a>', esc_url( $url . '#' . $anchor ), $html ) : $html;
+        };
+
+        $flags = [];
+        if ( null !== $row['pending'] ) {
+            $deadline = $row['pending']['deadline'];
+            $label = MemberChanges::TYPE_LEAVE === $row['pending']['type'] ? __( 'Solicitud de baja', SULAYR_TEXTDOMAIN ) : __( 'Solicitud de cambio', SULAYR_TEXTDOMAIN );
+            $colors = [ MemberChanges::DEADLINE_OK => 'info', MemberChanges::DEADLINE_SOON => 'warning', MemberChanges::DEADLINE_LATE => 'danger' ];
+            $text = MemberChanges::DEADLINE_LATE === $deadline['state']
+                ? sprintf( __( '%s · vencida', SULAYR_TEXTDOMAIN ), $label )
+                : sprintf( __( '%1$s · hasta el %2$s', SULAYR_TEXTDOMAIN ), $label, MemberDates::show( $deadline['date'] ) );
+            $flags[] = $flag( $colors[ $deadline['state'] ], $text, 'acciones' );
+        }
+        if ( null !== $row['next'] ) {
+            $texts = [
+                MemberChanges::TYPE_LEAVE => __( 'Baja el %s', SULAYR_TEXTDOMAIN ),
+                MemberChanges::TYPE_FREEZE => __( 'Congela el %s', SULAYR_TEXTDOMAIN ),
+            ];
+            $flags[] = $flag( 'info', sprintf( $texts[ $row['next']['type'] ] ?? __( 'Cambia el %s', SULAYR_TEXTDOMAIN ), MemberDates::show( $row['next']['date'] ) ), 'acciones' );
+        }
+        if ( '' !== $row['returns'] ) {
+            $flags[] = $flag( 'info', sprintf( __( 'Vuelve el %s', SULAYR_TEXTDOMAIN ), MemberDates::show( $row['returns'] ) ) );
+        }
+        if ( $row['debt']['amount'] > 0 ) {
+            $money = number_format_i18n( $row['debt']['amount'], 2 ) . ' €';
+            $flags[] = $row['debt']['unpaid']
+                ? $flag( 'danger', sprintf( __( 'Impagado %s', SULAYR_TEXTDOMAIN ), $money ), 'recibos' )
+                : $flag( 'neutral', sprintf( __( 'Pendiente %s', SULAYR_TEXTDOMAIN ), $money ), 'recibos' );
+        }
+        if ( null !== $row['card'] ) {
+            $cards = [
+                'none' => [ 'warning', __( 'Sin tarjeta', SULAYR_TEXTDOMAIN ) ],
+                'expired' => [ 'danger', __( 'Tarjeta caducada', SULAYR_TEXTDOMAIN ) ],
+                'soon' => [ 'warning', sprintf( __( 'Tarjeta caduca %s', SULAYR_TEXTDOMAIN ), $row['card']['expiry'] ) ],
+            ];
+            $flags[] = $flag( $cards[ $row['card']['state'] ][0], $cards[ $row['card']['state'] ][1] );
+        }
+        if ( $row['tasks'] > 0 ) {
+            $flags[] = $flag( 'neutral', sprintf( _n( '%d paso', '%d pasos', $row['tasks'], SULAYR_TEXTDOMAIN ), $row['tasks'] ), 'pasos' );
+        }
+
+        return implode( ' ', $flags );
     }
 
     /**
@@ -545,7 +821,14 @@ class MembersMenu {
         $type = $meta( CustomFields::MEMBER_TYPE );
         $status = $meta( CustomFields::USER_PROFILE_ATHLETE_STATUS ) ?: CustomFields::STATUS_ACTIVE;
 
-        printf( '<p><a href="%s">← %s</a></p>', esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ), esc_html__( 'Volver a socios', SULAYR_TEXTDOMAIN ) );
+        // «Volver» al mismo listado y «Anterior»/«Siguiente» los pone members.js si se viene del listado (G12).
+        printf(
+            '<p class="sulayr-member-top"><a class="sulayr-back-link" href="%1$s">← %2$s</a> <span id="sulayr-member-nav" class="sulayr-member-nav" data-prev="%3$s" data-next="%4$s" hidden></span></p>',
+            esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ),
+            esc_html__( 'Volver a socios', SULAYR_TEXTDOMAIN ),
+            esc_attr__( 'Anterior', SULAYR_TEXTDOMAIN ),
+            esc_attr__( 'Siguiente', SULAYR_TEXTDOMAIN )
+        );
         $number = $meta( CustomFields::MEMBER_NUMBER );
         printf( '<p class="sulayr-eyebrow">%s</p><h1>%s</h1>', esc_html( '' !== $number ? sprintf( __( 'Socio nº %s', SULAYR_TEXTDOMAIN ), $number ) : __( 'Socio', SULAYR_TEXTDOMAIN ) ), esc_html( HelperService::get_user_full_name( $user_id ) ?: $user->display_name ) );
 
