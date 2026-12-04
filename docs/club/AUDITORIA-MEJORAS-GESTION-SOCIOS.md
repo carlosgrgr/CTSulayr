@@ -1,6 +1,6 @@
 # Auditoría y propuesta de mejoras de la gestión de socios
 
-4 de diciembre de 2026 · Estado: propuesta revisada con las respuestas del club del 4 de diciembre de 2026 (sección G). La fase 1 está definida en la sección 22 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md). No es una spec y no cambia requisitos ni decisiones aprobadas. Ninguna mejora se implementa hasta que tenga su propio documento.
+4 de diciembre de 2026 · Estado: propuesta revisada con las respuestas del club del 4 de diciembre de 2026 (sección G). La fase 1 está definida en la sección 22 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) y desplegada en PROD el 4 de diciembre de 2026. Las fases 2 a 4 están sin definir. No es una spec y no cambia requisitos ni decisiones aprobadas. Ninguna mejora se implementa hasta que tenga su propio documento.
 
 Alcance: módulo de socios del plugin `club-triatlon-sulayr` (`src/Modules/Members/`) y lo que toca de pagos (`src/Modules/Payments/`) y del monedero. Se ha contrastado `docs/club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md` con el código y con las pantallas reales en local (copia de datos de PROD), con el usuario gestor. No se ha cambiado código, datos ni configuración.
 
@@ -611,10 +611,10 @@ Mejoras pequeñas. Se recomienda decidirlas después de usar las fases 1 y 2 un 
 | Desde dónde se gestiona | Sobre todo desde PC, pero funcional en el móvil; vale el scroll horizontal en tablas. | Criterio común de la sección F. |
 | Notas internas y registro de emails | El club pide una recomendación. | Recomendadas las dos, con las reglas de O4 (tabla propia, editable, traza sin texto, solo datos de gestión) y O5 (solo metadatos en el registro de cambios). O5 pasa a la fase 2 y O4 a la fase 3. |
 | Congelación pedida por el socio | No. Solo la programa un gestor, y el socio no debe saber que existe como opción. | S6 descartada. Se mantiene D31. |
-| Tiempo del listado en PROD | 1,9 s. | L4 se justifica por las columnas nuevas de L2 y L3, no por lentitud. Sigue en la fase 1 porque es su base. |
+| Tiempo del listado en PROD | 1,9 s (1,8 s tras la fase 1, 4 de diciembre de 2026). | L4 se justifica por las columnas nuevas de L2 y L3, no por lentitud. Sigue en la fase 1 porque es su base. |
 
 ### Pendiente de comprobar al especificar
 
 - **S3:** si una subvención empieza o termina entre hoy y la fecha efectiva, la comparativa usa la del mes efectivo y lo dice (propuesta, sin confirmar).
 - **O4:** que la política de privacidad v2 y el registro de actividades cubren las notas internas (O4) dentro de la gestión de socios.
-- **F7:** elegir entre el mecanismo nativo de WordPress para el propio perfil (`_new_email`) y un enlace propio como el de reservas. El nativo depende de pantallas de wp-admin a las que el socio no entra, así que probablemente haga falta el enlace propio en Mi cuenta.
+- **F7 (resuelto en la fase 1):** se eligió el enlace propio en Mi cuenta (spec 22, G18 a G20). Elegir entre el mecanismo nativo de WordPress para el propio perfil (`_new_email`) y un enlace propio como el de reservas. El nativo depende de pantallas de wp-admin a las que el socio no entra, así que probablemente haga falta el enlace propio en Mi cuenta.
