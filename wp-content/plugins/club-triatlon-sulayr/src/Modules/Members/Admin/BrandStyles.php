@@ -157,10 +157,17 @@ class BrandStyles {
             .sulayr-flag-warning{background:#FFE9B3;border-color:#F2B632}
             .sulayr-flag-danger{background:#F46F5C;border-color:#F46F5C}
             .sulayr-flag-link{text-decoration:none}
+            .sulayr-members-count{margin:4px 0 8px;font-family:var(--s-mono);font-size:12px;letter-spacing:.06em;color:var(--s-texto2)}
+            .sulayr-member-badges{margin:-4px 0 12px;display:flex;gap:6px;flex-wrap:wrap}
+            .sulayr-member-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 24px;margin:0 0 6px;padding:14px 16px;background:#fff;border:1px solid var(--s-linea);border-radius:6px;max-width:1100px;box-sizing:border-box}
+            .sulayr-member-facts>div{min-width:0}
+            .sulayr-member-facts .sulayr-fact-wide{grid-column:1/-1}
+            .sulayr-member-facts dt{font-family:var(--s-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--s-texto2);margin:0 0 2px}
+            .sulayr-member-facts dd{margin:0;font-size:14px;color:var(--s-noche);overflow-wrap:anywhere}
             .sulayr-member-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
             .sulayr-member-nav{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
             .sulayr-member-nav-pos{font-family:var(--s-mono);font-size:12px;color:var(--s-texto2)}
-            @media (max-width:782px){.sulayr-brand h1{font-size:24px}.sulayr-brand-block,.sulayr-brand details{padding-left:12px;padding-right:12px}.sulayr-filter-row{flex-direction:column;align-items:stretch}.sulayr-filter-actions{margin-left:0}.sulayr-member-nav{margin-left:0}}
+            @media (max-width:782px){.sulayr-brand h1{font-size:24px}.sulayr-brand-block,.sulayr-brand details{padding-left:12px;padding-right:12px}.sulayr-filter-row{flex-direction:column;align-items:stretch}.sulayr-filter-actions{margin-left:0}.sulayr-member-nav{margin-left:0}.sulayr-member-facts{grid-template-columns:1fr 1fr;padding:12px}.sulayr-brand table.widefat:not(.sulayr-t-members){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.sulayr-brand input.regular-text,.sulayr-brand textarea{max-width:100%;box-sizing:border-box}.sulayr-brand .form-table td .description{overflow-wrap:anywhere}}
         </style>';
     }
 

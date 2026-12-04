@@ -44,6 +44,7 @@ class MembersMenu {
     private const ACTION_SEASON_DISMISS = 'sulayr_season_notice_dismiss';
 
     private MemberActions $actions;
+    private MemberDataForm $data_form;
     private ReceiptsPage $receipts;
     private ListsPage $lists;
 
@@ -67,6 +68,7 @@ class MembersMenu {
         add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
         new BrandStyles();
         $this->actions = new MemberActions();
+        $this->data_form = new MemberDataForm();
         $this->receipts = new ReceiptsPage();
         $this->lists = new ListsPage();
     }
@@ -444,6 +446,8 @@ class MembersMenu {
             'servicios' => __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ),
             '' => __( 'Avisos', SULAYR_TEXTDOMAIN ),
         ];
+        // Contador de resultados: lo rellena el servidor tras el bucle y members.js al filtrar.
+        printf( '<p class="sulayr-members-count" aria-live="polite" data-one="%s" data-many="%s" data-of="%s"></p>', esc_attr__( '1 socio', SULAYR_TEXTDOMAIN ), esc_attr__( '%d socios', SULAYR_TEXTDOMAIN ), esc_attr__( 'de %d', SULAYR_TEXTDOMAIN ) );
         echo '<div class="sulayr-table-scroll"><table class="wp-list-table widefat fixed striped sulayr-t-members" id="sulayr-members-table"><thead><tr>';
         foreach ( $headings as $key => $heading ) {
             echo SortableTable::th( $heading, (string) $key, $sort_by, $sort_dir, $base, 'numero' === $key ? ' style="width:64px"' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
@@ -484,6 +488,8 @@ class MembersMenu {
         }
         echo '</tbody></table></div>';
         printf( '<p class="sulayr-members-empty"%s>%s</p>', $visible > 0 ? ' hidden' : '', esc_html__( 'No hay socios con estos filtros.', SULAYR_TEXTDOMAIN ) );
+        // Sin JavaScript, el contador sale en el sitio de la tabla.
+        printf( '<noscript><p>%s</p></noscript>', esc_html( sprintf( _n( '%d socio', '%d socios', $visible, SULAYR_TEXTDOMAIN ), $visible ) ) );
     }
 
     /**
@@ -735,6 +741,21 @@ class MembersMenu {
     }
 
     /**
+     * Fecha límite de una solicitud pendiente, con su color (G22).
+     *
+     * @param   string $effective Fecha calculada, Y-m-d.
+     * @return 	string HTML.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function deadline_html( string $effective ): string {
+        $deadline = MemberChanges::deadline( $effective, current_time( 'Y-m-d' ) );
+        $colors = [ MemberChanges::DEADLINE_OK => 'info', MemberChanges::DEADLINE_SOON => 'warning', MemberChanges::DEADLINE_LATE => 'danger' ];
+
+        return sprintf( '<span class="sulayr-flag sulayr-flag-%s sulayr-deadline">%s</span>', esc_attr( $colors[ $deadline['state'] ] ), esc_html( MemberChanges::deadline_text( $deadline, $effective ) ) );
+    }
+
+    /**
      * Columna «Avisos» (G7 a G9, G22).
      *
      * @param   array $row Fila de MemberListData.
@@ -830,12 +851,15 @@ class MembersMenu {
             esc_attr__( 'Siguiente', SULAYR_TEXTDOMAIN )
         );
         $number = $meta( CustomFields::MEMBER_NUMBER );
-        printf( '<p class="sulayr-eyebrow">%s</p><h1>%s</h1>', esc_html( '' !== $number ? sprintf( __( 'Socio nº %s', SULAYR_TEXTDOMAIN ), $number ) : __( 'Socio', SULAYR_TEXTDOMAIN ) ), esc_html( HelperService::get_user_full_name( $user_id ) ?: $user->display_name ) );
+        printf(
+            '<p class="sulayr-eyebrow">%s</p><h1>%s</h1><p class="sulayr-member-badges">%s <span class="sulayr-flag sulayr-flag-info">%s</span></p>',
+            esc_html( '' !== $number ? sprintf( __( 'Socio nº %s', SULAYR_TEXTDOMAIN ), $number ) : __( 'Socio', SULAYR_TEXTDOMAIN ) ),
+            esc_html( HelperService::get_user_full_name( $user_id ) ?: $user->display_name ),
+            self::status_badge( $status ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+            esc_html( $types[ $type ] ?? ( $type ?: '—' ) )
+        );
 
         $data = [
-            __( 'Nº de socio', SULAYR_TEXTDOMAIN ) => $meta( CustomFields::MEMBER_NUMBER ) ?: '—',
-            __( 'Tipo de socio', SULAYR_TEXTDOMAIN ) => $types[ $type ] ?? ( $type ?: '—' ),
-            __( 'Estado', SULAYR_TEXTDOMAIN ) => StatusPeriods::label( $status ),
             __( 'Email', SULAYR_TEXTDOMAIN ) => $user->user_email ?: '—',
             __( 'Teléfono', SULAYR_TEXTDOMAIN ) => $meta( CustomFields::USER_PROFILE_PHONE ) ?: '—',
             __( 'DNI', SULAYR_TEXTDOMAIN ) => $meta( CustomFields::USER_PROFILE_DNI ) ?: '—',
@@ -844,7 +868,11 @@ class MembersMenu {
             __( 'Fecha de alta', SULAYR_TEXTDOMAIN ) => $date( $meta( CustomFields::USER_PROFILE_JOIN_DATE ) ),
             __( 'Fecha de baja', SULAYR_TEXTDOMAIN ) => $date( $meta( CustomFields::MEMBER_LEAVE_DATE ) ),
             __( 'Talla de camiseta', SULAYR_TEXTDOMAIN ) => $meta( CustomFields::MEMBER_TSHIRT_SIZE ) ?: '—',
+            __( 'Medio de cobro', SULAYR_TEXTDOMAIN ) => ChargeMethod::label( ChargeMethod::get( $user_id ) ),
         ];
+        if ( '' === $meta( CustomFields::MEMBER_LEAVE_DATE ) ) {
+            unset( $data[ __( 'Fecha de baja', SULAYR_TEXTDOMAIN ) ] );
+        }
         $guardian = array_filter( [
             $meta( CustomFields::MEMBER_GUARDIAN . '_name' ),
             $meta( CustomFields::MEMBER_GUARDIAN . '_dni' ),
@@ -859,12 +887,14 @@ class MembersMenu {
             $data[ __( 'Retribución mensual (junta)', SULAYR_TEXTDOMAIN ) ] = number_format_i18n( (float) $board_payment, 2 ) . ' €';
         }
 
-        echo '<table class="form-table" role="presentation"><tbody>';
+        // Datos en rejilla compacta (varias columnas en PC, una en el móvil).
+        echo '<dl class="sulayr-member-facts">';
         foreach ( $data as $label => $value ) {
-            printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html( $label ), esc_html( $value ) );
+            printf( '<div%s><dt>%s</dt><dd>%s</dd></div>', __( 'Tutor', SULAYR_TEXTDOMAIN ) === $label ? ' class="sulayr-fact-wide"' : '', esc_html( $label ), esc_html( $value ) );
         }
-        echo '</tbody></table>';
+        echo '</dl>';
 
+        $this->data_form->render( $user_id );
         if ( current_user_can( 'edit_user', $user_id ) ) {
             printf( '<p><a class="button" href="%s">%s</a></p>', esc_url( get_edit_user_link( $user_id ) ), esc_html__( 'Editar usuario', SULAYR_TEXTDOMAIN ) );
         }

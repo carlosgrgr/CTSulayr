@@ -20,6 +20,7 @@ class ManagerAccess {
 
     private const NONCE = 'sulayr_extra_roles_nonce';
     private const FIELD = 'sulayr_extra_roles';
+    private const MENU_ITEM = 'sulayr-gestion';
 
     /**
      * __construct()
@@ -30,6 +31,8 @@ class ManagerAccess {
      */
     public function __construct() {
         add_filter( 'woocommerce_prevent_admin_access', [ $this, 'allow_managers' ] );
+        add_filter( 'woocommerce_account_menu_items', [ $this, 'add_admin_menu_item' ], 20 );
+        add_filter( 'woocommerce_get_endpoint_url', [ $this, 'admin_menu_item_url' ], 10, 2 );
         add_action( 'show_user_profile', [ $this, 'render_checkboxes' ], 5 );
         add_action( 'edit_user_profile', [ $this, 'render_checkboxes' ], 5 );
         add_action( 'profile_update', [ $this, 'save_checkboxes' ], 20 );
@@ -49,6 +52,52 @@ class ManagerAccess {
         }
 
         return $prevent;
+    }
+
+    /**
+     * «Gestión del club» en el menú de Mi cuenta para gestores, antes de «Salir».
+     *
+     * @param   array $items Elementos del menú.
+     * @return 	array
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function add_admin_menu_item( array $items ): array {
+        if ( false === MemberRoles::can_use_admin() ) {
+            return $items;
+        }
+
+        $logout = isset( $items['customer-logout'] ) ? [ 'customer-logout' => $items['customer-logout'] ] : [];
+        unset( $items['customer-logout'] );
+
+        return $items + [ self::MENU_ITEM => __( 'Gestión del club', SULAYR_TEXTDOMAIN ) ] + $logout;
+    }
+
+    /**
+     * El elemento lleva a wp-admin: a Socios, Ranking o Productos según lo que gestione.
+     *
+     * @param   string $url      URL del endpoint.
+     * @param   string $endpoint Endpoint.
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function admin_menu_item_url( $url, $endpoint ) {
+        if ( self::MENU_ITEM !== $endpoint ) {
+            return $url;
+        }
+
+        if ( current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
+            return admin_url( 'admin.php?page=' . MembersMenu::SLUG );
+        }
+        if ( current_user_can( MemberRoles::MANAGE_RANKING ) ) {
+            return admin_url( 'admin.php?page=' . \ClubTriatlonSulayr\Modules\Ranking\Admin\RankingMenu::SLUG );
+        }
+        if ( current_user_can( MemberRoles::MANAGE_SHOP ) ) {
+            return admin_url( 'edit.php?post_type=product' );
+        }
+
+        return admin_url();
     }
 
     /**

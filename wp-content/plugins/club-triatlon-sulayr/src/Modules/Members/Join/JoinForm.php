@@ -470,10 +470,10 @@ class JoinForm {
      *
      * @param   string $phone Teléfono.
      * @return 	bool
-     * @access 	private
+     * @access 	public
      * @package	club-triatlon-sulayr
      */
-    private static function is_valid_phone( string $phone ): bool {
+    public static function is_valid_phone( string $phone ): bool {
         return 1 === preg_match( '/^\+?[\d\s\-\(\)\.]+$/', $phone ) && strlen( (string) preg_replace( '/\D/', '', $phone ) ) >= 9;
     }
 
@@ -482,10 +482,10 @@ class JoinForm {
      *
      * @param   string $date Fecha.
      * @return 	bool
-     * @access 	private
+     * @access 	public
      * @package	club-triatlon-sulayr
      */
-    private static function is_date( string $date ): bool {
+    public static function is_date( string $date ): bool {
         $d = \DateTime::createFromFormat( '!Y-m-d', $date );
 
         return false !== $d && $d->format( 'Y-m-d' ) === $date;

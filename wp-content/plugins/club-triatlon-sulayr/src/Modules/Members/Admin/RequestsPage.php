@@ -220,19 +220,20 @@ class RequestsPage {
             return;
         }
 
-        echo '<table class="wp-list-table widefat fixed striped"><thead><tr><th>' . esc_html__( 'Pedido', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Socio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Solicitud', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Fecha calculada', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
+        echo '<div class="sulayr-table-scroll"><table class="wp-list-table widefat fixed striped"><thead><tr><th>' . esc_html__( 'Pedido', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Socio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Solicitud', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Fecha calculada', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Decidir hasta', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
         foreach ( $rows as $row ) {
             $user = get_userdata( (int) $row->user_id );
             printf(
-                '<tr><td>%1$s</td><td><a href="%2$s"><strong>%3$s</strong></a></td><td>%4$s</td><td>%5$s</td></tr>',
+                '<tr><td>%1$s</td><td><a href="%2$s"><strong>%3$s</strong></a></td><td>%4$s</td><td>%5$s</td><td>%6$s</td></tr>',
                 esc_html( date_i18n( 'd/m/Y H:i', strtotime( (string) $row->created_at ) ) ),
                 esc_url( MembersMenu::member_url( (int) $row->user_id ) . '#acciones' ),
                 esc_html( false !== $user ? ( trim( $user->first_name . ' ' . $user->last_name ) ?: $user->display_name ) : '#' . $row->user_id ),
                 esc_html( MemberChanges::describe( $row ) ),
-                esc_html( MemberDates::show( (string) $row->effective_date ) )
+                esc_html( MemberDates::show( (string) $row->effective_date ) ),
+                MembersMenu::deadline_html( (string) $row->effective_date ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
             );
         }
-        echo '</tbody></table>';
+        echo '</tbody></table></div>';
     }
 
     /**

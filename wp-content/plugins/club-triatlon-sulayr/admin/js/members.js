@@ -41,6 +41,7 @@
 		var search = form.querySelector( '#sulayr-member-search' );
 		var searchAll = form.querySelector( '.sulayr-search-all' );
 		var empty = document.querySelector( '.sulayr-members-empty' );
+		var counter = document.querySelector( '.sulayr-members-count' );
 		var submit = form.querySelector( '.sulayr-filter-submit' );
 		var timer = null;
 
@@ -144,6 +145,9 @@
 			}
 			if ( empty ) {
 				empty.hidden = ids.length > 0;
+			}
+			if ( counter ) {
+				counter.textContent = ( 1 === ids.length ? counter.dataset.one : counter.dataset.many.replace( '%d', ids.length ) ) + ( ids.length < rows.length ? ' ' + counter.dataset.of.replace( '%d', rows.length ) : '' );
 			}
 
 			var params = filterParams( s );

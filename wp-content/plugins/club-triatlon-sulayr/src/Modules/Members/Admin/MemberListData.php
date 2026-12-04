@@ -80,6 +80,13 @@ class MemberListData {
                 }
             }
 
+            // Congelado con baja programada para su vuelta o antes: no vuelve.
+            $next = $changes['scheduled'][ $id ] ?? null;
+            $return = CustomFields::STATUS_FROZEN === $status ? ( $returns[ $id ] ?? '' ) : '';
+            if ( '' !== $return && null !== $next && MemberChanges::TYPE_LEAVE === $next['type'] && $next['date'] <= $return ) {
+                $return = '';
+            }
+
             $method = ChargeMethod::get( $id );
             $rows[ $id ] = [
                 'id' => $id,
@@ -93,8 +100,8 @@ class MemberListData {
                 'service_keys' => array_values( array_unique( $keys ) ),
                 'debt' => ReceiptRules::debt( $receipts[ $id ] ?? [], $today, $penalty_day ),
                 'pending' => isset( $changes['pending'][ $id ] ) ? self::pending( $changes['pending'][ $id ], $today ) : null,
-                'next' => $changes['scheduled'][ $id ] ?? null,
-                'returns' => CustomFields::STATUS_FROZEN === $status ? ( $returns[ $id ] ?? '' ) : '',
+                'next' => $next,
+                'returns' => $return,
                 'method' => $method,
                 'card' => $cards_on && ChargeMethod::TPV === $method ? self::card_state( $cards[ $id ] ?? null, $today ) : null,
                 'tasks' => (int) ( $tasks[ $id ] ?? 0 ),

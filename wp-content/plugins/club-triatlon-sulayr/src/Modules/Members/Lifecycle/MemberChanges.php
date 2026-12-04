@@ -208,6 +208,11 @@ class MemberChanges {
         $data = $row->fields;
         $data['immediate'] = $immediate;
         $data['immediate_reason'] = $immediate_reason;
+        // Aprobada vencida: el email explica la fecha nueva (G23).
+        $requested = (string) $row->effective_date;
+        if ( false === $immediate && $effective !== $requested && self::DEADLINE_LATE === self::deadline( $requested, current_time( 'Y-m-d' ) )['state'] ) {
+            $data['requested_date'] = $requested;
+        }
         self::update( $id, [
             'status' => self::STATUS_APPROVED,
             'effective_date' => $immediate ? current_time( 'Y-m-d' ) : $effective,
@@ -677,7 +682,14 @@ class MemberChanges {
         } elseif ( false === $direct ) {
             MemberMailer::send( 'change_result', self::recipients( $user_id ), $placeholders + [
                 'resultado' => __( 'aprobada', SULAYR_TEXTDOMAIN ),
-                'detalle' => sprintf( __( 'Se aplica desde el %s.', SULAYR_TEXTDOMAIN ), MemberDates::show( (string) $row->effective_date ) ),
+                'detalle' => empty( $row->fields['requested_date'] )
+                    ? sprintf( __( 'Se aplica desde el %s.', SULAYR_TEXTDOMAIN ), MemberDates::show( (string) $row->effective_date ) )
+                    : sprintf(
+                        /* translators: 1: fecha aplicada, 2: fecha pedida. */
+                        __( 'Se aplica desde el %1$s en lugar del %2$s, porque la solicitud se ha resuelto después de esa fecha.', SULAYR_TEXTDOMAIN ),
+                        MemberDates::show( (string) $row->effective_date ),
+                        MemberDates::show( (string) $row->fields['requested_date'] )
+                    ),
             ] );
         }
 
