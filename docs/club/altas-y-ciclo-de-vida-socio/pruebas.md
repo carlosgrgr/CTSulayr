@@ -191,8 +191,8 @@ En local:
 - [x] El menú de Mi cuenta del usuario 4 tiene «Gestión del club», que lleva a Socios. (G24)
 - [x] A 360 px de ancho, el listado, los filtros, la ficha, el formulario de datos y Solicitudes no se salen de la pantalla; las tablas se desplazan dentro de su caja. (G-p)
 
-En PROD, después del despliegue:
+Desplegado en staging y PROD el 4 de diciembre de 2026. En PROD, después del despliegue:
 
-- [ ] El listado carga en menos de los 1,9 s medidos el 4 de diciembre de 2026. (G-e)
-- [ ] Un cambio de email desde Mi cuenta con una dirección propia: llega el enlace, al abrirlo cambia en el club y en reservas, y la dirección antigua recibe el aviso.
-- [ ] Un gestor de tienda o de ranking que no gestiona socios ve «Gestión del club» y llega a su pantalla.
+- [x] El listado carga en menos de los 1,9 s medidos el 4 de diciembre de 2026: 1,8 s. (G-e) (04/12/2026)
+- [x] Un cambio de email desde Mi cuenta con una dirección propia: llega el enlace, al abrirlo cambia en el club y en reservas, y la dirección antigua recibe el aviso. (04/12/2026)
+- [x] Un gestor de tienda o de ranking que no gestiona socios ve «Gestión del club» y llega a su pantalla. (04/12/2026)
