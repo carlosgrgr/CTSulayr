@@ -1,6 +1,6 @@
 # Auditoría y propuesta de mejoras de la gestión de socios
 
-4 de diciembre de 2026 · Estado: propuesta para revisar. No es una spec y no cambia requisitos ni decisiones aprobadas. Ninguna mejora se implementa hasta que tenga su propio documento.
+4 de diciembre de 2026 · Estado: propuesta revisada con las respuestas del club del 4 de diciembre de 2026 (sección G). No es una spec y no cambia requisitos ni decisiones aprobadas. Ninguna mejora se implementa hasta que tenga su propio documento.
 
 Alcance: módulo de socios del plugin `club-triatlon-sulayr` (`src/Modules/Members/`) y lo que toca de pagos (`src/Modules/Payments/`) y del monedero. Se ha contrastado `docs/club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md` con el código y con las pantallas reales en local (copia de datos de PROD), con el usuario gestor. No se ha cambiado código, datos ni configuración.
 
@@ -18,12 +18,12 @@ Los problemas principales son de uso diario:
 4. **El gestor no puede corregir datos personales.** La decisión D33 dice que nombre, apellidos, DNI y fecha de nacimiento «solo los cambia un gestor». Pero el gestor de socios no tiene `edit_users` y la ficha es de solo lectura, así que hoy solo puede hacerlo un administrador. Lo mismo pasa con el medio de cobro, la talla y los datos del tutor.
 5. **«Moroso» no tiene pantalla.** D28 dice que se deriva de los recibos, pero solo existe la vista de recibos de un mes. No hay forma de ver quién debe y cuánto, sumando todos los meses.
 
-Las mejoras con más valor y menos coste son: búsqueda y filtros en el listado, resumen de situación arriba de la ficha, comparativa antes/después en las solicitudes de cambio, edición de datos personales por el gestor y una vista de deuda pendiente. Están en la fase 1 de la sección F.
+Las mejoras con más valor y menos coste son: búsqueda y filtros en el listado, resumen de situación arriba de la ficha, comparativa antes/después en las solicitudes de cambio, edición de datos personales por el gestor y una vista de deuda pendiente. La búsqueda, los filtros y la edición de datos son la fase 1 de la sección F; el resto, la fase 2.
 
 Dos matices sobre lo que pedías:
 
 - **AJAX no hace falta para la búsqueda.** Hay 82 cuentas de deportista (55 activas). Filtrar en el navegador una tabla ya cargada es instantáneo, más simple y no abre endpoints nuevos. AJAX solo tendría sentido con miles de socios.
-- **El volumen de solicitudes es muy bajo.** En la copia de PROD hay 3 solicitudes en total: 1 cambio aprobado, 1 baja aprobada y 1 alta rechazada. Automatizar la aprobación no compensa hoy. Compensa que cada solicitud se entienda y se resuelva en una sola pantalla.
+- **El volumen de solicitudes es bajo.** El club calcula una media de 2 o 3 solicitudes al mes (la copia local tiene 3 en total). Son unas 30 al año: automatizar la aprobación no compensa. Compensa que cada solicitud se entienda y se resuelva en una sola pantalla.
 
 ---
 
@@ -63,7 +63,7 @@ Todas las acciones van por `admin-post.php` con nonce y `current_user_can( sulay
 - Arriba hay tres cosas mezcladas: el aviso de conservación de datos (D36), el formulario «Tarea diaria · Ejecutar ahora» y el aviso de solicitudes de alta pendientes (solo de alta, no de cambios).
 - El estado se lee de la meta `sulayr_user_athlete_status`, no del historial. Es coherente porque `ReservationsAccess::apply()` la mantiene, pero son dos fuentes del mismo dato.
 
-En local, el listado tarda 3,7 s y una página de perfil de WordPress, 2,3 s. El listado añade, por tanto, algo más de 1 s con 82 socios. No es grave, pero crece con el número de socios y con cada columna nueva que haga una consulta por fila.
+En local, el listado tarda 3,7 s y una página de perfil de WordPress, 2,3 s. En PROD, el listado tarda 1,9 s (medido por el club el 4 de diciembre de 2026). No es lento hoy, pero el coste crece con el número de socios y con cada columna nueva que haga una consulta por fila.
 
 ### B.3 Solicitudes
 
@@ -146,7 +146,7 @@ Se marca cada punto como **problema real** (impide o retrasa una tarea, o da inf
 | C2.5 | Si se resuelve después de la fecha calculada, el cambio se va un mes más tarde (`min_date_for()`) sin aviso previo. Al socio se le dijo otra fecha en Mis cuotas. | Problema real |
 | C2.6 | El email al club no enlaza la solicitud. El de resultado al socio no dice qué servicios quedan ni la cuota nueva. | Problema real (menor) |
 | C2.7 | No se ven las consecuencias de aprobar: pierde o gana reservas de natación, entra o sale del listado del entrenador, qué pasos se crearán, si el recibo del mes quedará desfasado. | Problema real |
-| C2.8 | El socio no puede pedir una congelación. Tiene que escribir al club y el gestor la programa. | Falta información: depende de cuántas congelaciones se piden y de si la junta quiere decidirlas caso a caso |
+| C2.8 | El socio no puede pedir una congelación. | No es un problema: decisión del club (sección G). La congelación es solo del gestor y el socio no debe verla como opción. |
 | C2.9 | Solo se puede aprobar o rechazar entera. Si el gestor acepta una parte, tiene que rechazar y programar el cambio a mano. | Preferencia (volumen bajo) |
 
 ### C.3 Ficha
@@ -155,7 +155,9 @@ Se marca cada punto como **problema real** (impide o retrasa una tarea, o da inf
 |---|---|---|
 | C3.1 | No hay resumen. La situación (al día o con deuda, qué paga, qué tiene pendiente) obliga a recorrer 13 bloques. | Problema real |
 | C3.2 | No aparecen el medio de cobro, la tarjeta y su caducidad, el saldo del monedero ni la deuda total. Con el pago online en marcha, son datos de consulta diaria. | Problema real |
-| C3.3 | El gestor no puede editar datos personales, aunque D33 se lo encarga. Tampoco el medio de cobro, la talla ni el tutor. Hoy depende del administrador. | Problema real (contradice D33) |
+| C3.3 | El gestor no puede editar datos personales, aunque D33 se lo encarga. Tampoco el email, el sexo, el medio de cobro, la talla ni el tutor. Hoy depende del administrador. | Problema real (contradice D33) |
+| C3.8 | Los cambios de datos que el socio hace en Mi cuenta del club (email, teléfono, nombre) no llegan a la ficha local de reservas (`wp_2_sulayr_swim_swimmers`, que guarda su propia copia de email, teléfono y DNI). La sincronización de reservas (`ClubSync`, `profile_update`) solo corre para quien tiene `manage_options`, y `UserService` no llama a `ReservationsSync`. Hoy no hay ninguna diferencia en la copia local, pero el fallo está latente. | Problema real (latente) |
+| C3.9 | El cambio de email desde Mi cuenta del club es inmediato y sin confirmación (`UserService`, `wp_update_user()`). D33 dice «con verificación de WordPress». Reservas sí confirma el email nuevo con un enlace de un solo uso (`EmailChangeService`). | Problema real (contradice D33) |
 | C3.4 | Formularios de uso raro (subvenciones, retribución de la junta, welcome pack) están siempre abiertos y ocupan más que los datos. | Preferencia con impacto real en el tiempo de lectura |
 | C3.5 | «Precio hoy» en filas de historial cerradas confunde: parece lo que pagó, y no lo es. | Problema real (menor) |
 | C3.6 | El registro de cambios muestra hasta 200 filas sin filtro por área. En la copia de PROD hay 426 entradas de datos, 180 de estado y 158 de recibos. | Preferencia |
@@ -246,7 +248,7 @@ Formato de cada propuesta: problema, propuesta, beneficio, complejidad, priorida
 
 - **Problema:** C2.4 y C1.6.
 - **Propuesta:** Socios → Solicitudes con pestañas por tipo (Todas · Altas · Cambios de servicios · Bajas) y filtro por estado (Pendientes · Aprobadas · Rechazadas · Canceladas o caducadas), sobre la misma tabla `sulayr_member_requests`. Columnas comunes: Tipo (distintivo), Socio o solicitante, Resumen (con la diferencia de S3), Recibida hace N días, Se aplica desde, «Decidir antes del…» (S4). Orden por defecto: la fecha límite más cercana primero. El aviso del listado de socios cuenta todas las pendientes, como el globo del menú.
-- **Sobre la prioridad por tipo:** con el volumen actual (3 solicitudes en total en la copia de PROD), una prioridad manual no aporta. La urgencia real es la fecha límite de S4, y se calcula sola.
+- **Sobre la prioridad por tipo:** con 2 o 3 solicitudes al mes, una prioridad manual no aporta. La urgencia real es la fecha límite de S4, y se calcula sola.
 - **Beneficio:** una sola bandeja, con histórico consultable.
 - **Complejidad:** media. **Prioridad:** alta.
 - **Dependencias:** S3 para el resumen. Las altas mantienen su detalle actual, que funciona bien.
@@ -313,13 +315,9 @@ Formato de cada propuesta: problema, propuesta, beneficio, complejidad, priorida
 - **Complejidad:** baja. **Prioridad:** media.
 - **Dependencias:** S3 para el resumen y la cuota.
 
-#### S6 · Congelación pedida por el socio
+#### S6 · Congelación pedida por el socio · descartada
 
-- **Problema:** C2.8.
-- **Propuesta:** un tercer bloque en Mis cuotas, «Pedir una congelación»: motivo, mes de inicio y mes de vuelta, con las mismas validaciones que el formulario del gestor. Crea una solicitud `congelacion` pendiente que el gestor aprueba en S2. La congelación inmediata (D30) sigue siendo solo del gestor.
-- **Beneficio:** un canal único para todo lo que el socio puede pedir, con registro y email automático.
-- **Complejidad:** media. **Prioridad:** baja hasta saber el volumen.
-- **Dependencias:** cambia D31 (hoy el socio solo pide cambios y bajas), así que necesita decisión de la junta. **Falta información:** cuántas congelaciones se gestionan al año y si la junta quiere valorarlas antes de que el socio las pida por escrito.
+Descartada por el club el 4 de diciembre de 2026: la congelación la decide y la programa solo un gestor, y el socio no debe verla como opción. Se mantiene D31 tal cual. Consecuencia para el resto de propuestas: nada de lo que ve el socio (Mis cuotas, emails, C2) debe mencionar la congelación salvo cuando ya está congelado (fecha de vuelta), como hoy.
 
 #### S7 · Aprobar con cambios
 
@@ -331,7 +329,7 @@ Formato de cada propuesta: problema, propuesta, beneficio, complejidad, priorida
 
 #### Sobre la aprobación automática
 
-Se ha valorado aprobar solos los casos sin riesgo (por ejemplo, dejar un servicio no gestionado, sin deuda y dentro de plazo). **No se recomienda ahora.** Con el volumen actual, ahorra minutos al año. Además quitaría al gestor la ocasión de ver una deuda o una baja encubierta, y añadiría una regla más que mantener. Si el volumen crece, la base ya estaría hecha: S3 calcula todo lo que una regla automática necesitaría para decidir.
+Se ha valorado aprobar solos los casos sin riesgo (por ejemplo, dejar un servicio no gestionado, sin deuda y dentro de plazo). **No se recomienda.** Con 2 o 3 solicitudes al mes, y con S2 dejando cada una en un clic, ahorraría unos minutos al mes. Además quitaría al gestor la ocasión de ver una deuda o una baja encubierta, y añadiría una regla más que mantener. Si el volumen crece, la base ya estaría hecha: S3 calcula todo lo que una regla automática necesitaría para decidir.
 
 ### D.3 Ficha del socio
 
@@ -371,15 +369,25 @@ Se ha valorado aprobar solos los casos sin riesgo (por ejemplo, dejar un servici
 #### F3 · El gestor edita los datos personales
 
 - **Problema:** C3.3. Contradicción entre D33 y la implementación.
-- **Propuesta:** en la sección Datos de la ficha, un botón «Editar datos» abre un formulario con: nombre, apellidos, DNI/NIE (misma validación de letra que el alta), fecha de nacimiento, sexo, teléfono, talla, datos del tutor y medio de cobro. El email requiere más cuidado (ver dependencias). El guardado va por `admin-post.php` con su nonce y la capacidad `sulayr_manage_members`. Escribe metas y `first_name`/`last_name`, que `MemberLog` ya registra solo (escucha `update_user_meta` y `profile_update`), con una nota «Editado desde la ficha» mediante `MemberLog::with_note()`.
-- **Beneficio:** el gestor corrige un DNI o un teléfono sin pedírselo al administrador. Cumple D33.
+- **Propuesta:** en la sección Datos de la ficha, un botón «Editar datos» abre un formulario con: nombre, apellidos, email, DNI/NIE (misma validación de letra que el alta), fecha de nacimiento, sexo, teléfono, talla, datos del tutor y medio de cobro. El guardado va por `admin-post.php` con su nonce y la capacidad `sulayr_manage_members`. Escribe metas, `first_name`/`last_name` y `user_email`, que `MemberLog` ya registra solo (escucha `update_user_meta` y `profile_update`), con una nota «Editado desde la ficha» mediante `MemberLog::with_note()`. Al terminar llama a `ReservationsSync::sync()` (ver dependencias).
+- **Beneficio:** el gestor corrige un email, un DNI, el sexo mal puesto en el alta o un teléfono sin pedírselo al administrador. Cumple D33.
 - **Complejidad:** media. **Prioridad:** alta.
 - **Dependencias y riesgos:**
-  - **Email:** cambiar `user_email` de una cuenta de red afecta al inicio de sesión y a la otra web. Se propone dejarlo fuera en la primera versión: el socio lo cambia desde Mi cuenta (con verificación) o lo cambia el administrador. **Falta decisión.**
+  - **Email (decidido: lo cambia el gestor).** Es el mismo usuario de red en las dos webs, así que el inicio de sesión cambia en ambas. Se propone el comportamiento nativo de WordPress cuando un administrador cambia el email de otro usuario: el cambio es inmediato y `wp_update_user()` envía el aviso «tu email ha cambiado» a la dirección **antigua** (`send_email_change_email`), que es la protección contra un cambio por error o malintencionado. La confirmación por enlace a la dirección nueva es el flujo de cuando el usuario cambia su propio email (lo que hace reservas, y lo que debería hacer Mi cuenta del club: F7). Antes de guardar se comprueba que el email no lo use otra cuenta de la red (`email_exists()`), con el mismo mensaje que el alta.
+  - **Reservas (decidido: debe verse el cambio).** Reservas guarda su propia copia de email, teléfono, nombre y DNI en `wp_2_sulayr_swim_swimmers`. Su hook de sincronización solo corre para quien tiene `manage_options`, y el gestor no lo tiene. Por eso F3 debe llamar a `ReservationsSync::sync()` después de guardar, igual que ya hace `ReservationsAccess`. No hay que tocar el plugin de reservas.
+  - **Sexo (decidido: editable también aquí).** Hoy lo edita el gestor de ranking en Ranking → Deportistas. Las dos pantallas escriben la misma meta (`sulayr_member_sex`) y el ranking se recalcula en `shutdown` sea cual sea el origen, así que no se pisan. Hay que comprobarlo en las pruebas.
   - **Nº de socio:** no editable aquí. Tiene reglas de unicidad (`MemberFields`) y no debería cambiar.
-  - **Sexo:** hoy lo edita el gestor de ranking en Ranking → Deportistas. Editarlo aquí recalcula el ranking igual (hook en `shutdown`). Hay que comprobar que no se pisan.
   - **Medio de cobro:** cambiarlo a «tarjeta» sin tarjeta guardada debe avisar. Afecta al cobro mensual (`ChargeMethod`, `MonthlyCharges`).
-  - **Reservas:** cambiar nombre o DNI llega a reservas por la sincronización existente (`ReservationsSync`). Hay que verificar que se dispara al guardar desde aquí, porque el hook de reservas solo corre para quien tiene `manage_options` (ver AGENT.md).
+
+#### F7 · Mi cuenta del club: email con confirmación y datos que llegan a reservas
+
+- **Problema:** C3.8 y C3.9.
+- **Propuesta:**
+  1. Cuando el socio cambia su email en Mi cuenta del club, no se cambia al momento: se envía un enlace de un solo uso a la dirección nueva y el email solo cambia al abrirlo (24 horas, como reservas). Mientras tanto, Mi cuenta muestra «Pendiente de confirmar: nuevo@…». Se puede usar el mecanismo nativo de WordPress para el propio perfil (meta `_new_email` con su hash) o el mismo patrón que `EmailChangeService` de reservas, sin llamar a ese plugin.
+  2. Después de cualquier cambio de datos desde Mi cuenta (email confirmado, teléfono, nombre), se llama a `ReservationsSync::sync()`.
+- **Beneficio:** cumple D33 («con verificación de WordPress»), evita que un error al teclear deje al socio sin poder entrar, y mantiene reservas al día.
+- **Complejidad:** baja-media. **Prioridad:** alta (el punto 2 es un fallo latente; el 1 es la decisión D33 sin cumplir).
+- **Dependencias:** F3 comparte la llamada a la sincronización. No cambia el plugin de reservas.
 
 #### F4 · Historial de servicios legible
 
@@ -464,15 +472,26 @@ Se ha valorado aprobar solos los casos sin riesgo (por ejemplo, dejar un servici
 - **Por qué no un sistema de incidencias:** con un gestor o dos y menos de 100 socios, un flujo de tickets con estados sería más trabajo que el problema. Una nota fechada resuelve el 90 %.
 - **Beneficio:** el contexto («paga a fin de mes, acordado con la junta») queda en la ficha y no en la memoria de alguien.
 - **Complejidad:** baja. **Prioridad:** media.
-- **Dependencias:** tabla nueva o nueva área del registro. Afecta a la spec de protección de datos (SPEC-PROTECCION-DE-DATOS): plazos de conservación y contenido permitido. **Falta decisión.**
+- **Recomendación (pedida por el club el 4 de diciembre de 2026): hacerla, con estas reglas.**
+  - **Tabla propia** (`sulayr_member_notes`: socio, texto, autor, fecha, destacada), no dentro del registro de cambios. El registro no se puede editar ni borrar (D58) y una nota sí debe poder corregirse.
+  - **Editable y borrable por cualquier gestor.** Una nota con un dato erróneo sobre una persona se tiene que poder rectificar o suprimir (derechos de rectificación y supresión del RGPD). Cada alta, edición o borrado deja una línea en el registro de cambios (área «notas») **sin el texto**, solo «Nota añadida/editada/borrada por X». Así queda la traza sin copiar el dato.
+  - **Solo hechos de gestión.** Un texto fijo bajo el campo: «Solo datos de gestión (pagos, acuerdos, avisos). No escribas datos de salud, opiniones ni datos de terceros». Los datos de salud son categoría especial y el club decidió no tratarlos (D8).
+  - **Conservación:** la misma que la ficha. Se borran o se anonimizan con el resto de datos del antiguo socio cuando se aplique el botón de anonimizar de SPEC-PROTECCION-DE-DATOS.
+  - **Visibilidad:** solo gestores de socios (`sulayr_manage_members`). Nunca en Mi cuenta. Si el socio pide acceso a sus datos (derecho de acceso), las notas entran en lo que se le entrega, así que se escriben pensando en que el socio puede leerlas.
+- **Dependencias:** añadir el tratamiento al registro de actividades (borrador en Drive) en la sección de gestión de socios. No necesita texto nuevo en la política de privacidad si ya cubre «gestión administrativa de los socios»; hay que comprobarlo en la v2.
 
 #### O5 · Emails enviados en la ficha
 
 - **Problema:** C4.3.
 - **Propuesta:** `MemberMailer::send()` anota en el registro de cambios (área nueva «comunicaciones») cada email enviado a un socio: plantilla, asunto, destinatarios y resultado de `wp_mail()`. Sin el cuerpo, para no duplicar datos. Se ve en el registro con su filtro (F5).
-- **Beneficio:** contestar «¿le llegó el aviso de cargo?» sin mirar el servidor de correo.
-- **Complejidad:** baja. **Prioridad:** media.
-- **Dependencias:** SPEC-PROTECCION-DE-DATOS (plazo del registro).
+- **Beneficio:** contestar «¿le llegó el aviso de cargo?» sin mirar el servidor de correo. Con el cobro con tarjeta (avisos de cargo, cobro y fallo), esa pregunta será habitual.
+- **Complejidad:** baja. **Prioridad:** media-alta.
+- **Recomendación (pedida por el club el 4 de diciembre de 2026): hacerla, solo con metadatos.**
+  - Se guarda: fecha, plantilla (`welcome`, `tpv_charged`…), asunto ya con los marcadores sustituidos, destinatarios (socio, tutor, club) y si `wp_mail()` lo aceptó. **No** se guarda el cuerpo: repetiría datos que ya están en recibos y cargos, y engordaría el registro.
+  - Dentro del registro de cambios (área «comunicaciones»), no en una tabla aparte. Es un hecho que no se edita, como el resto del registro, y así se ve en la misma línea de tiempo que el cambio que lo provocó, con el filtro de F5.
+  - «Aceptado» no significa «entregado»: WordPress no sabe si el correo llegó o cayó en spam. La pantalla lo dirá así («Enviado» y no «Recibido»).
+  - Conservación: la del registro de cambios, que fija SPEC-PROTECCION-DE-DATOS.
+- **Dependencias:** solo `MemberMailer::send()`; todos los emails a socios pasan por ahí. Los emails propios de WordPress (cambio de email, contraseña) no pasan, y no se registran.
 
 #### O6 · Reingreso desde la ficha
 
@@ -523,11 +542,12 @@ No se proponen roles nuevos. El modelo por capacidades es correcto. Lo que falla
 | S3 | Comparativa antes/después con cuota y consecuencias | Solicitudes / cuotas | Alta | Media | Saber qué cambia, cuánto cuesta y qué arrastra |
 | S4 | Fecha límite de decisión | Solicitudes | Alta | Baja | Evitar retrasos de un mes involuntarios |
 | S5 | Emails con enlace, resumen y cuota | Solicitudes / comunicación | Media | Baja | Menos clics para el gestor y menos dudas del socio |
-| S6 | Congelación pedida por el socio | Solicitudes | Baja | Media | Canal único para lo que pide el socio (requiere decisión) |
+| S6 | Congelación pedida por el socio | Solicitudes | Descartada | — | Decisión del club: solo la programa un gestor |
 | S7 | Aprobar con cambios | Solicitudes | Baja | Media | Evitar rechazar y rehacer a mano |
 | F1 | Resumen de situación en la ficha | Ficha | Alta | Media | Situación del socio en cinco segundos |
 | F2 | Ficha por secciones | Ficha | Media | Media | Separar consulta y edición; menos scroll |
-| F3 | Edición de datos personales por el gestor | Ficha / permisos | Alta | Media | Cumplir D33 sin depender del administrador |
+| F3 | Edición de datos personales por el gestor (email y sexo incluidos) | Ficha / permisos | Alta | Media | Cumplir D33 sin depender del administrador; reservas al día |
+| F7 | Mi cuenta: email con confirmación y sincronización con reservas | Mi cuenta / reservas | Alta | Baja-media | Cumplir D33 y cerrar un fallo latente de sincronización |
 | F4 | Historial de servicios legible | Ficha | Media | Baja | No confundir el precio de hoy con el pagado |
 | F5 | Registro filtrable | Ficha | Baja | Baja | Encontrar un cambio concreto rápido |
 | F6 | Volver y anterior/siguiente con filtros | Ficha / listado | Media | Baja | Repasar listas sin perder el contexto |
@@ -538,7 +558,7 @@ No se proponen roles nuevos. El modelo por capacidades es correcto. Lo que falla
 | O2 | Página «Pendiente hoy» | Navegación | Media | Media | Saber qué hacer al entrar |
 | O3 | Reordenar el submenú | Navegación | Media | Baja | Menú de 14 a 7 entradas |
 | O4 | Notas internas | Ficha / incidencias | Media | Baja | Contexto del socio guardado y fechado |
-| O5 | Emails enviados en el registro | Comunicación | Media | Baja | Saber qué se envió y cuándo |
+| O5 | Emails enviados en el registro | Comunicación | Media-alta | Baja | Saber qué se envió y cuándo (avisos de cobro con tarjeta) |
 | O6 | Reingreso desde la ficha | Altas | Baja | Baja | Menos tecleo y errores en reingresos |
 | O7 | Marcar varios pasos a la vez | Tareas | Baja | Baja | Menos clics al principio de temporada |
 | T1 | Unificar helpers y componentes | Técnica | Alta (previa) | Baja | Rediseño coherente y más barato |
@@ -549,39 +569,52 @@ No se proponen roles nuevos. El modelo por capacidades es correcto. Lo que falla
 
 Cada fase se puede desplegar sola, en este orden. Cada una debería tener su spec (o una sección nueva en `SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md`) y su fila en `docs/PRIORIDADES.md` antes de empezar.
 
-### Fase 1 · Encontrar y ver (rápida, sin cambios de reglas)
+**Criterio para todas las fases (decidido el 4 de diciembre de 2026):** se diseña para PC, pero todo tiene que funcionar en el móvil. En el móvil vale el scroll horizontal en tablas. Las tablas van dentro de un contenedor con desplazamiento horizontal (no rompen la página), las tarjetas del resumen (F1) y los filtros (L2) se apilan en una columna y los botones de acción no dependen de pasar el ratón por encima.
 
-L4, L1, L2, L3, F6, F3 y S4.
+### Fase 1 · Encontrar, ver y corregir datos (sin cambios de reglas)
 
-Resuelve los dos problemas que más tiempo cuestan (encontrar socios y saber su situación desde el listado) y la contradicción de D33. Ninguna propuesta cambia reglas de negocio. F3 es la única que escribe datos, y ya tiene el registro de cambios detrás. S4 es pequeña y evita un error real.
+L4, L1, L2, L3, F6, F3, F7 y S4.
 
-Decisiones que hacen falta antes: si el gestor puede cambiar el email (F3) y si edita el sexo desde la ficha además de desde Ranking.
+Resuelve los dos problemas que más tiempo cuestan (encontrar socios y saber su situación desde el listado) y la contradicción de D33, en los dos lados: el gestor edita los datos (F3) y el socio cambia su email con confirmación (F7). Las dos comparten la sincronización con reservas. Ninguna propuesta cambia reglas de negocio. S4 es pequeña y evita un error real.
+
+Las decisiones que hacían falta (email y sexo editables por el gestor, y reservas al día) están tomadas: sección G.
 
 ### Fase 2 · Entender y decidir
 
-T1, S3, F1, S1, S2, S5, O1 y C1.
+T1, S3, F1, S1, S2, S5, O5, O1 y C1.
 
-El componente de cálculo de cuota (S3) es el núcleo. Con él se construyen el resumen de la ficha, la bandeja y el detalle de solicitudes, los emails y la vista previa del gestor. O1 entra aquí porque comparte la consulta de deuda con F1 y L4 y porque, con el pago con tarjeta reactivado, el seguimiento de cobros será diario.
+El componente de cálculo de cuota (S3) es el núcleo. O5 entra aquí porque es barata, toca `MemberMailer` igual que S5 y, cuando el cobro con tarjeta se reactive, contestará las preguntas sobre los avisos de cargo. Con él se construyen el resumen de la ficha, la bandeja y el detalle de solicitudes, los emails y la vista previa del gestor. O1 entra aquí porque comparte la consulta de deuda con F1 y L4 y porque, con el pago con tarjeta reactivado, el seguimiento de cobros será diario.
 
 Riesgo principal: que el cálculo de la comparativa y el del recibo diverjan. Se mitiga extrayendo la parte de precios de `ReceiptCalculator` (ver S3) y probándola con PHPUnit, como el resto de cálculos puros del plugin.
 
 ### Fase 3 · Ordenar
 
-F2, F4, F5, O3, O2, C2 y L5.
+F2, F4, F5, O3, O2, O4, C2 y L5.
 
-Reorganiza la ficha y el menú una vez que existen sus piezas nuevas (resumen, comparativa, deuda), para no rehacer la estructura dos veces. O2 va al final de la fase porque se alimenta de los datos de las anteriores. Hay que actualizar manuales y guías al cambiar menús y pantallas.
+Reorganiza la ficha y el menú una vez que existen sus piezas nuevas (resumen, comparativa, deuda), para no rehacer la estructura dos veces. Las notas (O4) entran con la sección Datos de F2. O2 va al final de la fase porque se alimenta de los datos de las anteriores. Hay que actualizar manuales y guías al cambiar menús y pantallas.
 
 ### Fase 4 · Según necesidad
 
-O4, O5, O6, O7, C3, S6 y S7.
+O6, O7, C3 y S7.
 
-Mejoras pequeñas o que dependen de una decisión (S6 cambia D31; O4 y O5 dependen de la spec de protección de datos). Se recomienda decidirlas después de usar las fases 1 y 2 un par de meses, con datos de cuántas solicitudes, congelaciones y consultas hay en realidad.
+Mejoras pequeñas. Se recomienda decidirlas después de usar las fases 1 y 2 un par de meses.
 
-### Información que falta para cerrar la valoración
+---
 
-- **Volumen real en PROD.** La copia local tiene 3 solicitudes en total. Si en PROD hay más (o se esperan más con la temporada 2027), S6, S7 y la aprobación automática suben de prioridad.
-- **Quién gestiona y desde dónde.** Si los gestores trabajan desde el móvil, F1, L1 y L3 deben diseñarse primero para pantalla estrecha (las tablas de WordPress no lo son).
-- **Email del socio (F3).** ¿Puede cambiarlo el gestor, con qué verificación y qué pasa con su cuenta en reservas?
-- **Notas y registro de emails (O4, O5).** Plazos de conservación y qué se puede escribir, según SPEC-PROTECCION-DE-DATOS.
-- **Congelaciones pedidas por el socio (S6).** ¿Quiere la junta este canal o prefiere hablarlas antes?
-- **Medición de tiempos.** Los 3,7 s del listado son en local (WSL), con una línea base de 2,3 s. Habría que medir en PROD antes de dar más prioridad a L4 por rendimiento; hoy se justifica por las columnas nuevas, no por lentitud.
+## G. Decisiones del club (4 de diciembre de 2026)
+
+| Tema | Decisión | Efecto en la propuesta |
+|---|---|---|
+| Email del socio | Lo puede cambiar un gestor, y también el propio socio. Sigue el flujo nativo de WordPress. Como es el mismo usuario de red, reservas tiene que reflejar el cambio. | F3 incluye el email: cambio inmediato y aviso nativo a la dirección antigua. Reservas se actualiza con `ReservationsSync::sync()`. Al revisarlo apareció F7: hoy el socio cambia su email en Mi cuenta del club sin confirmación y el cambio no llega a la copia local de reservas. |
+| Sexo | Editable también por el gestor desde la ficha (puede haber errores en el alta). | Incluido en F3. |
+| Volumen de solicitudes | Media de 2 o 3 al mes. | Sin aprobación automática. S2 y S3 siguen en prioridad alta; S7 sigue en baja. |
+| Desde dónde se gestiona | Sobre todo desde PC, pero funcional en el móvil; vale el scroll horizontal en tablas. | Criterio común de la sección F. |
+| Notas internas y registro de emails | El club pide una recomendación. | Recomendadas las dos, con las reglas de O4 (tabla propia, editable, traza sin texto, solo datos de gestión) y O5 (solo metadatos en el registro de cambios). O5 pasa a la fase 2 y O4 a la fase 3. |
+| Congelación pedida por el socio | No. Solo la programa un gestor, y el socio no debe saber que existe como opción. | S6 descartada. Se mantiene D31. |
+| Tiempo del listado en PROD | 1,9 s. | L4 se justifica por las columnas nuevas de L2 y L3, no por lentitud. Sigue en la fase 1 porque es su base. |
+
+### Pendiente de comprobar al especificar
+
+- **S3:** si una subvención empieza o termina entre hoy y la fecha efectiva, la comparativa usa la del mes efectivo y lo dice (propuesta, sin confirmar).
+- **O4:** que la política de privacidad v2 y el registro de actividades cubren las notas internas (O4) dentro de la gestión de socios.
+- **F7:** elegir entre el mecanismo nativo de WordPress para el propio perfil (`_new_email`) y un enlace propio como el de reservas. El nativo depende de pantallas de wp-admin a las que el socio no entra, así que probablemente haga falta el enlace propio en Mi cuenta.

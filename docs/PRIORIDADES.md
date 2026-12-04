@@ -1,6 +1,6 @@
 # Prioridades
 
-Dec 2, 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, y el punto 6 está en definición.
+4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y empieza su definición por la fase 1.
 
 Este documento fija el orden de lo que falta por definir. No es una spec y no cambia requisitos ya escritos. Una fila de aquí no se implementa hasta que tenga su propio documento.
 
@@ -15,6 +15,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 4     | Rentabilidad frente a SportEasy    | Valorada                    | [SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md) |
 | 5     | Servicio de Competición            | Cerrada, desplegada en PROD | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
 | 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
+| 7     | Mejoras de la gestión de socios    | Auditada; fase 1 en definición | [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) |
 
 
 El documento cercano no es la definición de la tarea. Hay que confirmar si vale o si la tarea es otra cosa.
@@ -59,3 +60,9 @@ Definido el 2 de diciembre de 2026 en la sección 21 de [SPEC-ALTAS-Y-CICLO-DE-V
 [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md), en definición desde el 17 de noviembre de 2026. Alcance decidido con el club ese día (L1 a L9): lo que el pago online exige (autorización de cargos recurrentes, información y cambios en la política de privacidad) y la conservación real (anonimizar a los antiguos socios con un botón del gestor, y plazos de la tienda, el TPV, el registro de cambios y las cuentas sin socio). Los textos legales los redacta Claude como borradores y los aprueba la junta. Los documentos internos (registro de actividades, encargados, brechas, derechos y confidencialidad) se preparan como borradores en Drive. Quedan fuera el sitio de reservas y las herramientas de exportar y borrar de WordPress. Las propuestas L10 a L27 están pendientes de confirmar, salvo L18 y L19, confirmadas e implementadas el 1 de diciembre de 2026 (rama `pago-online-c11`). Ese día se prepararon la política de privacidad v2 y el email a los socios (`docs/club/pago-online/`), y la junta los aprobó junto con el texto de la autorización de cargos; se publicaron, y se mandó el email, en el despliegue a PROD del 1 de diciembre de 2026. Ese día se preparó el borrador del registro de actividades de tratamiento (en Drive).
 
 La política de privacidad, la de cookies y los consentimientos del formulario de alta ya existen. Están en PROD desde el 11 y el 12 de noviembre de 2026 (parte B de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)).
+
+## 7. Mejoras de la gestión de socios
+
+Añadido el 4 de diciembre de 2026. [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) analiza el listado, las solicitudes, la ficha, los cambios de servicios y cuotas y el resto de la gestión de socios de `club-triatlon-sulayr`. Propone 29 mejoras en cuatro fases (sección F) y descarta una. El club respondió a las dudas ese mismo día (sección G): el gestor edita email y sexo, reservas tiene que reflejar el cambio de email, el socio no puede pedir congelaciones, hay 2 o 3 solicitudes al mes y la gestión se hace sobre todo desde PC, funcional en el móvil.
+
+La auditoría no es una spec. Cada fase necesita su propio documento antes de implementarse. Se empieza por la fase 1 (búsqueda, filtros y situación en el listado; edición de datos por el gestor; email con confirmación y sincronización con reservas desde Mi cuenta; fecha límite de decisión de las solicitudes), que está en definición desde el 4 de diciembre de 2026. Las fases 2 a 4 siguen sin definir.
