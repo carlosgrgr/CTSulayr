@@ -40,7 +40,7 @@ Respuesta del banco del 23 de noviembre de 2026:
 
 - El TPV virtual está dado de alta. Redsys mandará un email para empezar las pruebas.
 - El módulo de Redsys para WooCommerce no gestiona pagos recurrentes: sirve para la tienda (C3). Las cuotas van con integración propia y tokenización MIT, como prevé esta spec.
-- Documentación: [módulos de pago](https://pagosonline.redsys.es/desarrolladores-inicio/documentacion-tipos-de-integracion/modulos-pago/) y [tokenización MIT](https://pagosonline.redsys.es/desarrolladores-inicio/documentacion-funcionalidades-avanzadas/tokenizacion/tokenizacion-mit/). El módulo (Pasarela Unificada v2.1.5) y su manual están en `docs/club/tpv-virtual/`. Dos de los PDF están protegidos y solo se abren con Microsoft Office.
+- Documentación: [módulos de pago](https://pagosonline.redsys.es/desarrolladores-inicio/documentacion-tipos-de-integracion/modulos-pago/) y [tokenización MIT](https://pagosonline.redsys.es/desarrolladores-inicio/documentacion-funcionalidades-avanzadas/tokenizacion/tokenizacion-mit/). El módulo (Pasarela Unificada v2.1.5) está instalado en `wp-content/plugins/redsyspur/`; su manual y las condiciones de uso están en la web de Redsys y en los emails del banco (los PDF y el zip se quitaron del repositorio el 4 de diciembre de 2026). Dos de los PDF están protegidos y solo se abren con Microsoft Office.
 
 ---
 
@@ -272,7 +272,7 @@ Parte A. Sin código propio.
 2. Instalar y configurar con las credenciales de pruebas. Probar pago autorizado, denegado y cancelado. Comprobar que el pedido pasa a «procesando» y que el CSV de Inverse y el nombre del tritraje no cambian.
 3. Añadir el filtro de C29 para que el módulo lea las credenciales de `wp-config.php`. Los nombres de sus ajustes se ven al instalarlo.
 4. Pasar a las credenciales reales, desactivar la transferencia (C4) y hacer una compra real pequeña.
-5. Actualizar `club-triatlon-sulayr/MANUAL-TIENDA.md` y `docs/club/guia-tienda-sulayr.html`.
+5. Actualizar `club-triatlon-sulayr/MANUAL-TIENDA.md` y `docs/club/tienda-online/guia-tienda-sulayr.html`.
 
 Si el módulo oficial no sirve en PROD, se valora una pasarela propia con el cliente de la sección 5 antes de seguir.
 
@@ -595,7 +595,7 @@ Configuración: Redirección activa (inSite, Bizum, transferencia, contra reembo
 
 ### 14.5. Pendiente
 
-1. ~~Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña~~ hecho el 1 de diciembre de 2026 (sección 16). Queda la guía para la junta `docs/club/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
+1. ~~Paso a producción (§8, pasos 4 y 5): credenciales reales, desactivar la transferencia (C4), una compra real pequeña~~ hecho el 1 de diciembre de 2026 (sección 16). Queda la guía para la junta `docs/club/tienda-online/guia-tienda-sulayr.html`. `MANUAL-TIENDA.md` ya tiene la sección «Pago con tarjeta».
 
 ---
 
