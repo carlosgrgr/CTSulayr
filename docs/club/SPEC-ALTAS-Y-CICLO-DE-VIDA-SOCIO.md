@@ -1,7 +1,7 @@
 # SPEC — Alta y ciclo de vida del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026. Listados de socios y recibos ordenables (20.10) en `staging` y `main` (`5cb917667`), desplegados en staging y PROD el 1 de diciembre de 2026. Servicios que solo asigna un gestor (Competición, sección 21) definidos e implementados el 2 de diciembre de 2026 en la rama `competicion`, comprobados en local con WP-CLI; no están en `main` ni en PROD.
+**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026. Listados de socios y recibos ordenables (20.10) en `staging` y `main` (`5cb917667`), desplegados en staging y PROD el 1 de diciembre de 2026. Servicios que solo asigna un gestor (Competición, sección 21) definidos e implementados el 2 de diciembre de 2026, en `main` y desplegados en staging y PROD ese día. Gestión de socios, fase 1 (sección 22: búsqueda y filtros en el listado, edición de datos por el gestor, email con confirmación en Mi cuenta, sincronización con reservas y fecha límite de las solicitudes) definida el 4 de diciembre de 2026; sin implementar.
 **Fecha:** 11 de noviembre de 2026
 
 Esta spec sustituye el alta manual de socios (WhatsApp + Excel + alta a mano en la web) por un proceso en la web del club (blog 1): solicitud, aprobación, cambios, congelaciones, bajas, recibos mensuales y listados. Conserva el histórico de altas, bajas y cambios de servicios, y deja los Excel de Drive solo para ingresos y gastos del club.
@@ -1253,3 +1253,124 @@ Referencias del 2 de diciembre de 2026; rutas bajo `src/Modules/Members/`.
 | Recordatorio (S14) | `MemberSettings` (ajuste `season_end`, en «Socios y plazos»), `ServiceRoster::season_end()`, `season_notice()`, `MembersMenu::render_season_notice()`, `handle_season_dismiss()` | `admin_notices` en las páginas `sulayr-socios*`. El descarte se guarda por gestor en la meta `sulayr_season_notice_dismissed` con la fecha de fin de esa temporada. |
 
 Comprobado en local con WP-CLI el 2 de diciembre de 2026, con un servicio Competición creado dentro de una transacción deshecha al final y un socio activo con Entrenamientos: no sale en el formulario público aunque «Aparece en el formulario público» esté marcado; quien no lo tiene no lo ve ni puede pedirlo; el cambio del gestor de Entrenamientos a Competición manda los dos emails (socio y club) con el precio y anularlo manda el de anulación; con Competición sale marcada, bloqueada y con precio, y Entrenamientos con «No se puede combinar con «Competición»»; una petición sin ella la conserva y una con Entrenamientos da el error de incompatibilidad; con una solicitud pendiente el gestor no puede quitarla; una solicitud aplicada no toca Competición; aprobar una solicitud incompatible se rechaza; «Por servicio» lo lista en el mes actual y el siguiente; el aviso sale a 10 días del fin de temporada, se descarta y no sale a 40 días. Las pruebas unitarias del plugin pasan (118). Sin restos en la base de datos.
+
+---
+
+## 22. Gestión de socios, fase 1: encontrar, ver y corregir datos (4 de diciembre de 2026)
+
+**Estado:** definida el 4 de diciembre de 2026. Sin implementar. Prioridad 7 de [PRIORIDADES.md](../PRIORIDADES.md). Es la fase 1 de [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](AUDITORIA-MEJORAS-GESTION-SOCIOS.md) (propuestas L1 a L4, F3, F6, F7 y S4). Las fases 2 a 4 de la auditoría no están definidas.
+
+Hoy el listado de socios no tiene búsqueda, solo filtra por estado y no dice qué socios necesitan atención. El gestor de socios no puede corregir datos personales aunque D33 se lo encarga, porque no tiene `edit_users` y la ficha es de solo lectura. En Mi cuenta, el socio cambia su email sin confirmación y su nombre aunque D33 no lo deja, y esos cambios no llegan a la ficha local de reservas. Una solicitud del socio que se resuelve después de su fecha se retrasa un mes sin aviso.
+
+Esta sección no cambia reglas de negocio (fechas, recibos, estados). Cambia pantallas y cumple D33.
+
+### 22.1. Decisiones cerradas con el club (4 de diciembre de 2026)
+
+**Criterio general**
+
+| # | Decisión |
+|---|---|
+| G1 | Se diseña para PC y tiene que funcionar en el móvil. En el móvil vale el scroll horizontal en tablas: cada tabla va dentro de un contenedor con desplazamiento horizontal, sin romper el ancho de la página. Filtros y formularios se apilan en una columna. Nada depende de pasar el ratón por encima. |
+| G2 | Búsqueda y filtros en el navegador, sobre la tabla ya cargada. Sin AJAX ni endpoints nuevos: con unos 90 socios es instantáneo. |
+
+**Listado de socios**
+
+| # | Decisión |
+|---|---|
+| G3 | Campo «Buscar» que filtra mientras se escribe por nombre, apellidos, email, nº de socio, DNI y teléfono, sin distinguir mayúsculas ni tildes. DNI y teléfono no se ven en la tabla; solo se buscan. |
+| G4 | La búsqueda mira en **todos los estados**, aunque el filtro de estado esté en «Activos». Mientras haya texto, el filtro de estado no se aplica y se avisa: «Buscando en todos los estados». Cada fila muestra su estado. Los demás filtros sí se aplican. |
+| G5 | Filtros combinables: estado (varios a la vez, por defecto Activos), tipo de socio, servicio (con su opción, por ejemplo «Entrenamiento genérico · Sprint»), situación (con deuda, con impagado, con solicitud pendiente, con cambio programado) y medio de cobro (Tarjeta, Otro). Los contadores de cada estado se recalculan con los demás filtros y la búsqueda. |
+| G6 | Búsqueda, filtros y orden van en la URL, para volver al mismo listado y compartir el enlace. |
+| G7 | La columna Estado es un distintivo de color. Columna nueva «Avisos» con, por este orden: solicitud pendiente (con el color de G15), cambio programado más próximo («Cambia el 1/1», «Baja el 1/1», «Congela el 1/2»), «Vuelve el 1/3» si está congelado, deuda, tarjeta (G9) y pasos sin hacer («2 pasos»). El email pasa debajo del nombre, en pequeño. |
+| G8 | Deuda: suma de lo que falta por pagar de los recibos no anulados, con la misma regla que `Receipts::outstanding()`. Se distinguen dos casos con el estado que ya muestra Recibos (`Receipts::display_status()`): «Impagado 47,00 €» (rojo) si algún recibo ha pasado el día límite, y «Pendiente 22,00 €» (ámbar) si todos están en plazo. Si hay de los dos tipos, se muestra el total como impagado. |
+| G9 | Aviso de tarjeta, solo si el socio paga con tarjeta (`ChargeMethod::is_tpv()`): «Sin tarjeta» si no tiene una activa, «Tarjeta caducada» o «Tarjeta caduca 03/27» si caduca en los próximos 60 días. Con el cobro con tarjeta en pausa (`CardPayments::is_paused()`) o sin credenciales, no se muestra. |
+| G10 | Los datos del listado se cargan con pocas consultas en bloque (servicios vigentes, solicitudes y cambios, recibos con lo pagado, tarjetas y pasos), no una o varias consultas por socio. Las reglas de deuda y caducidad no se copian: se extraen de `Receipts` y `PaymentCards` a métodos que acepten los datos ya cargados, y las pantallas actuales usan esos mismos métodos. |
+| G11 | Se mantienen el orden por columnas de 20.10 (enlaces que recargan, ahora con los filtros y la búsqueda), el aviso de conservación de datos (D36, ahora un filtro más) y el botón «Ejecutar ahora» de la tarea diaria. El aviso de solicitudes pendientes de encima de la tabla cuenta también los cambios y bajas, como el globo del menú. |
+
+**Ficha del socio**
+
+| # | Decisión |
+|---|---|
+| G12 | «Volver a socios» vuelve al listado con la misma búsqueda, filtros y orden. «‹ Anterior» y «Siguiente ›» recorren los socios del listado del que se viene, en su orden. Si se abre la ficha desde otro sitio (Solicitudes, Recibos, un enlace), esos botones no salen. |
+| G13 | Un gestor de socios (`sulayr_manage_members`) edita desde la ficha, con el botón «Editar datos»: nombre, apellidos, email, DNI/NIE, fecha de nacimiento, sexo, teléfono, talla de camiseta, datos del tutor y medio de cobro. También en socios de baja. No se editan aquí: nº de socio, tipo, estado, fechas de alta y baja, servicios, consentimientos ni retribución de la junta (cada uno tiene ya su sitio y sus reglas). |
+| G14 | Reglas al guardar: las mismas que el formulario de alta (`JoinForm::parse()` e `Identity`). Nombre, apellidos, email y sexo, obligatorios. El DNI puede quedar vacío solo si ya lo estaba; si se escribe, tiene que ser válido. El tutor es obligatorio si el socio es menor hoy. **El email y el DNI no se guardan si ya los usa otra cuenta de la red** (`email_exists()` y `DuplicateFinder::find()`, la misma búsqueda que el alta); el error dice qué cuenta es. Si hay un error, no se guarda nada y el formulario vuelve con lo escrito. |
+| G15 | Cambio de email por el gestor: inmediato, con el aviso nativo de WordPress («tu email ha cambiado») a la dirección **antigua**. Si el email de facturación de WooCommerce era el antiguo, pasa al nuevo, como hace WooCommerce. |
+| G16 | Medio de cobro: «Según el ajuste del club» (vacío), «Tarjeta» u «Otro». Si se elige «Tarjeta» y el socio no tiene tarjeta guardada, se guarda y se avisa: «Este socio no tiene tarjeta guardada: no se le podrá cobrar con tarjeta hasta que la guarde desde Mis recibos». |
+| G17 | Todo cambio queda en el registro de cambios con la nota «Editado desde la ficha». Los campos que no se han tocado no se reescriben. |
+
+**Mi cuenta del socio (D33)**
+
+| # | Decisión |
+|---|---|
+| G18 | El socio cambia su email en Mi cuenta → Detalles de la cuenta, pero no cambia al momento: se envía un enlace de un solo uso a la dirección nueva, válido 24 horas, como en reservas. El email solo cambia al abrir el enlace, y entonces WordPress avisa a la dirección antigua. Mientras tanto, Detalles de la cuenta muestra «Pendiente de confirmar: nuevo@… · Cancelar». Una petición nueva sustituye a la anterior. Al confirmar se vuelve a comprobar que nadie de la red use ya ese email. El enlace funciona sin haber iniciado sesión. |
+| G19 | En Detalles de la cuenta, el deportista ve su nombre y apellidos pero no puede cambiarlos (D33): campos de solo lectura con la nota «Para cambiar tu nombre, escribe al club», y el servidor ignora un cambio que llegue igualmente. El «nombre visible» sigue editable. Los usuarios que no son deportistas (clientes de la tienda) siguen con el comportamiento normal de WooCommerce. |
+| G20 | Texto del email de confirmación editable en Socios → Ajustes → Emails, plantilla nueva `email_confirm`, con los marcadores `{nombre}`, `{email_nuevo}`, `{enlace}` (con `MemberMailer::button()`) y `{caduca}`. |
+
+**Reservas**
+
+| # | Decisión |
+|---|---|
+| G21 | Reservas tiene que reflejar cualquier cambio de nombre, apellidos, email, teléfono o DNI de un deportista, lo haga quien lo haga (gestor, socio, administrador) y desde donde lo haga (ficha, Mi cuenta, Perfil de deportista, `user-edit.php`). El plugin del club detecta esos cambios y llama una vez por socio, al final de la petición, a `Join\ReservationsSync::sync()`. No se toca el plugin de reservas. |
+
+**Solicitudes**
+
+| # | Decisión |
+|---|---|
+| G22 | Cada solicitud de cambio o baja pendiente muestra su fecha límite: «Decidir hasta el 30/11 para que se aplique el 1/12», que es el día anterior a su fecha calculada. En la bandeja (Solicitudes → Pendientes, columna nueva), en el aviso de la ficha y en el listado (G7). Desde 3 días antes de la fecha límite, en ámbar. Vencida, en rojo: «Vencida: si la apruebas hoy, se aplicará el 1/1 (el socio pidió el 1/12)». |
+| G23 | Si se aprueba una solicitud vencida, el email de resultado al socio añade: «Se aplica desde el 1/1 en lugar del 1/12, porque la solicitud se ha resuelto después de esa fecha». Las reglas D25 y D26 y la fecha mínima de `MemberChanges::min_date_for()` no cambian. |
+
+**Fuera de esta fase:** página de detalle de las solicitudes de cambio y comparativa de cuotas (fase 2), resumen de situación en la ficha (fase 2), ficha por secciones (fase 3), copiar emails y exportar el listado (fase 3), notas internas y registro de emails (fases 3 y 2). Nada de esto se adelanta aquí.
+
+### 22.2. Funcionamiento
+
+**Encontrar a un socio.** El gestor abre Socios. Escribe «garc» en Buscar y ve al momento a todos los socios con «garc» en el nombre, el email o el DNI, de cualquier estado. Pulsa uno, mira la ficha, pulsa «Siguiente ›» para el siguiente de la lista y, al final, «Volver a socios» le devuelve a la misma búsqueda.
+
+**Repasar un grupo.** Marca «Natación» en Servicio y «Con impagado» en Situación: ve solo a los nadadores con recibos impagados, con el importe en Avisos. La URL guarda los filtros.
+
+**Corregir un dato.** En la ficha, «Editar datos» abre el formulario con los datos actuales. El gestor cambia el sexo, que estaba mal desde el alta, y guarda. La ficha vuelve con «Datos guardados», el registro de cambios tiene la línea y el ranking del socio se recalcula. Si cambia el email, el socio recibe en la dirección antigua el aviso de WordPress y su ficha de reservas tiene ya el email nuevo.
+
+**El socio cambia su email.** En Mi cuenta → Detalles de la cuenta escribe el nuevo y guarda. Ve «Te hemos enviado un enlace a nuevo@…; tu email no cambia hasta que lo abras (24 horas)». Abre el enlace desde el correo nuevo: el email cambia en la web del club y en reservas, y a la dirección antigua le llega el aviso de WordPress.
+
+**Una solicitud que se queda sin mirar.** Un socio pide un cambio el 20 de noviembre. En la bandeja sale «Decidir hasta el 30/11». El 27 pasa a ámbar, en la bandeja y en su fila del listado. Si el gestor la aprueba el 2 de diciembre, la ve en rojo antes de aprobar, el cambio se programa para el 1 de enero y el socio lo sabe por el email.
+
+### 22.3. Dónde tocar
+
+Referencias del 4 de diciembre de 2026; rutas bajo `src/Modules/Members/` salvo que se diga otra cosa.
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Datos del listado en bloque (G8 a G10) | Clase nueva de solo lectura (por ejemplo `Admin\MemberListData`) usada por `Admin\MembersMenu::render_list()` (347-516) | Consultas agrupadas a `sulayr_member_services`, `sulayr_member_requests`, `sulayr_receipts` con `SUM` de `sulayr_receipt_payments`, `sulayr_payment_cards` y `sulayr_member_tasks`. Metas con `get_users( [ 'fields' => 'all_with_meta' ] )`. |
+| Reglas de deuda y caducidad reutilizables | `Receipts\Receipts::outstanding()` (239) y `display_status()` (283); `Payments\PaymentCards::is_expired()` (210) y `last_valid_day()` (192) | Extraer el cálculo a métodos que reciban total, pagado, estado y periodo (y la caducidad), sin consultas. Los métodos actuales pasan a usarlos. |
+| Búsqueda, filtros y URL (G3 a G6, G11) | `MembersMenu::render_list()`; JavaScript nuevo en `admin/js/` encolado con `App::asset_version()`; `Admin\SortableTable` | Cada fila lleva sus datos en atributos `data-` (texto de búsqueda normalizado, estado, tipo, servicios, situación, medio de cobro). El servidor aplica los filtros de la URL al pintar (atributo `hidden`), para que no haya parpadeo y funcione sin JavaScript; el JavaScript los aplica al interactuar y actualiza la URL con `history.replaceState()` y los enlaces de orden. |
+| Distintivos y avisos (G7) | `Admin\BrandStyles` | Reutilizar los colores de estado de recibos (`.sulayr-receipt-*`, 130). Contenedor con scroll horizontal para las tablas de Socios (G1). |
+| Volver y anterior/siguiente (G12) | `MembersMenu::render_member()` (enlace «Volver», 548) | El listado guarda en `sessionStorage` la URL y los ID visibles en orden; la ficha lee eso para pintar los botones. Lectura y escritura dentro de `try/catch`: sin almacenamiento, no salen. |
+| Editar datos (G13 a G17) | `MembersMenu::render_member()` (tabla de datos, 552-587); manejador nuevo por `admin-post.php` (como `Admin\MemberActions`) | Reutilizar la validación de `Join\JoinForm::parse()` (DNI 113, tutor 148-160, talla 133) e `Join\Identity`. Duplicados con `email_exists()` y `Join\DuplicateFinder::find()` excluyendo al propio socio. Errores con el patrón de estado guardado de `RequestsPage::save_state()`. Envolver en `MemberLog::with_note()`; `MemberLog` ya registra metas y email (`TRACKED_META`, `on_profile_update()` 280). Fechas con `MemberDates::iso_to_acf()`. Tutor en las metas `CustomFields::MEMBER_GUARDIAN . '_name'`, `_dni`, `_phone` y `_email`. Medio de cobro con `Payments\ChargeMethod::META`. |
+| Email en Mi cuenta (G18, G20) | Clase nueva en `Lifecycle/` o `Join/`; hook `woocommerce_save_account_details_errors` (WooCommerce `WC_Form_Handler::save_account_details()`); plantilla en `MemberSettings` (86-130) y `Join\MemberMailer` | Al guardar, si un deportista cambia el email, se deja el antiguo en el objeto de usuario y se guarda la petición en metas (email nuevo, hash del token y caducidad). Confirmación en `init` del blog 1 con un parámetro propio, como `Swimmers\EmailChangeService` de reservas (modelo, no dependencia). |
+| Nombre bloqueado en Mi cuenta (G19) | Mismo hook; plantilla de WooCommerce `myaccount/form-edit-account.php` mediante filtro o JavaScript de solo lectura | El servidor repone `first_name` y `last_name` del usuario antes de guardar. |
+| Sincronización con reservas (G21) | Clase nueva (por ejemplo `ReservationsProfileSync`) junto a `ReservationsAccess`; `Join\ReservationsSync::sync()` | Escucha `profile_update` y `added_user_meta`/`updated_user_meta` de `first_name`, `last_name`, `sulayr_user_phone` y `sulayr_user_dni`; acumula ID de deportistas y sincroniza una vez por socio en `shutdown`. Es idempotente: reservas no escribe si la fila ya coincide. `UserService::update_user_profile()` no tiene llamadas y no hace falta tocarlo. |
+| Fecha límite (G22, G23) | `Lifecycle\MemberChanges` (`min_date_for()` 574, `approve()` 190, `after_decision()` 590); `Admin\RequestsPage::render_pending_changes()` (151-172); `Admin\MemberActions::render()` (aviso de la solicitud pendiente) | Método nuevo con la fecha límite y su estado (en plazo, próxima, vencida) para usarlo en la bandeja, la ficha y el listado. En `after_decision()`, añadir la frase de G23 a `{detalle}` cuando la fecha aprobada sea posterior a la que se calculó al pedirla. |
+
+### 22.4. Criterios de aceptación
+
+- G-a. Escribir parte del nombre, apellidos, email, nº, DNI o teléfono filtra el listado al momento, sin recargar, sin distinguir mayúsculas ni tildes, e incluye a socios de baja aunque el filtro esté en Activos (con el aviso «Buscando en todos los estados»).
+- G-b. Los filtros se combinan entre sí y con la búsqueda; los contadores cambian; la URL los guarda y al recargar la página sale igual. Ordenar una columna conserva filtros y búsqueda.
+- G-c. Un socio con un recibo pasado el día límite sale con «Impagado <importe>» en rojo; uno con recibos en plazo, «Pendiente <importe>» en ámbar; el importe coincide con la suma de «Pendiente» de su bloque de recibos.
+- G-d. Avisos de solicitud pendiente, cambio programado, vuelta de congelación, tarjeta (solo con cobro con tarjeta activo y medio «Tarjeta») y pasos sin hacer, con fechas correctas.
+- G-e. El número de consultas del listado no crece con el número de socios (comprobado con `SAVEQUERIES` en local) y el tiempo en PROD no empeora respecto a los 1,9 s medidos el 4 de diciembre de 2026.
+- G-f. «Volver a socios» devuelve al mismo listado; «Anterior» y «Siguiente» recorren el listado filtrado; desde Recibos no salen.
+- G-g. El gestor cambia nombre, apellidos, DNI, nacimiento, sexo, teléfono, talla, tutor y medio de cobro; cada cambio sale en el registro con «Editado desde la ficha», y los campos sin tocar no.
+- G-h. Un DNI con letra incorrecta, un DNI o un email que ya usa otra cuenta de la red, o un menor sin tutor, no guardan nada y muestran el error con lo escrito.
+- G-i. El gestor cambia el email: entra con el nuevo, la dirección antigua recibe el aviso de WordPress y la ficha de reservas tiene el email nuevo.
+- G-j. Cambiar el sexo desde la ficha recalcula el ranking del socio, igual que desde Ranking → Deportistas.
+- G-k. «Tarjeta» sin tarjeta guardada se guarda con el aviso de G16.
+- G-l. El socio pide un email nuevo en Detalles de la cuenta: el email no cambia; llega el enlace a la nueva dirección; al abrirlo cambia en el club y en reservas y la antigua recibe el aviso. Un enlace caducado, ya usado o de una petición sustituida no cambia nada. Si otra cuenta ha cogido ese email entretanto, no cambia y lo dice.
+- G-m. El socio no puede cambiar su nombre ni apellidos en Detalles de la cuenta, ni con una petición manipulada. Un cliente de la tienda que no es deportista sí puede, como hasta ahora.
+- G-n. Cambiar el teléfono en Perfil de deportista, o cualquier dato de G21 en `user-edit.php`, llega a la ficha local de reservas en la misma petición.
+- G-o. Una solicitud pendiente muestra su fecha límite; a 3 días sale en ámbar y vencida en rojo, en la bandeja, la ficha y el listado. Aprobada vencida, se programa para el mes siguiente y el email al socio lo explica.
+- G-p. En un móvil (360 px de ancho), el listado, los filtros y el formulario de datos se usan sin que la página se salga de la pantalla; las tablas se desplazan en horizontal dentro de su caja.
+
+### 22.5. Pruebas
+
+- Script con WordPress `tests/wp/check-gestion-socios.php`, como los existentes: crea y borra sus datos, intercepta los emails y llama a reservas solo si está activo. Cubre G-c, G-g a G-o.
+- PHPUnit para las reglas extraídas de deuda y caducidad (G10), sin WordPress.
+- Pruebas a mano en el navegador, en una sección nueva de [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md): G-a, G-b, G-d, G-e, G-f, G-p.
