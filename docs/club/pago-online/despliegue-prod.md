@@ -39,8 +39,9 @@ En PROD hace falta, además de la línea, subir `src/Modules/Payments/CardPaymen
 2. Los socios del piloto tienen «Medio de cobro» = **Tarjeta (TPV)** en su ficha. Se les avisó el 9 de diciembre para que guarden la tarjeta antes del viernes 11 de diciembre (mensaje por WhatsApp o email).
 3. **Diciembre:** el cobro no estaba aprobado. El día 5 pasó sin aprobar, así que no se cobró nada. SportEasy no les ha cobrado diciembre, así que no hay riesgo de doble cobro. Cuando hayan guardado la tarjeta: revisar sus recibos de diciembre (apuntar como pagado lo que se haya pagado por otro medio) y pulsar **«Aprobar cobro de diciembre»**. Como el día de cobro ya pasó, se cobra al momento, una sola vez, a quien tenga medio «Tarjeta (TPV)», tarjeta guardada y recibo pendiente o parcial.
 4. Quien guarde la tarjeta **después** de aprobar no entra solo: o el gestor pulsa «Cobrar … con la tarjeta guardada» en su recibo, o el socio paga desde Mis recibos. Los reintentos son solo para los cobros fallidos.
-5. **Enero:** recibos el día 1, aprobar antes del día 5 y se cobra ese día.
-6. Si el piloto va bien: todos los socios a «Tarjeta (TPV)» (C26), con email y aviso por WhatsApp, y fuera SportEasy.
+5. **Primer cobro del piloto (9 de diciembre de 2026), recibo R-2026-0057, 47 €:** a las 12:34 el socio pulsó «Pagar con tarjeta» y canceló en el banco (`…0017`, código 9915: cancelado por el usuario). Hacia las 12:37 se aprobó el cobro de diciembre y a las 12:38 el gestor lo cobró a mano (`…0018`, autorizada). El socio solo recibió el email de «cobro realizado». Es lo esperado: los avisos los manda la tarea programada (cada 5 minutos) en la pasada siguiente a aprobar, y cuando llegó la pasada el recibo ya estaba pagado. **Después de aprobar, no hay que cobrar a mano a quien ya tiene la tarjeta guardada:** la tarea le manda el aviso y le cobra en la misma pasada. A mano (C22) solo a quien guarde la tarjeta después.
+6. **Enero:** recibos el día 1, aprobar antes del día 5 y se cobra ese día.
+7. Si el piloto va bien: todos los socios a «Tarjeta (TPV)» (C26), con email y aviso por WhatsApp, y fuera SportEasy.
 
 Durante el despliegue, la junta preparó también el borrador del registro de actividades de tratamiento (SPEC-PROTECCION-DE-DATOS §8.1), en Drive.
 
