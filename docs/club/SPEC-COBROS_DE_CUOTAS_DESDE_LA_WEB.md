@@ -645,3 +645,7 @@ Pruebas: `check-pagos.php` pasa a 133 comprobaciones (casilla corta con «Ver co
 ### 16.2. Piloto (C25)
 
 Empezado el 9 de diciembre de 2026. Los socios del piloto tienen medio «Tarjeta (TPV)» y se les pidió guardar la tarjeta antes del 11 de diciembre. El cobro de diciembre no se aprobó antes del día 5 (C16), así que no se cobró nada, y SportEasy tampoco les cobró diciembre. Se aprobará cuando hayan guardado la tarjeta: al ser después del día de cobro, se cobra al momento y una sola vez (`MonthlyCharges::run_month()`), así que a quien guarde la tarjeta más tarde se le cobra su recibo con C22 o paga desde Mis recibos. En enero, el flujo normal (C15 y C16). Si el piloto va bien, todos los socios pasan a «Tarjeta (TPV)» (C26), con email y aviso por WhatsApp, y se deja SportEasy.
+
+### 16.3. Paso a todos los socios (C26)
+
+Decidido el 9 de diciembre de 2026, tras el piloto, y adelantado a diciembre: SportEasy no cobró diciembre. El cobro automático de diciembre ya se había ejecutado con el piloto y solo se lanza una vez por mes, así que diciembre se cobra recibo a recibo (C22), sin aviso previo. Se descartó añadir un botón para volver a lanzar el cobro del mes. Ese día se cambió el medio por defecto a «Tarjeta (TPV)» (C8) y se avisó a todos por email y WhatsApp (`pago-online/EMAIL-SOCIOS-PAGO-TARJETA.html`, `pago-online/WHATSAPP-SOCIOS-PAGO-TARJETA.txt`). Pendiente: cobrar diciembre cuando hayan guardado la tarjeta, enero como primer mes completo y la baja de SportEasy (que sale de la política de privacidad y del RAT).

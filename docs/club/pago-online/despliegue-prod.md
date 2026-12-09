@@ -43,6 +43,17 @@ En PROD hace falta, además de la línea, subir `src/Modules/Payments/CardPaymen
 6. **Enero:** recibos el día 1, aprobar antes del día 5 y se cobra ese día.
 7. Si el piloto va bien: todos los socios a «Tarjeta (TPV)» (C26), con email y aviso por WhatsApp, y fuera SportEasy.
 
+## Paso a todos los socios (desde el 9 de diciembre de 2026)
+
+El piloto fue bien y el club decidió pasar a todos a la tarjeta **ya en diciembre**: SportEasy no ha cobrado diciembre a nadie. Como el cobro automático de diciembre ya se ejecutó (al aprobarlo para el piloto) y la web lo lanza una vez por mes, **diciembre se cobra recibo a recibo** con «Cobrar … con la tarjeta guardada» (C22), sin aviso previo: el club lo aceptó (opción A; la B era un botón para volver a lanzar el cobro del mes, descartado).
+
+1. Excepciones: «Otro medio» en la ficha de quien no paga con tarjeta.
+2. Socios → Ajustes → Pago con tarjeta → «Medio de cobro de los socios sin medio propio» = **Tarjeta (TPV)**.
+3. Aviso a todos el 9 de diciembre de 2026 por email (CCO) y WhatsApp: [EMAIL-SOCIOS-PAGO-TARJETA.html](EMAIL-SOCIOS-PAGO-TARJETA.html) y [WHATSAPP-SOCIOS-PAGO-TARJETA.txt](WHATSAPP-SOCIOS-PAGO-TARJETA.txt), con la fecha límite para guardar la tarjeta.
+4. **Pendiente:** cuando hayan guardado la tarjeta, cobrar cada recibo de diciembre desde Socios → Recibos (apuntar antes como pagado lo que se haya pagado por otro medio). Un cobro fallido antes del 12 de diciembre se reintenta solo el 12 y el 15 (son los reintentos del cobro aprobado el 9); después, sin reintento automático. Quien no guarde la tarjeta paga desde Mis recibos.
+5. **Enero:** primer mes con el flujo completo para todos (aprobar del 1 al 4, aviso y cargo el día 5).
+6. Dar de baja las cuotas en SportEasy y, después, quitarlo de la política de privacidad, del RAT y de la documentación.
+
 Durante el despliegue, la junta preparó también el borrador del registro de actividades de tratamiento (SPEC-PROTECCION-DE-DATOS §8.1), en Drive.
 
 PROD está en Hostinger, sin SSH ni WP-CLI. Las rutas de los pasos 2 y 3 son relativas a `public_html/wp-content/plugins/club-triatlon-sulayr/` (sin `staging/`).
