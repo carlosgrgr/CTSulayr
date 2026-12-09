@@ -17,7 +17,7 @@ Escrito el 1 de diciembre de 2026. Todo está probado en staging ([despliegue-st
 
 Con `define( 'SULAYR_REDSYS_FEES_PAUSED', true );` en `wp-config.php`, los socios no ven «Mi tarjeta», «Guardar tarjeta» ni «Pagar con tarjeta», no se puede empezar ningún pago ni cobro de cuotas y la tarea mensual no cobra. La tienda y los avisos de Redsys siguen igual. Para activarlo cuando CBNK confirme: quitar la línea y repetir los puntos 1 y 2 del paso 8.
 
-En PROD hace falta, además de la línea, subir `src/Modules/Payments/CardPayments.php` y `CardCharges.php` del commit `a2adfb3bc` (en `main`).
+Los archivos de la pausa (`src/Modules/Payments/CardPayments.php` y `CardCharges.php`, commit `a2adfb3bc`) están subidos en PROD: la pausa se usó del 1 al 9 de diciembre de 2026 y funcionó (no salía «Guardar tarjeta»). Para volver a pausar basta con descomentar la línea en `wp-config.php`.
 
 ## Resultado en PROD (1 de diciembre de 2026)
 
