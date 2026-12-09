@@ -9,9 +9,11 @@ Cómo subir a PROD con FileZilla el pago online de [SPEC-COBROS_DE_CUOTAS_DESDE_
 
 Escrito el 1 de diciembre de 2026. Todo está probado en staging ([despliegue-staging.md](despliegue-staging.md) y [despliegue-staging-2.md](despliegue-staging-2.md)). El código está en la rama `pago-online-c11`.
 
-**Estado:** desplegado en PROD el 1 de diciembre de 2026 hasta el paso 8, con el pago de cuotas **en pausa**. Redsys confirmó el paso a real ese día: comercio **186032504**, terminal **001** (CLUB DEPORTIVO TRIATLON SULAYR). La tienda cobra con tarjeta en real (compra aceptada y denegada probadas). «Guardar tarjeta» dio **SIS0298**: el terminal real no tiene «Tarjeta en Archivo» (pago por referencia). Pedido a CBNK que active Tarjeta en Archivo con COF recurrente, operaciones de 0,00 € y MIT por REST. Mientras tanto, `SULAYR_REDSYS_FEES_PAUSED` en `wp-config.php` (ver «Pausa» abajo).
+**Estado:** desplegado en PROD el 1 de diciembre de 2026. Comercio **186032504**, terminal **001** (CLUB DEPORTIVO TRIATLON SULAYR), banco CBNK. La tienda cobra con tarjeta en real desde ese día. El pago de cuotas estuvo en pausa hasta el **9 de diciembre de 2026**, cuando CBNK activó el pago recurrente en el terminal real; ese día se quitó la pausa, se hicieron los pasos 8.1 y 8.2 y empezó el piloto (paso 9). Ver «Resultado en PROD» y «Piloto».
 
 ## Pausa del pago de cuotas
+
+**Quitada el 9 de diciembre de 2026** (la línea está comentada en el `wp-config.php` de PROD). Se deja la constante por si hay que volver a parar el pago de cuotas.
 
 Con `define( 'SULAYR_REDSYS_FEES_PAUSED', true );` en `wp-config.php`, los socios no ven «Mi tarjeta», «Guardar tarjeta» ni «Pagar con tarjeta», no se puede empezar ningún pago ni cobro de cuotas y la tarea mensual no cobra. La tienda y los avisos de Redsys siguen igual. Para activarlo cuando CBNK confirme: quitar la línea y repetir los puntos 1 y 2 del paso 8.
 
@@ -28,9 +30,17 @@ En PROD hace falta, además de la línea, subir `src/Modules/Payments/CardPaymen
 | 7 | Módulo de Redsys activado y configurado; transferencia bancaria desactivada. |
 | 8.1 y 8.2 | **Fallan:** «Guardar tarjeta» da `SIS0298` en la página del banco (CBNK): el terminal real no tiene «Tarjeta en Archivo». Las claves y la firma están bien (con firma mala sería `SIS0042`). Pedido al banco que active Tarjeta en Archivo con COF recurrente, operaciones de 0,00 € y MIT por REST (`DIRECTPAYMENT=true`, `EXCEP_SCA=MIT`). Pago de cuotas en pausa con `SULAYR_REDSYS_FEES_PAUSED` (`a2adfb3bc`). |
 | 8.3 a 8.5 | **Correctos:** compra en la tienda con tarjeta real aceptada y operación denegada con `1111111111111117`, con sus avisos. |
-| 9 | Sin empezar: espera a 8.1 y 8.2. |
+| 8.1 y 8.2 (9 de diciembre) | **Correctos**, tras activar CBNK el pago recurrente en el terminal real: tarjeta guardada con 0,00 € y cobro con la tarjeta guardada (MIT) de un recibo desde Socios → Recibos. El cargo se devolvió en el portal de Redsys y se corrigió el recibo. Salen en Consultas → Operaciones y en Notificaciones. |
+| 9 | Empezado el 9 de diciembre de 2026 (ver «Piloto»). |
 
-Para retomarlo: cuando CBNK confirme la activación, quitar `SULAYR_REDSYS_FEES_PAUSED`, hacer 8.1 y 8.2 (y devolver el cargo de prueba), revisar Consultas → Operaciones y Notificaciones en el portal real, y seguir con el paso 9.
+## Piloto (desde el 9 de diciembre de 2026)
+
+1. Ajustes generales sin cambios: «Medio de cobro de los socios sin medio propio» = **Otro medio** y día de cobro **5**.
+2. Los socios del piloto tienen «Medio de cobro» = **Tarjeta (TPV)** en su ficha. Se les avisó el 9 de diciembre para que guarden la tarjeta antes del viernes 11 de diciembre (mensaje por WhatsApp o email).
+3. **Diciembre:** el cobro no estaba aprobado. El día 5 pasó sin aprobar, así que no se cobró nada. SportEasy no les ha cobrado diciembre, así que no hay riesgo de doble cobro. Cuando hayan guardado la tarjeta: revisar sus recibos de diciembre (apuntar como pagado lo que se haya pagado por otro medio) y pulsar **«Aprobar cobro de diciembre»**. Como el día de cobro ya pasó, se cobra al momento, una sola vez, a quien tenga medio «Tarjeta (TPV)», tarjeta guardada y recibo pendiente o parcial.
+4. Quien guarde la tarjeta **después** de aprobar no entra solo: o el gestor pulsa «Cobrar … con la tarjeta guardada» en su recibo, o el socio paga desde Mis recibos. Los reintentos son solo para los cobros fallidos.
+5. **Enero:** recibos el día 1, aprobar antes del día 5 y se cobra ese día.
+6. Si el piloto va bien: todos los socios a «Tarjeta (TPV)» (C26), con email y aviso por WhatsApp, y fuera SportEasy.
 
 Durante el despliegue, la junta preparó también el borrador del registro de actividades de tratamiento (SPEC-PROTECCION-DE-DATOS §8.1), en Drive.
 
