@@ -1,0 +1,16 @@
+nombre;fecha;lugar;categorias;modalidad;distancia;fecha_limite_inscripcion;url_fatri
+Duatlón de demostración de Guadix;24/01/2027;Guadix (Granada);Circuito provincial;duatlon;sprint;18/01/2027;https://example.org/fatri/demo-01
+Duatlón cros de demostración de Sierra Nevada;07/02/2027;Monachil (Granada);Circuito andaluz|Circuito provincial;duatlon_cros;sprint;01/02/2027;https://example.org/fatri/demo-02
+Campeonato de Andalucía de duatlón (demo);28/02/2027;Jaén;CTO de Andalucía;duatlon;estandar;19/02/2027;https://example.org/fatri/demo-03
+Acuatlón de demostración de Almuñécar;14/03/2027;Almuñécar (Granada);Circuito provincial;acuatlon;sprint;08/03/2027;https://example.org/fatri/demo-04
+Triatlón de demostración de Motril;11/04/2027;Motril (Granada);Circuito andaluz|Circuito provincial;triatlon;sprint;02/04/2027;https://example.org/fatri/demo-05
+Campeonato de Andalucía de triatlón sprint (demo);25/04/2027;Sevilla;CTO de Andalucía|Circuito andaluz;triatlon;sprint;15/04/2027;https://example.org/fatri/demo-06
+Triatlón de demostración de Cuevas del Becerro;09/05/2027;Cuevas del Becerro (Málaga);Circuito andaluz;triatlon;estandar;30/04/2027;https://example.org/fatri/demo-07
+Copa de España de triatlón (demo);23/05/2027;Úbeda (Jaén);Copa de España;triatlon;sprint;10/05/2027;https://example.org/fatri/demo-08
+Triatlón de demostración de Cubillas;06/06/2027;Albolote (Granada);Circuito provincial;triatlon;supersprint;31/05/2027;https://example.org/fatri/demo-09
+Campeonato de Andalucía de triatlón media distancia (demo);20/06/2027;Córdoba;CTO de Andalucía;triatlon;media;07/06/2027;https://example.org/fatri/demo-10
+Acuabike de demostración de Iznájar;04/07/2027;Iznájar (Córdoba);Circuito andaluz;acuabike;estandar;25/06/2027;https://example.org/fatri/demo-11
+Triatlón cros de demostración de Lanjarón;18/07/2027;Lanjarón (Granada);Circuito andaluz|Circuito provincial;triatlon_cros;sprint;12/07/2027;https://example.org/fatri/demo-12
+Campeonato de España de triatlón larga distancia (demo);12/09/2027;Huelva;Campeonato de España;triatlon;larga;27/08/2027;https://example.org/fatri/demo-13
+Triatlón de demostración de Bermejales;26/09/2027;Arenas del Rey (Granada);Circuito provincial;triatlon;estandar;;
+Duatlón de demostración de Loja;17/10/2027;Loja (Granada);Circuito provincial;duatlon;supersprint;;https://example.org/fatri/demo-15

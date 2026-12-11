@@ -1,6 +1,6 @@
 # Prioridades
 
-4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2, cerrada y desplegada en PROD el 11 de diciembre de 2026; las fases 3 y 4 (spec 24), cerradas y desplegadas en PROD el 11 de diciembre de 2026.
+4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2, cerrada y desplegada en PROD el 11 de diciembre de 2026; las fases 3 y 4 (spec 24), cerradas y desplegadas en PROD el 11 de diciembre de 2026. El 11 de diciembre de 2026 se añadieron los puntos 8 a 11: el punto 8 (calendario de competiciones) está definido y los puntos 9 a 11 salen de él y están sin definir.
 
 Este documento fija el orden de lo que falta por definir. No es una spec y no cambia requisitos ya escritos. Una fila de aquí no se implementa hasta que tenga su propio documento.
 
@@ -16,6 +16,10 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 5     | Servicio de Competición            | Cerrada, desplegada en PROD | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
 | 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
 | 7     | Mejoras de la gestión de socios    | Auditada; fase 1 en PROD (spec 22); fase 2 en PROD (spec 23); fases 3 y 4 en PROD (spec 24) | [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) |
+| 8     | Calendario de competiciones        | Definida, sin implementar   | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
+| 9     | Primas con importe y monedero      | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
+| 10    | Competiciones propias fuera de la FATRI | Sin definir            | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
+| 11    | Valoración tras la competición     | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 
 
 El documento cercano no es la definición de la tarea. Hay que confirmar si vale o si la tarea es otra cosa.
@@ -66,3 +70,19 @@ La política de privacidad, la de cookies y los consentimientos del formulario d
 Añadido el 4 de diciembre de 2026. [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) analiza el listado, las solicitudes, la ficha, los cambios de servicios y cuotas y el resto de la gestión de socios de `club-triatlon-sulayr`. Propone 29 mejoras en cuatro fases (sección F) y descarta una. El club respondió a las dudas ese mismo día (sección G): el gestor edita email y sexo, reservas tiene que reflejar el cambio de email, el socio no puede pedir congelaciones, hay 2 o 3 solicitudes al mes y la gestión se hace sobre todo desde PC, funcional en el móvil.
 
 La auditoría no es una spec. Cada fase necesita su propio documento antes de implementarse. Se empieza por la fase 1 (búsqueda, filtros y situación en el listado; edición de datos por el gestor; email con confirmación y sincronización con reservas desde Mi cuenta; fecha límite de decisión de las solicitudes), definida el 4 de diciembre de 2026 en la sección 22 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) (decisiones G1 a G24). Implementada y probada en local el 4 de diciembre de 2026 en la rama `gestion-socios-fase1`, en `main` (`9044fc1b3` y `c56c477e0`) y desplegada en staging y PROD ese mismo día, con las comprobaciones de PROD hechas. Además de lo previsto en la auditoría, bloquea el cambio de nombre del deportista en Detalles de la cuenta, como manda D33, y añade «Gestión del club» al menú de Mi cuenta de los gestores (G24). La fase 2 (comparativa de cuota, resumen de la ficha, bandeja y página de las solicitudes, emails con resumen, registro de emails enviados, vista de cobros pendientes y vista previa del cambio) está definida desde el 4 de diciembre de 2026 en la sección 23 de la misma spec (decisiones H1 a H24), aprobada, implementada y desplegada en staging y PROD el 11 de diciembre de 2026. Las fases 3 y 4 (ficha por secciones, historial y registro filtrable, menú de 8 entradas con Inicio, notas internas, total en Mis cuotas, selección y CSV en el listado, reingreso, pasos en bloque, cambios agrupados y «Aprobar con cambios») se hicieron a la vez: definidas en la sección 24 de la spec (decisiones I1 a I13) e implementadas y comprobadas en local el 11 de diciembre de 2026 en la rama `gestion-socios-fase3-4`, y desplegada y probada en staging y PROD el 11 de diciembre de 2026.
+
+## 8. Calendario de competiciones
+
+Añadido el 11 de diciembre de 2026. [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md) (decisiones K1 a K48), definida con el club ese día. El club carga el calendario de la FATRI (también desde CSV), el deportista marca las competiciones que quiere hacer y el club le marca las de objetivo o las pactadas, con prioridad A/B/C. Todo sale en Mi cuenta → Calendario, en verde si la hizo (con su resultado del ranking interno) y en rojo si no la confirmó o no terminó. Incluye avisos de cierre de inscripción, «Objetivos de temporada» para el gestor deportivo, suscripción iCal, resumen de temporada y un bloque público de próximas competiciones. Es un plugin aparte, `sulayr-competition`, que depende de `club-triatlon-sulayr`. Sin implementar.
+
+## 9. Primas con importe y monedero
+
+Añadido el 11 de diciembre de 2026, al definir el punto 8 (K16, K48). Hoy una prima solo se recoge como marca «Pactada» con una nota libre. Falta definir el importe y la condición (qué cuenta como cumplido y quién lo aprueba), un resumen de lo que se debe a cada deportista y su paso al monedero. El documento cercano no es su definición.
+
+## 10. Competiciones propias fuera de la FATRI
+
+Añadido el 11 de diciembre de 2026, al definir el punto 8 (K48). El deportista añade a su calendario una competición que no está en el calendario de la FATRI (una popular o una en el extranjero), que solo ven él y los gestores. Sin definir.
+
+## 11. Valoración tras la competición
+
+Añadido el 11 de diciembre de 2026, al definir el punto 8 (K48). El deportista deja una nota o sus sensaciones sobre una competición hecha, que ven él y los gestores. Sin definir.
