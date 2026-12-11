@@ -257,7 +257,7 @@ WP-Cron depende de las visitas. En PROD se usa una tarea cron del servidor que l
 En la pestaña «Mis recibos» (20.8 de la spec de altas):
 
 - Botón «Pagar con tarjeta» en cada recibo pendiente o parcial (C21), salvo que tenga una transacción en curso.
-- Bloque «Mi tarjeta»: tarjeta enmascarada y caducidad, «Cambiar tarjeta» (guardar otra, C11 y C13) y «Quitar tarjeta». Si no tiene, «Guardar tarjeta», con la casilla de autorización (C12).
+- Bloque «Mi tarjeta»: tarjeta enmascarada y caducidad, «Cambiar tarjeta» (guardar otra, C11 y C13) y «Quitar tarjeta» (discreto, dentro del desplegable «Dejar de pagar con tarjeta»; sección 17). Si no tiene, «Guardar tarjeta», con la casilla de autorización (C12).
 - Si el medio de cobro es «Tarjeta (TPV)», texto con el día de cobro del mes y aviso si no hay tarjeta activa.
 
 La pestaña «Mis cuotas» muestra el medio de cobro.
@@ -609,7 +609,7 @@ Pedido por el club: en «Mi tarjeta» y en «Pagar con tarjeta» la casilla de l
 |---|---|---|
 | Casilla corta | `CardAccount::render_authorization()`, `CardPayments::authorization_short_text()` | «Autorizo al Club Triatlón Sulayr a guardar esta tarjeta y a cobrar en ella mis cuotas mensuales.», con «Ver condiciones» debajo (un desplegable `<details>`) que enseña el texto completo de siempre. Vale para «Guardar tarjeta», «Cambiar tarjeta» y «Pagar con tarjeta». |
 | Ajustes | `MemberSettings` | Nuevo `consent_cargos_recurrentes_short` en Socios → Ajustes → Consentimientos. La versión por defecto de la autorización pasa a `2`. |
-| «Quitar tarjeta» | `CardAccount`, `public/css/styles.css` | Pasa a botón secundario (borde, sin relleno), para que no destaque igual que «Cambiar tarjeta». |
+| «Quitar tarjeta» | `CardAccount`, `public/css/styles.css` | Pasa a botón secundario (borde, sin relleno), para que no destaque igual que «Cambiar tarjeta». Sustituido por la sección 17. |
 | Protección de datos | `CardPayments::privacy_notice()` | Texto por defecto más corto con el marcador `{url_privacidad}`, que se cambia por el enlace a la página de privacidad de WordPress. |
 
 Pruebas: `check-pagos.php` pasa a 133 comprobaciones (casilla corta con «Ver condiciones», enlace a la política sin el marcador y versión 2), en verde con `check-cobro-mensual.php` y los 117 tests PHPUnit.
@@ -649,3 +649,22 @@ Empezado el 9 de diciembre de 2026. Los socios del piloto tienen medio «Tarjeta
 ### 16.3. Paso a todos los socios (C26)
 
 Decidido el 9 de diciembre de 2026, tras el piloto, y adelantado a diciembre: SportEasy no cobró diciembre. El cobro automático de diciembre ya se había ejecutado con el piloto y solo se lanza una vez por mes, así que diciembre se cobra recibo a recibo (C22), sin aviso previo. Se descartó añadir un botón para volver a lanzar el cobro del mes. Ese día se cambió el medio por defecto a «Tarjeta (TPV)» (C8) y se avisó a todos por email y WhatsApp (`pago-online/EMAIL-SOCIOS-PAGO-TARJETA.html`, `pago-online/WHATSAPP-SOCIOS-PAGO-TARJETA.txt`). Pendiente: cobrar diciembre cuando hayan guardado la tarjeta, enero como primer mes completo y la baja de SportEasy (que sale de la política de privacidad y del RAT).
+
+---
+
+## 17. «Quitar tarjeta» discreto (11 de diciembre de 2026)
+
+**Estado:** hecho y probado en local el 11 de diciembre de 2026 en la rama `card-remove-discreet`, mergeada ese día en `staging` y en `main`. Pendiente de subir a staging y a PROD (con FileZilla, `src/Modules/Payments/CardAccount.php` y `public/css/styles.css` del plugin del club; sin migraciones ni ajustes).
+
+Pedido por el club: que los socios no quiten la tarjeta con facilidad. No se quita la opción: el socio puede retirar cuando quiera la autorización de cargos futuros (PSD2, RDL 19/2018), Visa y Mastercard exigen una forma sencilla de cancelar los cargos recurrentes, por internet si se autorizaron por internet, la retirada del consentimiento tiene que ser tan fácil como darlo (RGPD, art. 7.3) y el texto de la autorización (versión 2) dice «con «Quitar tarjeta» en Mi cuenta → Mis recibos». Se descartó que solo se pudiera quitar por email al club: obligaba a cambiar la autorización (versión 3), el aviso de protección de datos y la política de privacidad.
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Desplegable | `CardAccount::render_top()` | Al final de «Mi tarjeta», un `<details>` cerrado «Dejar de pagar con tarjeta», con letra pequeña. Dentro: «Si quitas tu tarjeta, dejaremos de cobrarte las cuotas automáticamente. Las cuotas se siguen debiendo: tendrás que pagar cada recibo con tarjeta desde aquí.» y el enlace «Quitar tarjeta» (mismo nombre que cita la autorización). |
+| Confirmación | `CardAccount::render_top()` | «Tus cuotas se siguen debiendo y tendrás que pagarlas cada mes con tarjeta. ¿Quitar la tarjeta?» |
+| Aviso al quitarla | `CardAccount::handle()` | «Has quitado tu tarjeta. Tus cuotas se siguen debiendo: págalas cada mes desde aquí o guarda otra tarjeta con «Guardar tarjeta».» |
+| Estilo | `public/css/styles.css` | `.sulayr-card-remove`: el botón se ve como un enlace subrayado, sin borde ni relleno. |
+
+Sin cambios en la autorización, en la política de privacidad ni en lo que pasa al quitarla (revocación en `cargos_recurrentes` y email al club, C13). Textos aprobados por el club el 11 de diciembre de 2026.
+
+Pruebas: `check-pagos.php` pasa a 134 comprobaciones (una nueva: «Quitar tarjeta» dentro del desplegable cerrado y sin aspecto de botón), en verde.

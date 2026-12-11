@@ -262,6 +262,7 @@ try {
     ( new ReceiptsAccount() )->render();
     $html = ob_get_clean();
     $check( 'B2: Mis recibos enseña «Mi tarjeta» y «Quitar tarjeta»', false !== strpos( $html, 'Mi tarjeta' ) && false !== strpos( $html, '**** 1234' ) && false !== strpos( $html, 'Quitar tarjeta' ) );
+    $check( 'B2: «Quitar tarjeta» va discreto, dentro de «Dejar de pagar con tarjeta» cerrado', 1 === preg_match( '/<details class="sulayr-card-remove"><summary>Dejar de pagar con tarjeta<\/summary>.*Quitar tarjeta<\/button><\/p><\/form><\/details>/s', $html ) && false === strpos( $html, 'button sulayr-card-remove-button' ) );
     $check( 'B2: «Pagar 30,00 € con tarjeta» con la autorización y la información', false !== strpos( $html, 'Pagar 30,00' ) && false !== strpos( $html, 'name="authorized"' ) && false !== strpos( $html, 'Protección de datos' ) && false !== strpos( $html, 'día 5' ) );
     $payable = count( array_filter( Receipts::for_user( $user_id ), function ( $receipt ) {
         return Receipts::outstanding( $receipt ) > 0 && false === TpvTransactions::in_flight( (int) $receipt->id );

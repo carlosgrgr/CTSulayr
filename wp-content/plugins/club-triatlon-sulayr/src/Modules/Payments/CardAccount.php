@@ -98,7 +98,7 @@ class CardAccount {
             $user_id = get_current_user_id();
             if ( PaymentCards::remove( $user_id ) ) {
                 MemberConsents::record( MemberConsents::RECURRING_CHARGES, false, MemberConsents::BY_MEMBER, $user_id );
-                $this->back( [ 'success', __( 'Has quitado tu tarjeta.', SULAYR_TEXTDOMAIN ) ] );
+                $this->back( [ 'success', __( 'Has quitado tu tarjeta. Tus cuotas se siguen debiendo: págalas cada mes desde aquí o guarda otra tarjeta con «Guardar tarjeta».', SULAYR_TEXTDOMAIN ) ] );
             }
             $this->back( [ 'error', __( 'No tenías ninguna tarjeta guardada.', SULAYR_TEXTDOMAIN ) ] );
         }
@@ -144,13 +144,18 @@ class CardAccount {
 
         $this->render_save_form( $user_id, null !== $card );
 
+        // «Quitar tarjeta» stays online (PSD2, card scheme rules for recurring
+        // charges, GDPR art. 7.3 and the authorization text), but discreet:
+        // a small link inside a closed <details> at the end of the block.
         if ( null !== $card ) {
             printf(
-                '<form method="post" onsubmit="return confirm(%s);">',
-                esc_attr( wp_json_encode( __( '¿Quitar tu tarjeta? Dejarás de pagar las cuotas automáticamente.', SULAYR_TEXTDOMAIN ) ) )
+                '<details class="sulayr-card-remove"><summary>%1$s</summary><p>%2$s</p><form method="post" onsubmit="return confirm(%3$s);">',
+                esc_html__( 'Dejar de pagar con tarjeta', SULAYR_TEXTDOMAIN ),
+                esc_html__( 'Si quitas tu tarjeta, dejaremos de cobrarte las cuotas automáticamente. Las cuotas se siguen debiendo: tendrás que pagar cada recibo con tarjeta desde aquí.', SULAYR_TEXTDOMAIN ),
+                esc_attr( wp_json_encode( __( 'Tus cuotas se siguen debiendo y tendrás que pagarlas cada mes con tarjeta. ¿Quitar la tarjeta?', SULAYR_TEXTDOMAIN ) ) )
             );
             wp_nonce_field( self::REMOVE_ACTION );
-            printf( '<input type="hidden" name="%s" value="1"><p><button type="submit" class="button sulayr-card-remove-button">%s</button></p></form>', esc_attr( self::REMOVE_ACTION ), esc_html__( 'Quitar tarjeta', SULAYR_TEXTDOMAIN ) );
+            printf( '<input type="hidden" name="%s" value="1"><p><button type="submit" class="sulayr-card-remove-button">%s</button></p></form></details>', esc_attr( self::REMOVE_ACTION ), esc_html__( 'Quitar tarjeta', SULAYR_TEXTDOMAIN ) );
         }
 
         echo '</div>';
