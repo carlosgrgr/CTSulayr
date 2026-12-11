@@ -135,6 +135,6 @@ class ChargeNotices {
         return MemberMailer::send( $key, array_filter( [ $user->user_email, (string) get_user_meta( $user_id, CustomFields::MEMBER_GUARDIAN . '_email', true ) ] ), $placeholders + [
             'nombre' => (string) get_user_meta( $user_id, 'first_name', true ),
             'enlace_mis_recibos_html' => MemberMailer::button( ReceiptsAccount::url(), __( 'Ver mis recibos', SULAYR_TEXTDOMAIN ) ),
-        ], true );
+        ], true, $user_id );
     }
 }

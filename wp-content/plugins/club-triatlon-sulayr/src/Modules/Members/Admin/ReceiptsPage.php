@@ -6,12 +6,15 @@ use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
+use ClubTriatlonSulayr\Modules\Members\Receipts\Outstanding;
 use ClubTriatlonSulayr\Modules\Members\Receipts\ReceiptCalculator;
 use ClubTriatlonSulayr\Modules\Members\Receipts\ReceiptExport;
 use ClubTriatlonSulayr\Modules\Members\Receipts\ReceiptPdf;
 use ClubTriatlonSulayr\Modules\Members\Receipts\Receipts;
 use ClubTriatlonSulayr\Modules\Members\Receipts\WalletLedger;
 use ClubTriatlonSulayr\Modules\Members\Subsidies;
+use ClubTriatlonSulayr\Modules\Payments\CardPayments;
+use ClubTriatlonSulayr\Modules\Payments\ChargeMethod;
 use ClubTriatlonSulayr\Services\HelperService;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,6 +34,13 @@ class ReceiptsPage {
     private const ACTION = 'sulayr_receipts';
     private const ACTION_PDF = 'sulayr_receipt_pdf';
     private const ACTION_EXPORT = 'sulayr_receipts_export';
+    private const ACTION_OUTSTANDING_EXPORT = 'sulayr_receipts_outstanding_export';
+
+    /** Vista «Pendiente de cobro» (spec 23, H21). */
+    private const VIEW_OUTSTANDING = 'pendiente';
+
+    /** Columnas ordenables de «Pendiente de cobro». */
+    private const OUTSTANDING_COLUMNS = [ 'numero', 'socio', 'estado', 'recibos', 'meses', 'pendiente', 'cobro', 'monedero' ];
 
     /** Columnas ordenables del listado del mes. */
     private const SORT_COLUMNS = [ 'recibo', 'numero', 'socio', 'total', 'pagado', 'pendiente', 'estado' ];
@@ -47,6 +57,7 @@ class ReceiptsPage {
         add_action( 'admin_post_' . self::ACTION, [ $this, 'handle' ] );
         add_action( 'admin_post_' . self::ACTION_PDF, [ $this, 'handle_pdf' ] );
         add_action( 'admin_post_' . self::ACTION_EXPORT, [ $this, 'handle_export' ] );
+        add_action( 'admin_post_' . self::ACTION_OUTSTANDING_EXPORT, [ $this, 'handle_outstanding_export' ] );
     }
 
     /**
@@ -231,12 +242,170 @@ class ReceiptsPage {
         echo '<div class="wrap sulayr-members sulayr-receipts sulayr-brand">';
         RequestsPage::print_notice();
         $id = isset( $_GET['recibo'] ) ? absint( $_GET['recibo'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Lectura.
+        $view = sanitize_key( wp_unslash( $_GET['vista'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Lectura.
         if ( $id > 0 ) {
             $this->render_detail( $id );
+        } elseif ( self::VIEW_OUTSTANDING === $view ) {
+            $this->render_outstanding();
         } else {
             $this->render_month( $this->period( (string) wp_unslash( $_GET['mes'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Lectura.
         }
         echo '</div>';
+    }
+
+    /**
+     * Pestañas «Por mes» y «Pendiente de cobro» (spec 23, H21).
+     *
+     * @param   string $current Pestaña actual.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_tabs( string $current ): void {
+        $tabs = [
+            '' => [ __( 'Por mes', SULAYR_TEXTDOMAIN ), self::url() ],
+            self::VIEW_OUTSTANDING => [ __( 'Pendiente de cobro', SULAYR_TEXTDOMAIN ), self::outstanding_url() ],
+        ];
+        echo '<nav class="nav-tab-wrapper">';
+        foreach ( $tabs as $key => $tab ) {
+            printf( '<a class="nav-tab%s" href="%s">%s</a>', $key === $current ? ' nav-tab-active' : '', esc_url( $tab[1] ), esc_html( $tab[0] ) );
+        }
+        echo '</nav>';
+    }
+
+    /**
+     * URL de «Pendiente de cobro».
+     *
+     * @param   array $args Filtros y orden.
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function outstanding_url( array $args = [] ): string {
+        return add_query_arg( array_merge( [ 'page' => self::SLUG, 'vista' => self::VIEW_OUTSTANDING ], $args ), admin_url( 'admin.php' ) );
+    }
+
+    /**
+     * Filas de «Pendiente de cobro» con el filtro y el orden de la URL.
+     *
+     * @return 	array{0: array, 1: string, 2: string, 3: bool}
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function outstanding_rows(): array {
+        $only_unpaid = ! empty( $_GET['impagados'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filtro.
+        $status_rank = array_flip( [ CustomFields::STATUS_ACTIVE, CustomFields::STATUS_FROZEN, CustomFields::STATUS_PENDING, CustomFields::STATUS_LEFT ] );
+        $rows = [];
+        foreach ( Outstanding::rows( current_time( 'Y-m-d' ) ) as $row ) {
+            if ( $only_unpaid && false === $row['unpaid'] ) {
+                continue;
+            }
+            $row['sort'] = [
+                'socio' => $row['name'],
+                'numero' => '' !== $row['number'] ? (int) $row['number'] : null,
+                'estado' => $status_rank[ $row['status'] ] ?? 9,
+                'recibos' => $row['count'],
+                'meses' => $row['months'][0] ?? '',
+                'pendiente' => $row['amount'],
+                'cobro' => ChargeMethod::label( $row['method'] ),
+                'monedero' => $row['wallet'],
+            ];
+            $rows[] = $row;
+        }
+        [ $sort_by, $sort_dir ] = SortableTable::requested( self::OUTSTANDING_COLUMNS, 'pendiente', SortableTable::DESC );
+
+        return [ SortableTable::sort( $rows, $sort_by, $sort_dir, [ 'socio' ] ), $sort_by, $sort_dir, $only_unpaid ];
+    }
+
+    /**
+     * «Pendiente de cobro»: quién debe y cuánto, sumando todos los meses (H21).
+     *
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_outstanding(): void {
+        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Recibos', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Pendiente de cobro', SULAYR_TEXTDOMAIN ) . '</h1>';
+        $this->render_tabs( self::VIEW_OUTSTANDING );
+
+        [ $rows, $sort_by, $sort_dir, $only_unpaid ] = $this->outstanding_rows();
+        $with_failed = CardPayments::is_enabled();
+        $sort_args = SortableTable::args( $sort_by, $sort_dir, 'pendiente', SortableTable::DESC );
+        $base = array_merge( [ 'page' => self::SLUG, 'vista' => self::VIEW_OUTSTANDING ], $only_unpaid ? [ 'impagados' => 1 ] : [] );
+
+        printf(
+            '<p><a class="button%1$s" href="%2$s">%3$s</a> <a class="button" href="%4$s">%5$s</a></p>',
+            $only_unpaid ? ' button-primary' : '',
+            esc_url( self::outstanding_url( array_merge( $sort_args, $only_unpaid ? [] : [ 'impagados' => 1 ] ) ) ),
+            esc_html( $only_unpaid ? __( 'Ver todos', SULAYR_TEXTDOMAIN ) : __( 'Solo impagados', SULAYR_TEXTDOMAIN ) ),
+            esc_url( wp_nonce_url( add_query_arg( array_merge( [ 'action' => self::ACTION_OUTSTANDING_EXPORT ], $sort_args, $only_unpaid ? [ 'impagados' => 1 ] : [] ), admin_url( 'admin-post.php' ) ), self::ACTION_OUTSTANDING_EXPORT ) ),
+            esc_html__( 'Exportar a Excel (CSV)', SULAYR_TEXTDOMAIN )
+        );
+
+        if ( empty( $rows ) ) {
+            echo '<p>' . esc_html__( 'Nadie debe nada.', SULAYR_TEXTDOMAIN ) . '</p>';
+            return;
+        }
+
+        $columns = [
+            [ __( 'Nº', SULAYR_TEXTDOMAIN ), 'numero' ],
+            [ __( 'Socio', SULAYR_TEXTDOMAIN ), 'socio' ],
+            [ __( 'Estado', SULAYR_TEXTDOMAIN ), 'estado' ],
+            [ __( 'Recibos', SULAYR_TEXTDOMAIN ), 'recibos' ],
+            [ __( 'Meses', SULAYR_TEXTDOMAIN ), 'meses' ],
+            [ __( 'Pendiente', SULAYR_TEXTDOMAIN ), 'pendiente' ],
+            [ __( 'Medio de cobro', SULAYR_TEXTDOMAIN ), 'cobro' ],
+            [ __( 'Tarjeta', SULAYR_TEXTDOMAIN ), '' ],
+            [ __( 'Monedero', SULAYR_TEXTDOMAIN ), 'monedero' ],
+        ];
+        if ( $with_failed ) {
+            $columns[] = [ __( 'Último cobro fallido', SULAYR_TEXTDOMAIN ), '' ];
+        }
+
+        echo '<div class="sulayr-table-scroll"><table class="wp-list-table widefat striped sulayr-t-outstanding"><thead><tr>';
+        foreach ( $columns as $column ) {
+            echo SortableTable::th( $column[0], $column[1], $sort_by, $sort_dir, $base ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+        }
+        echo '</tr></thead><tbody>';
+        $total = 0.0;
+        foreach ( $rows as $row ) {
+            $total += $row['amount'];
+            printf(
+                '<tr><td>%1$s</td><td><a href="%2$s"><strong>%3$s</strong></a></td><td>%4$s</td><td>%5$d</td><td>%6$s</td><td><span class="sulayr-flag sulayr-flag-%7$s">%8$s</span></td><td>%9$s</td><td>%10$s</td><td>%11$s</td>%12$s</tr>',
+                esc_html( $row['number'] ?: '—' ),
+                esc_url( MembersMenu::member_url( $row['user_id'] ) . '#recibos' ),
+                esc_html( $row['name'] ),
+                MembersMenu::status_badge( $row['status'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+                (int) $row['count'],
+                esc_html( implode( ', ', array_map( [ Receipts::class, 'month_label' ], $row['months'] ) ) ),
+                $row['unpaid'] ? 'danger' : 'warning',
+                esc_html( sprintf( $row['unpaid'] ? __( 'Impagado %s', SULAYR_TEXTDOMAIN ) : __( 'Pendiente %s', SULAYR_TEXTDOMAIN ), Receipts::money( $row['amount'] ) ) ),
+                esc_html( ChargeMethod::label( $row['method'] ) ),
+                esc_html( $row['card'] ?: '—' ),
+                esc_html( Receipts::money( $row['wallet'] ) ),
+                $with_failed ? '<td>' . esc_html( Outstanding::failed_text( $row['failed'] ) ?: '—' ) . '</td>' : ''
+            );
+        }
+        printf(
+            '</tbody><tfoot><tr><th colspan="5">%1$s</th><th>%2$s</th><th colspan="%3$d"></th></tr></tfoot></table></div>',
+            esc_html( sprintf( _n( '%d socio', '%d socios', count( $rows ), SULAYR_TEXTDOMAIN ), count( $rows ) ) ),
+            esc_html( Receipts::money( round( $total, 2 ) ) ),
+            $with_failed ? 4 : 3
+        );
+    }
+
+    /**
+     * CSV de «Pendiente de cobro» (H22).
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function handle_outstanding_export(): void {
+        check_admin_referer( self::ACTION_OUTSTANDING_EXPORT );
+        $this->require_cap();
+
+        Outstanding::stream_csv( $this->outstanding_rows()[0], CardPayments::is_enabled() );
     }
 
     /**
@@ -250,6 +419,7 @@ class ReceiptsPage {
     private function render_month( string $period ): void {
         $allowed = Receipts::allowed_months();
         echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Recibos', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html( sprintf( __( 'Recibos de %s', SULAYR_TEXTDOMAIN ), Receipts::month_label( $period ) ) ) . '</h1>';
+        $this->render_tabs( '' );
 
         // Selector de mes.
         $months = array_unique( array_merge( $allowed, [ $period ] ) );

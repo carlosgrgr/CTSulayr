@@ -1,6 +1,7 @@
 <?php
 namespace ClubTriatlonSulayr\Modules\Members\Join;
 
+use ClubTriatlonSulayr\Modules\Members\Admin\RequestsPage;
 use ClubTriatlonSulayr\Modules\Members\MemberConsents;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
 
@@ -114,6 +115,8 @@ class PublicJoinForm {
                 'tipo' => __( 'alta', SULAYR_TEXTDOMAIN ),
                 'nombre' => (string) $data['first_name'],
                 'nombre_completo' => trim( $data['first_name'] . ' ' . $data['last_name'] ),
+                'resumen' => sprintf( __( 'Servicios: %s', SULAYR_TEXTDOMAIN ), RequestsPage::services_text( (array) ( $data['services'] ?? [] ) ) ),
+                'enlace_html' => MemberMailer::button( RequestsPage::url( $request_id ), __( 'Revisar la solicitud', SULAYR_TEXTDOMAIN ) ),
             ] );
         }
 

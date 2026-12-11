@@ -141,7 +141,7 @@ class MemberListData {
      * @access 	private
      * @package	club-triatlon-sulayr
      */
-    private static function card_state( ?object $card, string $today ): ?array {
+    public static function card_state( ?object $card, string $today ): ?array {
         if ( null === $card ) {
             return [ 'state' => 'none', 'expiry' => '' ];
         }

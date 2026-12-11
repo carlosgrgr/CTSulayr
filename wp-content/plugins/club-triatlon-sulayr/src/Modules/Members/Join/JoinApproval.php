@@ -394,7 +394,7 @@ class JoinApproval {
             'enlace_contrasena_html' => MemberMailer::button( self::password_url( $user ), __( 'Crear mi contraseña', SULAYR_TEXTDOMAIN ) ),
             'enlace_whatsapp_html' => MemberMailer::link( $whatsapp ),
             'bloques_servicios_html' => $blocks,
-        ] );
+        ], true, $user_id );
     }
 
     /**

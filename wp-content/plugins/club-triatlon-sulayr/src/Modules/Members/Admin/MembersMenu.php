@@ -20,6 +20,7 @@ use ClubTriatlonSulayr\Modules\Members\MemberSettings;
 use ClubTriatlonSulayr\Modules\Members\ServiceRoster;
 use ClubTriatlonSulayr\Modules\Members\StatusPeriods;
 use ClubTriatlonSulayr\Modules\Members\Lifecycle\MemberChanges;
+use ClubTriatlonSulayr\Modules\Members\Receipts\Receipts;
 use ClubTriatlonSulayr\Modules\Payments\ChargeMethod;
 use ClubTriatlonSulayr\Services\HelperService;
 
@@ -87,6 +88,9 @@ class MembersMenu {
         }
 
         wp_enqueue_script( 'sulayr-members', SULAYR_ADMIN_ASSETS . '/js/members.js', [], \ClubTriatlonSulayr\App\App::asset_version( 'admin/js/members.js' ), true );
+        if ( isset( $_GET['socio'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo decide si se carga.
+            wp_enqueue_script( 'sulayr-change-preview', SULAYR_ADMIN_ASSETS . '/js/change-preview.js', [], \ClubTriatlonSulayr\App\App::asset_version( 'admin/js/change-preview.js' ), true );
+        }
     }
 
     /**
@@ -779,7 +783,7 @@ class MembersMenu {
             $text = MemberChanges::DEADLINE_LATE === $deadline['state']
                 ? sprintf( __( '%s · vencida', SULAYR_TEXTDOMAIN ), $label )
                 : sprintf( __( '%1$s · hasta el %2$s', SULAYR_TEXTDOMAIN ), $label, MemberDates::show( $deadline['date'] ) );
-            $flags[] = $flag( $colors[ $deadline['state'] ], $text, 'acciones' );
+            $flags[] = sprintf( '<a href="%s" class="sulayr-flag-link"><span class="sulayr-flag sulayr-flag-%s">%s</span></a>', esc_url( RequestsPage::change_url( (int) $row['pending']['id'] ) ), esc_attr( $colors[ $deadline['state'] ] ), esc_html( $text ) );
         }
         if ( null !== $row['next'] ) {
             $texts = [
@@ -859,16 +863,29 @@ class MembersMenu {
             esc_html( $types[ $type ] ?? ( $type ?: '—' ) )
         );
 
+        // Resumen de situación (spec 23, H9).
+        echo MemberSituation::html( $user_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+
+        $birth = $meta( CustomFields::USER_PROFILE_BIRTH );
+        $birth_iso = MemberDates::acf_to_iso( $birth );
+        $age = '';
+        if ( '' !== $birth_iso ) {
+            $years = (int) ( new \DateTimeImmutable( $birth_iso ) )->diff( new \DateTimeImmutable( current_time( 'Y-m-d' ) ) )->y;
+            $age = sprintf( _n( '%d año', '%d años', $years, SULAYR_TEXTDOMAIN ), $years ) . ( $years < 18 ? ' · ' . __( 'menor', SULAYR_TEXTDOMAIN ) : '' );
+        }
+        $image = MemberConsents::latest( $user_id, MemberConsents::IMAGE );
+
         $data = [
             __( 'Email', SULAYR_TEXTDOMAIN ) => $user->user_email ?: '—',
             __( 'Teléfono', SULAYR_TEXTDOMAIN ) => $meta( CustomFields::USER_PROFILE_PHONE ) ?: '—',
             __( 'DNI', SULAYR_TEXTDOMAIN ) => $meta( CustomFields::USER_PROFILE_DNI ) ?: '—',
             __( 'Sexo', SULAYR_TEXTDOMAIN ) => MemberFields::sex_label( $meta( CustomFields::MEMBER_SEX ) ),
-            __( 'Fecha de nacimiento', SULAYR_TEXTDOMAIN ) => $date( $meta( CustomFields::USER_PROFILE_BIRTH ) ),
+            __( 'Fecha de nacimiento', SULAYR_TEXTDOMAIN ) => $date( $birth ) . ( '' !== $age ? ' (' . $age . ')' : '' ),
             __( 'Fecha de alta', SULAYR_TEXTDOMAIN ) => $date( $meta( CustomFields::USER_PROFILE_JOIN_DATE ) ),
             __( 'Fecha de baja', SULAYR_TEXTDOMAIN ) => $date( $meta( CustomFields::MEMBER_LEAVE_DATE ) ),
             __( 'Talla de camiseta', SULAYR_TEXTDOMAIN ) => $meta( CustomFields::MEMBER_TSHIRT_SIZE ) ?: '—',
             __( 'Medio de cobro', SULAYR_TEXTDOMAIN ) => ChargeMethod::label( ChargeMethod::get( $user_id ) ),
+            __( 'Consentimiento de imagen', SULAYR_TEXTDOMAIN ) => null === $image ? __( 'Sin registrar', SULAYR_TEXTDOMAIN ) : ( (int) $image->accepted ? __( 'Sí', SULAYR_TEXTDOMAIN ) : __( 'No', SULAYR_TEXTDOMAIN ) ),
         ];
         if ( '' === $meta( CustomFields::MEMBER_LEAVE_DATE ) ) {
             unset( $data[ __( 'Fecha de baja', SULAYR_TEXTDOMAIN ) ] );
@@ -1063,14 +1080,20 @@ class MembersMenu {
         echo '<table class="widefat striped"><thead><tr><th style="width:140px">' . esc_html__( 'Fecha', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Quién', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Área', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Campo', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Antes', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Después', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Nota', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
         foreach ( $entries as $entry ) {
             $author = (int) $entry->author_id > 0 ? get_userdata( (int) $entry->author_id ) : false;
+            // Email enviado (H19): asunto y resultado, «No enviado» en rojo.
+            $mail = MemberLog::AREA_MAIL === (string) $entry->area;
+            $after = esc_html( (string) $entry->new_value );
+            if ( $mail ) {
+                $after = sprintf( '<span class="sulayr-flag sulayr-flag-%s">%s</span>', __( 'Enviado', SULAYR_TEXTDOMAIN ) === (string) $entry->new_value ? 'info' : 'danger', $after );
+            }
             printf(
                 '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
                 esc_html( date_i18n( 'd/m/Y H:i', strtotime( (string) $entry->created_at ) ) ),
                 esc_html( false !== $author ? $author->display_name : __( 'Sistema', SULAYR_TEXTDOMAIN ) ),
                 esc_html( (string) $entry->area ),
-                esc_html( MemberLog::field_label( (string) $entry->field ) ),
+                esc_html( ( $mail ? __( 'Email: ', SULAYR_TEXTDOMAIN ) : '' ) . MemberLog::field_label( (string) $entry->field ) ),
                 esc_html( (string) $entry->old_value ),
-                esc_html( (string) $entry->new_value ),
+                $after, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado arriba.
                 esc_html( (string) $entry->note )
             );
         }

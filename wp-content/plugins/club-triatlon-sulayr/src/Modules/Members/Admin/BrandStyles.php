@@ -167,7 +167,36 @@ class BrandStyles {
             .sulayr-member-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
             .sulayr-member-nav{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
             .sulayr-member-nav-pos{font-family:var(--s-mono);font-size:12px;color:var(--s-texto2)}
-            @media (max-width:782px){.sulayr-brand h1{font-size:24px}.sulayr-brand-block,.sulayr-brand details{padding-left:12px;padding-right:12px}.sulayr-filter-row{flex-direction:column;align-items:stretch}.sulayr-filter-actions{margin-left:0}.sulayr-member-nav{margin-left:0}.sulayr-member-facts{grid-template-columns:1fr 1fr;padding:12px}.sulayr-brand table.widefat:not(.sulayr-t-members){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.sulayr-brand input.regular-text,.sulayr-brand textarea{max-width:100%;box-sizing:border-box}.sulayr-brand .form-table td .description{overflow-wrap:anywhere}}
+            .sulayr-actions-box{background:#fff;border:1px solid #c3c4c7;padding:8px 16px;margin:0 0 12px;max-width:900px}
+            .sulayr-actions-box summary{cursor:pointer;font-weight:600}
+            .sulayr-actions-table{max-width:900px;margin-bottom:12px}
+            .sulayr-join-admin .sulayr-join-group{border:1px solid #c3c4c7;background:#fff;padding:8px 16px 16px;margin:0 0 16px;max-width:900px}
+            .sulayr-join-admin legend{font-weight:600;padding:0 4px}
+            .sulayr-join-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+            .sulayr-join-field label{display:block;font-weight:600;margin-bottom:2px}
+            .sulayr-join-field input,.sulayr-join-field select{width:100%;max-width:100%}
+            .sulayr-join-service{padding:4px 0}
+            .sulayr-join-service.is-blocked{opacity:.5}
+            .sulayr-join-options{margin:4px 0 0 24px}
+            .sulayr-join-note{color:#646970}
+            .sulayr-join-consent-text{color:#646970;margin-left:24px}
+            .sulayr-join-error{color:#b32d2e;margin:2px 0 0}
+            .sulayr-indent{margin-left:24px}
+            .sulayr-tag{background:#f0f0f1;border-radius:3px;padding:0 6px;font-size:12px}
+            .sulayr-situation{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px;max-width:1100px}
+            .sulayr-situation-card{background:#fff;border:1px solid var(--s-linea);border-top:4px solid var(--s-acento);border-radius:6px;padding:10px 14px;min-width:0;display:flex;flex-direction:column}
+            .sulayr-situation-card h3{font-family:var(--s-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--s-texto2);margin:0 0 6px}
+            .sulayr-situation-card p,.sulayr-situation-card ul{margin:0 0 6px;overflow-wrap:anywhere}
+            .sulayr-situation-card ul{padding-left:16px;list-style:disc}
+            .sulayr-situation-figure{font-family:var(--s-display);font-weight:900;font-size:22px}
+            .sulayr-situation-figure span{font-family:var(--s-texto);font-weight:400;font-size:13px;color:var(--s-texto2)}
+            .sulayr-situation-next{color:var(--s-texto2)}
+            .sulayr-situation-more{margin-top:auto!important;font-size:12px}
+            .sulayr-comparison{max-width:900px}
+            .sulayr-t-comparison tfoot th{font-weight:700}
+            .sulayr-consequences{list-style:disc;padding-left:20px}
+            .sulayr-request-block{background:#fff;border:1px solid var(--s-linea);border-radius:6px;padding:8px 16px 12px;margin:0 0 16px;max-width:1100px;box-sizing:border-box}
+            @media (max-width:782px){.sulayr-brand h1{font-size:24px}.sulayr-brand-block,.sulayr-brand details{padding-left:12px;padding-right:12px}.sulayr-filter-row{flex-direction:column;align-items:stretch}.sulayr-filter-actions{margin-left:0}.sulayr-member-nav{margin-left:0}.sulayr-member-facts{grid-template-columns:1fr 1fr;padding:12px}.sulayr-situation{grid-template-columns:1fr}.sulayr-join-grid{grid-template-columns:1fr}.sulayr-brand table.widefat:not(.sulayr-t-members){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.sulayr-brand input.regular-text,.sulayr-brand textarea{max-width:100%;box-sizing:border-box}.sulayr-brand .form-table td .description{overflow-wrap:anywhere}}
         </style>';
     }
 
