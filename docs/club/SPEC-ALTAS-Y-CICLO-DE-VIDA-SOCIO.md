@@ -132,7 +132,7 @@ Cerradas con el club el 11 de noviembre de 2026.
 | D24 | Primer mes: los servicios prorrateables se cobran por días restantes (incluido el día de alta), con 2 decimales. Los no prorrateables, el mes completo. |
 | D25 | Cambios, congelaciones y bajas se aplican el día 1 del mes siguiente. Nunca a mitad de mes. |
 | D26 | Plazo de aviso para cambios y bajas: 5 días antes de fin de mes, configurable. Si se avisa más tarde, se aplica el día 1 del mes siguiente al siguiente. |
-| D27 | Un gestor puede aplicar un cambio al momento si el recibo del mes en curso no está pagado. El gestor confirma que no está pagado. Se guarda quién y por qué. El importe nuevo del mes se calcula con D24. |
+| D27 | Un gestor puede aplicar un cambio al momento si el recibo del mes en curso no está pagado. El gestor confirma que no está pagado. Se guarda quién y por qué. El importe nuevo del mes se calcula con D24. *Modificada el 11 de diciembre de 2026 por H13 (sección 23): lo comprueba el sistema y el gestor ya no lo confirma.* |
 | D28 | Estados: `pendiente`, `activo`, `congelado`, `baja`. `standby` pasa a `congelado`. «Moroso» no es estado: se deriva de los recibos. |
 | D29 | Congelado: con motivo, fecha de inicio y fecha de fin prevista. No hay recibos mientras dura. Pierde el acceso a reservas. Al terminar vuelve con los mismos servicios. |
 | D30 | Congelación al momento (D27): solo se anula la cuota base del recibo del mes en curso. Natación y entrenamientos se cobran igual y se conservan hasta fin de mes. |
@@ -1395,7 +1395,7 @@ Rama `gestion-socios-fase1` (`9044fc1b3` y `c56c477e0`), en `main`. Sin cambios 
 
 ## 23. Gestión de socios, fase 2: entender y decidir (4 de diciembre de 2026)
 
-**Estado:** en definición desde el 4 de diciembre de 2026. Decisiones H1 a H24; el club respondió ese día a las que estaban abiertas (H6, H12, H13, H15 y H18). Pendiente de aprobar la spec; no se implementa hasta entonces. Rama prevista: `gestion-socios-fase2`, que sale de `staging`. Prioridad 7 de [PRIORIDADES.md](../PRIORIDADES.md). Es la fase 2 de [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](AUDITORIA-MEJORAS-GESTION-SOCIOS.md) (propuestas T1, S3, F1, S1, S2, S5, O5, O1 y C1).
+**Estado:** aprobada el 11 de diciembre de 2026, en desarrollo. Definida el 4 de diciembre de 2026 con las decisiones H1 a H24; el club respondió ese día a las que estaban abiertas (H6, H12, H13, H15 y H18). Rama `gestion-socios-fase2`, que sale de `main`. Prioridad 7 de [PRIORIDADES.md](../PRIORIDADES.md). Es la fase 2 de [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](AUDITORIA-MEJORAS-GESTION-SOCIOS.md) (propuestas T1, S3, F1, S1, S2, S5, O5, O1 y C1).
 
 Tras la fase 1, el gestor encuentra a los socios y ve en el listado quién necesita atención. Pero sigue sin poder contestar rápido tres preguntas:
 
