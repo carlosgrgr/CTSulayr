@@ -15,6 +15,9 @@ class WeeklyLimit {
 	const MAX            = 5;
 	const DEFAULT_LIMIT  = 3;
 
+	/** Límite con el que nace una ficha creada por la sincronización con el club. */
+	const CLUB_DEFAULT_LIMIT = 2;
+
 	/**
 	 * @param mixed $value Valor ya almacenado o recibido.
 	 * @return bool

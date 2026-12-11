@@ -163,13 +163,14 @@ class SwimmerRepository {
 		$suppressed = $wpdb->suppress_errors( true );
 		$inserted   = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO ' . $this->swimmers() . ' (user_id, active, linked_to_club, first_name, last_name, email, phone, dni, created_at, updated_at) VALUES (%d, 1, 1, %s, %s, %s, %s, %s, %s, %s)',
+				'INSERT INTO ' . $this->swimmers() . ' (user_id, active, linked_to_club, first_name, last_name, email, phone, dni, weekly_limit, created_at, updated_at) VALUES (%d, 1, 1, %s, %s, %s, %s, %s, %d, %s, %s)',
 				$row['user_id'],
 				$row['first_name'],
 				$row['last_name'],
 				$row['email'],
 				$row['phone'],
 				$row['dni'],
+				WeeklyLimit::CLUB_DEFAULT_LIMIT,
 				$row['stamp'],
 				$row['stamp']
 			)
