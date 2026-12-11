@@ -53,7 +53,7 @@ class MemberActions {
         }, $scheduled );
         $next_month = MemberDates::first_of_month_after( current_time( 'Y-m-d' ) );
 
-        echo '<h2 id="acciones">' . esc_html__( 'Cambios, congelación y baja', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo '<h3 id="acciones">' . esc_html__( 'Cambios, congelación y baja', SULAYR_TEXTDOMAIN ) . '</h3>';
         JoinForm::enqueue_script();
 
         // Petición pendiente del socio: se decide en su página (H12).
@@ -67,16 +67,22 @@ class MemberActions {
         // Programados.
         if ( ! empty( $scheduled ) ) {
             echo '<table class="widefat striped sulayr-actions-table"><thead><tr><th>' . esc_html__( 'Desde', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Cambio programado', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Origen', SULAYR_TEXTDOMAIN ) . '</th><th></th></tr></thead><tbody>';
-            foreach ( $scheduled as $row ) {
-                echo '<tr><td>' . esc_html( MemberDates::show( (string) $row->effective_date ) ) . '</td><td>' . esc_html( MemberChanges::describe( $row ) ) . '</td><td>' . esc_html( MemberChanges::BY_MEMBER === ( $row->fields['origin'] ?? '' ) ? __( 'Solicitud del socio', SULAYR_TEXTDOMAIN ) : ( ! empty( $row->fields['origin'] ) ? __( 'Gestor', SULAYR_TEXTDOMAIN ) : __( 'Migración', SULAYR_TEXTDOMAIN ) ) ) . '</td><td>';
-                $this->open_form( $user_id, 'anular', [ 'change_id' => (int) $row->id ] );
-                printf( '<button type="submit" class="button button-small" onclick="return confirm(\'%s\');">%s</button></form></td></tr>', esc_js( __( '¿Anular este cambio programado?', SULAYR_TEXTDOMAIN ) ), esc_html__( 'Anular', SULAYR_TEXTDOMAIN ) );
+            foreach ( MemberChanges::group_scheduled( $scheduled ) as $group ) {
+                $row = $group[0];
+                // Tipo primero, como en la tabla de la auditoría: «Tipo: Junta · Servicios: …».
+                usort( $group, function ( $a, $b ) {
+                    return ( MemberChanges::TYPE_MEMBER_TYPE === $b->type ) <=> ( MemberChanges::TYPE_MEMBER_TYPE === $a->type );
+                } );
+                $text = implode( ' · ', array_map( [ MemberChanges::class, 'describe' ], $group ) );
+                echo '<tr><td>' . esc_html( MemberDates::show( (string) $row->effective_date ) ) . '</td><td>' . esc_html( $text ) . '</td><td>' . esc_html( MemberChanges::BY_MEMBER === ( $row->fields['origin'] ?? '' ) ? __( 'Solicitud del socio', SULAYR_TEXTDOMAIN ) : ( ! empty( $row->fields['origin'] ) ? __( 'Gestor', SULAYR_TEXTDOMAIN ) : __( 'Migración', SULAYR_TEXTDOMAIN ) ) ) . '</td><td>';
+                $this->open_form( $user_id, 'anular', [ 'change_id' => implode( ',', wp_list_pluck( $group, 'id' ) ) ] );
+                printf( '<button type="submit" class="button button-small" onclick="return confirm(\'%s\');">%s</button></form></td></tr>', esc_js( count( $group ) > 1 ? __( '¿Anular este cambio programado? Se anulan las dos partes.', SULAYR_TEXTDOMAIN ) : __( '¿Anular este cambio programado?', SULAYR_TEXTDOMAIN ) ), esc_html__( 'Anular', SULAYR_TEXTDOMAIN ) );
             }
             echo '</tbody></table>';
         }
 
         if ( CustomFields::STATUS_LEFT === $status ) {
-            echo '<p>' . esc_html__( 'El socio está de baja. Para que vuelva, crea una nueva alta (reingreso) en Socios → Nueva alta.', SULAYR_TEXTDOMAIN ) . '</p>';
+            printf( '<p>%s <a class="button button-primary sulayr-cta" href="%s">%s</a></p>', esc_html__( 'El socio está de baja. Para que vuelva, crea un reingreso con sus datos.', SULAYR_TEXTDOMAIN ), esc_url( RequestsPage::new_url( $user_id ) ), esc_html__( 'Crear reingreso', SULAYR_TEXTDOMAIN ) );
             return;
         }
 
@@ -151,11 +157,12 @@ class MemberActions {
         }
 
         $do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
-        $change_id = isset( $_POST['change_id'] ) ? absint( $_POST['change_id'] ) : 0;
+        // Varios ids si el cambio va agrupado (spec 24, I12).
+        $change_ids = array_values( array_filter( array_map( 'absint', explode( ',', (string) wp_unslash( $_POST['change_id'] ?? '' ) ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- absint en cada valor.
         $reason = sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) );
 
         // Una acción sobre un cambio tiene que ser de este socio.
-        if ( $change_id > 0 ) {
+        foreach ( $change_ids as $change_id ) {
             $change = MemberChanges::get( $change_id );
             if ( null === $change || (int) $change->user_id !== $user_id ) {
                 $this->back( $user_id, 'error', __( 'Cambio no encontrado.', SULAYR_TEXTDOMAIN ) );
@@ -164,7 +171,13 @@ class MemberActions {
 
         switch ( $do ) {
             case 'anular':
-                $result = MemberChanges::annul( $change_id );
+                $result = empty( $change_ids ) ? new \WP_Error( 'sulayr_change', __( 'Cambio no encontrado.', SULAYR_TEXTDOMAIN ) ) : true;
+                foreach ( $change_ids as $change_id ) {
+                    $result = MemberChanges::annul( $change_id );
+                    if ( is_wp_error( $result ) ) {
+                        break;
+                    }
+                }
                 $done = __( 'Cambio programado anulado.', SULAYR_TEXTDOMAIN );
                 break;
             case 'cambio':
@@ -235,14 +248,16 @@ class MemberActions {
             return $effective;
         }
 
+        // Los dos cambios del mismo formulario van juntos (spec 24, I12).
+        $group = $services_changed && $type_changed ? [ 'group' => wp_generate_uuid4() ] : [];
         if ( $services_changed ) {
-            $result = MemberChanges::schedule( $user_id, MemberChanges::TYPE_SERVICES, [ 'services' => $parsed['services'] ], $effective['date'], $effective['reason'] );
+            $result = MemberChanges::schedule( $user_id, MemberChanges::TYPE_SERVICES, [ 'services' => $parsed['services'] ] + $group, $effective['date'], $effective['reason'] );
             if ( is_wp_error( $result ) ) {
                 return $result;
             }
         }
         if ( $type_changed ) {
-            $result = MemberChanges::schedule( $user_id, MemberChanges::TYPE_MEMBER_TYPE, [ 'member_type' => $type ], $effective['date'], $effective['reason'] );
+            $result = MemberChanges::schedule( $user_id, MemberChanges::TYPE_MEMBER_TYPE, [ 'member_type' => $type ] + $group, $effective['date'], $effective['reason'] );
             if ( is_wp_error( $result ) ) {
                 return $result;
             }

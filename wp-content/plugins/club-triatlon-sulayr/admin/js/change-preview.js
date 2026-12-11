@@ -5,6 +5,9 @@
  * socio y mes (ya con el precio del tipo, como el recibo), las subvenciones de
  * cada mes y las marcas del catálogo. Aquí solo se suman: no hay reglas de
  * precios. Al guardar, el servidor valida y calcula como siempre.
+ *
+ * Con data-mode="member" (Mis cuotas, §24 I8) el tipo no cambia, el mes es
+ * data-month y solo se pinta «Ahora pagas X. Con este cambio pagarás Y…».
  */
 ( function () {
 	'use strict';
@@ -64,6 +67,7 @@
 			return;
 		}
 		var t = data.text;
+		var member = 'member' === box.dataset.mode;
 
 		var selection = function () {
 			var items = {};
@@ -74,7 +78,8 @@
 			} );
 			Object.keys( items ).forEach( function ( id ) {
 				var opt = form.querySelector( '[name="sulayr_join[options][' + id + ']"]:not([disabled])' );
-				items[ id ] = opt ? opt.value : '';
+				// Servicio bloqueado (solo gestor): sigue con su opción de ahora.
+				items[ id ] = opt ? opt.value : ( Object.prototype.hasOwnProperty.call( data.now.items, id ) ? data.now.items[ id ] : '' );
 			} );
 			var type = form.querySelector( 'select[name="member_type"]' );
 			var mode = form.querySelector( 'input[name="eff[mode]"]:checked' );
@@ -84,7 +89,7 @@
 				items: items,
 				type: type ? type.value : data.now.type,
 				immediate: immediate,
-				month: immediate ? data.today : ( month ? month.value : '' )
+				month: member ? box.dataset.month : ( immediate ? data.today : ( month ? month.value : '' ) )
 			};
 		};
 
@@ -127,6 +132,19 @@
 			total = round( total );
 
 			var now = data.now;
+			if ( member ) {
+				var same = Object.keys( data.services ).every( function ( id ) {
+					var a = Object.prototype.hasOwnProperty.call( now.items, id );
+					var b = Object.prototype.hasOwnProperty.call( sel.items, id );
+					return a === b && ( ! a || now.items[ id ] === sel.items[ id ] );
+				} );
+				var text = '<p><strong>' + esc( fmt( t.member_now, money( now.total ) ) ) + '</strong></p>';
+				text += same
+					? '<p class="sulayr-fees-note">' + esc( t.member_same ) + '</p>'
+					: '<p><strong>' + esc( fmt( fmt( fmt( t.member_after, money( total ) ), month.label ), signed( round( total - now.total ) ) ) ) + '</strong><br><span class="sulayr-fees-note">' + esc( t.member_note ) + '</span></p>';
+				box.innerHTML = text;
+				return;
+			}
 			var changed = sel.type !== now.type;
 			var rows = '';
 			if ( sel.type !== now.type ) {

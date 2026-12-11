@@ -4,6 +4,9 @@
  *
  * La lógica de los filtros es la de MembersMenu::row_matches(): el servidor
  * pinta el listado ya filtrado y este script lo vuelve a filtrar al escribir.
+ *
+ * Fases 3 y 4 (SPEC-ALTAS §24): selección del listado con «Copiar emails» y
+ * «Exportar CSV» (I9) y registro de la ficha filtrable con «Ver más» (I4).
  */
 ( function () {
 	'use strict';
@@ -222,7 +225,121 @@
 		nav.hidden = false;
 	}
 
+	// I9: lo marcado o, si no hay nada marcado, todo lo que se ve con los filtros.
+	function initSelection( table, bar ) {
+		var all = table.querySelector( '.sulayr-select-all' );
+		var boxes = function () {
+			return Array.prototype.slice.call( table.querySelectorAll( 'tbody .sulayr-select-row' ) );
+		};
+		var picked = function () {
+			var visible = boxes().filter( function ( box ) {
+				return ! box.closest( 'tr' ).hidden;
+			} );
+			var checked = visible.filter( function ( box ) {
+				return box.checked;
+			} );
+			return checked.length ? checked : visible;
+		};
+		var status = bar.querySelector( '.sulayr-selection-status' );
+		var refresh = function () {
+			var checked = boxes().filter( function ( box ) {
+				return box.checked && ! box.closest( 'tr' ).hidden;
+			} ).length;
+			status.textContent = checked ? bar.dataset.checked.replace( '%d', checked ) : bar.dataset.visible;
+		};
+		if ( all ) {
+			all.addEventListener( 'change', function () {
+				boxes().forEach( function ( box ) {
+					if ( ! box.closest( 'tr' ).hidden ) {
+						box.checked = all.checked;
+					}
+				} );
+				refresh();
+			} );
+		}
+		table.addEventListener( 'change', function ( event ) {
+			if ( event.target.classList.contains( 'sulayr-select-row' ) ) {
+				refresh();
+			}
+		} );
+		bar.querySelector( '.sulayr-copy-emails' ).addEventListener( 'click', function () {
+			var emails = picked().map( function ( box ) {
+				return box.dataset.email;
+			} ).filter( Boolean );
+			var text = emails.join( ', ' );
+			var done = function () {
+				status.textContent = bar.dataset.copied.replace( '%d', emails.length );
+			};
+			if ( navigator.clipboard && window.isSecureContext ) {
+				navigator.clipboard.writeText( text ).then( done );
+			} else {
+				var area = document.createElement( 'textarea' );
+				area.value = text;
+				document.body.appendChild( area );
+				area.select();
+				document.execCommand( 'copy' );
+				area.remove();
+				done();
+			}
+		} );
+		bar.querySelector( 'form' ).addEventListener( 'submit', function () {
+			this.querySelector( 'input[name="ids"]' ).value = picked().map( function ( box ) {
+				return box.value;
+			} ).join( ',' );
+		} );
+		refresh();
+		// Al filtrar cambian las filas visibles.
+		var observer = new MutationObserver( refresh );
+		observer.observe( table.querySelector( 'tbody' ), { attributes: true, subtree: true, attributeFilter: [ 'hidden' ] } );
+	}
+
+	// I4: filtros por área y autor y «Ver más» en el registro de la ficha.
+	function initLog( box ) {
+		var rows = Array.prototype.slice.call( box.querySelectorAll( 'tbody tr' ) );
+		var filters = box.querySelector( '.sulayr-log-filters' );
+		var more = box.querySelector( '.sulayr-log-more' );
+		var step = parseInt( filters.dataset.page, 10 ) || 50;
+		var limit = step;
+		var apply = function () {
+			var area = filters.querySelector( '[data-log-filter="area"]' ).value;
+			var author = filters.querySelector( '[data-log-filter="author"]' ).value;
+			var shown = 0;
+			var matching = 0;
+			rows.forEach( function ( row ) {
+				var ok = ( ! area || row.dataset.area === area ) && ( ! author || row.dataset.author === author );
+				if ( ok ) {
+					matching++;
+				}
+				row.hidden = ! ok || shown >= limit;
+				if ( ok && shown < limit ) {
+					shown++;
+				}
+			} );
+			more.hidden = matching <= limit;
+		};
+		filters.addEventListener( 'change', function () {
+			limit = step;
+			apply();
+		} );
+		more.addEventListener( 'click', function () {
+			limit += step;
+			apply();
+		} );
+		apply();
+	}
+
 	document.addEventListener( 'DOMContentLoaded', function () {
+		var selection = document.getElementById( 'sulayr-member-selection' );
+		var membersTable = document.getElementById( 'sulayr-members-table' );
+		if ( selection && membersTable ) {
+			initSelection( membersTable, selection );
+		}
+
+		var log = document.getElementById( 'registro' );
+		if ( log && log.querySelector( '.sulayr-log-filters' ) ) {
+			initLog( log );
+		}
+
 		var form = document.getElementById( 'sulayr-member-filters' );
 		var table = document.getElementById( 'sulayr-members-table' );
 		if ( form && table ) {

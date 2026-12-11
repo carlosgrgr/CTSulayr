@@ -208,3 +208,20 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 4. Hacer las pruebas de PROD de [pruebas.md](pruebas.md) (sección 13).
 5. Actualizar la línea **Estado** y la sección 23 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENT.md` con la fecha del despliegue. Hecho el 11 de diciembre de 2026.
 
+## Actualización: gestión de socios, fases 3 y 4 (spec 24)
+
+**Pendiente.** Desde `main`, en staging y luego en PROD.
+
+Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una copia de seguridad de esos archivos y de la base de datos:
+
+1. Subir los archivos nuevos y sobrescribir los cambiados:
+   - Nuevos, en `src/Modules/Members/`: `MemberNotes.php`, `Admin/HomePage.php` y `Admin/MemberNotesBlock.php`.
+   - Cambiados, en `src/Modules/Members/`: `Admin/BrandStyles.php`, `Admin/ListsPage.php`, `Admin/MemberActions.php`, `Admin/MemberListData.php`, `Admin/MembersMenu.php`, `Admin/ReceiptsPage.php`, `Admin/RequestsPage.php`, `Database/MembersSchema.php`, `Lifecycle/ChangeComparison.php`, `Lifecycle/FeesAccount.php`, `Lifecycle/MemberChanges.php` y `MemberLog.php`.
+   - Cambiados: `admin/js/members.js` y `admin/js/change-preview.js`.
+
+   Cambia el esquema (versión 7): la tabla `sulayr_member_notes` se crea sola en la primera carga de la web (`MembersSchema::maybe_install`). No hay ajustes que pegar.
+2. Comprobar que el texto guardado de «Resultado de solicitud de cambio o baja» (Socios → Ajustes → Emails) lleva `{detalle}`: ahí va lo aprobado y el motivo de «Aprobar con cambios».
+3. Hacer las pruebas de staging y PROD de [pruebas.md](pruebas.md) (sección 14).
+4. Tarea del club: añadir las notas internas al registro de actividades de tratamiento (Drive).
+5. Actualizar la línea **Estado** de la spec (sección 24), `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENT.md` con la fecha del despliegue.
+

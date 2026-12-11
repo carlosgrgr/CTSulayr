@@ -79,7 +79,7 @@ wp_set_current_user( (int) ( $admin[0] ?? 1 ) );
 
 try {
     // Esquema.
-    $check( 'Versión del esquema de socios = 6', 6 === (int) get_option( MembersSchema::VERSION_OPTION ) );
+    $check( 'Versión del esquema de socios = ' . MembersSchema::VERSION, MembersSchema::VERSION === (int) get_option( MembersSchema::VERSION_OPTION ) );
     foreach ( [ MembersSchema::PAYMENT_CARDS, MembersSchema::TPV_TRANSACTIONS ] as $t ) {
         $check( "Tabla {$t}", MembersSchema::table( $t ) === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', MembersSchema::table( $t ) ) ) );
     }

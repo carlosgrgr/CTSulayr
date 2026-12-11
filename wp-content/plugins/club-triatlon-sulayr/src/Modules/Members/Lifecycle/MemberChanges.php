@@ -187,11 +187,13 @@ class MemberChanges {
      * @param   int    $id        Petición.
      * @param   string $effective Fecha efectiva (día 1), o '' si es inmediata.
      * @param   string $immediate_reason Motivo del cambio inmediato.
+     * @param   array|null $services Servicios aprobados si difieren de lo pedido (spec 24, I13).
+     * @param   string     $why      Por qué se aprueba con cambios (va en el email).
      * @return 	true|\WP_Error
      * @access 	public
      * @package	club-triatlon-sulayr
      */
-    public static function approve( int $id, string $effective, string $immediate_reason = '' ) {
+    public static function approve( int $id, string $effective, string $immediate_reason = '', ?array $services = null, string $why = '' ) {
         $row = self::get( $id );
         if ( null === $row || self::STATUS_PENDING !== $row->status ) {
             return new \WP_Error( 'sulayr_change_state', __( 'La solicitud ya no está pendiente.', SULAYR_TEXTDOMAIN ) );
@@ -202,14 +204,30 @@ class MemberChanges {
         if ( null === $error && $immediate ) {
             $error = self::check_unpaid( (int) $row->user_id );
         }
+        // Aprobar con cambios (I13): solo en cambios de servicios, con motivo y algo distinto de lo pedido.
+        if ( null === $error && null !== $services ) {
+            $why = trim( $why );
+            if ( self::TYPE_SERVICES !== $row->type ) {
+                $error = new \WP_Error( 'sulayr_change_type', __( 'Solo se puede aprobar con cambios una solicitud de cambio de servicios.', SULAYR_TEXTDOMAIN ) );
+            } elseif ( '' === $why ) {
+                $error = new \WP_Error( 'sulayr_change_why', __( 'Escribe por qué cambias lo que pidió el socio.', SULAYR_TEXTDOMAIN ) );
+            } elseif ( self::service_keys( $services ) === self::service_keys( (array) ( $row->fields['services'] ?? [] ) ) ) {
+                $error = new \WP_Error( 'sulayr_change_same', __( 'Es lo mismo que pidió el socio: usa «Aprobar».', SULAYR_TEXTDOMAIN ) );
+            }
+        }
         if ( null === $error && self::TYPE_SERVICES === $row->type ) {
-            $error = self::check_services( (array) ( $row->fields['services'] ?? [] ) );
+            $error = self::check_services( null !== $services ? $services : (array) ( $row->fields['services'] ?? [] ) );
         }
         if ( null !== $error ) {
             return $error;
         }
 
         $data = $row->fields;
+        if ( null !== $services ) {
+            $data['requested_services'] = $data['services'] ?? [];
+            $data['services'] = array_values( $services );
+            $data['changed_reason'] = substr( $why, 0, 255 );
+        }
         $data['immediate'] = $immediate;
         $data['immediate_reason'] = $immediate_reason;
         // Aprobada vencida: el email explica la fecha nueva (G23).
@@ -503,6 +521,18 @@ class MemberChanges {
     }
 
     /**
+     * Cambios programados de todos los socios para un día (Inicio, spec 24, I6).
+     *
+     * @param   string $date Día, Y-m-d.
+     * @return 	object[]
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function scheduled_on( string $date ): array {
+        return self::query( 'effective_date = %s AND status = %s AND applied_at IS NULL', [ $date, self::STATUS_APPROVED ], 'id ASC' );
+    }
+
+    /**
      * Cambios aprobados que aún no se han aplicado, por fecha.
      *
      * @param   int $user_id Socio.
@@ -524,6 +554,62 @@ class MemberChanges {
      */
     public static function for_user( int $user_id ): array {
         return self::query( 'user_id = %d', [ $user_id ] );
+    }
+
+    /**
+     * Servicios como «Cuota base, Natación».
+     *
+     * @param   array $services Lista de service_id y option_key.
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function services_text( array $services ): string {
+        return implode( ', ', array_map( function ( $item ) {
+            return MemberServices::label( (int) ( $item['service_id'] ?? 0 ), (string) ( $item['option_key'] ?? '' ) );
+        }, $services ) );
+    }
+
+    /**
+     * Claves ordenadas «id|opción» para comparar dos listas de servicios.
+     *
+     * @param   array $services Lista de service_id y option_key.
+     * @return 	string[]
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function service_keys( array $services ): array {
+        $keys = array_map( function ( $item ) {
+            return (int) ( $item['service_id'] ?? 0 ) . '|' . (string) ( $item['option_key'] ?? '' );
+        }, $services );
+        sort( $keys );
+
+        return $keys;
+    }
+
+    /**
+     * Agrupa los cambios programados de servicios y de tipo hechos juntos
+     * (spec 24, I12): misma clave de grupo o, en los de antes, misma fecha,
+     * mismo origen y creados en el mismo segundo. El resto va solo.
+     *
+     * @param   object[] $rows Cambios programados, en orden.
+     * @return 	array<int, object[]>
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function group_scheduled( array $rows ): array {
+        $groups = [];
+        foreach ( $rows as $row ) {
+            $key = 'id' . (int) $row->id;
+            if ( in_array( $row->type, [ self::TYPE_SERVICES, self::TYPE_MEMBER_TYPE ], true ) ) {
+                $key = ! empty( $row->fields['group'] )
+                    ? 'g' . (string) $row->fields['group']
+                    : 't' . (string) $row->effective_date . '|' . (string) ( $row->fields['origin'] ?? '' ) . '|' . (string) $row->created_at;
+            }
+            $groups[ $key ][] = $row;
+        }
+
+        return array_values( $groups );
     }
 
     /**
@@ -715,16 +801,17 @@ class MemberChanges {
         if ( self::TYPE_LEAVE === $row->type ) {
             MemberMailer::send( 'leave', self::recipients( $user_id ), $placeholders, true, $user_id );
         } elseif ( false === $direct ) {
+            $changed = isset( $row->fields['requested_services'] );
             MemberMailer::send( 'change_result', self::recipients( $user_id ), $placeholders + [
-                'resultado' => __( 'aprobada', SULAYR_TEXTDOMAIN ),
-                'detalle' => empty( $row->fields['requested_date'] )
+                'resultado' => $changed ? __( 'aprobada con cambios', SULAYR_TEXTDOMAIN ) : __( 'aprobada', SULAYR_TEXTDOMAIN ),
+                'detalle' => ( $changed ? sprintf( __( 'Se aprueba: %1$s. Motivo del cambio: %2$s.', SULAYR_TEXTDOMAIN ), self::services_text( (array) $row->fields['services'] ), (string) ( $row->fields['changed_reason'] ?? '' ) ) . ' ' : '' ) . ( empty( $row->fields['requested_date'] )
                     ? sprintf( __( 'Se aplica desde el %s.', SULAYR_TEXTDOMAIN ), MemberDates::show( (string) $row->effective_date ) )
                     : sprintf(
                         /* translators: 1: fecha aplicada, 2: fecha pedida. */
                         __( 'Se aplica desde el %1$s en lugar del %2$s, porque la solicitud se ha resuelto después de esa fecha.', SULAYR_TEXTDOMAIN ),
                         MemberDates::show( (string) $row->effective_date ),
                         MemberDates::show( (string) $row->fields['requested_date'] )
-                    ),
+                    ) ),
             ] + ChangeComparison::result_placeholders( $row ), true, $user_id );
         }
 

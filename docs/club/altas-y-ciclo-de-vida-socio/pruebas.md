@@ -220,3 +220,26 @@ Desplegado en staging y PROD el 11 de diciembre de 2026. En staging y PROD, desp
 - [x] «Pendiente de cobro» carga y su total cuadra con el de los recibos pendientes. (11/12/2026)
 - [x] Una solicitud real o de prueba se decide desde su página y el socio recibe el email. (11/12/2026)
 
+### 14. Gestión de socios, fases 3 y 4 (spec 24)
+
+Probado en local el 11 de diciembre de 2026 en la rama `gestion-socios-fase3-4`, con Playwright y Chrome sin interfaz, el usuario 4 como socio y gestor y los emails en MailHog. La lógica la cubre `tests/wp/check-gestion-socios-fase3.php`. La solicitud de prueba se anuló y los pasos que creó se borraron.
+
+En local:
+
+- [x] El menú tiene Inicio, Socios, Solicitudes, Recibos, Listados (con la insignia), Catálogo y monedero y Ajustes; el clic en «Socios» abre Inicio. Entrenador marca «Listados», Nueva alta marca «Socios», Estado del monedero y los listados de servicios y movimientos marcan «Catálogo y monedero», con sus pestañas y su título. (I-d)
+- [x] Inicio: los contadores coinciden con Solicitudes, Tareas pendientes y «Pendiente de cobro» (1.948,50 €); «Ejecutar ahora» está abajo y ya no en el listado. (I-e)
+- [x] Ficha: índice y cinco secciones; «Nueva subvención», «Registrar entrega» y la retribución, plegados; historial con «Precio entonces», estados y tipo. (I-a, I-b)
+- [x] Registro: 50 filas de 82, «Ver más» enseña el resto; filtrar por área «notas» y por autor «Sistema» funciona sin recargar. (I-c)
+- [x] Nota: añadir destacada (sale arriba del resumen y como «Nota» en el listado) y borrar desde «Editar». (I-f)
+- [x] Mis cuotas: «Ahora pagas 40,50 € al mes»; al cambiar la opción, «Con este cambio pagarás … desde el 01/01/2027». (I-g)
+- [x] Listado: «Copiar emails» de lo filtrado (5), «Exportar CSV» con BOM, `;` y las 9 columnas, y «1 marcados» al marcar una fila; enlaces Recibos, Cambiar y Pasos por fila. (I-h)
+- [x] «Crear reingreso» en la ficha de una socia de baja abre Nueva alta con sus datos. (I-i)
+- [x] Tareas pendientes: marcar dos pasos y «Marcar como hechos». (I-j)
+- [x] «Aprobar con cambios»: si es lo mismo que pidió, avisa; con otra opción y motivo, aprueba, la página muestra lo pedido, lo aprobado y el motivo, y el email dice «aprobada con cambios», lo aprobado y el motivo. (I-l)
+- [x] A 360 px, Inicio, el listado, la ficha, Tareas pendientes, Entrenador, Servicios y Mis cuotas no se salen de la pantalla. (I-m) Corregido: el formulario de filtros de Tareas pendientes se salía.
+
+En staging y PROD, después del despliegue:
+
+- [ ] La tabla de notas existe (Socios → Inicio carga; añadir y borrar una nota de prueba en una ficha).
+- [ ] El menú tiene 7 entradas e Inicio da números razonables.
+- [ ] «Exportar CSV» descarga y se abre en Excel con tildes.

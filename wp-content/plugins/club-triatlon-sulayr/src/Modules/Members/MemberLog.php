@@ -27,6 +27,8 @@ class MemberLog {
     public const AREA_CARD = 'tarjeta';
     /** Emails enviados a un socio o al club sobre él (spec 23, H19). */
     public const AREA_MAIL = 'comunicaciones';
+    /** Notas internas: solo la traza, nunca el texto (spec 24, I7). */
+    public const AREA_NOTES = 'notas';
     /** Prefijo del campo de un email: «email:<plantilla>». */
     public const MAIL_FIELD_PREFIX = 'email:';
 
