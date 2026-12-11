@@ -234,7 +234,7 @@ Si más adelante vuelve a cumplir las condiciones del club, una sincronización 
 
 ## 13. Qué puede cambiar el club después
 
-Cuando un administrador del club sincroniza a un deportista, reservas copia nombre, apellidos, correo, teléfono y DNI. Un campo vacío en el club sustituye al valor que hubiera en reservas. El límite semanal y la fotografía de reservas se conservan.
+Cuando un administrador del club sincroniza a un deportista, reservas copia nombre, apellidos, correo, teléfono y DNI. Un campo vacío en el club sustituye al valor que hubiera en reservas. El límite semanal y la fotografía de reservas se conservan. Cuando la sincronización crea una ficha nueva, el límite semanal empieza en 2; puedes cambiarlo después desde la ficha. Si la ficha ya existía, conserva el límite que tenía.
 
 La persona queda activa en reservas cuando, a la vez, es deportista del club, tiene la natación activada y su estado de deportista es activo. Si deja de cumplir alguna condición y la ficha sigue vinculada al club, la sincronización la desactiva y borra las reservas de sesiones que aún no han empezado. El historial pasado se conserva. Una ficha que ya es de CN Nazarí no se desactiva por eso.
 

@@ -654,7 +654,7 @@ Decidido el 9 de diciembre de 2026, tras el piloto, y adelantado a diciembre: Sp
 
 ## 17. «Quitar tarjeta» discreto (11 de diciembre de 2026)
 
-**Estado:** hecho y probado en local el 11 de diciembre de 2026 en la rama `card-remove-discreet`, mergeada ese día en `staging` y en `main`. Pendiente de subir a staging y a PROD (con FileZilla, `src/Modules/Payments/CardAccount.php` y `public/css/styles.css` del plugin del club; sin migraciones ni ajustes).
+**Estado:** hecho y probado en local el 11 de diciembre de 2026 en la rama `card-remove-discreet`, mergeada ese día en `staging` y en `main`. Subida a staging y a PROD el 11 de diciembre de 2026 (con FileZilla, `src/Modules/Payments/CardAccount.php` y `public/css/styles.css` del plugin del club; sin migraciones ni ajustes) y comprobada por el club en los dos entornos.
 
 Pedido por el club: que los socios no quiten la tarjeta con facilidad. No se quita la opción: el socio puede retirar cuando quiera la autorización de cargos futuros (PSD2, RDL 19/2018), Visa y Mastercard exigen una forma sencilla de cancelar los cargos recurrentes, por internet si se autorizaron por internet, la retirada del consentimiento tiene que ser tan fácil como darlo (RGPD, art. 7.3) y el texto de la autorización (versión 2) dice «con «Quitar tarjeta» en Mi cuenta → Mis recibos». Se descartó que solo se pudiera quitar por email al club: obligaba a cambiar la autorización (versión 3), el aviso de protección de datos y la política de privacidad.
 
