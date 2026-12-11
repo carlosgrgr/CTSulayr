@@ -796,6 +796,7 @@ Estas decisiones precisan los apartados anteriores. Si un párrafo anterior dice
 | Fotografía | Adjunto del blog de reservas. El identificador se guarda en `photo_id` de la ficha local |
 | Fotografía de un usuario vinculado | Editable por el nadador y por el gestor. No usa la foto ACF del club |
 | Límite semanal | Solo gestor o administrador, enteros del 1 al 5. El valor por defecto de una ficha nueva o antigua sin valor propio es 3 |
+| Límite semanal de una ficha creada por la sincronización con el club | Empieza en 2 (decidido el 11 de diciembre de 2026). Una ficha que ya existía, aunque la sincronización la reactive o la vincule al club, conserva su límite. Las fichas del club creadas antes no se cambian en bloque: las ajusta un gestor |
 | Perfiles del tema | Solo información y edición propias. Presentación Bento Grid, sin cambiar ACF, acciones, enlaces, permisos ni URLs |
 | Perfil público de otro deportista | Fuera de esta fase |
 | `SPEC-RESERVAS.md` | No se modifica |
