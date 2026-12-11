@@ -275,6 +275,7 @@ class ChangeComparison {
                 'options' => (object) $service->options,
                 'swim' => $service->grants_swimming,
                 'coach' => $service->coach_list,
+                'manager' => $service->manager_only,
             ];
         }
         $types = array_keys( MemberSettings::member_types() );
@@ -313,6 +314,11 @@ class ChangeComparison {
             'steps' => MemberSettings::labels( 'steps_change' ),
             'text' => [
                 'service' => __( 'Servicio', SULAYR_TEXTDOMAIN ),
+                // Mis cuotas (spec 24, I8).
+                'member_now' => __( 'Ahora pagas %s al mes.', SULAYR_TEXTDOMAIN ),
+                'member_after' => __( 'Con este cambio pagarás %s al mes desde el %s (%s).', SULAYR_TEXTDOMAIN ),
+                'member_same' => __( 'Marca o desmarca servicios para ver lo que pagarías.', SULAYR_TEXTDOMAIN ),
+                'member_note' => __( 'Es una estimación con los precios de ese mes; el recibo puede cambiar si el club aprueba otra cosa.', SULAYR_TEXTDOMAIN ),
                 'now' => __( 'Ahora', SULAYR_TEXTDOMAIN ),
                 'from' => __( 'Desde el %s', SULAYR_TEXTDOMAIN ),
                 'today' => __( 'Desde hoy', SULAYR_TEXTDOMAIN ),

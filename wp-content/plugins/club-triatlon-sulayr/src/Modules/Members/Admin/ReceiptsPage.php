@@ -714,7 +714,7 @@ class ReceiptsPage {
         $back = MembersMenu::member_url( $user_id );
 
         echo '<div class="sulayr-brand sulayr-brand-block">';
-        echo '<h2 id="recibos">' . esc_html__( 'Recibos', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo '<h3 id="recibos">' . esc_html__( 'Recibos', SULAYR_TEXTDOMAIN ) . '</h3>';
         $receipts = Receipts::for_user( $user_id );
         if ( empty( $receipts ) ) {
             echo '<p>' . esc_html__( 'Sin recibos.', SULAYR_TEXTDOMAIN ) . '</p>';
@@ -750,7 +750,7 @@ class ReceiptsPage {
         }
 
         // Subvenciones (D35).
-        echo '<h2 id="subvenciones">' . esc_html__( 'Subvenciones', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo '<h3 id="subvenciones">' . esc_html__( 'Subvenciones', SULAYR_TEXTDOMAIN ) . '</h3>';
         $subsidies = Subsidies::for_user( $user_id );
         if ( empty( $subsidies ) ) {
             echo '<p>' . esc_html__( 'Sin subvenciones.', SULAYR_TEXTDOMAIN ) . '</p>';
@@ -766,6 +766,8 @@ class ReceiptsPage {
             }
             echo '</tbody></table>';
         }
+        // Formularios de uso raro, plegados (spec 24, I2).
+        printf( '<details class="sulayr-actions-box"><summary>%s</summary>', esc_html__( 'Nueva subvención', SULAYR_TEXTDOMAIN ) );
         $this->open_form( 'subvencion', [ 'user_id' => $user_id, 'back' => $back . '#subvenciones' ] );
         echo '<table class="form-table" role="presentation"><tbody>';
         printf(
@@ -788,10 +790,11 @@ class ReceiptsPage {
             esc_html__( 'El último puede quedar vacío.', SULAYR_TEXTDOMAIN )
         );
         printf( '<tr><th>%s</th><td><input type="text" name="reason" class="regular-text" required></td></tr>', esc_html__( 'Motivo', SULAYR_TEXTDOMAIN ) );
-        printf( '</tbody></table><p><button type="submit" class="button">%s</button></p></form>', esc_html__( 'Guardar subvención', SULAYR_TEXTDOMAIN ) );
+        printf( '</tbody></table><p><button type="submit" class="button">%s</button></p></form></details>', esc_html__( 'Guardar subvención', SULAYR_TEXTDOMAIN ) );
 
         // Retribución de la junta (D34).
-        echo '<h2 id="retribucion">' . esc_html__( 'Retribución mensual de la junta', SULAYR_TEXTDOMAIN ) . '</h2>';
+        $board = (float) get_user_meta( $user_id, CustomFields::MEMBER_BOARD_PAYMENT, true );
+        printf( '<details class="sulayr-actions-box" id="retribucion"%s><summary>%s</summary>', $board > 0 ? ' open' : '', esc_html( $board > 0 ? sprintf( __( 'Retribución mensual de la junta: %s', SULAYR_TEXTDOMAIN ), Receipts::money( $board ) ) : __( 'Retribución mensual de la junta', SULAYR_TEXTDOMAIN ) ) );
         $this->open_form( 'retribucion', [ 'user_id' => $user_id, 'back' => $back . '#retribucion' ] );
         printf(
             '<p><input type="number" name="board_payment" step="0.01" min="0" value="%s"> € <button type="submit" class="button">%s</button></p><p class="description">%s</p></form>',
@@ -799,7 +802,7 @@ class ReceiptsPage {
             esc_html__( 'Guardar', SULAYR_TEXTDOMAIN ),
             esc_html__( 'Se apunta sola en su monedero el día 1 de cada mes si está activo ese día. 0 o vacío: no se apunta nada.', SULAYR_TEXTDOMAIN )
         );
-        echo '</div>';
+        echo '</details></div>';
     }
 
     /**

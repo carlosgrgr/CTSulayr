@@ -23,10 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (PAYMENT_CARDS) y operaciones enviadas a Redsys (TPV_TRANSACTIONS).
  * Versión 6 (pago online, parte C): expiry_notice_at en tarjetas (aviso de
  * caducidad enviado, una vez por tarjeta).
+ * Versión 7 (spec 24, I7): notas internas del gestor (NOTES).
  */
 class MembersSchema {
 
-    public const VERSION = 6;
+    public const VERSION = 7;
     public const VERSION_OPTION = 'sulayr_members_db_version';
 
     public const SERVICES = 'sulayr_member_services';
@@ -43,6 +44,7 @@ class MembersSchema {
     public const MEMBER_TYPES = 'sulayr_member_type_periods';
     public const PAYMENT_CARDS = 'sulayr_payment_cards';
     public const TPV_TRANSACTIONS = 'sulayr_tpv_transactions';
+    public const NOTES = 'sulayr_member_notes';
 
     /**
      * __construct()
@@ -97,7 +99,7 @@ class MembersSchema {
 
         $charset = $wpdb->get_charset_collate();
         $n = [];
-        foreach ( [ 'SERVICES', 'STATUS_PERIODS', 'REQUESTS', 'SUBSIDIES', 'CONSENTS', 'TASKS', 'WELCOME_DELIVERIES', 'RECEIPTS', 'RECEIPT_LINES', 'RECEIPT_PAYMENTS', 'LOG', 'MEMBER_TYPES', 'PAYMENT_CARDS', 'TPV_TRANSACTIONS' ] as $const ) {
+        foreach ( [ 'SERVICES', 'STATUS_PERIODS', 'REQUESTS', 'SUBSIDIES', 'CONSENTS', 'TASKS', 'WELCOME_DELIVERIES', 'RECEIPTS', 'RECEIPT_LINES', 'RECEIPT_PAYMENTS', 'LOG', 'MEMBER_TYPES', 'PAYMENT_CARDS', 'TPV_TRANSACTIONS', 'NOTES' ] as $const ) {
             $n[ $const ] = self::table( constant( self::class . '::' . $const ) );
         }
 
@@ -117,6 +119,20 @@ class MembersSchema {
   KEY user_id (user_id),
   KEY service_id (service_id),
   KEY dates (start_date,end_date)
+) $charset;";
+
+        // Notas internas del gestor (spec 24, I7). Se pueden editar y borrar; el registro solo guarda la traza.
+        $sql[] = "CREATE TABLE {$n['NOTES']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id bigint(20) unsigned NOT NULL,
+  body text NOT NULL,
+  pinned tinyint(1) NOT NULL DEFAULT 0,
+  created_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  updated_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  updated_at datetime DEFAULT NULL,
+  PRIMARY KEY  (id),
+  KEY user_id (user_id)
 ) $charset;";
 
         $sql[] = "CREATE TABLE {$n['STATUS_PERIODS']} (

@@ -179,5 +179,5 @@ Con una tarjeta de alguien de la junta. Lo que se cobre se devuelve desde el por
 
 ## Al terminar
 
-- Apunta la fecha y el resultado en este documento, en SPEC-COBROS (estado y sección 9, parte D), en SPEC-PROTECCION-DE-DATOS (P3: política publicada y email enviado), en `docs/FASES.md` y en `AGENT.md` («Club members module»).
+- Apunta la fecha y el resultado en este documento, en SPEC-COBROS (estado y sección 9, parte D), en SPEC-PROTECCION-DE-DATOS (P3: política publicada y email enviado), en `docs/FASES.md` y en `AGENTS.md` («Club members module»).
 - Pendiente para después: que Redsys mande la tarjeta enmascarada en sus avisos (SPEC-COBROS §13.3) y la consulta automática de una operación sin respuesta (§11.4, aplazada).

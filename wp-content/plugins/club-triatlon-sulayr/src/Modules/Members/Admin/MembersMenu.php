@@ -12,6 +12,9 @@ use ClubTriatlonSulayr\Modules\Members\MemberSummary;
 use ClubTriatlonSulayr\Modules\Members\MemberConsents;
 use ClubTriatlonSulayr\Modules\Members\MemberFields;
 use ClubTriatlonSulayr\Modules\Members\MemberLog;
+use ClubTriatlonSulayr\Modules\Members\MemberNotes;
+use ClubTriatlonSulayr\Modules\Members\MemberTypes;
+use ClubTriatlonSulayr\Modules\Members\Receipts\ReceiptCalculator;
 use ClubTriatlonSulayr\Modules\Members\MemberTasks;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
 use ClubTriatlonSulayr\Modules\Members\MemberServices;
@@ -41,13 +44,16 @@ class MembersMenu {
     public const SLUG = 'sulayr-socios';
 
     public const ACTION_TASK_DONE = 'sulayr_member_task_done';
+    public const ACTION_TASKS_DONE = 'sulayr_member_tasks_done';
     private const ACTION_RUN_DAILY = 'sulayr_members_run_daily';
+    private const ACTION_EXPORT = 'sulayr_members_export';
     private const ACTION_SEASON_DISMISS = 'sulayr_season_notice_dismiss';
 
     private MemberActions $actions;
     private MemberDataForm $data_form;
     private ReceiptsPage $receipts;
     private ListsPage $lists;
+    private MemberNotesBlock $notes;
 
     /**
      * __construct()
@@ -61,9 +67,14 @@ class MembersMenu {
         add_action( 'admin_menu', [ $this, 'register_add_new_links' ], 11 );
         // Después de las páginas de opciones de ACF (prioridad 99).
         add_action( 'admin_menu', [ $this, 'order_submenu' ], 1000 );
+        add_filter( 'submenu_file', [ $this, 'highlight_parent' ] );
+        add_action( 'admin_head', [ $this, 'print_menu_css' ] );
+        add_action( 'all_admin_notices', [ $this, 'print_wallet_tabs' ] );
         add_action( 'edit_user_profile', [ $this, 'render_profile_link' ], 1 );
         add_action( 'admin_post_' . self::ACTION_TASK_DONE, [ $this, 'handle_task_done' ] );
+        add_action( 'admin_post_' . self::ACTION_TASKS_DONE, [ $this, 'handle_tasks_done' ] );
         add_action( 'admin_post_' . self::ACTION_RUN_DAILY, [ $this, 'handle_run_daily' ] );
+        add_action( 'admin_post_' . self::ACTION_EXPORT, [ $this, 'handle_export' ] );
         add_action( 'admin_post_' . self::ACTION_SEASON_DISMISS, [ $this, 'handle_season_dismiss' ] );
         add_action( 'admin_notices', [ $this, 'render_season_notice' ] );
         add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
@@ -72,6 +83,7 @@ class MembersMenu {
         $this->data_form = new MemberDataForm();
         $this->receipts = new ReceiptsPage();
         $this->lists = new ListsPage();
+        $this->notes = new MemberNotesBlock();
     }
 
     /**
@@ -171,12 +183,38 @@ class MembersMenu {
             $r['tpv']['charged'],
             $r['tpv']['failed']
         ) );
-        wp_safe_redirect( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) );
+        wp_safe_redirect( HomePage::url() );
         exit;
     }
 
     /**
-     * Marca un paso como hecho desde la ficha.
+     * Marca varios pasos como hechos desde «Tareas pendientes» (spec 24, I11).
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function handle_tasks_done(): void {
+        check_admin_referer( self::ACTION_TASKS_DONE );
+        if ( false === current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
+            wp_die( esc_html__( 'No tienes permiso para acceder a esta página.', SULAYR_TEXTDOMAIN ), 403 );
+        }
+
+        $ids = array_filter( array_map( 'absint', (array) wp_unslash( $_POST['task_ids'] ?? [] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- absint en cada valor.
+        foreach ( $ids as $id ) {
+            MemberTasks::mark_done( $id );
+        }
+        if ( empty( $ids ) ) {
+            RequestsPage::set_notice( 'error', __( 'No has marcado ningún paso.', SULAYR_TEXTDOMAIN ) );
+        } else {
+            RequestsPage::set_notice( 'success', sprintf( _n( '%d paso marcado como hecho.', '%d pasos marcados como hechos.', count( $ids ), SULAYR_TEXTDOMAIN ), count( $ids ) ) );
+        }
+        wp_safe_redirect( esc_url_raw( wp_unslash( $_POST['back'] ?? add_query_arg( 'page', ListsPage::TASKS_SLUG, admin_url( 'admin.php' ) ) ) ) );
+        exit;
+    }
+
+    /**
+     * Un paso hecho, desde la ficha o desde «Tareas pendientes».
      *
      * @return 	void
      * @access 	public
@@ -226,6 +264,18 @@ class MembersMenu {
             self::SLUG,
             [ $this, 'render' ]
         );
+
+        // Inicio (spec 24, I6): primera entrada, así el menú padre lleva a ella.
+        add_submenu_page(
+            self::SLUG,
+            __( 'Inicio', SULAYR_TEXTDOMAIN ),
+            __( 'Inicio', SULAYR_TEXTDOMAIN ),
+            MemberRoles::MANAGE_MEMBERS,
+            HomePage::SLUG,
+            function () {
+                HomePage::render( self::ACTION_RUN_DAILY );
+            }
+        );
     }
 
     /**
@@ -271,6 +321,7 @@ class MembersMenu {
         }
 
         $order = [
+            HomePage::SLUG,
             self::SLUG,
             RequestsPage::SLUG,
             RequestsPage::NEW_SLUG,
@@ -295,7 +346,106 @@ class MembersMenu {
         }
         sort( $keyed );
 
-        $submenu[ self::SLUG ] = array_column( $keyed, 2 ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reordenar el submenú propio.
+        // Eight entries (spec 24, I5): the rest stay registered and are reached through
+        // buttons and tabs; hidden with a class so WordPress keeps their page title.
+        $items = array_column( $keyed, 2 );
+        $hidden = array_keys( self::HIDDEN_PARENTS );
+        $labels = [
+            ListsPage::TASKS_SLUG => __( 'Listados', SULAYR_TEXTDOMAIN ),
+            'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME => __( 'Servicios', SULAYR_TEXTDOMAIN ),
+            'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME => __( 'Monedero', SULAYR_TEXTDOMAIN ),
+        ];
+        foreach ( $items as $i => $item ) {
+            if ( in_array( $item[2], $hidden, true ) ) {
+                $items[ $i ][4] = trim( ( $item[4] ?? '' ) . ' sulayr-menu-hidden' );
+            }
+            if ( isset( $labels[ $item[2] ] ) ) {
+                // Conserva el globo de pasos pendientes.
+                $items[ $i ][0] = $labels[ $item[2] ] . ( false !== strpos( (string) $item[0], '<span' ) ? ' ' . substr( (string) $item[0], strpos( (string) $item[0], '<span' ) ) : '' );
+            }
+        }
+
+        $submenu[ self::SLUG ] = $items; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Reordenar el submenú propio.
+    }
+
+    /** Entradas ocultas del menú y la entrada que se marca al estar en ellas (spec 24, I5). */
+    private const HIDDEN_PARENTS = [
+        RequestsPage::NEW_SLUG => self::SLUG,
+        ListsPage::COACH_SLUG => ListsPage::TASKS_SLUG,
+        ListsPage::SERVICE_SLUG => ListsPage::TASKS_SLUG,
+        ListsPage::WELCOME_SLUG => ListsPage::TASKS_SLUG,
+        'post-new.php?post_type=' . ServicePostType::POST_TYPE_NAME => 'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME,
+        'post-new.php?post_type=' . WalletPostType::POST_TYPE_NAME => 'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME,
+        WalletBalancePage::PAGE_SLUG => 'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME,
+    ];
+
+    /**
+     * Marca en el menú la entrada visible de una página oculta.
+     *
+     * @param   string|null $submenu_file Entrada marcada.
+     * @return 	string|null
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function highlight_parent( $submenu_file ) {
+        global $plugin_page;
+
+        $current = (string) ( $plugin_page ?? '' );
+        if ( '' === $current ) {
+            $current = (string) $submenu_file;
+        }
+        if ( '' === $current ) {
+            $screen = get_current_screen();
+            if ( null !== $screen && '' !== (string) $screen->post_type ) {
+                $current = 'edit.php?post_type=' . $screen->post_type;
+            }
+        }
+
+        return self::HIDDEN_PARENTS[ $current ] ?? $submenu_file;
+    }
+
+    /**
+     * Oculta las entradas que dejan el menú.
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function print_menu_css(): void {
+        echo '<style>#adminmenu .sulayr-menu-hidden{display:none}</style>';
+    }
+
+    /**
+     * «Monedero» tabs (spec 24, I5) on the wallet movements list and on
+     * «Estado del monedero».
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function print_wallet_tabs(): void {
+        global $plugin_page;
+
+        $screen = get_current_screen();
+        $tabs = [
+            'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME => __( 'Movimientos', SULAYR_TEXTDOMAIN ),
+            'admin.php?page=' . WalletBalancePage::PAGE_SLUG => __( 'Estado del monedero', SULAYR_TEXTDOMAIN ),
+        ];
+        $current = '';
+        if ( WalletBalancePage::PAGE_SLUG === $plugin_page ) {
+            $current = 'admin.php?page=' . WalletBalancePage::PAGE_SLUG;
+        } elseif ( null !== $screen && 'edit' === $screen->base && WalletPostType::POST_TYPE_NAME === $screen->post_type ) {
+            $current = 'edit.php?post_type=' . $screen->post_type;
+        }
+        if ( '' === $current || false === current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
+            return;
+        }
+
+        echo '<div class="wrap sulayr-tabs-wrap"><nav class="nav-tab-wrapper sulayr-tabs" aria-label="' . esc_attr__( 'Monedero', SULAYR_TEXTDOMAIN ) . '">';
+        foreach ( $tabs as $url => $label ) {
+            printf( '<a href="%s" class="nav-tab%s"%s>%s</a>', esc_url( admin_url( $url ) ), $url === $current ? ' nav-tab-active' : '', $url === $current ? ' aria-current="page"' : '', esc_html( $label ) );
+        }
+        echo '</nav></div>';
     }
 
     /**
@@ -407,7 +557,8 @@ class MembersMenu {
         [ $sort_by, $sort_dir ] = SortableTable::requested( $sort_columns, 'numero' );
         $rows = SortableTable::sort( $rows, $sort_by, $sort_dir, [ 'nombre', 'numero' ] );
 
-        echo '<p class="sulayr-eyebrow">' . esc_html( (string) MemberSettings::get( 'club_name' ) ) . '</p><h1>' . esc_html__( 'Socios', SULAYR_TEXTDOMAIN ) . '</h1>';
+        // «Nueva alta» pasa de entrada del menú a botón (spec 24, I5).
+        printf( '<p class="sulayr-eyebrow">%s</p><h1 class="sulayr-title-actions">%s <a class="page-title-action" href="%s">%s</a></h1>', esc_html( (string) MemberSettings::get( 'club_name' ) ), esc_html__( 'Socios', SULAYR_TEXTDOMAIN ), esc_url( RequestsPage::new_url() ), esc_html__( 'Nueva alta', SULAYR_TEXTDOMAIN ) );
 
         if ( $retention_count > 0 ) {
             printf(
@@ -417,17 +568,6 @@ class MembersMenu {
                 esc_html__( 'Ver cuáles', SULAYR_TEXTDOMAIN )
             );
         }
-
-        $last = get_option( MembersDailyTask::LAST_RUN_OPTION );
-        printf(
-            '<form method="post" action="%1$s" class="sulayr-daily"><p class="description">%2$s %3$s <input type="hidden" name="action" value="%4$s">%5$s<button type="submit" class="button button-small">%6$s</button></p></form>',
-            esc_url( admin_url( 'admin-post.php' ) ),
-            esc_html__( 'Tarea diaria (cambios, congelaciones, bajas y altas del día; retribución de la junta, recibos del mes y cobro con tarjeta):', SULAYR_TEXTDOMAIN ),
-            esc_html( is_array( $last ) ? sprintf( __( 'última ejecución el %s.', SULAYR_TEXTDOMAIN ), date_i18n( 'd/m/Y H:i', strtotime( (string) $last['at'] ) ) ) : __( 'aún no se ha ejecutado.', SULAYR_TEXTDOMAIN ) ),
-            esc_attr( self::ACTION_RUN_DAILY ),
-            wp_nonce_field( self::ACTION_RUN_DAILY, '_wpnonce', true, false ),
-            esc_html__( 'Ejecutar ahora', SULAYR_TEXTDOMAIN )
-        );
 
         // Altas, cambios y bajas pendientes, como el globo del menú (G11).
         $pending = RequestsPage::pending_count();
@@ -443,6 +583,7 @@ class MembersMenu {
 
         $base = array_merge( [ 'page' => self::SLUG ], self::filter_args( $filters ) );
         $headings = [
+            'seleccion' => '',
             'numero' => __( 'Nº', SULAYR_TEXTDOMAIN ),
             'nombre' => __( 'Nombre', SULAYR_TEXTDOMAIN ),
             'tipo' => __( 'Tipo', SULAYR_TEXTDOMAIN ),
@@ -452,8 +593,24 @@ class MembersMenu {
         ];
         // Contador de resultados: lo rellena el servidor tras el bucle y members.js al filtrar.
         printf( '<p class="sulayr-members-count" aria-live="polite" data-one="%s" data-many="%s" data-of="%s"></p>', esc_attr__( '1 socio', SULAYR_TEXTDOMAIN ), esc_attr__( '%d socios', SULAYR_TEXTDOMAIN ), esc_attr__( 'de %d', SULAYR_TEXTDOMAIN ) );
+        // Selección (spec 24, I9): lo marcado o, sin marcar nada, lo que se ve.
+        printf(
+            '<div class="sulayr-selection" id="sulayr-member-selection" data-visible="%1$s" data-checked="%2$s" data-copied="%3$s"><button type="button" class="button sulayr-copy-emails">%4$s</button> <form method="post" action="%5$s" class="sulayr-inline">%6$s<input type="hidden" name="action" value="%7$s"><input type="hidden" name="ids" value=""><button type="submit" class="button">%8$s</button></form> <span class="sulayr-selection-status description" aria-live="polite"></span></div>',
+            esc_attr__( 'Sin marcar nada: se usan todos los que se ven.', SULAYR_TEXTDOMAIN ),
+            esc_attr__( '%d marcados.', SULAYR_TEXTDOMAIN ),
+            esc_attr__( '%d emails copiados. Pégalos en CCO.', SULAYR_TEXTDOMAIN ),
+            esc_html__( 'Copiar emails', SULAYR_TEXTDOMAIN ),
+            esc_url( admin_url( 'admin-post.php' ) ),
+            wp_nonce_field( self::ACTION_EXPORT, '_wpnonce', true, false ),
+            esc_attr( self::ACTION_EXPORT ),
+            esc_html__( 'Exportar CSV', SULAYR_TEXTDOMAIN )
+        );
         echo '<div class="sulayr-table-scroll"><table class="wp-list-table widefat fixed striped sulayr-t-members" id="sulayr-members-table"><thead><tr>';
         foreach ( $headings as $key => $heading ) {
+            if ( 'seleccion' === $key ) {
+                printf( '<td class="check-column sulayr-check-column"><label class="screen-reader-text" for="sulayr-select-all">%1$s</label><input type="checkbox" id="sulayr-select-all" class="sulayr-select-all"></td>', esc_html__( 'Marcar todos los que se ven', SULAYR_TEXTDOMAIN ) );
+                continue;
+            }
             echo SortableTable::th( $heading, (string) $key, $sort_by, $sort_dir, $base, 'numero' === $key ? ' style="width:64px"' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
         }
         echo '</tr></thead><tbody>';
@@ -471,7 +628,7 @@ class MembersMenu {
                 'conservacion' => $row['retention'],
             ] ) );
             printf(
-                '<tr data-id="%1$d" data-search="%2$s" data-status="%3$s" data-type="%4$s" data-services="%5$s" data-flags="%6$s" data-method="%7$s"%8$s><td>%9$s</td><td><a href="%10$s" class="sulayr-member-link"><strong>%11$s</strong></a><br><span class="sulayr-member-email">%12$s</span></td><td>%13$s</td><td>%14$s</td><td>%15$s</td><td>%16$s</td></tr>',
+                '<tr data-id="%1$d" data-search="%2$s" data-status="%3$s" data-type="%4$s" data-services="%5$s" data-flags="%6$s" data-method="%7$s"%8$s><th scope="row" class="check-column sulayr-check-column"><input type="checkbox" class="sulayr-select-row" value="%1$d" data-email="%12$s" aria-label="%11$s"></th><td>%9$s</td><td><a href="%10$s" class="sulayr-member-link"><strong>%11$s</strong></a><br><span class="sulayr-member-email">%12$s</span>%17$s</td><td>%13$s</td><td>%14$s</td><td>%15$s</td><td>%16$s</td></tr>',
                 (int) $row['id'],
                 esc_attr( $row['search'] ),
                 esc_attr( $row['status'] ),
@@ -487,13 +644,81 @@ class MembersMenu {
                 esc_html( $row['type_label'] ),
                 self::status_badge( $row['status'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
                 esc_html( implode( ', ', $row['services'] ) ?: '—' ),
-                self::flags_html( $row ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+                self::flags_html( $row ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+                self::row_links( (int) $row['id'] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
             );
         }
         echo '</tbody></table></div>';
         printf( '<p class="sulayr-members-empty"%s>%s</p>', $visible > 0 ? ' hidden' : '', esc_html__( 'No hay socios con estos filtros.', SULAYR_TEXTDOMAIN ) );
         // Sin JavaScript, el contador sale en el sitio de la tabla.
         printf( '<noscript><p>%s</p></noscript>', esc_html( sprintf( _n( '%d socio', '%d socios', $visible, SULAYR_TEXTDOMAIN ), $visible ) ) );
+    }
+
+    /**
+     * Enlaces por fila a las secciones de la ficha (spec 24, I9).
+     *
+     * @param   int $user_id Socio.
+     * @return 	string HTML.
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function row_links( int $user_id ): string {
+        $url = add_query_arg( 'nav', 1, self::member_url( $user_id ) );
+        $links = [
+            'recibos' => __( 'Recibos', SULAYR_TEXTDOMAIN ),
+            'acciones' => __( 'Cambiar', SULAYR_TEXTDOMAIN ),
+            'pasos' => __( 'Pasos', SULAYR_TEXTDOMAIN ),
+        ];
+        $html = [];
+        foreach ( $links as $anchor => $label ) {
+            $html[] = sprintf( '<a href="%s">%s</a>', esc_url( $url . '#' . $anchor ), esc_html( $label ) );
+        }
+
+        return '<span class="sulayr-row-links">' . implode( ' · ', $html ) . '</span>';
+    }
+
+    /**
+     * CSV de la selección del listado (spec 24, I9), sin guardar nada en disco.
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function handle_export(): void {
+        check_admin_referer( self::ACTION_EXPORT );
+        if ( false === current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
+            wp_die( esc_html__( 'No tienes permiso para acceder a esta página.', SULAYR_TEXTDOMAIN ), 403 );
+        }
+
+        $ids = array_filter( array_map( 'absint', explode( ',', (string) wp_unslash( $_POST['ids'] ?? '' ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- absint en cada valor.
+        $rows = MemberListData::rows( current_time( 'Y-m-d' ) );
+        $statuses = self::list_statuses();
+
+        nocache_headers();
+        header( 'Content-Type: text/csv; charset=utf-8' );
+        header( 'Content-Disposition: attachment; filename="socios-' . current_time( 'Y-m-d' ) . '.csv"' );
+        $out = fopen( 'php://output', 'w' );
+        fwrite( $out, "\xEF\xBB\xBF" );
+        fputcsv( $out, [ __( 'Nº', SULAYR_TEXTDOMAIN ), __( 'Nombre', SULAYR_TEXTDOMAIN ), __( 'Email', SULAYR_TEXTDOMAIN ), __( 'Teléfono', SULAYR_TEXTDOMAIN ), __( 'DNI', SULAYR_TEXTDOMAIN ), __( 'Tipo', SULAYR_TEXTDOMAIN ), __( 'Estado', SULAYR_TEXTDOMAIN ), __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ), __( 'Avisos', SULAYR_TEXTDOMAIN ) ], ';' );
+        foreach ( $ids as $id ) {
+            if ( ! isset( $rows[ $id ] ) ) {
+                continue;
+            }
+            $row = $rows[ $id ];
+            fputcsv( $out, [
+                $row['number'],
+                $row['name'],
+                $row['email'],
+                $row['phone'],
+                $row['dni'],
+                $row['type_label'],
+                $statuses[ $row['status'] ] ?? $row['status'],
+                implode( ', ', $row['services'] ),
+                trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( '</span>', '</span> · ', self::flags_html( $row ) ) ) ), ' ·' ),
+            ], ';' );
+        }
+        fclose( $out );
+        exit;
     }
 
     /**
@@ -776,6 +1001,9 @@ class MembersMenu {
         };
 
         $flags = [];
+        if ( '' !== $row['note'] ) {
+            $flags[] = sprintf( '<a href="%1$s" class="sulayr-flag-link" title="%2$s"><span class="sulayr-flag sulayr-flag-warning">%3$s</span></a>', esc_url( $url . '#notas' ), esc_attr( $row['note'] ), esc_html__( 'Nota', SULAYR_TEXTDOMAIN ) );
+        }
         if ( null !== $row['pending'] ) {
             $deadline = $row['pending']['deadline'];
             $label = MemberChanges::TYPE_LEAVE === $row['pending']['type'] ? __( 'Solicitud de baja', SULAYR_TEXTDOMAIN ) : __( 'Solicitud de cambio', SULAYR_TEXTDOMAIN );
@@ -863,8 +1091,25 @@ class MembersMenu {
             esc_html( $types[ $type ] ?? ( $type ?: '—' ) )
         );
 
+        // Nota destacada (spec 24, I7), arriba del resumen.
+        $pinned = MemberNotes::pinned( $user_id );
+        if ( null !== $pinned ) {
+            printf( '<div class="notice notice-warning inline sulayr-pinned-note"><p><strong>%s</strong> %s <a href="#notas">%s</a></p></div>', esc_html__( 'Nota:', SULAYR_TEXTDOMAIN ), esc_html( (string) $pinned->body ), esc_html__( 'Ver notas', SULAYR_TEXTDOMAIN ) );
+        }
+
         // Resumen de situación (spec 23, H9).
         echo MemberSituation::html( $user_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+
+        // Índice de secciones (spec 24, I2).
+        $sections = self::member_sections();
+        if ( false === current_user_can( MemberRoles::VIEW_LOG ) ) {
+            unset( $sections['s-registro'] );
+        }
+        echo '<nav class="sulayr-member-index" aria-label="' . esc_attr__( 'Secciones de la ficha', SULAYR_TEXTDOMAIN ) . '">';
+        foreach ( $sections as $anchor => $label ) {
+            printf( '<a href="#%s">%s</a>', esc_attr( $anchor ), esc_html( $label ) );
+        }
+        echo '</nav>';
 
         $birth = $meta( CustomFields::USER_PROFILE_BIRTH );
         $birth_iso = MemberDates::acf_to_iso( $birth );
@@ -905,6 +1150,7 @@ class MembersMenu {
         }
 
         // Datos en rejilla compacta (varias columnas en PC, una en el móvil).
+        self::open_section( 's-datos', $sections['s-datos'] );
         echo '<dl class="sulayr-member-facts">';
         foreach ( $data as $label => $value ) {
             printf( '<div%s><dt>%s</dt><dd>%s</dd></div>', __( 'Tutor', SULAYR_TEXTDOMAIN ) === $label ? ' class="sulayr-fact-wide"' : '', esc_html( $label ), esc_html( $value ) );
@@ -915,22 +1161,137 @@ class MembersMenu {
         if ( current_user_can( 'edit_user', $user_id ) ) {
             printf( '<p><a class="button" href="%s">%s</a></p>', esc_url( get_edit_user_link( $user_id ) ), esc_html__( 'Editar usuario', SULAYR_TEXTDOMAIN ) );
         }
+        $this->render_consents( $user_id );
+        $this->notes->render( $user_id );
+        echo '</section>';
 
-        echo '<h2>' . esc_html__( 'Servicios', SULAYR_TEXTDOMAIN ) . '</h2>';
-        $services = MemberServices::for_user( $user_id );
-        if ( empty( $services ) ) {
-            echo '<p>' . esc_html__( 'Sin servicios registrados.', SULAYR_TEXTDOMAIN ) . '</p>';
+        self::open_section( 's-servicios', $sections['s-servicios'] );
+        $this->render_services( $user_id, $type ?: ServiceCatalog::GENERAL );
+        $this->actions->render( $user_id );
+        $this->render_history( $user_id );
+        echo '</section>';
+
+        self::open_section( 's-recibos', $sections['s-recibos'] );
+        $this->receipts->render_member_block( $user_id );
+        echo '</section>';
+
+        self::open_section( 's-seguimiento', $sections['s-seguimiento'] );
+        $this->render_tasks( $user_id );
+        $this->lists->render_member_block( $user_id );
+        $this->render_requests( $user_id );
+        echo '</section>';
+
+        if ( isset( $sections['s-registro'] ) ) {
+            self::open_section( 's-registro', $sections['s-registro'] );
+            $this->render_log( $user_id );
+            echo '</section>';
+        }
+    }
+
+    /**
+     * Secciones de la ficha (spec 24, I2).
+     *
+     * @return 	array<string, string> ancla => nombre.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function member_sections(): array {
+        return [
+            's-datos' => __( 'Datos', SULAYR_TEXTDOMAIN ),
+            's-servicios' => __( 'Servicios y estado', SULAYR_TEXTDOMAIN ),
+            's-recibos' => __( 'Recibos y pagos', SULAYR_TEXTDOMAIN ),
+            's-seguimiento' => __( 'Seguimiento', SULAYR_TEXTDOMAIN ),
+            's-registro' => __( 'Registro', SULAYR_TEXTDOMAIN ),
+        ];
+    }
+
+    /**
+     * Abre una sección de la ficha con su título.
+     *
+     * @param   string $anchor Ancla.
+     * @param   string $label  Título.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function open_section( string $anchor, string $label ): void {
+        printf( '<section id="%1$s" class="sulayr-member-section"><h2 class="sulayr-section-title">%2$s <a class="sulayr-to-top" href="#wpbody">%3$s</a></h2>', esc_attr( $anchor ), esc_html( $label ), esc_html__( 'Subir', SULAYR_TEXTDOMAIN ) );
+    }
+
+    /**
+     * Servicios vigentes con el precio de hoy (spec 24, I3).
+     *
+     * @param   int    $user_id Socio.
+     * @param   string $type    Tipo de socio actual.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_services( int $user_id, string $type ): void {
+        $today = current_time( 'Y-m-d' );
+        echo '<h3>' . esc_html__( 'Servicios vigentes', SULAYR_TEXTDOMAIN ) . '</h3>';
+        $open = array_values( array_filter( MemberServices::for_user( $user_id ), function ( $row ) use ( $today ) {
+            return null === $row->end_date || (string) $row->end_date >= $today;
+        } ) );
+        if ( empty( $open ) ) {
+            echo '<p>' . esc_html__( 'Sin servicios vigentes.', SULAYR_TEXTDOMAIN ) . '</p>';
+            return;
+        }
+
+        echo '<table class="widefat striped sulayr-t-dates"><thead><tr><th>' . esc_html__( 'Servicio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Desde', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Hasta', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Precio hoy', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Origen', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
+        foreach ( $open as $row ) {
+            $service = ServiceCatalog::get( (int) $row->service_id );
+            $price = null !== $service ? ServiceCatalog::price_for( $service, $type, $today ) : null;
+            printf(
+                '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
+                esc_html( MemberServices::label( (int) $row->service_id, (string) $row->option_key ) ),
+                esc_html( MemberDates::show( (string) $row->start_date ) ),
+                esc_html( null === $row->end_date ? __( 'Vigente', SULAYR_TEXTDOMAIN ) : MemberDates::show( (string) $row->end_date ) ),
+                esc_html( null !== $price ? number_format_i18n( $price['amount'], 2 ) . ' €' : '—' ),
+                esc_html( (string) $row->origin )
+            );
+        }
+        echo '</tbody></table>';
+    }
+
+    /**
+     * Historial plegado: servicios cerrados con el precio de entonces,
+     * estados y tipo de socio (spec 24, I3).
+     *
+     * @param   int $user_id Socio.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_history( int $user_id ): void {
+        $today = current_time( 'Y-m-d' );
+        $closed = array_values( array_filter( MemberServices::for_user( $user_id ), function ( $row ) use ( $today ) {
+            return null !== $row->end_date && (string) $row->end_date < $today;
+        } ) );
+        $periods = StatusPeriods::for_user( $user_id );
+        $types = MemberTypes::for_user( $user_id );
+        $labels = MemberSettings::member_types();
+        $show = function ( $value, string $empty ): string {
+            return null === $value || '' === (string) $value ? $empty : MemberDates::show( (string) $value );
+        };
+
+        printf( '<details class="sulayr-actions-box sulayr-history" id="historial"><summary>%s</summary>', esc_html( sprintf( __( 'Historial (%1$d servicios cerrados, %2$d estados, %3$d tipos)', SULAYR_TEXTDOMAIN ), count( $closed ), count( $periods ), count( $types ) ) ) );
+
+        echo '<h4>' . esc_html__( 'Servicios cerrados', SULAYR_TEXTDOMAIN ) . '</h4>';
+        if ( empty( $closed ) ) {
+            echo '<p>' . esc_html__( 'Ninguno.', SULAYR_TEXTDOMAIN ) . '</p>';
         } else {
-            $today = current_time( 'Y-m-d' );
-            echo '<table class="widefat striped sulayr-t-dates"><thead><tr><th>' . esc_html__( 'Servicio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Desde', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Hasta', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Precio hoy', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Origen', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
-            foreach ( $services as $row ) {
+            echo '<table class="widefat striped sulayr-t-dates"><thead><tr><th>' . esc_html__( 'Servicio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Desde', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Hasta', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Precio entonces', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Origen', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
+            foreach ( array_reverse( $closed ) as $row ) {
                 $service = ServiceCatalog::get( (int) $row->service_id );
-                $price = null !== $service ? ServiceCatalog::price_for( $service, $type ?: ServiceCatalog::GENERAL, $today ) : null;
+                $start = (string) $row->start_date;
+                // El precio del catálogo el día que empezó, con el tipo de ese mes (como el recibo).
+                $price = null !== $service ? ServiceCatalog::price_for( $service, ReceiptCalculator::type_for_month( $user_id, substr( $start, 0, 7 ) ), $start ) : null;
                 printf(
                     '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
                     esc_html( MemberServices::label( (int) $row->service_id, (string) $row->option_key ) ),
-                    esc_html( $date( (string) $row->start_date ) ),
-                    esc_html( null === $row->end_date ? __( 'Vigente', SULAYR_TEXTDOMAIN ) : $date( (string) $row->end_date ) ),
+                    esc_html( MemberDates::show( $start ) ),
+                    esc_html( MemberDates::show( (string) $row->end_date ) ),
                     esc_html( null !== $price ? number_format_i18n( $price['amount'], 2 ) . ' €' : '—' ),
                     esc_html( (string) $row->origin )
                 );
@@ -938,8 +1299,7 @@ class MembersMenu {
             echo '</tbody></table>';
         }
 
-        echo '<h2>' . esc_html__( 'Estados', SULAYR_TEXTDOMAIN ) . '</h2>';
-        $periods = StatusPeriods::for_user( $user_id );
+        echo '<h4>' . esc_html__( 'Estados', SULAYR_TEXTDOMAIN ) . '</h4>';
         if ( empty( $periods ) ) {
             echo '<p>' . esc_html__( 'Sin periodos registrados.', SULAYR_TEXTDOMAIN ) . '</p>';
         } else {
@@ -948,24 +1308,30 @@ class MembersMenu {
                 printf(
                     '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
                     esc_html( StatusPeriods::label( (string) $row->status ) ),
-                    esc_html( null === $row->start_date ? __( 'Desconocida', SULAYR_TEXTDOMAIN ) : $date( (string) $row->start_date ) ),
-                    esc_html( null === $row->end_date ? __( 'En curso', SULAYR_TEXTDOMAIN ) : $date( (string) $row->end_date ) ),
+                    esc_html( $show( $row->start_date, __( 'Desconocida', SULAYR_TEXTDOMAIN ) ) ),
+                    esc_html( $show( $row->end_date, __( 'En curso', SULAYR_TEXTDOMAIN ) ) ),
                     esc_html( (string) $row->reason )
                 );
             }
             echo '</tbody></table>';
         }
 
-        $this->actions->render( $user_id );
-        $this->receipts->render_member_block( $user_id );
-        $this->render_tasks( $user_id );
-        $this->lists->render_member_block( $user_id );
-        $this->render_consents( $user_id );
-        $this->render_requests( $user_id );
-
-        if ( current_user_can( MemberRoles::VIEW_LOG ) ) {
-            $this->render_log( $user_id );
+        echo '<h4>' . esc_html__( 'Tipo de socio', SULAYR_TEXTDOMAIN ) . '</h4>';
+        if ( empty( $types ) ) {
+            echo '<p>' . esc_html__( 'Sin historial de tipo.', SULAYR_TEXTDOMAIN ) . '</p>';
+        } else {
+            echo '<table class="widefat striped sulayr-t-dates"><thead><tr><th>' . esc_html__( 'Tipo', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Desde', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Hasta', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
+            foreach ( $types as $row ) {
+                printf(
+                    '<tr><td>%s</td><td>%s</td><td>%s</td></tr>',
+                    esc_html( $labels[ (string) $row->member_type ] ?? (string) $row->member_type ),
+                    esc_html( $show( $row->start_date, __( 'Desconocida', SULAYR_TEXTDOMAIN ) ) ),
+                    esc_html( $show( $row->end_date, __( 'En curso', SULAYR_TEXTDOMAIN ) ) )
+                );
+            }
+            echo '</tbody></table>';
         }
+        echo '</details>';
     }
 
     /**
@@ -977,7 +1343,7 @@ class MembersMenu {
      * @package	club-triatlon-sulayr
      */
     private function render_tasks( int $user_id ): void {
-        echo '<h2 id="pasos">' . esc_html__( 'Pasos', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo '<h3 id="pasos">' . esc_html__( 'Pasos', SULAYR_TEXTDOMAIN ) . '</h3>';
         $tasks = MemberTasks::for_user( $user_id );
         if ( empty( $tasks ) ) {
             echo '<p>' . esc_html__( 'Sin pasos.', SULAYR_TEXTDOMAIN ) . '</p>';
@@ -1019,7 +1385,7 @@ class MembersMenu {
      * @package	club-triatlon-sulayr
      */
     private function render_consents( int $user_id ): void {
-        echo '<h2>' . esc_html__( 'Consentimientos', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo '<h3>' . esc_html__( 'Consentimientos', SULAYR_TEXTDOMAIN ) . '</h3>';
         $rows = MemberConsents::rows( $user_id );
         if ( empty( $rows ) ) {
             echo '<p>' . esc_html__( 'Sin consentimientos guardados.', SULAYR_TEXTDOMAIN ) . '</p>';
@@ -1041,7 +1407,7 @@ class MembersMenu {
     }
 
     /**
-     * Solicitudes de alta aprobadas para este socio.
+     * Solicitudes del socio: altas y cambios o bajas, con su estado (spec 24, I2).
      *
      * @param   int $user_id Socio.
      * @return 	void
@@ -1049,19 +1415,39 @@ class MembersMenu {
      * @package	club-triatlon-sulayr
      */
     private function render_requests( int $user_id ): void {
-        $links = [];
+        echo '<h3 id="solicitudes">' . esc_html__( 'Solicitudes', SULAYR_TEXTDOMAIN ) . '</h3>';
+        $rows = [];
         foreach ( JoinRequests::list( JoinRequests::STATUS_APPROVED ) as $request ) {
             if ( (int) $request->user_id === $user_id ) {
-                $links[] = sprintf( '<a href="%s">#%d</a> (%s)', esc_url( RequestsPage::url( (int) $request->id ) ), (int) $request->id, esc_html( date_i18n( 'd/m/Y', strtotime( (string) $request->created_at ) ) ) );
+                $rows[] = [ (string) $request->created_at, __( 'Alta', SULAYR_TEXTDOMAIN ), '#' . (int) $request->id, __( 'Aprobada', SULAYR_TEXTDOMAIN ), RequestsPage::url( (int) $request->id ) ];
             }
         }
-        if ( ! empty( $links ) ) {
-            echo '<p>' . esc_html__( 'Solicitudes de alta:', SULAYR_TEXTDOMAIN ) . ' ' . implode( ', ', $links ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado arriba.
+        foreach ( MemberChanges::for_user( $user_id ) as $change ) {
+            if ( MemberChanges::BY_MEMBER !== ( $change->fields['origin'] ?? '' ) ) {
+                continue;
+            }
+            $rows[] = [ (string) $change->created_at, ucfirst( MemberChanges::type_label( (string) $change->type ) ), MemberChanges::describe( $change ), MemberChanges::status_label( (string) $change->status ), RequestsPage::change_url( (int) $change->id ) ];
         }
+        if ( empty( $rows ) ) {
+            echo '<p>' . esc_html__( 'Sin solicitudes.', SULAYR_TEXTDOMAIN ) . '</p>';
+            return;
+        }
+        rsort( $rows );
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Recibida', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Tipo', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Qué pide', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Estado', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
+        foreach ( $rows as $row ) {
+            printf( '<tr><td>%s</td><td>%s</td><td><a href="%s">%s</a></td><td>%s</td></tr>', esc_html( date_i18n( 'd/m/Y', strtotime( $row[0] ) ) ), esc_html( $row[1] ), esc_url( $row[4] ), esc_html( $row[2] ), esc_html( $row[3] ) );
+        }
+        echo '</tbody></table>';
     }
 
+    /** Filas del registro que se ven de entrada; «Ver más» enseña otras tantas (spec 24, I4). */
+    private const LOG_PAGE = 50;
+
+    /** Filas que se cargan sin pedir «Ver todo el registro». */
+    private const LOG_LIMIT = 1000;
+
     /**
-     * Registro de cambios del socio.
+     * Registro de cambios del socio, filtrable por área y autor (spec 24, I4).
      *
      * @param   int $user_id Socio.
      * @return 	void
@@ -1069,16 +1455,36 @@ class MembersMenu {
      * @package	club-triatlon-sulayr
      */
     private function render_log( int $user_id ): void {
-        echo '<h2>' . esc_html__( 'Registro de cambios', SULAYR_TEXTDOMAIN ) . '</h2>';
-
-        $entries = MemberLog::get_for_user( $user_id );
+        $all = isset( $_GET['registro'] ) && 'todo' === sanitize_key( wp_unslash( $_GET['registro'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo lectura.
+        $entries = MemberLog::get_for_user( $user_id, $all ? PHP_INT_MAX : self::LOG_LIMIT + 1 );
+        $more = false === $all && count( $entries ) > self::LOG_LIMIT;
+        if ( $more ) {
+            array_pop( $entries );
+        }
         if ( empty( $entries ) ) {
             echo '<p>' . esc_html__( 'Sin cambios registrados.', SULAYR_TEXTDOMAIN ) . '</p>';
             return;
         }
 
-        echo '<table class="widefat striped"><thead><tr><th style="width:140px">' . esc_html__( 'Fecha', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Quién', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Área', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Campo', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Antes', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Después', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Nota', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
-        foreach ( $entries as $entry ) {
+        $areas = array_values( array_unique( array_map( function ( $entry ) {
+            return (string) $entry->area;
+        }, $entries ) ) );
+        sort( $areas );
+        printf( '<details class="sulayr-log" id="registro"%s><summary>%s</summary>', $all ? ' open' : '', esc_html( sprintf( _n( 'Registro de cambios (%d fila)', 'Registro de cambios (%d filas)', count( $entries ), SULAYR_TEXTDOMAIN ), count( $entries ) ) ) );
+        printf( '<p class="sulayr-log-filters" data-page="%d"><label>%s <select data-log-filter="area"><option value="">%s</option>', self::LOG_PAGE, esc_html__( 'Área', SULAYR_TEXTDOMAIN ), esc_html__( 'Todas', SULAYR_TEXTDOMAIN ) );
+        foreach ( $areas as $area ) {
+            printf( '<option value="%1$s">%1$s</option>', esc_attr( $area ) );
+        }
+        printf(
+            '</select></label> <label>%1$s <select data-log-filter="author"><option value="">%2$s</option><option value="sistema">%3$s</option><option value="persona">%4$s</option></select></label></p>',
+            esc_html__( 'Autor', SULAYR_TEXTDOMAIN ),
+            esc_html__( 'Todos', SULAYR_TEXTDOMAIN ),
+            esc_html__( 'Sistema', SULAYR_TEXTDOMAIN ),
+            esc_html__( 'Personas', SULAYR_TEXTDOMAIN )
+        );
+
+        echo '<div class="sulayr-table-scroll"><table class="widefat striped sulayr-t-log"><thead><tr><th style="width:140px">' . esc_html__( 'Fecha', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Quién', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Área', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Campo', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Antes', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Después', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Nota', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
+        foreach ( $entries as $i => $entry ) {
             $author = (int) $entry->author_id > 0 ? get_userdata( (int) $entry->author_id ) : false;
             // Email enviado (H19): asunto y resultado, «No enviado» en rojo.
             $mail = MemberLog::AREA_MAIL === (string) $entry->area;
@@ -1087,16 +1493,23 @@ class MembersMenu {
                 $after = sprintf( '<span class="sulayr-flag sulayr-flag-%s">%s</span>', __( 'Enviado', SULAYR_TEXTDOMAIN ) === (string) $entry->new_value ? 'info' : 'danger', $after );
             }
             printf(
-                '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
+                '<tr data-area="%1$s" data-author="%2$s"%3$s><td>%4$s</td><td>%5$s</td><td>%1$s</td><td>%6$s</td><td>%7$s</td><td>%8$s</td><td>%9$s</td></tr>',
+                esc_attr( (string) $entry->area ),
+                (int) $entry->author_id > 0 ? 'persona' : 'sistema',
+                $i >= self::LOG_PAGE ? ' hidden' : '',
                 esc_html( date_i18n( 'd/m/Y H:i', strtotime( (string) $entry->created_at ) ) ),
                 esc_html( false !== $author ? $author->display_name : __( 'Sistema', SULAYR_TEXTDOMAIN ) ),
-                esc_html( (string) $entry->area ),
                 esc_html( ( $mail ? __( 'Email: ', SULAYR_TEXTDOMAIN ) : '' ) . MemberLog::field_label( (string) $entry->field ) ),
                 esc_html( (string) $entry->old_value ),
                 $after, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado arriba.
                 esc_html( (string) $entry->note )
             );
         }
-        echo '</tbody></table>';
+        echo '</tbody></table></div>';
+        printf( '<p><button type="button" class="button sulayr-log-more"%s>%s</button>', count( $entries ) > self::LOG_PAGE ? '' : ' hidden', esc_html__( 'Ver más', SULAYR_TEXTDOMAIN ) );
+        if ( $more ) {
+            printf( ' <a class="button" href="%s">%s</a>', esc_url( add_query_arg( 'registro', 'todo', self::member_url( $user_id ) ) . '#registro' ), esc_html( sprintf( __( 'Ver todo el registro (más de %d filas)', SULAYR_TEXTDOMAIN ), self::LOG_LIMIT ) ) );
+        }
+        echo '</p></details>';
     }
 }

@@ -18,7 +18,7 @@ Todas las rutas de los pasos 1 y 2 son relativas a `public_html/staging/wp-conte
 
 ## Antes de empezar
 
-1. **Cambios en la rama `staging`.** Haz commit de todo en `pago-online-parte-c`, mergéala en `staging` (`git checkout staging && git merge pago-online-parte-c`) y sube los archivos desde `staging`. El merge solo coincide en `AGENT.md`, en líneas distintas. Comprueba que `git diff --stat main staging -- wp-content/plugins/club-triatlon-sulayr` no lista más archivos que los de los pasos 1 y 2 (más `tests/`, que no se sube).
+1. **Cambios en la rama `staging`.** Haz commit de todo en `pago-online-parte-c`, mergéala en `staging` (`git checkout staging && git merge pago-online-parte-c`) y sube los archivos desde `staging`. El merge solo coincide en `AGENTS.md`, en líneas distintas. Comprueba que `git diff --stat main staging -- wp-content/plugins/club-triatlon-sulayr` no lista más archivos que los de los pasos 1 y 2 (más `tests/`, que no se sube).
 2. **Staging montado.** Las comprobaciones de [STAGING.md](../../STAGING.md) están hechas: los correos no salen, `DISABLE_WP_CRON` está activo y WooCommerce no tiene ninguna pasarela de cobro activa.
 3. **Copia de la base de datos de staging** desde phpMyAdmin. Así se puede volver atrás sin tener que refrescar staging desde PROD.
 4. En FileZilla, activa **Servidor → Forzar mostrar archivos ocultos**. El paso 3 sube un `.htaccess`.

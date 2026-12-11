@@ -105,9 +105,60 @@ class RequestsPage {
     }
 
     /**
-     * URL de una solicitud.
+     * URL de Nueva alta, opcionalmente con los datos de un antiguo socio.
      *
-     * @param   int $id Solicitud.
+     * @param   int $rejoin Antiguo socio (0 = alta vacía).
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function new_url( int $rejoin = 0 ): string {
+        return add_query_arg( array_filter( [ 'page' => self::NEW_SLUG, 'reingreso' => $rejoin ?: null ] ), admin_url( 'admin.php' ) );
+    }
+
+    /**
+     * Datos de Nueva alta sacados de la ficha de un antiguo socio (spec 24, I10).
+     * Sin servicios ni consentimientos: se eligen y se dan de nuevo.
+     *
+     * @param   int $user_id Antiguo socio.
+     * @return 	array
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function rejoin_data( int $user_id ): array {
+        $user = get_userdata( $user_id );
+        if ( false === $user || false === in_array( 'athlete', (array) $user->roles, true ) ) {
+            return [];
+        }
+        $meta = function ( string $key ) use ( $user_id ): string {
+            return (string) get_user_meta( $user_id, $key, true );
+        };
+        $guardian = [
+            'name' => $meta( CustomFields::MEMBER_GUARDIAN . '_name' ),
+            'dni' => $meta( CustomFields::MEMBER_GUARDIAN . '_dni' ),
+            'phone' => $meta( CustomFields::MEMBER_GUARDIAN . '_phone' ),
+            'email' => $meta( CustomFields::MEMBER_GUARDIAN . '_email' ),
+        ];
+
+        return [
+            'first_name' => $meta( 'first_name' ),
+            'last_name' => $meta( 'last_name' ),
+            'email' => (string) $user->user_email,
+            'phone' => $meta( CustomFields::USER_PROFILE_PHONE ),
+            'dni' => $meta( CustomFields::USER_PROFILE_DNI ),
+            'birth_date' => MemberDates::acf_to_iso( $meta( CustomFields::USER_PROFILE_BIRTH ) ),
+            'sex' => $meta( CustomFields::MEMBER_SEX ),
+            'tshirt' => $meta( CustomFields::MEMBER_TSHIRT_SIZE ),
+            'start_date' => MemberDates::first_of_month_after( current_time( 'Y-m-d' ) ),
+            'guardian' => array_filter( $guardian ) ? $guardian : null,
+        ];
+    }
+
+    /**
+     * URL de la bandeja o del detalle de un alta.
+     *
+     * @param   int    $id     Solicitud (0 = bandeja).
+     * @param   string $status Estado.
      * @return 	string
      * @access 	public
      * @package	club-triatlon-sulayr
@@ -416,6 +467,23 @@ class RequestsPage {
         AdminForms::effective_fields( $user_id, $min, true );
         printf( '<p><button type="submit" class="button button-primary sulayr-cta">%s</button></p></form>', esc_html__( 'Aprobar y avisar al socio', SULAYR_TEXTDOMAIN ) );
 
+        // Aprobar con cambios (spec 24, I13): lo pedido marcado; el gestor ajusta y explica por qué.
+        if ( MemberChanges::TYPE_SERVICES === $row->type ) {
+            JoinForm::enqueue_script();
+            $selected = [];
+            foreach ( (array) ( $row->fields['services'] ?? [] ) as $item ) {
+                $selected[ (int) $item['service_id'] ] = (string) $item['option_key'];
+            }
+            $type = (string) get_user_meta( $user_id, CustomFields::MEMBER_TYPE, true );
+            printf( '<details class="sulayr-actions-box"><summary>%s</summary>', esc_html__( 'Aprobar con cambios', SULAYR_TEXTDOMAIN ) );
+            echo '<p class="description">' . esc_html__( 'Para cuando solo una parte no encaja. Ajusta los servicios; el socio recibe lo aprobado y el motivo. Los servicios que solo asigna un gestor no cambian.', SULAYR_TEXTDOMAIN ) . '</p>';
+            AdminForms::open( self::ACTION_CHANGE, self::ACTION_CHANGE . '_' . $id, [ 'change_id' => $id, 'do' => 'aprobar_cambios' ], 'sulayr-join-form sulayr-join-admin' );
+            JoinForm::render_services( self::member_services(), $selected, (string) $row->effective_date, '' !== $type ? $type : ServiceCatalog::GENERAL );
+            AdminForms::effective_fields( $user_id, $min, true );
+            printf( '<p><label for="sulayr-change-why">%s</label><br><textarea id="sulayr-change-why" name="why" rows="2" class="large-text" required></textarea></p>', esc_html__( 'Por qué cambias lo que pidió (se envía al socio)', SULAYR_TEXTDOMAIN ) );
+            printf( '<p><button type="submit" class="button button-primary">%s</button></p></form></details>', esc_html__( 'Aprobar con cambios y avisar', SULAYR_TEXTDOMAIN ) );
+        }
+
         AdminForms::open( self::ACTION_CHANGE, self::ACTION_CHANGE . '_' . $id, [ 'change_id' => $id, 'do' => 'rechazar' ] );
         $reasons = MemberSettings::labels( 'reject_reasons' );
         if ( ! empty( $reasons ) ) {
@@ -432,6 +500,19 @@ class RequestsPage {
     }
 
     /**
+     * Servicios que puede tener una solicitud del socio: los que no asigna solo un gestor.
+     *
+     * @return 	array
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function member_services(): array {
+        return array_values( array_filter( ServiceCatalog::all(), function ( $service ) {
+            return empty( $service->manager_only );
+        } ) );
+    }
+
+    /**
      * Solicitud de cambio o baja ya resuelta: qué pidió y qué se decidió (H11).
      *
      * @param   object $row Solicitud.
@@ -442,6 +523,12 @@ class RequestsPage {
     private function render_change_closed( object $row ): void {
         $resolver = (int) $row->resolved_by > 0 ? get_userdata( (int) $row->resolved_by ) : false;
         $rows = [ __( 'Pidió', SULAYR_TEXTDOMAIN ) => MemberChanges::describe( $row ) ];
+        // Aprobada con cambios (spec 24, I13): lo pedido, lo aprobado y por qué.
+        if ( isset( $row->fields['requested_services'] ) ) {
+            $rows[ __( 'Pidió', SULAYR_TEXTDOMAIN ) ] = MemberChanges::services_text( (array) $row->fields['requested_services'] );
+            $rows[ __( 'Se aprobó con cambios', SULAYR_TEXTDOMAIN ) ] = MemberChanges::services_text( (array) ( $row->fields['services'] ?? [] ) );
+            $rows[ __( 'Motivo del cambio', SULAYR_TEXTDOMAIN ) ] = (string) ( $row->fields['changed_reason'] ?? '' );
+        }
         if ( null !== $row->resolved_at ) {
             $rows[ __( 'Resuelta', SULAYR_TEXTDOMAIN ) ] = date_i18n( 'd/m/Y H:i', strtotime( (string) $row->resolved_at ) ) . ( false !== $resolver ? ' · ' . $resolver->display_name : '' );
         }
@@ -484,6 +571,15 @@ class RequestsPage {
             $effective = AdminForms::read_effective();
             $result = is_wp_error( $effective ) ? $effective : MemberChanges::approve( $id, $effective['date'], $effective['reason'] );
             $done = __( 'Solicitud aprobada. Se ha avisado al socio.', SULAYR_TEXTDOMAIN );
+        } elseif ( 'aprobar_cambios' === $do ) {
+            $parsed = JoinForm::parse_services( (array) wp_unslash( $_POST[ JoinForm::INPUT ] ?? [] ), JoinForm::CONTEXT_ADMIN, self::member_services() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parse_services limpia cada valor.
+            $effective = AdminForms::read_effective();
+            if ( '' !== $parsed['error'] ) {
+                $result = new \WP_Error( 'sulayr_services', $parsed['error'] );
+            } else {
+                $result = is_wp_error( $effective ) ? $effective : MemberChanges::approve( $id, $effective['date'], $effective['reason'], $parsed['services'], sanitize_textarea_field( wp_unslash( $_POST['why'] ?? '' ) ) );
+            }
+            $done = __( 'Solicitud aprobada con cambios. Se ha avisado al socio.', SULAYR_TEXTDOMAIN );
         } elseif ( 'rechazar' === $do ) {
             $result = MemberChanges::reject( $id, sanitize_textarea_field( wp_unslash( $_POST['reason'] ?? '' ) ) );
             $done = __( 'Solicitud rechazada. Se ha avisado al socio.', SULAYR_TEXTDOMAIN );
@@ -837,9 +933,17 @@ class RequestsPage {
         JoinForm::enqueue_script();
 
         $state = $this->take_state();
+        // Reingreso desde la ficha de un antiguo socio (spec 24, I10).
+        $rejoin = absint( $_GET['reingreso'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo rellena el formulario.
+        if ( empty( $state ) && $rejoin > 0 ) {
+            $state = [ 'data' => self::rejoin_data( $rejoin ) ];
+        }
 
         echo '<div class="wrap sulayr-members sulayr-brand">';
         echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Altas', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Nueva alta', SULAYR_TEXTDOMAIN ) . '</h1>';
+        if ( $rejoin > 0 && ! empty( $state['data'] ) ) {
+            printf( '<div class="notice notice-info inline"><p>%s</p></div>', esc_html__( 'Reingreso: los datos vienen de su ficha. Revisa que sigan bien, elige los servicios y registra los consentimientos de nuevo. Al aprobar, elige «Vincular con la cuenta»: es un reingreso y recupera su número.', SULAYR_TEXTDOMAIN ) );
+        }
         echo '<p>' . esc_html__( 'Crea una solicitud con los datos del socio. «Crear y aprobar» la aprueba en el mismo paso si nadie de la red tiene ese email ni ese DNI; si hay coincidencias, te lleva a la solicitud para decidir.', SULAYR_TEXTDOMAIN ) . '</p>';
         $this->print_notice();
 

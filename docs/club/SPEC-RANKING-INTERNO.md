@@ -603,7 +603,7 @@ Si más adelante hiciera falta una API, se usaría la clase base `Endpoints\Endp
 - **Roles:** el rol y la capacidad nuevos se crean en blog 1, desde `MemberRoles::sync()`. El rol de blog 2 (`gestor` de reservas) no cambia.
 - **Reservas:** no se toca `sulayr-reservas`, ni se lee nada de blog 2. El sexo nuevo no se sincroniza con reservas.
 - **Super administradores:** tienen `sulayr_manage_ranking` por ser super administradores.
-- **Si alguien activara el plugin en otro blog:** se crearían allí tablas vacías, como pasa hoy con `MembersSchema`. No se protege con código; queda escrito en `AGENT.md` que el plugin solo se activa en blog 1.
+- **Si alguien activara el plugin en otro blog:** se crearían allí tablas vacías, como pasa hoy con `MembersSchema`. No se protege con código; queda escrito en `AGENTS.md` que el plugin solo se activa en blog 1.
 
 ---
 
@@ -787,7 +787,7 @@ Cada paso es pequeño, se prueba en local y deja `main` estable. Los pasos se nu
 | R3 | Competiciones y resultados: `Competitions`, `Results`, `CompetitionsPage`, `CompetitionEditPage`, `ranking-results.js` y recálculo por competición. | Flujo de la sección 4.3 completo en local; validaciones con errores por fila; registro por campo. |
 | R4 | Clasificación: `RankingRoster`, `RankingService::standings()` con caché, `StandingsPage`, `AthletesPage`, «Recalcular todo» y hooks de la sección 3.7. | Clasificación absoluta y por grupo correcta con datos de prueba; un socio de baja desaparece; script `check-ranking.php` en verde. |
 | R5 | Front: `RankingAccount`, `RankingView`, `RankingShortcode`, plantillas, `TemplateService::locate()` y CSS. | Criterios 6 a 10 de la sección 10.3 en local, en escritorio y en móvil. |
-| R6 | Manual del gestor (`MANUAL-RANKING.md`, como `MANUAL-TIENDA.md`), con capturas, y paso de documentación (`FASES.md`, esta spec, `AGENT.md`). | Manual revisado por el club. |
+| R6 | Manual del gestor (`MANUAL-RANKING.md`, como `MANUAL-TIENDA.md`), con capturas, y paso de documentación (`FASES.md`, esta spec, `AGENTS.md`). | Manual revisado por el club. |
 | R7 | Despliegue en PROD con FileZilla: subir primero los archivos nuevos, después los modificados. Las tablas y el rol se crean solos al cargar wp-admin. Rellenar el sexo de los socios en «Ranking → Deportistas». Dar el rol al gestor desde su ficha de usuario. Comprobar la pestaña de Mi cuenta (enlaces regenerados por la versión del endpoint). | Criterios 1 a 9 comprobados en PROD; estado actualizado en todos los documentos ese día. |
 
 R0 se puede subir a PROD solo, antes que el resto, para que las altas nuevas ya traigan el sexo.
@@ -1043,7 +1043,7 @@ Criterios manuales, en `ranking-interno/pruebas.md`:
 | B4 | Formulario de la competición, validación, registro y lista de competiciones. |
 | B5 | Importación: desplegable y motivo en la revisión (T40). |
 | B6 | Front: etiqueta y desglose. |
-| B7 | Documentación: `MANUAL-RANKING.md`, `ranking-interno/resumen-ranking-interno.html` (cómo se puntúa), `pruebas.md`, `despliegue-prod.md`, `AGENT.md` y `FASES.md`. |
+| B7 | Documentación: `MANUAL-RANKING.md`, `ranking-interno/resumen-ranking-interno.html` (cómo se puntúa), `pruebas.md`, `despliegue-prod.md`, `AGENTS.md` y `FASES.md`. |
 
 Despliegue: sube una versión del esquema (`sulayr_ranking_db_version` = 2). La primera carga en wp-admin añade las columnas. No hay datos que migrar.
 

@@ -115,7 +115,8 @@ class ListsPage {
 
         echo '<div class="wrap sulayr-members sulayr-brand">';
         RequestsPage::print_notice();
-        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Seguimiento', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Socios por servicio', SULAYR_TEXTDOMAIN ) . '</h1>';
+        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Listados', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Socios por servicio', SULAYR_TEXTDOMAIN ) . '</h1>';
+        self::tabs( self::SERVICE_SLUG );
 
         printf( '<form method="get" class="sulayr-inline"><input type="hidden" name="page" value="%s"><select name="servicio">', esc_attr( self::SERVICE_SLUG ) );
         foreach ( $services as $option ) {
@@ -218,6 +219,29 @@ class ListsPage {
     }
 
     /**
+     * Pestañas de «Listados» (spec 24, I5).
+     *
+     * @param   string $current Página actual.
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function tabs( string $current ): void {
+        $pending = count( MemberTasks::pending( '', '' ) );
+        $tabs = [
+            self::TASKS_SLUG => __( 'Tareas pendientes', SULAYR_TEXTDOMAIN ) . ( $pending > 0 ? ' (' . $pending . ')' : '' ),
+            self::COACH_SLUG => __( 'Entrenador', SULAYR_TEXTDOMAIN ),
+            self::SERVICE_SLUG => __( 'Por servicio', SULAYR_TEXTDOMAIN ),
+            self::WELCOME_SLUG => __( 'Welcome pack', SULAYR_TEXTDOMAIN ),
+        ];
+        echo '<nav class="nav-tab-wrapper sulayr-tabs" aria-label="' . esc_attr__( 'Listados', SULAYR_TEXTDOMAIN ) . '">';
+        foreach ( $tabs as $slug => $label ) {
+            printf( '<a href="%s" class="nav-tab%s"%s>%s</a>', esc_url( add_query_arg( 'page', $slug, admin_url( 'admin.php' ) ) ), $slug === $current ? ' nav-tab-active' : '', $slug === $current ? ' aria-current="page"' : '', esc_html( $label ) );
+        }
+        echo '</nav>';
+    }
+
+    /**
      * «Tareas pendientes» de todos los socios, con filtro por paso y contexto.
      *
      * @return 	void
@@ -232,7 +256,8 @@ class ListsPage {
 
         echo '<div class="wrap sulayr-members sulayr-brand">';
         RequestsPage::print_notice();
-        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Seguimiento', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Tareas pendientes', SULAYR_TEXTDOMAIN ) . '</h1>';
+        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Listados', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Tareas pendientes', SULAYR_TEXTDOMAIN ) . '</h1>';
+        self::tabs( self::TASKS_SLUG );
 
         printf( '<form method="get" class="sulayr-inline"><input type="hidden" name="page" value="%s"><select name="paso"><option value="">%s</option>', esc_attr( self::TASKS_SLUG ), esc_html__( 'Todos los pasos', SULAYR_TEXTDOMAIN ) );
         foreach ( MemberTasks::pending_labels() as $option ) {
@@ -251,10 +276,19 @@ class ListsPage {
         }
 
         $back = add_query_arg( [ 'page' => self::TASKS_SLUG, 'paso' => $label, 'contexto' => $context ], admin_url( 'admin.php' ) );
-        echo '<table class="wp-list-table widefat fixed striped"><thead><tr><th>' . esc_html__( 'Socio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Paso', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'De', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Creado', SULAYR_TEXTDOMAIN ) . '</th><th></th></tr></thead><tbody>';
+        // Marcar varios de golpe (spec 24, I11): las casillas van a este formulario con form="".
+        printf(
+            '<form method="post" action="%1$s" id="sulayr-tasks-bulk" class="sulayr-inline sulayr-selection">%2$s<input type="hidden" name="action" value="%3$s"><input type="hidden" name="back" value="%4$s"><button type="submit" class="button button-primary">%5$s</button></form>',
+            esc_url( admin_url( 'admin-post.php' ) ),
+            wp_nonce_field( MembersMenu::ACTION_TASKS_DONE, '_wpnonce', true, false ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML de WordPress.
+            esc_attr( MembersMenu::ACTION_TASKS_DONE ),
+            esc_attr( $back ),
+            esc_html__( 'Marcar como hechos', SULAYR_TEXTDOMAIN )
+        );
+        echo '<table class="wp-list-table widefat fixed striped sulayr-t-tasks"><thead><tr><td class="check-column sulayr-check-column"><input type="checkbox" class="sulayr-select-all" aria-label="' . esc_attr__( 'Marcar todas', SULAYR_TEXTDOMAIN ) . '" onclick="document.querySelectorAll(\'.sulayr-t-tasks tbody input[type=checkbox]\').forEach(function(c){c.checked=this.checked;},this);"></td><th>' . esc_html__( 'Socio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Paso', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'De', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Creado', SULAYR_TEXTDOMAIN ) . '</th><th></th></tr></thead><tbody>';
         foreach ( $tasks as $task ) {
             printf(
-                '<tr><td><a href="%s">%s</a></td><td>%s</td><td>%s</td><td>%s</td><td><form method="post" action="%s">%s<input type="hidden" name="action" value="%s"><input type="hidden" name="task_id" value="%d"><input type="hidden" name="back" value="%s"><button type="submit" class="button button-small">%s</button></form></td></tr>',
+                '<tr><th scope="row" class="check-column sulayr-check-column"><input type="checkbox" form="sulayr-tasks-bulk" name="task_ids[]" value="%11$d" aria-label="%12$s"></th><td><a href="%1$s">%2$s</a></td><td>%3$s</td><td>%4$s</td><td>%5$s</td><td><form method="post" action="%6$s">%7$s<input type="hidden" name="action" value="%8$s"><input type="hidden" name="task_id" value="%9$d"><input type="hidden" name="back" value="%10$s"><button type="submit" class="button button-small">%13$s</button></form></td></tr>',
                 esc_url( MembersMenu::member_url( (int) $task->user_id ) . '#pasos' ),
                 esc_html( $this->name( (int) $task->user_id ) ),
                 esc_html( (string) $task->label ),
@@ -265,6 +299,8 @@ class ListsPage {
                 esc_attr( MembersMenu::ACTION_TASK_DONE ),
                 (int) $task->id,
                 esc_attr( $back ),
+                (int) $task->id,
+                esc_attr( $this->name( (int) $task->user_id ) . ': ' . (string) $task->label ),
                 esc_html__( 'Marcar hecho', SULAYR_TEXTDOMAIN )
             );
         }
@@ -286,7 +322,8 @@ class ListsPage {
 
         echo '<div class="wrap sulayr-members sulayr-brand">';
         RequestsPage::print_notice();
-        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Entrenamiento', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Listado del entrenador', SULAYR_TEXTDOMAIN ) . '</h1>';
+        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Listados', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Listado del entrenador', SULAYR_TEXTDOMAIN ) . '</h1>';
+        self::tabs( self::COACH_SLUG );
         if ( null === $sent ) {
             echo '<p class="description">' . esc_html__( 'Aún no se ha marcado como enviado: las novedades se marcarán desde el primer envío.', SULAYR_TEXTDOMAIN ) . '</p>';
         } else {
@@ -340,7 +377,8 @@ class ListsPage {
     public function render_welcome(): void {
         echo '<div class="wrap sulayr-members sulayr-brand">';
         RequestsPage::print_notice();
-        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Bienvenida', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Welcome pack', SULAYR_TEXTDOMAIN ) . '</h1>';
+        echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Listados', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Welcome pack', SULAYR_TEXTDOMAIN ) . '</h1>';
+        self::tabs( self::WELCOME_SLUG );
 
         $without = WelcomePack::members_without();
         printf( '<h2>%s</h2>', esc_html( sprintf( __( 'Socios activos sin ninguna entrega (%d)', SULAYR_TEXTDOMAIN ), count( $without ) ) ) );
@@ -378,7 +416,7 @@ class ListsPage {
      */
     public function render_member_block( int $user_id ): void {
         echo '<div class="sulayr-brand sulayr-brand-block">';
-        echo '<h2 id="welcome-pack">' . esc_html__( 'Welcome pack', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo '<h3 id="welcome-pack">' . esc_html__( 'Welcome pack', SULAYR_TEXTDOMAIN ) . '</h3>';
         $packs = WelcomePack::packs( $user_id );
         if ( empty( $packs ) ) {
             echo '<p>' . esc_html__( 'Sin entregas.', SULAYR_TEXTDOMAIN ) . '</p>';
@@ -394,12 +432,13 @@ class ListsPage {
         }
 
         $items = MemberSettings::labels( 'welcome_items' );
+        printf( '<details class="sulayr-actions-box"><summary>%s</summary>', esc_html__( 'Registrar entrega', SULAYR_TEXTDOMAIN ) );
         $this->open_form( 'entrega', [ 'user_id' => $user_id ] );
-        echo '<p><strong>' . esc_html__( 'Registrar entrega:', SULAYR_TEXTDOMAIN ) . '</strong> ';
+        echo '<p>';
         foreach ( $items as $item ) {
             printf( '<label class="sulayr-check"><input type="checkbox" name="items[]" value="%s"> %s</label> ', esc_attr( $item ), esc_html( $item ) );
         }
-        printf( '<input type="date" name="delivered_on" value="%s" required> <button type="submit" class="button button-primary">%s</button></p></form></div>', esc_attr( current_time( 'Y-m-d' ) ), esc_html__( 'Registrar', SULAYR_TEXTDOMAIN ) );
+        printf( '<input type="date" name="delivered_on" value="%s" required> <button type="submit" class="button button-primary">%s</button></p></form></details></div>', esc_attr( current_time( 'Y-m-d' ) ), esc_html__( 'Registrar', SULAYR_TEXTDOMAIN ) );
     }
 
     /**

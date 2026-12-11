@@ -305,6 +305,9 @@ class FeesAccount {
             wp_nonce_field( self::ACTION );
             printf( '<input type="hidden" name="%s" value="servicios">', esc_attr( self::ACTION ) );
             JoinForm::render_services( self::selectable_services( $user_id ), $selected, MemberChanges::proposed_date(), '' !== $type ? $type : ServiceCatalog::GENERAL, self::own_manager_only( $user_id ) );
+            // Cuánto pagaría con el cambio (spec 24, I8): los mismos datos que la ficha (H23).
+            wp_enqueue_script( 'sulayr-change-preview', SULAYR_ADMIN_ASSETS . '/js/change-preview.js', [], \ClubTriatlonSulayr\App\App::asset_version( 'admin/js/change-preview.js' ), true );
+            printf( '<div class="sulayr-change-preview" data-mode="member" data-month="%s" data-preview="%s" aria-live="polite"></div>', esc_attr( substr( MemberChanges::proposed_date(), 0, 7 ) ), esc_attr( (string) wp_json_encode( ChangeComparison::preview_data( $user_id ) ) ) );
             printf( '<p><button type="submit" class="button">%s</button></p></form></div>', esc_html__( 'Pedir el cambio', SULAYR_TEXTDOMAIN ) );
         }
 

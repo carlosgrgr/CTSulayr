@@ -4,6 +4,7 @@ namespace ClubTriatlonSulayr\Modules\Members\Admin;
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
 use ClubTriatlonSulayr\Modules\Members\Database\MembersSchema;
 use ClubTriatlonSulayr\Modules\Members\Lifecycle\MemberChanges;
+use ClubTriatlonSulayr\Modules\Members\MemberNotes;
 use ClubTriatlonSulayr\Modules\Members\MemberServices;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
 use ClubTriatlonSulayr\Modules\Members\Receipts\ReceiptRules;
@@ -50,6 +51,7 @@ class MemberListData {
         $cards = self::cards();
         $tasks = self::tasks();
         $returns = self::freeze_returns();
+        $notes = MemberNotes::pinned_all();
 
         $types = MemberSettings::member_types();
         $penalty_day = (int) MemberSettings::get( 'penalty_day' );
@@ -105,6 +107,10 @@ class MemberListData {
                 'method' => $method,
                 'card' => $cards_on && ChargeMethod::TPV === $method ? self::card_state( $cards[ $id ] ?? null, $today ) : null,
                 'tasks' => (int) ( $tasks[ $id ] ?? 0 ),
+                // Nota destacada (spec 24, I7) y datos del CSV de la selección (I9).
+                'note' => $notes[ $id ] ?? '',
+                'phone' => $meta( CustomFields::USER_PROFILE_PHONE ),
+                'dni' => $meta( CustomFields::USER_PROFILE_DNI ),
                 'retention' => CustomFields::STATUS_LEFT === $status && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $leave ) && $leave < $retention_limit,
                 'search' => self::normalize( implode( ' ', [
                     $name,
