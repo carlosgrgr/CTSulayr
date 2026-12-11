@@ -1390,3 +1390,135 @@ Rama `gestion-socios-fase1` (`9044fc1b3` y `c56c477e0`), en `main`. Sin cambios 
 - **Gestión del club (G24).** `Admin\ManagerAccess` añade el elemento `sulayr-gestion` al menú de Mi cuenta.
 - **Móvil.** En pantallas de 782 px o menos, las tablas de las pantallas de Socios se desplazan en horizontal dentro de su caja.
 - **Pruebas.** `tests/wp/check-gestion-socios.php`: todo correcto el 4 de diciembre de 2026; `check-pagos`, `check-cobro-mensual` y `check-ranking` siguen correctos. PHPUnit: 122 pruebas. Pruebas a mano en la sección 12 de [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), con los emails en MailHog.
+
+---
+
+## 23. Gestión de socios, fase 2: entender y decidir (4 de diciembre de 2026)
+
+**Estado:** en definición desde el 4 de diciembre de 2026. Decisiones H1 a H24; el club respondió ese día a las que estaban abiertas (H6, H12, H13, H15 y H18). Pendiente de aprobar la spec; no se implementa hasta entonces. Rama prevista: `gestion-socios-fase2`, que sale de `staging`. Prioridad 7 de [PRIORIDADES.md](../PRIORIDADES.md). Es la fase 2 de [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](AUDITORIA-MEJORAS-GESTION-SOCIOS.md) (propuestas T1, S3, F1, S1, S2, S5, O5, O1 y C1).
+
+Tras la fase 1, el gestor encuentra a los socios y ve en el listado quién necesita atención. Pero sigue sin poder contestar rápido tres preguntas:
+
+- **¿Cómo está este socio?** La ficha no tiene resumen. Cuota mensual, deuda, tarjeta y saldo del monedero no salen o están lejos.
+- **¿Qué pide esta solicitud y qué supone?** La bandeja enseña «Servicios: Cuota base, Natación», que es la lista completa deseada y no lo que cambia. No hay cuota nueva ni consecuencias. Para resolver hay que ir a la ficha.
+- **¿Quién nos debe dinero?** Solo existe la vista de recibos de un mes. «Moroso» (D28) no tiene pantalla.
+
+Tampoco se sabe qué emails se han enviado a un socio. Con el cobro con tarjeta reactivado, «¿le llegó el aviso de cargo?» será una pregunta habitual.
+
+Esta sección no cambia reglas de negocio: fechas, precios, recibos y estados se calculan igual. Añade pantallas y un cálculo de cuota que comparte código con el recibo. La excepción es H13, que modifica D27: el sistema comprueba el recibo del mes en lugar de pedir al gestor que confirme que no está pagado.
+
+### 23.1. Decisiones (4 de diciembre de 2026)
+
+**Criterio general**
+
+| # | Decisión |
+|---|---|
+| H1 | Mismo criterio que G1: se diseña para PC y funciona en el móvil, con las tablas dentro de una caja con scroll horizontal. Las tarjetas del resumen (H9) se apilan en una columna. |
+| H2 | **Un solo cálculo de cuota.** La parte de `ReceiptCalculator::lines()` que no consulta la base de datos (precio por tipo y fecha, bonificación D48, prorrateo, servicios anulados al congelar, subvenciones) pasa a una clase pura, sin WordPress (`Receipts\FeeCalculator`). Recibe las filas de servicio (servicio, opción, inicio, fin), el tipo de socio, el mes, los datos del catálogo y las subvenciones, y devuelve las líneas. `ReceiptCalculator` carga los datos y la llama. La comparativa (H4), el resumen (H9) y la vista previa (H23) usan la misma clase. Se prueba con PHPUnit. Los recibos no cambian: regenerar en local los recibos ya generados da la misma firma (`ReceiptCalculator::signature()`). |
+| H3 | **Base técnica (T1).** Un helper único para los formularios y botones de acción de Socios (nonce, `action`, campos ocultos, confirmación) y los estilos en línea de `MemberActions` y `RequestsPage` a `BrandStyles`. El resumen (H9) y la comparativa (H4) son clases de presentación reutilizables. El gestor no ve ningún cambio por esto. |
+
+**Comparativa de un cambio (S3)**
+
+| # | Decisión |
+|---|---|
+| H4 | Tabla «Ahora» / «Desde el 1/1/2027» / diferencia, con una fila por servicio que el socio tenga o pida (con su opción) y la marca «Añade», «Quita», «Cambia de opción» o «=». Debajo, las subvenciones como filas en negativo y el **total mensual** de las dos columnas, con la diferencia («+14,00 €»). El precio de cada fila es lo que paga por ese servicio: si hay bonificación del tipo de socio (D48), sale el precio con la bonificación ya restada y la nota «Bonificación Junta: −11,00 €». |
+| H5 | «Ahora» es el mes en curso: servicios vigentes hoy, tipo de hoy y precios de este mes. «Después» es el mes de la fecha efectiva: la situación prevista ese día (`MemberSummary::projected()`, con los cambios ya programados antes) más el cambio, con el tipo de socio y los precios de ese mes. Así una subida de precio ya programada sale bien. Los dos totales son de mes completo, sin matrícula, penalizaciones ni correcciones. |
+| H6 | **Subvenciones (decidido por el club).** En «Después» se aplican las subvenciones vigentes en el mes efectivo, no las de hoy. Si una subvención empieza o termina entre hoy y la fecha efectiva, debajo se dice: «La subvención «<motivo>» termina el 31/12/2026». |
+| H7 | **Consecuencias**, calculadas desde el catálogo y los ajustes, nunca escritas a mano: «Gana acceso a reservas de natación» o «Pierde…» (`grants_swimming`); «Entra en el listado del entrenador» o «Sale…» (`coach_list`); «Se crearán estos pasos: …» (`steps_change` o `steps_leave`); «Se enviará al socio el email «<asunto>»». Sobre el recibo: si es al momento, «El recibo de diciembre se regenerará: pasa de 33,00 € a 40,50 €» (calculado con H2 sobre las filas que quedarían); si es programado y ya hay recibos generados desde esa fecha, «Los recibos ya generados desde enero quedarán desfasados». En una baja: «Ahora 33,00 € · Desde el 1/1: sin recibo», «Pierde el acceso a reservas» si lo tiene y «Se borrará la tarjeta guardada» si tiene una. Si se rechaza: «El socio sigue igual y recibe el email con el motivo». |
+| H8 | **Resumen en una línea**, para la bandeja (H10) y los emails (H17): «Añade Natación · quita Entrenamiento genérico (Sprint) · +14,00 €/mes». Un cambio de opción: «Entrenamiento genérico: Sprint → Olímpico». Un cambio de tipo: «Tipo: Normal → Junta directiva». |
+
+**Resumen de situación en la ficha (F1)**
+
+| # | Decisión |
+|---|---|
+| H9 | Debajo del nombre, una franja de cuatro tarjetas, de solo lectura, cada una con enlace a su sección: **Estado** (distintivo, desde cuándo y lo próximo: «Congelado · vuelve el 1/2/2027», «Baja programada el 1/1/2027»); **Cuota** (tipo, servicios vigentes y total mensual de hoy con H2; si hay un cambio programado, «Desde el 1/1: 47,00 €»); **Pagos** (deuda total con la regla y los colores de G8 y nº de recibos pendientes, estado del recibo del mes, medio de cobro, tarjeta guardada con los últimos 4 dígitos y la caducidad y el aviso de G9, y saldo del monedero); **Pendiente** (solicitud pendiente con su fecha límite y el botón «Revisar», pasos sin hacer y correcciones pendientes para el próximo recibo). La quinta tarjeta de la auditoría («Datos clave») no se hace: la rejilla de datos de la fase 1 ya está debajo. Se le añaden la edad («menor» si lo es) y el consentimiento de imagen. |
+
+**Bandeja de solicitudes (S1) y detalle (S2)**
+
+| # | Decisión |
+|---|---|
+| H10 | Socios → Solicitudes es una sola bandeja con pestañas por tipo (Todas · Altas · Cambios · Bajas) y filtro por estado (Pendientes · Aprobadas · Rechazadas · Canceladas, anuladas o caducadas). Columnas: tipo (distintivo), socio o solicitante, resumen (H8; en las altas, los servicios pedidos), recibida hace N días, se aplica desde y «Decidir hasta» (G22). Pendientes: primero la fecha límite más cercana (en las altas, el día anterior a su fecha de inicio). Resueltas: la más reciente primero. Solo salen las solicitudes de los socios y las altas. Los cambios que programa un gestor no son solicitudes y siguen en la ficha. |
+| H11 | Cada solicitud de cambio o baja tiene su página (`?page=sulayr-socios-solicitudes&cambio=ID`), como las altas, con tres bloques: **Situación del socio** (las tarjetas de H9), **Qué pide** (comparativa de H4 a H7) y **Decisión**. Una solicitud ya resuelta muestra lo que pidió, quién la resolvió, cuándo, la fecha aplicada y el motivo, sin comparativa (calculada hoy, engañaría). |
+| H12 | **Un solo sitio para decidir (decidido por el club).** La ficha deja de tener el formulario de aprobar y rechazar. El aviso de solicitud pendiente de la ficha sigue (con la fecha límite) y lleva un botón «Revisar la solicitud» a su página. |
+| H13 | **Al momento sin casilla de confirmación (decidido por el club; modifica D27).** En la decisión, la fecha propuesta es la de `min_date_for()`. La opción «Al momento» solo se puede elegir si el recibo del mes en curso no tiene pagos, y el sistema lo comprueba y lo dice («El recibo de diciembre no tiene pagos: se puede aplicar hoy»); si tiene pagos, sale desactivada con el motivo. Desaparece la casilla «Confirmo que el recibo de este mes no está pagado», aquí y en el formulario del gestor de la ficha. El motivo del cambio al momento sigue siendo obligatorio y se guarda quién lo hizo (D27). La regla de `check_unpaid()` no cambia. |
+| H14 | Botones «Aprobar y avisar al socio» y «Rechazar y avisar», el rechazo con motivo obligatorio, que se envía al socio. Se reutilizan `MemberChanges::approve()` y `reject()`. Al volver, la bandeja muestra «Solicitud aprobada» o «rechazada». |
+| H15 | **Motivos de rechazo frecuentes (decidido por el club).** Lista editable en Socios → Ajustes («Motivos de rechazo»). En el detalle, un desplegable rellena el campo del motivo, que se puede seguir editando. Empieza vacía. |
+| H16 | El aviso del listado y el globo del menú siguen contando altas, cambios y bajas pendientes (G11). |
+
+**Emails (S5)**
+
+| # | Decisión |
+|---|---|
+| H17 | Marcadores nuevos. `request_club`: `{enlace}` (botón a la página de la solicitud, con `MemberMailer::button()`) y `{resumen}` (H8; en las altas, los servicios pedidos). `change_result`: `{servicios}` (la lista final de servicios) y `{cuota}` (el total mensual desde la fecha efectiva, H5). `{motivo}` ya existe. Los textos siguen editables en Ajustes → Emails, y la ayuda de cada plantilla lista sus marcadores. |
+| H18 | **Textos ya guardados en PROD (decidido por el club).** Los textos por defecto incluyen los marcadores nuevos, pero los emails que el club ya ha guardado en Ajustes no cambian solos. El despliegue incluye un paso para que el gestor pegue los textos nuevos de `request_club` y `change_result` en Ajustes → Emails (están en el documento de despliegue). |
+
+**Registro de emails enviados (O5)**
+
+| # | Decisión |
+|---|---|
+| H19 | Cada email que se envía a un socio, o al club sobre un socio, deja una línea en su registro de cambios, en un área nueva «Comunicaciones»: fecha, plantilla (con su nombre legible, «Bienvenida», «Cobro con tarjeta»…), asunto ya con los marcadores sustituidos, direcciones de destino y resultado: «Enviado» si `wp_mail()` lo aceptó, «No enviado» en rojo si no. Nunca el cuerpo. La pantalla dice «Enviado» y no «Recibido»: WordPress no sabe si llegó. |
+| H20 | Entran todos los emails de `MemberMailer::send()` con un socio: bienvenida, resultado de solicitudes, baja, servicios «solo gestor», recibo, avisos del cobro con tarjeta (aviso de cargo, cobrado, fallido, tarjeta que caduca), confirmación de email y el aviso al club de una solicitud del socio. No entran los que no tienen socio (rechazo de un alta sin cuenta, listado del entrenador) ni los emails propios de WordPress (contraseña, aviso de cambio de email). |
+
+**Pendiente de cobro (O1)**
+
+| # | Decisión |
+|---|---|
+| H21 | Socios → Recibos tiene dos pestañas: «Por mes» (la pantalla actual) y «Pendiente de cobro». Esta tiene una fila por socio con algo pendiente en cualquier recibo no anulado, sea cual sea su estado (también bajas y congelados): socio (enlace a sus recibos en la ficha), estado, nº de recibos, meses, importe pendiente con el color de G8, medio de cobro, tarjeta y saldo del monedero (por si se puede saldar con él, D47). Con el cobro con tarjeta activo (no en pausa), una columna más con el último cobro con tarjeta fallido (fecha y respuesta del banco). Fila de total. Ordenable y con el filtro «Solo impagados». |
+| H22 | Exportación a CSV de esa vista (`;` y BOM, como la de recibos), con `sulayr_manage_members`, sin guardar ficheros en disco. La deuda sale de las mismas reglas que el listado (`ReceiptRules`) y con consultas en bloque, como `MemberListData`. |
+
+**Vista previa en el formulario del gestor (C1)**
+
+| # | Decisión |
+|---|---|
+| H23 | En la ficha, «Cambiar servicios o tipo de socio» muestra debajo la comparativa de H4 y H7, que se actualiza al marcar servicios o cambiar el tipo o la fecha, sin recargar. El servidor pasa a la página, como datos JSON, el importe de cada servicio y opción por tipo de socio para los próximos 12 meses, las subvenciones de esos meses y las marcas del catálogo. El JavaScript solo suma lo que recibe, sin reglas de precios. Fuera de esos 12 meses dice «Sin vista previa para esa fecha». En un cambio al momento, enseña el total mensual y avisa de que el recibo del mes se regenerará al guardar (el importe exacto lo da la página de la solicitud o el recibo). Al guardar, el servidor valida y calcula como hoy. |
+| H24 | La vista previa no se añade al alta del gestor (Socios → Nueva alta y aprobar un alta): el alta ya enseña el precio de cada servicio y no hay «Ahora» con el que comparar. |
+
+**Fuera de esta fase:** ficha por secciones (F2), historial de servicios legible (F4), registro de cambios filtrable (F5), página «Pendiente hoy» (O2), menú reordenado (O3), notas internas (O4), total mensual en Mis cuotas (C2) y copiar emails y exportar el listado (L5) son la fase 3. Reingreso desde la ficha (O6), marcar varios pasos (O7), agrupar cambios de servicios y tipo (C3) y aprobar con cambios (S7) son la fase 4.
+
+### 23.2. Funcionamiento
+
+**Una solicitud de cambio.** Un socio pide en Mis cuotas quitar Entrenamiento y añadir Natación. Al club le llega «Nueva solicitud: cambio de servicios de Ana López» con «Añade Natación · quita Entrenamiento genérico (Sprint) · +14,00 €/mes» y el botón «Revisar la solicitud». La bandeja la muestra con el mismo resumen y «Decidir hasta el 30/12». En su página, el gestor ve arriba que Ana está activa, paga 33,00 € y no debe nada; en medio, la tabla Ahora 33,00 € / Desde el 1/1/2027 47,00 € y que gana el acceso a reservas, sale del listado del entrenador y se crearán los pasos de cambio. Pulsa «Aprobar y avisar al socio». Ana recibe el email con sus servicios desde el 1 de enero y su cuota nueva, y en su registro de cambios queda «Comunicaciones · Resultado de la solicitud · Enviado».
+
+**Mirar a un socio.** El gestor abre la ficha de un socio desde el listado. Sin bajar, ve que está congelado y vuelve el 1/2, que paga 22,00 € y que debe 47,00 € de octubre (en rojo, impagado), con tarjeta caducada.
+
+**Cobros pendientes.** En Recibos → Pendiente de cobro ve a los 6 socios que deben algo, con el total. Marca «Solo impagados», ordena por importe y exporta el CSV para la junta.
+
+**Programar un cambio.** En la ficha, el gestor marca Competición y desmarca Entrenamientos. Debajo ve al momento «Ahora 33,00 € · Desde el 1/1/2027 52,00 € · +19,00 €» y «Sale del listado del entrenador». Guarda como hoy.
+
+### 23.3. Dónde tocar
+
+Referencias del 4 de diciembre de 2026; rutas bajo `src/Modules/Members/` salvo que se diga otra cosa.
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Cálculo de cuota (H2) | `Receipts/ReceiptCalculator.php` (`lines()` 62-160); clase nueva `Receipts/FeeCalculator.php` | `Catalog\Service` ya es una clase sin WordPress: `FeeCalculator` recibe objetos `Service`, filas como arrays y las subvenciones como arrays. Los textos de los conceptos (`MemberSettings::fill()`) se pasan como callback o se ponen fuera, para que la clase no llame a WordPress. PHPUnit en `tests/Unit/`. |
+| Comparativa (H4 a H8) | Clase nueva (por ejemplo `Admin\ChangeComparison`) con un método de datos y otro de HTML; `MemberSummary::projected()`; `Subsidies::in_range()`; `ServiceCatalog::price_for()`; `MemberSettings::labels()` para los pasos | El resumen en una línea (H8) también lo usa `MemberMailer` (H17). |
+| Resumen de la ficha (H9) | Clase nueva (por ejemplo `Admin\MemberSituation`); `Admin\MembersMenu::render_member()` (823-950) | Deuda con `ReceiptRules`; tarjeta con `Payments\PaymentCards::active()` y `CardRules`; saldo con `Receipts\WalletLedger::balance()`; correcciones con `Receipts::pending_corrections()`; pasos con `MemberTasks`. |
+| Bandeja y detalle (H10 a H16) | `Admin\RequestsPage` (`render_list()` 150, `render_pending_changes()` 215, `render_detail()` 247, `url()` 107); `Admin\MemberActions::render()` (46-75: aviso y formularios de aprobar y rechazar; `effective_fields()` 333) | Manejadores nuevos de aprobar y rechazar en `RequestsPage` por `admin-post.php`, que llaman a `MemberChanges::approve()` y `reject()`. `MemberChanges::for_user()` / consulta nueva para listar cambios y bajas por estado (solo `origin` = socio). |
+| Motivos de rechazo (H15) | `MemberSettings` (lista como `steps_change`, con `label_list()`) | |
+| Emails (H17, H18) | `Lifecycle\MemberChanges::request()` (114), `after_decision()` (658), `reject()` (238); `Join\PublicJoinForm` (113); textos por defecto en `MemberSettings` (91-94) | |
+| Registro de emails (H19, H20) | `Join\MemberMailer::send()` (36): parámetro opcional con el socio; `MemberLog` (área `AREA_MAIL` = `comunicaciones`, etiqueta en la tabla del registro); llamadas de `MemberChanges`, `JoinApproval` (389), `Receipts` (1188), `Payments\ChargeNotices` (135), `Lifecycle\AccountDetails` (156) | `MemberLog::record()` solo dispara `sulayr_member_history_changed` para servicios y estado: la nueva área no regenera recibos. |
+| Pendiente de cobro (H21, H22) | `Admin\ReceiptsPage::render()` (228) y pestaña nueva; consultas como `Admin\MemberListData::receipts()` (237) y `cards()`; `Payments\TpvTransactions::latest_charge()` (210); `Receipts\ReceiptExport` como modelo del CSV; `Admin\SortableTable` | |
+| Vista previa (H23) | `MemberActions::render()` (formulario «Cambiar servicios o tipo», 87-101); JavaScript nuevo en `admin/js/` encolado con `App::asset_version()` | El JSON lo prepara la misma clase de la comparativa. |
+
+### 23.4. Criterios de aceptación
+
+- H-a. Regenerar en local todos los recibos ya generados con `FeeCalculator` da la misma firma que antes. PHPUnit cubre precio por tipo y fecha, bonificación, prorrateo, anulación por congelación y subvenciones en porcentaje y fijas.
+- H-b. La comparativa de una solicitud de cambio da el mismo total «Después» que el recibo que se genera ese mes tras aplicarla (sin matrícula ni penalizaciones), también con una subida de precio programada, un cambio de tipo y una subvención.
+- H-c. Las consecuencias salen bien para natación, listado del entrenador, pasos, email, recibo regenerado (al momento), recibos desfasados (programado) y baja con tarjeta.
+- H-d. La ficha muestra las cuatro tarjetas con datos correctos para un socio activo con deuda, uno congelado con vuelta, uno con baja programada y uno de baja.
+- H-e. La bandeja filtra por tipo y estado, ordena las pendientes por fecha límite y muestra el resumen de cada una.
+- H-f. Una solicitud de cambio y una de baja se aprueban y se rechazan desde su página; el socio recibe el email con `{servicios}` y `{cuota}`, o con el motivo. La ficha ya no tiene formulario para aprobar (H12).
+- H-g. «Al momento» sale desactivado si el recibo del mes tiene pagos y se puede elegir si no, sin casilla de confirmación (H13).
+- H-h. El email al club de una solicitud lleva el resumen y el botón a su página.
+- H-i. Cada email de H20 deja su línea en el registro del socio con plantilla, asunto, destinatarios y «Enviado»; un fallo de `wp_mail()` deja «No enviado».
+- H-j. «Pendiente de cobro» lista a todos los socios con deuda, con el mismo importe que la columna Avisos del listado y la suma de sus recibos; el total cuadra; el CSV sale igual que la tabla.
+- H-k. En la ficha, marcar o desmarcar servicios, o cambiar el tipo o la fecha, actualiza la vista previa sin recargar, con el mismo total que la comparativa del servidor.
+- H-l. En un móvil (360 px de ancho), la ficha con el resumen, la página de la solicitud y «Pendiente de cobro» se usan sin que la página se salga de la pantalla.
+
+### 23.5. Pruebas
+
+- PHPUnit para `FeeCalculator` (H2), sin WordPress.
+- Script con WordPress `tests/wp/check-gestion-socios-fase2.php`, como el de la fase 1: crea y borra sus datos e intercepta los emails. Cubre H-a (firma de todos los recibos ya generados), H-b, H-c, H-f a H-j.
+- Pruebas a mano en el navegador, en una sección nueva de [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md): H-d, H-e, H-k, H-l.
+- Siguen pasando `check-gestion-socios.php`, `check-pagos.php`, `check-cobro-mensual.php` y `check-ranking.php`.
