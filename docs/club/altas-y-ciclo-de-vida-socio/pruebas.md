@@ -238,8 +238,8 @@ En local:
 - [x] «Aprobar con cambios»: si es lo mismo que pidió, avisa; con otra opción y motivo, aprueba, la página muestra lo pedido, lo aprobado y el motivo, y el email dice «aprobada con cambios», lo aprobado y el motivo. (I-l)
 - [x] A 360 px, Inicio, el listado, la ficha, Tareas pendientes, Entrenador, Servicios y Mis cuotas no se salen de la pantalla. (I-m) Corregido: el formulario de filtros de Tareas pendientes se salía.
 
-En staging y PROD, después del despliegue:
+Desplegado en staging y PROD el 11 de diciembre de 2026. En staging y PROD, después del despliegue:
 
-- [ ] La tabla de notas existe (Socios → Inicio carga; añadir y borrar una nota de prueba en una ficha).
-- [ ] El menú tiene 8 entradas e Inicio da números razonables.
-- [ ] «Exportar CSV» descarga y se abre en Excel con tildes.
+- [x] La tabla de notas existe (Socios → Inicio carga; añadir y borrar una nota de prueba en una ficha). (11/12/2026)
+- [x] El menú tiene 8 entradas e Inicio da números razonables. (11/12/2026)
+- [x] «Exportar CSV» descarga y se abre en Excel con tildes. (11/12/2026)
