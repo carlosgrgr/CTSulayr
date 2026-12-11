@@ -77,10 +77,18 @@ class MemberSituation {
         $body .= '</p>';
 
         $next = [];
+        $scheduled = MemberChanges::scheduled_for_user( $user_id );
         if ( CustomFields::STATUS_FROZEN === $status && null !== $period && ! empty( $period->planned_end_date ) ) {
-            $next[] = sprintf( __( 'Vuelve el %s', SULAYR_TEXTDOMAIN ), MemberDates::show( MemberDates::add_days( (string) $period->planned_end_date, 1 ) ) );
+            $return = MemberDates::add_days( (string) $period->planned_end_date, 1 );
+            // Como en el listado: si se da de baja antes o el mismo día, no vuelve.
+            $leaves = array_filter( $scheduled, function ( $row ) use ( $return ) {
+                return MemberChanges::TYPE_LEAVE === $row->type && (string) $row->effective_date <= $return;
+            } );
+            if ( empty( $leaves ) ) {
+                $next[] = sprintf( __( 'Vuelve el %s', SULAYR_TEXTDOMAIN ), MemberDates::show( $return ) );
+            }
         }
-        foreach ( MemberChanges::scheduled_for_user( $user_id ) as $row ) {
+        foreach ( $scheduled as $row ) {
             $labels = [
                 MemberChanges::TYPE_LEAVE => __( 'Baja programada el %s', SULAYR_TEXTDOMAIN ),
                 MemberChanges::TYPE_FREEZE => __( 'Congelación programada el %s', SULAYR_TEXTDOMAIN ),
@@ -111,8 +119,17 @@ class MemberSituation {
         $type = '' !== $summary['type'] ? $summary['type'] : 'general';
         $month = ChangeComparison::monthly( $user_id, ChangeComparison::items( $summary['items'] ), $type, substr( $today, 0, 7 ) );
 
-        $body = sprintf( '<p class="sulayr-situation-figure">%s <span>%s</span></p>', esc_html( Receipts::money( $month['total'] ) ), esc_html__( 'al mes', SULAYR_TEXTDOMAIN ) );
+        // Congelado o de baja: no hay recibo mientras dure (los servicios del congelado siguen abiertos para la vuelta).
+        $status = (string) get_user_meta( $user_id, CustomFields::USER_PROFILE_ATHLETE_STATUS, true );
+        $paying = false === in_array( $status, [ CustomFields::STATUS_FROZEN, CustomFields::STATUS_LEFT ], true );
+        $body = sprintf( '<p class="sulayr-situation-figure">%s <span>%s</span></p>', esc_html( Receipts::money( $paying ? $month['total'] : 0.0 ) ), esc_html__( 'al mes', SULAYR_TEXTDOMAIN ) );
         $body .= '<p>' . esc_html( $types[ $summary['type'] ] ?? ( $summary['type'] ?: '—' ) ) . ( ! empty( $summary['services'] ) ? ' · ' . esc_html( implode( ', ', $summary['services'] ) ) : '' ) . '</p>';
+        if ( CustomFields::STATUS_FROZEN === $status ) {
+            $leaving = array_filter( MemberChanges::scheduled_for_user( $user_id ), function ( $row ) {
+                return MemberChanges::TYPE_LEAVE === $row->type;
+            } );
+            $body .= '<p class="sulayr-situation-next">' . esc_html( empty( $leaving ) ? sprintf( __( 'Congelado: sin recibo. Al volver, %s al mes.', SULAYR_TEXTDOMAIN ), Receipts::money( $month['total'] ) ) : __( 'Congelado: sin recibo.', SULAYR_TEXTDOMAIN ) ) . '</p>';
+        }
 
         foreach ( MemberChanges::scheduled_for_user( $user_id ) as $row ) {
             if ( in_array( $row->type, [ MemberChanges::TYPE_SERVICES, MemberChanges::TYPE_MEMBER_TYPE ], true ) ) {

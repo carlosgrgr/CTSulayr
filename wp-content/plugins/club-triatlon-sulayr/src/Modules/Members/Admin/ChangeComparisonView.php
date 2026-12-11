@@ -50,7 +50,7 @@ class ChangeComparisonView {
                 }
                 $text = ( '' !== $option ? esc_html( $option ) . ' · ' : '' ) . esc_html( $money( $amount ) );
                 if ( $bonus < 0 ) {
-                    $text .= '<br><span class="description">' . esc_html( sprintf( __( 'Bonificación: %s', SULAYR_TEXTDOMAIN ), Receipts::money( $bonus ) ) ) . '</span>';
+                    $text .= '<br><span class="description">' . esc_html( sprintf( __( 'Con %s de bonificación', SULAYR_TEXTDOMAIN ), Receipts::money( abs( $bonus ) ) ) ) . '</span>';
                 }
                 return $text;
             };
