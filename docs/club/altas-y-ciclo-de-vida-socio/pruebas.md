@@ -214,9 +214,9 @@ En local:
 - [x] «Al momento» sale desactivado con un recibo del mes con pagos y se puede elegir sin pagos; no hay casilla de confirmación. (H-g)
 - [x] A 360 px de ancho, la ficha con el resumen, la página de la solicitud y «Pendiente de cobro» no se salen de la pantalla. (H-l) Corregido: el bloque de la fecha (el `fieldset` no encogía), la fecha límite y el desplegable de motivos se salían.
 
-En PROD, después del despliegue:
+Desplegado en staging y PROD el 11 de diciembre de 2026. En staging y PROD, después del despliegue:
 
-- [ ] Los textos nuevos de `request_club` y `change_result` están pegados en Socios → Ajustes → Emails (H18).
-- [ ] «Pendiente de cobro» carga y su total cuadra con el de los recibos pendientes.
-- [ ] Una solicitud real o de prueba se decide desde su página y el socio recibe el email.
+- [x] Los textos nuevos de `request_club` y `change_result` están pegados en Socios → Ajustes → Emails (H18). (11/12/2026)
+- [x] «Pendiente de cobro» carga y su total cuadra con el de los recibos pendientes. (11/12/2026)
+- [x] Una solicitud real o de prueba se decide desde su página y el socio recibe el email. (11/12/2026)
 

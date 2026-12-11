@@ -181,7 +181,7 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 
 ## Actualización: gestión de socios, fase 2 (spec 23)
 
-**Pendiente.** Primero el merge de `gestion-socios-fase2` a `main` y staging.
+**Hecha el 11 de diciembre de 2026** en staging y en PROD, desde `main` (`b68c2e4a8`), y probada en los dos.
 
 Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una copia de seguridad de esos archivos:
 
@@ -206,5 +206,5 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
      ```
 3. En **Socios → Ajustes → Pasos**, rellenar «Motivos de rechazo frecuentes» si el club quiere (H15).
 4. Hacer las pruebas de PROD de [pruebas.md](pruebas.md) (sección 13).
-5. Actualizar la línea **Estado** y la sección 23 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENT.md` con la fecha del despliegue.
+5. Actualizar la línea **Estado** y la sección 23 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENT.md` con la fecha del despliegue. Hecho el 11 de diciembre de 2026.
 
