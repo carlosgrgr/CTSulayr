@@ -1,6 +1,6 @@
 # Prioridades
 
-4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2 está aprobada y en desarrollo y las fases 3 y 4 sin definir.
+4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2 está implementada en local (11 de diciembre de 2026) y pendiente de pruebas a mano y despliegue y las fases 3 y 4 sin definir.
 
 Este documento fija el orden de lo que falta por definir. No es una spec y no cambia requisitos ya escritos. Una fila de aquí no se implementa hasta que tenga su propio documento.
 
@@ -15,7 +15,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 4     | Rentabilidad frente a SportEasy    | Valorada                    | [SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md](club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md) |
 | 5     | Servicio de Competición            | Cerrada, desplegada en PROD | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
 | 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
-| 7     | Mejoras de la gestión de socios    | Auditada; fase 1 en PROD (spec 22); fase 2 en desarrollo (spec 23) | [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) |
+| 7     | Mejoras de la gestión de socios    | Auditada; fase 1 en PROD (spec 22); fase 2 implementada en local, sin desplegar (spec 23) | [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) |
 
 
 El documento cercano no es la definición de la tarea. Hay que confirmar si vale o si la tarea es otra cosa.

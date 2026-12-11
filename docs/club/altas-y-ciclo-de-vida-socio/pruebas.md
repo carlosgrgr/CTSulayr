@@ -196,3 +196,27 @@ Desplegado en staging y PROD el 4 de diciembre de 2026. En PROD, después del de
 - [x] El listado carga en menos de los 1,9 s medidos el 4 de diciembre de 2026: 1,8 s. (G-e) (04/12/2026)
 - [x] Un cambio de email desde Mi cuenta con una dirección propia: llega el enlace, al abrirlo cambia en el club y en reservas, y la dirección antigua recibe el aviso. (04/12/2026)
 - [x] Un gestor de tienda o de ranking que no gestiona socios ve «Gestión del club» y llega a su pantalla. (04/12/2026)
+
+### 13. Gestión de socios, fase 2 (spec 23)
+
+Implementada el 11 de diciembre de 2026 en la rama `gestion-socios-fase2`. La lógica (H-a a H-c, H-f a H-j) la cubre `tests/wp/check-gestion-socios-fase2.php`; la vista previa se comprobó con Chrome sin interfaz. Para las solicitudes, pedir un cambio y una baja desde Mi cuenta → Mis cuotas con un socio de prueba, con los emails en MailHog.
+
+En local:
+
+- [ ] Ficha de un socio activo con deuda, uno congelado con vuelta, uno con baja programada y uno de baja: las cuatro tarjetas (Estado, Cuota, Pagos, Pendiente) tienen datos correctos y sus enlaces llevan a su sección. La rejilla muestra la edad («menor» si lo es) y el consentimiento de imagen. (H-d)
+- [ ] Socios → Solicitudes: las pestañas Todas, Altas, Cambios y Bajas y los estados filtran bien; las pendientes salen por fecha límite y cada una con su resumen («quita Natación · −25,00 €/mes»). (H-e)
+- [ ] La página de un cambio muestra la situación, la comparativa con «Si se aprueba» y «Si lo aplicas al momento», y la decisión. Aprobar y rechazar (eligiendo un motivo guardado) mandan el email al socio con sus servicios y cuota o con el motivo, y vuelven a la bandeja. (H-f)
+- [ ] La ficha de un socio con solicitud pendiente solo tiene el aviso con «Revisar la solicitud». (H-f, H12)
+- [ ] El email al club de una solicitud lleva el resumen y el botón, que abre su página. (H-h)
+- [ ] El registro de la ficha muestra las filas «Email: …» con el asunto y los destinatarios. (H-i)
+- [ ] Socios → Recibos → Pendiente de cobro: los importes coinciden con la columna Avisos del listado; ordenar y «Solo impagados» funcionan; el CSV se abre en Excel con tildes y sale igual que la tabla. (H-j)
+- [ ] En la ficha, «Cambiar servicios o tipo de socio»: marcar o desmarcar servicios, cambiar la opción, el tipo o la fecha actualiza la vista previa sin recargar, con el mismo total que la comparativa al guardar. (H-k)
+- [ ] «Al momento» sale desactivado con un recibo del mes con pagos y se puede elegir sin pagos; no hay casilla de confirmación. (H-g)
+- [ ] A 360 px de ancho, la ficha con el resumen, la página de la solicitud y «Pendiente de cobro» no se salen de la pantalla. (H-l)
+
+En PROD, después del despliegue:
+
+- [ ] Los textos nuevos de `request_club` y `change_result` están pegados en Socios → Ajustes → Emails (H18).
+- [ ] «Pendiente de cobro» carga y su total cuadra con el de los recibos pendientes.
+- [ ] Una solicitud real o de prueba se decide desde su página y el socio recibe el email.
+
