@@ -84,14 +84,15 @@ class MemberSettings {
             [ 'label' => 'Dar de baja en SportEasy' ],
             [ 'label' => 'Quitar de la comunidad de WhatsApp' ],
         ],
+        'reject_reasons' => [],
         'email_welcome_subject' => '¡Bienvenido/a al Club Triatlón Sulayr, {nombre}!',
         'email_welcome_body' => "<p>Hola {nombre}:</p>\n<p>Ya eres socio/a del Club Triatlón Sulayr con el número {numero_socio}. Tu alta cuenta desde el {fecha_alta}.</p>\n<p>Crea tu contraseña para entrar en Mi cuenta:</p>\n<p>{enlace_contrasena}</p>\n<p>Únete a la comunidad de WhatsApp del club: {enlace_whatsapp}</p>\n{bloques_servicios}\n<p>¡Nos vemos entrenando!</p>",
         'email_rejected_subject' => 'Tu solicitud de alta en el Club Triatlón Sulayr',
         'email_rejected_body' => "<p>Hola {nombre}:</p>\n<p>No hemos podido aprobar tu solicitud de alta. Motivo: {motivo}</p>\n<p>Si tienes dudas, responde a este email.</p>",
         'email_request_club_subject' => 'Nueva solicitud: {tipo} de {nombre_completo}',
-        'email_request_club_body' => "<p>Hay una nueva solicitud de {tipo} de {nombre_completo}.</p>\n<p>Revísala en wp-admin → Socios → Solicitudes.</p>",
+        'email_request_club_body' => "<p>Hay una nueva solicitud de {tipo} de {nombre_completo}.</p>\n<p>{resumen}</p>\n<p>{enlace}</p>",
         'email_change_result_subject' => 'Tu solicitud en el Club Triatlón Sulayr',
-        'email_change_result_body' => "<p>Hola {nombre}:</p>\n<p>Tu solicitud de {tipo} ha sido {resultado}. {detalle}</p>",
+        'email_change_result_body' => "<p>Hola {nombre}:</p>\n<p>Tu solicitud de {tipo} ha sido {resultado}. {detalle}</p>\n<p>Tus servicios: {servicios}. Cuota mensual: {cuota}.</p>",
         'email_leave_subject' => 'Confirmación de baja en el Club Triatlón Sulayr',
         'email_leave_body' => "<p>Hola {nombre}:</p>\n<p>Confirmamos tu baja en el club con fecha {fecha_efectiva}. ¡Gracias por estos años con nosotros!</p>",
         // Servicios que solo asigna un gestor (spec 21, S11).
@@ -202,6 +203,33 @@ class MemberSettings {
         }
 
         return $labels;
+    }
+
+    /**
+     * Plantillas de email con su nombre legible (Ajustes → Emails y registro de emails, H19).
+     *
+     * @return 	array<string, string>
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function email_labels(): array {
+        return [
+            'welcome' => __( 'Bienvenida', SULAYR_TEXTDOMAIN ),
+            'rejected' => __( 'Solicitud de alta rechazada', SULAYR_TEXTDOMAIN ),
+            'request_club' => __( 'Aviso al club de nueva solicitud', SULAYR_TEXTDOMAIN ),
+            'change_result' => __( 'Resultado de solicitud de cambio o baja', SULAYR_TEXTDOMAIN ),
+            'leave' => __( 'Confirmación de baja', SULAYR_TEXTDOMAIN ),
+            'service_assigned' => __( 'Servicio asignado por un gestor', SULAYR_TEXTDOMAIN ),
+            'service_removed' => __( 'Servicio quitado por un gestor', SULAYR_TEXTDOMAIN ),
+            'service_change_cancelled' => __( 'Cambio de servicio anulado por un gestor', SULAYR_TEXTDOMAIN ),
+            'coach' => __( 'Listado del entrenador', SULAYR_TEXTDOMAIN ),
+            'receipt' => __( 'Recibo mensual (si está activado el aviso)', SULAYR_TEXTDOMAIN ),
+            'tpv_notice' => __( 'Tarjeta: aviso previo del cargo', SULAYR_TEXTDOMAIN ),
+            'tpv_charged' => __( 'Tarjeta: cobro realizado', SULAYR_TEXTDOMAIN ),
+            'tpv_failed' => __( 'Tarjeta: cobro fallido', SULAYR_TEXTDOMAIN ),
+            'tpv_expiring' => __( 'Tarjeta: caduca pronto', SULAYR_TEXTDOMAIN ),
+            'confirm' => __( 'Confirmación del cambio de email (Mi cuenta)', SULAYR_TEXTDOMAIN ),
+        ];
     }
 
     /**
@@ -426,6 +454,7 @@ class MemberSettings {
             $this->label_list( 'steps_join', __( 'Pasos de alta', SULAYR_TEXTDOMAIN ), __( 'Añadir paso', SULAYR_TEXTDOMAIN ), __( 'Además, cada servicio puede añadir los suyos (p. ej. TrainingPeaks).', SULAYR_TEXTDOMAIN ) ),
             $this->label_list( 'steps_change', __( 'Pasos de cambio', SULAYR_TEXTDOMAIN ), __( 'Añadir paso', SULAYR_TEXTDOMAIN ) ),
             $this->label_list( 'steps_leave', __( 'Pasos de baja', SULAYR_TEXTDOMAIN ), __( 'Añadir paso', SULAYR_TEXTDOMAIN ) ),
+            $this->label_list( 'reject_reasons', __( 'Motivos de rechazo frecuentes', SULAYR_TEXTDOMAIN ), __( 'Añadir motivo', SULAYR_TEXTDOMAIN ), __( 'Salen en la página de una solicitud de cambio o baja para rellenar el motivo, que se puede seguir editando.', SULAYR_TEXTDOMAIN ) ),
 
             $this->tab( 'emails', __( 'Emails', SULAYR_TEXTDOMAIN ) ),
             [
@@ -433,27 +462,11 @@ class MemberSettings {
                 'label' => __( 'Marcadores', SULAYR_TEXTDOMAIN ),
                 'name' => '',
                 'type' => 'message',
-                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}. Cambio de email: {nombre}, {email_nuevo}, {enlace}, {caduca}', SULAYR_TEXTDOMAIN ),
+                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Aviso al club de una solicitud: también {resumen} (qué cambia y la diferencia de cuota) y {enlace} (botón a la solicitud). Resultado de la solicitud: también {servicios} (los servicios con los que queda) y {cuota} (su cuota mensual). Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}. Cambio de email: {nombre}, {email_nuevo}, {enlace}, {caduca}', SULAYR_TEXTDOMAIN ),
             ],
         ];
 
-        $emails = [
-            'welcome' => __( 'Bienvenida', SULAYR_TEXTDOMAIN ),
-            'rejected' => __( 'Solicitud de alta rechazada', SULAYR_TEXTDOMAIN ),
-            'request_club' => __( 'Aviso al club de nueva solicitud', SULAYR_TEXTDOMAIN ),
-            'change_result' => __( 'Resultado de solicitud de cambio o baja', SULAYR_TEXTDOMAIN ),
-            'leave' => __( 'Confirmación de baja', SULAYR_TEXTDOMAIN ),
-            'service_assigned' => __( 'Servicio asignado por un gestor', SULAYR_TEXTDOMAIN ),
-            'service_removed' => __( 'Servicio quitado por un gestor', SULAYR_TEXTDOMAIN ),
-            'service_change_cancelled' => __( 'Cambio de servicio anulado por un gestor', SULAYR_TEXTDOMAIN ),
-            'coach' => __( 'Listado del entrenador', SULAYR_TEXTDOMAIN ),
-            'receipt' => __( 'Recibo mensual (si está activado el aviso)', SULAYR_TEXTDOMAIN ),
-            'tpv_notice' => __( 'Tarjeta: aviso previo del cargo', SULAYR_TEXTDOMAIN ),
-            'tpv_charged' => __( 'Tarjeta: cobro realizado', SULAYR_TEXTDOMAIN ),
-            'tpv_failed' => __( 'Tarjeta: cobro fallido', SULAYR_TEXTDOMAIN ),
-            'tpv_expiring' => __( 'Tarjeta: caduca pronto', SULAYR_TEXTDOMAIN ),
-            'confirm' => __( 'Confirmación del cambio de email (Mi cuenta)', SULAYR_TEXTDOMAIN ),
-        ];
+        $emails = self::email_labels();
         foreach ( $emails as $key => $label ) {
             $fields[] = $this->text( "email_{$key}_subject", "email_{$key}_subject", sprintf( __( '%s: asunto', SULAYR_TEXTDOMAIN ), $label ), $d[ "email_{$key}_subject" ] );
             $fields[] = [

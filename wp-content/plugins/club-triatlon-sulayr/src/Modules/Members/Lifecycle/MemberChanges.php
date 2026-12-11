@@ -3,6 +3,7 @@ namespace ClubTriatlonSulayr\Modules\Members\Lifecycle;
 
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
 use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
+use ClubTriatlonSulayr\Modules\Members\Admin\RequestsPage;
 use ClubTriatlonSulayr\Modules\Members\Join\JoinForm;
 use ClubTriatlonSulayr\Modules\Members\Database\MembersSchema;
 use ClubTriatlonSulayr\Modules\Members\Join\MemberMailer;
@@ -122,11 +123,14 @@ class MemberChanges {
         $data['origin'] = self::BY_MEMBER;
         $id = self::insert( $user_id, $type, self::STATUS_PENDING, $data, self::proposed_date() );
 
+        // Resumen y enlace a su página (spec 23, H17).
         MemberMailer::send( 'request_club', [ (string) MemberSettings::get( 'club_email' ) ], [
             'tipo' => self::type_label( $type ),
             'nombre' => (string) get_user_meta( $user_id, 'first_name', true ),
             'nombre_completo' => self::name( $user_id ),
-        ] );
+            'resumen' => ChangeComparison::summary( ChangeComparison::for_change( self::get( $id ) ) ),
+            'enlace_html' => MemberMailer::button( RequestsPage::change_url( $id ), __( 'Revisar la solicitud', SULAYR_TEXTDOMAIN ) ),
+        ], true, $user_id );
 
         return $id;
     }
@@ -260,7 +264,7 @@ class MemberChanges {
             'resultado' => __( 'rechazada', SULAYR_TEXTDOMAIN ),
             'detalle' => sprintf( __( 'Motivo: %s', SULAYR_TEXTDOMAIN ), $reason ),
             'motivo' => $reason,
-        ] );
+        ] + ChangeComparison::current_placeholders( (int) $row->user_id ), true, (int) $row->user_id );
 
         return true;
     }
@@ -534,6 +538,37 @@ class MemberChanges {
     }
 
     /**
+     * Solicitudes de los socios (cambios y bajas pedidos desde Mi cuenta) en
+     * unos estados, para la bandeja (spec 23, H10). Los cambios que programa
+     * un gestor no son solicitudes y no salen.
+     *
+     * @param   string[] $statuses STATUS_*.
+     * @param   int      $limit    Máximo.
+     * @return 	object[]
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function member_requests( array $statuses, int $limit = 200 ): array {
+        global $wpdb;
+
+        if ( empty( $statuses ) ) {
+            return [];
+        }
+        $table = self::table();
+        $in = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
+        $rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE type IN (%s, %s) AND status IN ({$in}) ORDER BY id DESC LIMIT %d", array_merge( [ self::TYPE_SERVICES, self::TYPE_LEAVE ], $statuses, [ $limit * 3 ] ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- Marcadores generados aquí.
+
+        $out = [];
+        foreach ( array_map( [ self::class, 'decode' ], $rows ) as $row ) {
+            if ( self::BY_MEMBER === ( $row->fields['origin'] ?? '' ) ) {
+                $out[] = $row;
+            }
+        }
+
+        return array_slice( $out, 0, $limit );
+    }
+
+    /**
      * Texto corto de un cambio para pantallas y registro.
      *
      * @param   object $row Cambio decodificado.
@@ -678,7 +713,7 @@ class MemberChanges {
             'fecha_efectiva' => MemberDates::show( (string) $row->effective_date ),
         ];
         if ( self::TYPE_LEAVE === $row->type ) {
-            MemberMailer::send( 'leave', self::recipients( $user_id ), $placeholders );
+            MemberMailer::send( 'leave', self::recipients( $user_id ), $placeholders, true, $user_id );
         } elseif ( false === $direct ) {
             MemberMailer::send( 'change_result', self::recipients( $user_id ), $placeholders + [
                 'resultado' => __( 'aprobada', SULAYR_TEXTDOMAIN ),
@@ -690,7 +725,7 @@ class MemberChanges {
                         MemberDates::show( (string) $row->effective_date ),
                         MemberDates::show( (string) $row->fields['requested_date'] )
                     ),
-            ] );
+            ] + ChangeComparison::result_placeholders( $row ), true, $user_id );
         }
 
         if ( (string) $row->effective_date <= current_time( 'Y-m-d' ) ) {
@@ -812,7 +847,7 @@ class MemberChanges {
      */
     private static function check_date( string $effective, bool $immediate, string $immediate_reason, string $min ): ?\WP_Error {
         if ( $immediate ) {
-            return '' === trim( $immediate_reason ) ? new \WP_Error( 'sulayr_change_immediate', __( 'Un cambio al momento necesita el motivo y la confirmación de que el recibo del mes no está pagado.', SULAYR_TEXTDOMAIN ) ) : null;
+            return '' === trim( $immediate_reason ) ? new \WP_Error( 'sulayr_change_immediate', __( 'Un cambio al momento necesita el motivo.', SULAYR_TEXTDOMAIN ) ) : null;
         }
 
         if ( false === MemberDates::is_first_of_month( $effective ) ) {
@@ -927,8 +962,8 @@ class MemberChanges {
                     'cambio' => 'added' === $kind ? __( 'el alta', SULAYR_TEXTDOMAIN ) : __( 'la baja', SULAYR_TEXTDOMAIN ),
                 ];
                 $mail = 'cancelled' === $when ? 'service_change_cancelled' : $key;
-                MemberMailer::send( $mail, $to, $placeholders );
-                MemberMailer::send( $mail, $club, $placeholders );
+                MemberMailer::send( $mail, $to, $placeholders, true, $user_id );
+                MemberMailer::send( $mail, $club, $placeholders, true, $user_id );
             }
         }
     }

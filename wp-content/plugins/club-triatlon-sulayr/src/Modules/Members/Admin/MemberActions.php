@@ -4,6 +4,7 @@ namespace ClubTriatlonSulayr\Modules\Members\Admin;
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
 use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
 use ClubTriatlonSulayr\Modules\Members\Join\JoinForm;
+use ClubTriatlonSulayr\Modules\Members\Lifecycle\ChangeComparison;
 use ClubTriatlonSulayr\Modules\Members\Lifecycle\MemberChanges;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
@@ -16,9 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Acciones del gestor en la ficha del socio (spec §6): aprobar o rechazar lo
- * que pide el socio, anular cambios programados, cambiar servicios o tipo,
- * congelar, cambiar la vuelta de una congelación y dar de baja.
+ * Acciones del gestor en la ficha del socio (spec §6): anular cambios
+ * programados, cambiar servicios o tipo, congelar, cambiar la vuelta de una
+ * congelación y dar de baja. Las solicitudes del socio se deciden en su
+ * página de Solicitudes (spec 23, H12).
  */
 class MemberActions {
 
@@ -54,16 +56,12 @@ class MemberActions {
         echo '<h2 id="acciones">' . esc_html__( 'Cambios, congelación y baja', SULAYR_TEXTDOMAIN ) . '</h2>';
         JoinForm::enqueue_script();
 
-        // Petición pendiente del socio.
+        // Petición pendiente del socio: se decide en su página (H12).
         $pending = MemberChanges::pending_for_user( $user_id );
         if ( null !== $pending ) {
             echo '<div class="notice notice-warning inline sulayr-actions-box"><p><strong>' . esc_html__( 'Solicitud del socio pendiente', SULAYR_TEXTDOMAIN ) . ':</strong> ' . esc_html( MemberChanges::describe( $pending ) ) . '</p>';
             printf( '<p>%s %s</p>', esc_html( sprintf( __( 'Pedida el %1$s. Fecha calculada: %2$s.', SULAYR_TEXTDOMAIN ), MemberDates::show( substr( (string) $pending->created_at, 0, 10 ) ), MemberDates::show( (string) $pending->effective_date ) ) ), MembersMenu::deadline_html( (string) $pending->effective_date ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
-            $this->open_form( $user_id, 'aprobar', [ 'change_id' => (int) $pending->id ] );
-            $this->effective_fields( MemberChanges::min_date_for( $pending ), true );
-            printf( '<p><button type="submit" class="button button-primary sulayr-cta">%s</button></p></form>', esc_html__( 'Aprobar y avisar al socio', SULAYR_TEXTDOMAIN ) );
-            $this->open_form( $user_id, 'rechazar', [ 'change_id' => (int) $pending->id ] );
-            printf( '<p><label>%s<br><input type="text" name="reason" class="regular-text" required></label> <button type="submit" class="button button-link-delete">%s</button></p></form></div>', esc_html__( 'Motivo del rechazo (se envía al socio)', SULAYR_TEXTDOMAIN ), esc_html__( 'Rechazar', SULAYR_TEXTDOMAIN ) );
+            printf( '<p><a class="button button-primary sulayr-cta" href="%s">%s</a></p></div>', esc_url( RequestsPage::change_url( (int) $pending->id ) ), esc_html__( 'Revisar la solicitud', SULAYR_TEXTDOMAIN ) );
         }
 
         // Programados.
@@ -96,7 +94,9 @@ class MemberActions {
             printf( '<option value="%s"%s>%s</option>', esc_attr( $key ), selected( $type, $key, false ), esc_html( $label ) );
         }
         echo '</select></label></p>';
-        $this->effective_fields( $next_month, true, MemberChanges::proposed_date() );
+        AdminForms::effective_fields( $user_id, $next_month, true, MemberChanges::proposed_date() );
+        // Vista previa del cambio (spec 23, H23): la pinta admin/js/change-preview.js.
+        printf( '<div class="sulayr-change-preview" data-preview="%s"></div>', esc_attr( (string) wp_json_encode( ChangeComparison::preview_data( $user_id ) ) ) );
         printf( '<p><button type="submit" class="button button-primary">%s</button></p></form></details>', esc_html__( 'Guardar el cambio', SULAYR_TEXTDOMAIN ) );
 
         // Congelar.
@@ -125,12 +125,11 @@ class MemberActions {
             echo '<details class="sulayr-actions-box"><summary>' . esc_html__( 'Dar de baja', SULAYR_TEXTDOMAIN ) . '</summary>';
             $this->open_form( $user_id, 'baja' );
             printf( '<p><label>%s<br><input type="text" name="reason" class="regular-text"></label></p>', esc_html__( 'Motivo (opcional)', SULAYR_TEXTDOMAIN ) );
-            $this->effective_fields( $next_month, true, MemberChanges::proposed_date() );
+            AdminForms::effective_fields( $user_id, $next_month, true, MemberChanges::proposed_date() );
             printf( '<p class="description">%s</p>', esc_html__( 'Se envía al socio el email de confirmación de baja.', SULAYR_TEXTDOMAIN ) );
             printf( '<p><button type="submit" class="button button-primary">%s</button></p></form></details>', esc_html__( 'Programar la baja', SULAYR_TEXTDOMAIN ) );
         }
 
-        echo '<style>.sulayr-actions-box{background:#fff;border:1px solid #c3c4c7;padding:8px 16px;margin:0 0 12px;max-width:900px}.sulayr-actions-box summary{cursor:pointer;font-weight:600}.sulayr-actions-table{max-width:900px;margin-bottom:12px}.sulayr-join-service{padding:4px 0}.sulayr-join-service.is-blocked{opacity:.5}.sulayr-join-options{margin:4px 0 0 24px}.sulayr-join-note{color:#646970}</style>';
     }
 
     /**
@@ -164,15 +163,6 @@ class MemberActions {
         }
 
         switch ( $do ) {
-            case 'aprobar':
-                $effective = $this->read_effective();
-                $result = is_wp_error( $effective ) ? $effective : MemberChanges::approve( $change_id, $effective['date'], $effective['reason'] );
-                $done = __( 'Solicitud aprobada. Se ha avisado al socio.', SULAYR_TEXTDOMAIN );
-                break;
-            case 'rechazar':
-                $result = MemberChanges::reject( $change_id, $reason );
-                $done = __( 'Solicitud rechazada. Se ha avisado al socio.', SULAYR_TEXTDOMAIN );
-                break;
             case 'anular':
                 $result = MemberChanges::annul( $change_id );
                 $done = __( 'Cambio programado anulado.', SULAYR_TEXTDOMAIN );
@@ -186,11 +176,11 @@ class MemberActions {
                 $done = __( 'Congelación programada.', SULAYR_TEXTDOMAIN );
                 break;
             case 'vuelta':
-                $result = MemberChanges::set_freeze_return( $user_id, $this->month_to_date( (string) wp_unslash( $_POST['return_month'] ?? '' ) ) );
+                $result = MemberChanges::set_freeze_return( $user_id, AdminForms::month_to_date( (string) wp_unslash( $_POST['return_month'] ?? '' ) ) );
                 $done = __( 'Vuelta cambiada.', SULAYR_TEXTDOMAIN );
                 break;
             case 'baja':
-                $effective = $this->read_effective();
+                $effective = AdminForms::read_effective();
                 $result = is_wp_error( $effective ) ? $effective : MemberChanges::schedule( $user_id, MemberChanges::TYPE_LEAVE, [ 'reason' => $reason ], $effective['date'], $effective['reason'] );
                 $done = __( 'Baja guardada. Se ha enviado la confirmación al socio.', SULAYR_TEXTDOMAIN );
                 break;
@@ -240,7 +230,7 @@ class MemberActions {
             return new \WP_Error( 'sulayr_nothing', __( 'No has cambiado nada.', SULAYR_TEXTDOMAIN ) );
         }
 
-        $effective = $this->read_effective();
+        $effective = AdminForms::read_effective();
         if ( is_wp_error( $effective ) ) {
             return $effective;
         }
@@ -275,8 +265,8 @@ class MemberActions {
             return new \WP_Error( 'sulayr_freeze_reason', __( 'Escribe el motivo de la congelación.', SULAYR_TEXTDOMAIN ) );
         }
 
-        $start = $this->month_to_date( (string) wp_unslash( $_POST['start_month'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        $return = $this->month_to_date( (string) wp_unslash( $_POST['return_month'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $start = AdminForms::month_to_date( (string) wp_unslash( $_POST['start_month'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $return = AdminForms::month_to_date( (string) wp_unslash( $_POST['return_month'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
         if ( '' === $start || '' === $return || $return <= $start ) {
             return new \WP_Error( 'sulayr_freeze_dates', __( 'La vuelta tiene que ser al menos un mes después del inicio.', SULAYR_TEXTDOMAIN ) );
         }
@@ -295,62 +285,7 @@ class MemberActions {
         return is_wp_error( $result ) ? $result : true;
     }
 
-    /**
-     * Fecha elegida en los campos de fecha efectiva.
-     *
-     * @return 	array{date: string, reason: string}|\WP_Error date '' = al momento.
-     * @access 	private
-     * @package	club-triatlon-sulayr
-     */
-    private function read_effective() {
-        $input = (array) wp_unslash( $_POST['eff'] ?? [] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Se limpia abajo.
-        if ( 'ahora' === ( $input['mode'] ?? '' ) ) {
-            $reason = sanitize_text_field( (string) ( $input['reason'] ?? '' ) );
-            if ( empty( $input['confirm'] ) || '' === $reason ) {
-                return new \WP_Error( 'sulayr_immediate', __( 'Para aplicarlo al momento, confirma que el recibo de este mes no está pagado y escribe el motivo.', SULAYR_TEXTDOMAIN ) );
-            }
-            return [ 'date' => '', 'reason' => $reason ];
-        }
 
-        $date = $this->month_to_date( (string) ( $input['month'] ?? '' ) );
-        if ( '' === $date ) {
-            return new \WP_Error( 'sulayr_date', __( 'Elige el mes desde el que se aplica.', SULAYR_TEXTDOMAIN ) );
-        }
-
-        return [ 'date' => $date, 'reason' => '' ];
-    }
-
-    /**
-     * Campos de fecha efectiva: un mes (día 1) o al momento (D27).
-     *
-     * @param   string $min       Primer día permitido.
-     * @param   bool   $immediate Mostrar «al momento».
-     * @param   string $default   Mes propuesto ('' = $min).
-     * @return 	void
-     * @access 	private
-     * @package	club-triatlon-sulayr
-     */
-    private function effective_fields( string $min, bool $immediate, string $default = '' ): void {
-        $default = '' !== $default && $default >= $min ? $default : $min;
-        echo '<fieldset><p>';
-        printf(
-            '<label><input type="radio" name="eff[mode]" value="fecha" checked> %1$s</label> <input type="month" name="eff[month]" min="%2$s" value="%3$s"> <span class="description">%4$s</span>',
-            esc_html__( 'Desde el 1 de', SULAYR_TEXTDOMAIN ),
-            esc_attr( substr( $min, 0, 7 ) ),
-            esc_attr( substr( $default, 0, 7 ) ),
-            esc_html( sprintf( __( '(propuesta con el plazo de aviso: %s)', SULAYR_TEXTDOMAIN ), MemberDates::show( MemberChanges::proposed_date() ) ) )
-        );
-        echo '</p>';
-        if ( $immediate ) {
-            printf(
-                '<p><label><input type="radio" name="eff[mode]" value="ahora"> %1$s</label><br><label class="sulayr-indent"><input type="checkbox" name="eff[confirm]" value="1"> %2$s</label><br><label class="sulayr-indent">%3$s <input type="text" name="eff[reason]" class="regular-text"></label></p>',
-                esc_html__( 'Al momento (hoy)', SULAYR_TEXTDOMAIN ),
-                esc_html__( 'Confirmo que el recibo de este mes no está pagado', SULAYR_TEXTDOMAIN ),
-                esc_html__( 'Motivo', SULAYR_TEXTDOMAIN )
-            );
-        }
-        echo '</fieldset>';
-    }
 
     /**
      * Abre un formulario de acción (sin cerrar).
@@ -364,27 +299,9 @@ class MemberActions {
      * @package	club-triatlon-sulayr
      */
     private function open_form( int $user_id, string $do, array $hidden = [], string $class = '' ): void {
-        printf( '<form method="post" action="%s" class="%s">', esc_url( admin_url( 'admin-post.php' ) ), esc_attr( $class ) );
-        wp_nonce_field( self::ACTION . '_' . $user_id );
-        printf( '<input type="hidden" name="action" value="%s"><input type="hidden" name="user_id" value="%d"><input type="hidden" name="do" value="%s">', esc_attr( self::ACTION ), $user_id, esc_attr( $do ) );
-        foreach ( $hidden as $name => $value ) {
-            printf( '<input type="hidden" name="%s" value="%s">', esc_attr( $name ), esc_attr( (string) $value ) );
-        }
+        AdminForms::open( self::ACTION, self::ACTION . '_' . $user_id, [ 'user_id' => $user_id, 'do' => $do ] + $hidden, $class );
     }
 
-    /**
-     * «2026-12» → «2026-12-01», o '' si no es válido.
-     *
-     * @param   string $month Y-m.
-     * @return 	string
-     * @access 	private
-     * @package	club-triatlon-sulayr
-     */
-    private function month_to_date( string $month ): string {
-        $month = sanitize_text_field( $month );
-
-        return 1 === preg_match( '/^\d{4}-\d{2}$/', $month ) && MemberDates::is_first_of_month( $month . '-01' ) ? $month . '-01' : '';
-    }
 
     /**
      * Vuelve a la ficha con un aviso.

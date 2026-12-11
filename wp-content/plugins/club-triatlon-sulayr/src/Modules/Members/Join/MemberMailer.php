@@ -1,6 +1,7 @@
 <?php
 namespace ClubTriatlonSulayr\Modules\Members\Join;
 
+use ClubTriatlonSulayr\Modules\Members\MemberLog;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,11 +30,12 @@ class MemberMailer {
      * @param   string[]             $to           Destinatarios.
      * @param   array<string,string> $placeholders Marcador (sin llaves) => valor. Los que acaban en «_html» no se escapan.
      * @param   bool                 $branded      Con el diseño de marca (por defecto). false = HTML simple.
+     * @param   int                  $user_id      Socio al que se refiere: el envío queda en su registro de cambios (spec 23, H19). 0 = no se registra.
      * @return 	bool
      * @access 	public
      * @package	club-triatlon-sulayr
      */
-    public static function send( string $key, array $to, array $placeholders, bool $branded = true ): bool {
+    public static function send( string $key, array $to, array $placeholders, bool $branded = true, int $user_id = 0 ): bool {
         $to = array_values( array_unique( array_filter( array_map( 'sanitize_email', $to ), 'is_email' ) ) );
         if ( empty( $to ) ) {
             return false;
@@ -43,7 +45,9 @@ class MemberMailer {
         $body = wpautop( self::fill( (string) MemberSettings::get( "email_{$key}_body" ), $placeholders, true ) );
 
         if ( false === $branded ) {
-            return (bool) wp_mail( $to, $subject, $body, [ 'Content-Type: text/html; charset=UTF-8' ] );
+            $sent = (bool) wp_mail( $to, $subject, $body, [ 'Content-Type: text/html; charset=UTF-8' ] );
+            self::log( $user_id, $key, $subject, $to, $sent );
+            return $sent;
         }
 
         // El escudo se incrusta en el mensaje (PHPMailer) solo durante este envío.
@@ -61,8 +65,38 @@ class MemberMailer {
         if ( null !== $embed ) {
             remove_action( 'phpmailer_init', $embed );
         }
+        self::log( $user_id, $key, $subject, $to, $sent );
 
         return $sent;
+    }
+
+    /**
+     * Deja el envío en el registro de cambios del socio, área «Comunicaciones»
+     * (spec 23, H19): plantilla, asunto, destinatarios y si wp_mail() lo
+     * aceptó. Nunca el cuerpo. «Enviado» no significa «recibido».
+     *
+     * @param   int      $user_id Socio (0 = no se registra).
+     * @param   string   $key     Plantilla.
+     * @param   string   $subject Asunto ya rellenado.
+     * @param   string[] $to      Destinatarios.
+     * @param   bool     $sent    Resultado de wp_mail().
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function log( int $user_id, string $key, string $subject, array $to, bool $sent ): void {
+        if ( $user_id <= 0 ) {
+            return;
+        }
+
+        MemberLog::record(
+            $user_id,
+            MemberLog::AREA_MAIL,
+            MemberLog::MAIL_FIELD_PREFIX . $key,
+            $subject,
+            $sent ? __( 'Enviado', SULAYR_TEXTDOMAIN ) : __( 'No enviado', SULAYR_TEXTDOMAIN ),
+            sprintf( __( 'A: %s', SULAYR_TEXTDOMAIN ), implode( ', ', $to ) )
+        );
     }
 
     /**

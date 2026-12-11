@@ -178,3 +178,33 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 4. En **Socios → Servicios**, crear «Competición»: precio general mensual con su fecha «desde»; marcar «Solo lo asigna un gestor»; desmarcar «Se prorratea», «Se anula al congelar en el mes en curso», «Da acceso a reservas de natación» y «Aparece en el listado del entrenador»; «Incompatible con»: Entrenamientos.
 5. Comprobar con un socio de prueba las pruebas de PROD de [pruebas.md](pruebas.md) (sección 11).
 6. Actualizar la línea **Estado** y la sección 21 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md` y `AGENT.md` con la fecha del despliegue.
+
+## Actualización: gestión de socios, fase 2 (spec 23)
+
+**Pendiente.** Primero el merge de `gestion-socios-fase2` a `main` y staging.
+
+Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una copia de seguridad de esos archivos:
+
+1. Subir los archivos nuevos y sobrescribir los cambiados:
+   - Nuevos: `admin/js/change-preview.js`, `src/Modules/Members/Admin/AdminForms.php`, `Admin/ChangeComparisonView.php`, `Admin/MemberSituation.php`, `Lifecycle/ChangeComparison.php`, `Receipts/FeeCalculator.php` y `Receipts/Outstanding.php`.
+   - Cambiados, en `src/Modules/Members/`: `Admin/BrandStyles.php`, `Admin/MemberActions.php`, `Admin/MemberListData.php`, `Admin/MembersMenu.php`, `Admin/ReceiptsPage.php`, `Admin/RequestsPage.php`, `Join/JoinApproval.php`, `Join/MemberMailer.php`, `Join/PublicJoinForm.php`, `Lifecycle/AccountDetails.php`, `Lifecycle/MemberChanges.php`, `MemberLog.php`, `MemberSettings.php`, `Receipts/ReceiptCalculator.php` y `Receipts/Receipts.php`.
+   - Cambiado: `src/Modules/Payments/ChargeNotices.php`.
+
+   No cambia el esquema de la base de datos.
+2. En **Socios → Ajustes → Emails** (H18), pegar los textos nuevos. Los guardados ganan a los de por defecto, así que sin este paso los emails no llevan el resumen, el botón ni la cuota:
+   - «Aviso al club de nueva solicitud», cuerpo:
+
+     ```html
+     <p>Hay una nueva solicitud de {tipo} de {nombre_completo}.</p>
+     <p>{resumen}</p>
+     <p>{enlace}</p>
+     ```
+   - «Resultado de solicitud de cambio o baja», cuerpo: añadir al final del texto guardado
+
+     ```html
+     <p>Tus servicios: {servicios}. Cuota mensual: {cuota}.</p>
+     ```
+3. En **Socios → Ajustes → Pasos**, rellenar «Motivos de rechazo frecuentes» si el club quiere (H15).
+4. Hacer las pruebas de PROD de [pruebas.md](pruebas.md) (sección 13).
+5. Actualizar la línea **Estado** y la sección 23 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENT.md` con la fecha del despliegue.
+

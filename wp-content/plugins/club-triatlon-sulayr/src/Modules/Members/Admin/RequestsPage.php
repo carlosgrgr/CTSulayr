@@ -9,7 +9,9 @@ use ClubTriatlonSulayr\Modules\Members\Join\JoinApproval;
 use ClubTriatlonSulayr\Modules\Members\Join\JoinForm;
 use ClubTriatlonSulayr\Modules\Members\Join\JoinRequests;
 use ClubTriatlonSulayr\Modules\Members\Join\PublicJoinForm;
+use ClubTriatlonSulayr\Modules\Members\Lifecycle\ChangeComparison;
 use ClubTriatlonSulayr\Modules\Members\Lifecycle\MemberChanges;
+use ClubTriatlonSulayr\Modules\Members\Receipts\Receipts;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberConsents;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
@@ -35,6 +37,11 @@ class RequestsPage {
     private const ACTION_REQUEST = 'sulayr_join_request';
     private const ACTION_REJECT = 'sulayr_join_reject';
     private const ACTION_NEW = 'sulayr_join_new';
+    private const ACTION_CHANGE = 'sulayr_change_decide';
+
+    /** Tipo «todas» y grupo de estados cerrados de la bandeja (H10). */
+    private const KIND_ALL = 'todas';
+    private const STATUS_CLOSED = 'cerradas';
 
     /** Aviso y datos del último envío, por usuario, para la siguiente carga. */
     private const NOTICE_TRANSIENT = 'sulayr_join_notice_';
@@ -52,6 +59,7 @@ class RequestsPage {
         add_action( 'admin_post_' . self::ACTION_REQUEST, [ $this, 'handle_request' ] );
         add_action( 'admin_post_' . self::ACTION_REJECT, [ $this, 'handle_reject' ] );
         add_action( 'admin_post_' . self::ACTION_NEW, [ $this, 'handle_new' ] );
+        add_action( 'admin_post_' . self::ACTION_CHANGE, [ $this, 'handle_change' ] );
     }
 
     /**
@@ -64,7 +72,7 @@ class RequestsPage {
     public function register(): void {
         $bubble = self::bubble();
 
-        add_submenu_page( MembersMenu::SLUG, __( 'Solicitudes de alta', SULAYR_TEXTDOMAIN ), __( 'Solicitudes', SULAYR_TEXTDOMAIN ) . $bubble, MemberRoles::MANAGE_MEMBERS, self::SLUG, [ $this, 'render' ] );
+        add_submenu_page( MembersMenu::SLUG, __( 'Solicitudes', SULAYR_TEXTDOMAIN ), __( 'Solicitudes', SULAYR_TEXTDOMAIN ) . $bubble, MemberRoles::MANAGE_MEMBERS, self::SLUG, [ $this, 'render' ] );
         add_submenu_page( MembersMenu::SLUG, __( 'Nueva alta', SULAYR_TEXTDOMAIN ), __( 'Nueva alta', SULAYR_TEXTDOMAIN ), MemberRoles::MANAGE_MEMBERS, self::NEW_SLUG, [ $this, 'render_new' ] );
     }
 
@@ -117,7 +125,7 @@ class RequestsPage {
     }
 
     /**
-     * Página de solicitudes: listado o detalle.
+     * Página de solicitudes: bandeja, detalle de un alta o de un cambio.
      *
      * @return 	void
      * @access 	public
@@ -127,12 +135,14 @@ class RequestsPage {
         $this->check_access();
 
         $id = isset( $_GET['solicitud'] ) ? absint( $_GET['solicitud'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo lectura.
+        $change = isset( $_GET['cambio'] ) ? absint( $_GET['cambio'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Solo lectura.
 
         JoinForm::enqueue_script();
         echo '<div class="wrap sulayr-members sulayr-brand">';
-        $this->styles();
         $this->print_notice();
-        if ( $id > 0 ) {
+        if ( $change > 0 ) {
+            $this->render_change_detail( $change );
+        } elseif ( $id > 0 ) {
             $this->render_detail( $id );
         } else {
             $this->render_list();
@@ -141,99 +151,351 @@ class RequestsPage {
     }
 
     /**
-     * Listado por estado.
+     * URL de la página de una solicitud de cambio o baja (spec 23, H11).
+     *
+     * @param   int $id Solicitud (fila de MemberChanges).
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function change_url( int $id ): string {
+        return add_query_arg( [ 'page' => self::SLUG, 'cambio' => $id ], admin_url( 'admin.php' ) );
+    }
+
+    /**
+     * URL de la bandeja con un tipo y un estado.
+     *
+     * @param   string $kind   Clave de inbox_kinds().
+     * @param   string $status Clave de inbox_statuses().
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function inbox_url( string $kind = '', string $status = '' ): string {
+        $args = [ 'page' => self::SLUG ];
+        if ( '' !== $kind && self::KIND_ALL !== $kind ) {
+            $args['tipo'] = $kind;
+        }
+        if ( '' !== $status && JoinRequests::STATUS_PENDING !== $status ) {
+            $args['estado'] = $status;
+        }
+
+        return add_query_arg( $args, admin_url( 'admin.php' ) );
+    }
+
+    /**
+     * Pestañas de tipo de la bandeja (H10).
+     *
+     * @return 	array<string, string>
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function inbox_kinds(): array {
+        return [
+            self::KIND_ALL => __( 'Todas', SULAYR_TEXTDOMAIN ),
+            JoinRequests::TYPE_JOIN => __( 'Altas', SULAYR_TEXTDOMAIN ),
+            MemberChanges::TYPE_SERVICES => __( 'Cambios', SULAYR_TEXTDOMAIN ),
+            MemberChanges::TYPE_LEAVE => __( 'Bajas', SULAYR_TEXTDOMAIN ),
+        ];
+    }
+
+    /**
+     * Filtros de estado de la bandeja: estado => [ estados de alta, estados de cambio ].
+     *
+     * @return 	array<string, array{label: string, join: string[], change: string[]}>
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function inbox_statuses(): array {
+        return [
+            JoinRequests::STATUS_PENDING => [ 'label' => __( 'Pendientes', SULAYR_TEXTDOMAIN ), 'join' => [ JoinRequests::STATUS_PENDING ], 'change' => [ MemberChanges::STATUS_PENDING ] ],
+            JoinRequests::STATUS_APPROVED => [ 'label' => __( 'Aprobadas', SULAYR_TEXTDOMAIN ), 'join' => [ JoinRequests::STATUS_APPROVED ], 'change' => [ MemberChanges::STATUS_APPROVED ] ],
+            JoinRequests::STATUS_REJECTED => [ 'label' => __( 'Rechazadas', SULAYR_TEXTDOMAIN ), 'join' => [ JoinRequests::STATUS_REJECTED ], 'change' => [ MemberChanges::STATUS_REJECTED ] ],
+            self::STATUS_CLOSED => [ 'label' => __( 'Canceladas, anuladas o caducadas', SULAYR_TEXTDOMAIN ), 'join' => [ JoinRequests::STATUS_EXPIRED ], 'change' => [ MemberChanges::STATUS_CANCELLED, MemberChanges::STATUS_ANNULLED ] ],
+        ];
+    }
+
+    /**
+     * Bandeja única de solicitudes: altas, cambios y bajas por tipo y estado (H10).
      *
      * @return 	void
      * @access 	private
      * @package	club-triatlon-sulayr
      */
     private function render_list(): void {
-        $statuses = [ JoinRequests::STATUS_PENDING, JoinRequests::STATUS_APPROVED, JoinRequests::STATUS_REJECTED, JoinRequests::STATUS_EXPIRED ];
-        $filter = isset( $_GET['estado'] ) ? sanitize_key( wp_unslash( $_GET['estado'] ) ) : JoinRequests::STATUS_PENDING; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filtro.
-        if ( false === in_array( $filter, $statuses, true ) ) {
-            $filter = JoinRequests::STATUS_PENDING;
+        $kinds = self::inbox_kinds();
+        $statuses = self::inbox_statuses();
+        $kind = sanitize_key( wp_unslash( $_GET['tipo'] ?? self::KIND_ALL ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filtro.
+        $status = sanitize_key( wp_unslash( $_GET['estado'] ?? JoinRequests::STATUS_PENDING ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filtro.
+        if ( JoinRequests::STATUS_EXPIRED === $status ) {
+            $status = self::STATUS_CLOSED; // Enlaces antiguos.
         }
+        $kind = isset( $kinds[ $kind ] ) ? $kind : self::KIND_ALL;
+        $status = isset( $statuses[ $status ] ) ? $status : JoinRequests::STATUS_PENDING;
+        $pending = JoinRequests::STATUS_PENDING === $status;
 
-        printf( '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Altas', SULAYR_TEXTDOMAIN ) . '</p><h1 class="wp-heading-inline">%s</h1> <a class="page-title-action" href="%s">%s</a><hr class="wp-header-end">', esc_html__( 'Solicitudes de alta', SULAYR_TEXTDOMAIN ), esc_url( add_query_arg( 'page', self::NEW_SLUG, admin_url( 'admin.php' ) ) ), esc_html__( 'Nueva alta', SULAYR_TEXTDOMAIN ) );
+        printf( '<p class="sulayr-eyebrow">%s</p><h1 class="wp-heading-inline">%s</h1> <a class="page-title-action" href="%s">%s</a><hr class="wp-header-end">', esc_html__( 'Socios · Solicitudes', SULAYR_TEXTDOMAIN ), esc_html__( 'Solicitudes', SULAYR_TEXTDOMAIN ), esc_url( add_query_arg( 'page', self::NEW_SLUG, admin_url( 'admin.php' ) ) ), esc_html__( 'Nueva alta', SULAYR_TEXTDOMAIN ) );
 
+        $tabs = [];
+        foreach ( $kinds as $key => $label ) {
+            $tabs[] = sprintf( '<a class="nav-tab%s" href="%s">%s</a>', $key === $kind ? ' nav-tab-active' : '', esc_url( self::inbox_url( $key, $status ) ), esc_html( $label ) );
+        }
+        echo '<nav class="nav-tab-wrapper">' . implode( '', $tabs ) . '</nav>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado arriba.
         $links = [];
-        foreach ( $statuses as $status ) {
-            $links[] = sprintf( '<li><a href="%s"%s>%s</a></li>', esc_url( self::url( 0, $status ) ), $status === $filter ? ' class="current"' : '', esc_html( JoinRequests::status_label( $status ) ) );
+        foreach ( $statuses as $key => $def ) {
+            $links[] = sprintf( '<li><a href="%s"%s>%s</a></li>', esc_url( self::inbox_url( $kind, $key ) ), $key === $status ? ' class="current"' : '', esc_html( $def['label'] ) );
         }
         echo '<ul class="subsubsub">' . implode( ' | ', $links ) . '</ul><br class="clear">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado arriba.
 
-        if ( JoinRequests::STATUS_PENDING === $filter ) {
-            $this->render_pending_changes();
-            echo '<h2>' . esc_html__( 'Altas', SULAYR_TEXTDOMAIN ) . '</h2>';
-        }
-
-        $rows = JoinRequests::list( $filter );
-        if ( empty( $rows ) ) {
+        $items = $this->inbox_items( $kind, $statuses[ $status ], $pending );
+        if ( empty( $items ) ) {
             echo '<p>' . esc_html__( 'No hay solicitudes en este estado.', SULAYR_TEXTDOMAIN ) . '</p>';
             return;
         }
 
-        echo '<table class="wp-list-table widefat fixed striped"><thead><tr>';
-        foreach ( [ __( 'Nº', SULAYR_TEXTDOMAIN ), __( 'Recibida', SULAYR_TEXTDOMAIN ), __( 'Nombre', SULAYR_TEXTDOMAIN ), __( 'Email', SULAYR_TEXTDOMAIN ), __( 'Servicios', SULAYR_TEXTDOMAIN ), __( 'Inicio', SULAYR_TEXTDOMAIN ), __( 'Origen', SULAYR_TEXTDOMAIN ), __( 'Coincidencias', SULAYR_TEXTDOMAIN ) ] as $i => $heading ) {
-            printf( '<th scope="col"%s>%s</th>', 0 === $i ? ' style="width:50px"' : '', esc_html( $heading ) );
+        $headings = [ __( 'Tipo', SULAYR_TEXTDOMAIN ), __( 'Socio o solicitante', SULAYR_TEXTDOMAIN ), __( 'Resumen', SULAYR_TEXTDOMAIN ), __( 'Recibida', SULAYR_TEXTDOMAIN ), __( 'Se aplica desde', SULAYR_TEXTDOMAIN ), $pending ? __( 'Decidir hasta', SULAYR_TEXTDOMAIN ) : __( 'Resuelta', SULAYR_TEXTDOMAIN ) ];
+        echo '<div class="sulayr-table-scroll"><table class="wp-list-table widefat striped sulayr-t-inbox"><thead><tr>';
+        foreach ( $headings as $heading ) {
+            echo '<th scope="col">' . esc_html( $heading ) . '</th>';
         }
         echo '</tr></thead><tbody>';
-        foreach ( $rows as $row ) {
-            $f = $row->fields;
-            $matches = '';
-            if ( JoinRequests::STATUS_PENDING === $row->status ) {
-                $found = DuplicateFinder::find( Identity::normalize_email( (string) ( $f['email'] ?? '' ) ), Identity::normalize_dni( (string) ( $f['dni'] ?? '' ) ) );
-                $kinds = array_unique( array_map( function ( $m ) {
-                    return DuplicateFinder::kind_label( $m['kind'] );
-                }, $found ) );
-                $matches = implode( ', ', $kinds );
-            }
+        foreach ( $items as $item ) {
             printf(
-                '<tr><td>%1$d</td><td>%2$s</td><td><a href="%3$s"><strong>%4$s</strong></a>%5$s</td><td>%6$s</td><td>%7$s</td><td>%8$s</td><td>%9$s</td><td>%10$s</td></tr>',
-                (int) $row->id,
-                esc_html( date_i18n( 'd/m/Y H:i', strtotime( (string) $row->created_at ) ) ),
-                esc_url( self::url( (int) $row->id ) ),
-                esc_html( JoinRequests::full_name( $row ) ?: '—' ),
-                ! empty( $f['minor'] ) ? ' <span class="sulayr-tag">' . esc_html__( 'menor', SULAYR_TEXTDOMAIN ) . '</span>' : '',
-                esc_html( (string) ( $f['email'] ?? '' ) ),
-                esc_html( self::services_text( (array) ( $f['services'] ?? [] ) ) ),
-                esc_html( self::date( (string) ( $f['start_date'] ?? '' ) ) ),
-                esc_html( JoinForm::CONTEXT_ADMIN === ( $f['origin'] ?? '' ) ? __( 'Gestor', SULAYR_TEXTDOMAIN ) : __( 'Formulario', SULAYR_TEXTDOMAIN ) ),
-                esc_html( $matches ?: '—' )
+                '<tr><td><span class="sulayr-flag sulayr-flag-info">%1$s</span></td><td><a href="%2$s"><strong>%3$s</strong></a>%4$s</td><td>%5$s</td><td>%6$s</td><td>%7$s</td><td>%8$s</td></tr>',
+                esc_html( $item['kind_label'] ),
+                esc_url( $item['url'] ),
+                esc_html( $item['name'] ?: '—' ),
+                $item['extra'], // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado al construirlo.
+                esc_html( $item['summary'] ),
+                esc_html( $item['received'] ),
+                esc_html( $item['applies'] ),
+                $item['last'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado al construirlo.
             );
+        }
+        echo '</tbody></table></div>';
+    }
+
+    /**
+     * Filas de la bandeja, ya ordenadas.
+     *
+     * @param   string $kind    Tipo elegido.
+     * @param   array  $status  Definición del estado elegido.
+     * @param   bool   $pending Es la vista de pendientes.
+     * @return 	array[]
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function inbox_items( string $kind, array $status, bool $pending ): array {
+        $today = current_time( 'Y-m-d' );
+        $ago = function ( string $created ) use ( $today ): string {
+            $days = (int) ( new \DateTimeImmutable( substr( $created, 0, 10 ) ) )->diff( new \DateTimeImmutable( $today ) )->days;
+            return 0 === $days ? __( 'hoy', SULAYR_TEXTDOMAIN ) : sprintf( _n( 'hace %d día', 'hace %d días', $days, SULAYR_TEXTDOMAIN ), $days );
+        };
+        $resolved = function ( object $row ): string {
+            return null !== $row->resolved_at ? esc_html( date_i18n( 'd/m/Y', strtotime( (string) $row->resolved_at ) ) ) : '—';
+        };
+
+        $items = [];
+        if ( in_array( $kind, [ self::KIND_ALL, JoinRequests::TYPE_JOIN ], true ) ) {
+            foreach ( $status['join'] as $join_status ) {
+                foreach ( JoinRequests::list( $join_status ) as $row ) {
+                    $f = $row->fields;
+                    $start = (string) ( $f['start_date'] ?? '' );
+                    $matches = '';
+                    if ( JoinRequests::STATUS_PENDING === $row->status ) {
+                        $found = DuplicateFinder::find( Identity::normalize_email( (string) ( $f['email'] ?? '' ) ), Identity::normalize_dni( (string) ( $f['dni'] ?? '' ) ) );
+                        if ( ! empty( $found ) ) {
+                            $matches = ' <span class="sulayr-flag sulayr-flag-warning">' . esc_html__( 'Coincidencias', SULAYR_TEXTDOMAIN ) . '</span>';
+                        }
+                    }
+                    $items[] = [
+                        'kind_label' => __( 'Alta', SULAYR_TEXTDOMAIN ),
+                        'url' => self::url( (int) $row->id ),
+                        'name' => JoinRequests::full_name( $row ),
+                        'extra' => ( ! empty( $f['minor'] ) ? ' <span class="sulayr-tag">' . esc_html__( 'menor', SULAYR_TEXTDOMAIN ) . '</span>' : '' ) . $matches . '<br><span class="description">' . esc_html( (string) ( $f['email'] ?? '' ) ) . '</span>',
+                        'summary' => self::services_text( (array) ( $f['services'] ?? [] ) ),
+                        'received' => $ago( (string) $row->created_at ),
+                        'applies' => self::date( $start ),
+                        'last' => $pending ? esc_html( '' !== $start ? MemberDates::show( MemberDates::add_days( $start, -1 ) ) : '—' ) : $resolved( $row ),
+                        'sort' => $pending ? ( '' !== $start ? MemberDates::add_days( $start, -1 ) : '9999' ) : (string) $row->resolved_at,
+                    ];
+                }
+            }
+        }
+
+        $change_kinds = self::KIND_ALL === $kind ? [ MemberChanges::TYPE_SERVICES, MemberChanges::TYPE_LEAVE ] : array_intersect( [ $kind ], [ MemberChanges::TYPE_SERVICES, MemberChanges::TYPE_LEAVE ] );
+        if ( ! empty( $change_kinds ) ) {
+            foreach ( MemberChanges::member_requests( $status['change'] ) as $row ) {
+                if ( false === in_array( $row->type, $change_kinds, true ) ) {
+                    continue;
+                }
+                $user = get_userdata( (int) $row->user_id );
+                $is_pending = MemberChanges::STATUS_PENDING === $row->status;
+                // El resumen con la cuota solo tiene sentido mientras está pendiente (H11).
+                $summary = $is_pending ? ChangeComparison::summary( ChangeComparison::for_change( $row ) ) : MemberChanges::describe( $row );
+                $items[] = [
+                    'kind_label' => MemberChanges::TYPE_LEAVE === $row->type ? __( 'Baja', SULAYR_TEXTDOMAIN ) : __( 'Cambio', SULAYR_TEXTDOMAIN ),
+                    'url' => self::change_url( (int) $row->id ),
+                    'name' => false !== $user ? ( trim( $user->first_name . ' ' . $user->last_name ) ?: $user->display_name ) : '#' . $row->user_id,
+                    'extra' => '',
+                    'summary' => $summary,
+                    'received' => $ago( (string) $row->created_at ),
+                    'applies' => MemberDates::show( $is_pending ? MemberChanges::min_date_for( $row ) : (string) $row->effective_date ),
+                    'last' => $pending ? MembersMenu::deadline_html( (string) $row->effective_date ) : $resolved( $row ),
+                    'sort' => $pending ? MemberChanges::deadline( (string) $row->effective_date, $today )['date'] : (string) $row->resolved_at,
+                ];
+            }
+        }
+
+        // Pendientes: la fecha límite más cercana primero. Resueltas: la más reciente primero.
+        usort( $items, function ( $a, $b ) use ( $pending ) {
+            return $pending ? strcmp( $a['sort'], $b['sort'] ) : strcmp( $b['sort'], $a['sort'] );
+        } );
+
+        return $items;
+    }
+
+    /**
+     * Página de una solicitud de cambio o baja del socio (H11 a H15).
+     *
+     * @param   int $id Solicitud.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_change_detail( int $id ): void {
+        printf( '<p><a href="%s">← %s</a></p>', esc_url( self::inbox_url() ), esc_html__( 'Volver a solicitudes', SULAYR_TEXTDOMAIN ) );
+        $row = MemberChanges::get( $id );
+        if ( null === $row || false === in_array( $row->type, [ MemberChanges::TYPE_SERVICES, MemberChanges::TYPE_LEAVE ], true ) || MemberChanges::BY_MEMBER !== ( $row->fields['origin'] ?? '' ) ) {
+            echo '<p>' . esc_html__( 'Solicitud no encontrada.', SULAYR_TEXTDOMAIN ) . '</p>';
+            return;
+        }
+
+        $user_id = (int) $row->user_id;
+        $user = get_userdata( $user_id );
+        $name = false !== $user ? ( trim( $user->first_name . ' ' . $user->last_name ) ?: $user->display_name ) : '#' . $user_id;
+        printf(
+            '<p class="sulayr-eyebrow">%1$s</p><h1>%2$s</h1><p>%3$s · <a href="%4$s">%5$s</a></p>',
+            esc_html( sprintf( __( 'Solicitud de %1$s #%2$d', SULAYR_TEXTDOMAIN ), MemberChanges::type_label( (string) $row->type ), $id ) ),
+            esc_html( $name ),
+            esc_html( sprintf( __( '%1$s · recibida el %2$s', SULAYR_TEXTDOMAIN ), MemberChanges::status_label( (string) $row->status ), date_i18n( 'd/m/Y H:i', strtotime( (string) $row->created_at ) ) ) ),
+            esc_url( MembersMenu::member_url( $user_id ) ),
+            esc_html__( 'Ver ficha del socio', SULAYR_TEXTDOMAIN )
+        );
+
+        if ( MemberChanges::STATUS_PENDING !== $row->status ) {
+            $this->render_change_closed( $row );
+            return;
+        }
+
+        echo '<p>' . MembersMenu::deadline_html( (string) $row->effective_date ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+
+        echo '<section class="sulayr-request-block"><h2>' . esc_html__( '1. Situación del socio', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo MemberSituation::html( $user_id, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+        echo '</section>';
+
+        $min = MemberChanges::min_date_for( $row );
+        $data = ChangeComparison::for_change( $row, $min );
+        echo '<section class="sulayr-request-block"><h2>' . esc_html__( '2. Qué pide', SULAYR_TEXTDOMAIN ) . '</h2>';
+        echo '<p><strong>' . esc_html( ChangeComparison::summary( $data ) ) . '</strong></p>';
+        if ( MemberChanges::TYPE_LEAVE === $row->type && '' !== (string) ( $row->fields['reason'] ?? '' ) ) {
+            echo '<p>' . esc_html( sprintf( __( 'Motivo del socio: %s', SULAYR_TEXTDOMAIN ), (string) $row->fields['reason'] ) ) . '</p>';
+        }
+        echo ChangeComparisonView::html( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
+        if ( false === Receipts::has_payments( $user_id, current_time( 'Y-m' ) ) ) {
+            $now = ChangeComparison::for_change( $row, '', true );
+            if ( '' !== $now['immediate_receipt'] ) {
+                echo '<p class="description">' . esc_html( sprintf( __( 'Si lo aplicas al momento: %s', SULAYR_TEXTDOMAIN ), $now['immediate_receipt'] ) ) . '</p>';
+            }
+        }
+        echo '<p class="description">' . esc_html__( 'Si se rechaza, el socio sigue igual y recibe el email con el motivo.', SULAYR_TEXTDOMAIN ) . '</p>';
+        echo '</section>';
+
+        echo '<section class="sulayr-request-block"><h2>' . esc_html__( '3. Decisión', SULAYR_TEXTDOMAIN ) . '</h2>';
+        AdminForms::open( self::ACTION_CHANGE, self::ACTION_CHANGE . '_' . $id, [ 'change_id' => $id, 'do' => 'aprobar' ] );
+        AdminForms::effective_fields( $user_id, $min, true );
+        printf( '<p><button type="submit" class="button button-primary sulayr-cta">%s</button></p></form>', esc_html__( 'Aprobar y avisar al socio', SULAYR_TEXTDOMAIN ) );
+
+        AdminForms::open( self::ACTION_CHANGE, self::ACTION_CHANGE . '_' . $id, [ 'change_id' => $id, 'do' => 'rechazar' ] );
+        $reasons = MemberSettings::labels( 'reject_reasons' );
+        if ( ! empty( $reasons ) ) {
+            echo '<p><label>' . esc_html__( 'Motivo frecuente', SULAYR_TEXTDOMAIN ) . ' <select class="sulayr-reject-template" data-target="sulayr-change-reason"><option value="">—</option>';
+            foreach ( $reasons as $reason ) {
+                printf( '<option value="%1$s">%1$s</option>', esc_attr( $reason ) );
+            }
+            echo '</select></label></p>';
+        }
+        printf( '<p><label for="sulayr-change-reason">%s</label><br><textarea id="sulayr-change-reason" name="reason" rows="2" class="large-text" required></textarea></p>', esc_html__( 'Motivo del rechazo (se envía al socio)', SULAYR_TEXTDOMAIN ) );
+        printf( '<p><button type="submit" class="button button-link-delete">%s</button></p></form>', esc_html__( 'Rechazar y avisar', SULAYR_TEXTDOMAIN ) );
+        echo '<script>document.querySelectorAll(".sulayr-reject-template").forEach(function(s){s.addEventListener("change",function(){var t=document.getElementById(s.dataset.target);if(t&&s.value){t.value=s.value;t.focus();}});});</script>';
+        echo '</section>';
+    }
+
+    /**
+     * Solicitud de cambio o baja ya resuelta: qué pidió y qué se decidió (H11).
+     *
+     * @param   object $row Solicitud.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_change_closed( object $row ): void {
+        $resolver = (int) $row->resolved_by > 0 ? get_userdata( (int) $row->resolved_by ) : false;
+        $rows = [ __( 'Pidió', SULAYR_TEXTDOMAIN ) => MemberChanges::describe( $row ) ];
+        if ( null !== $row->resolved_at ) {
+            $rows[ __( 'Resuelta', SULAYR_TEXTDOMAIN ) ] = date_i18n( 'd/m/Y H:i', strtotime( (string) $row->resolved_at ) ) . ( false !== $resolver ? ' · ' . $resolver->display_name : '' );
+        }
+        if ( MemberChanges::STATUS_APPROVED === $row->status || MemberChanges::STATUS_ANNULLED === $row->status ) {
+            $rows[ __( 'Se aplica desde', SULAYR_TEXTDOMAIN ) ] = MemberDates::show( (string) $row->effective_date ) . ( ! empty( $row->fields['immediate'] ) ? ' · ' . __( 'al momento', SULAYR_TEXTDOMAIN ) . ': ' . (string) ( $row->fields['immediate_reason'] ?? '' ) : '' );
+            if ( ! empty( $row->fields['requested_date'] ) ) {
+                $rows[ __( 'Pedida para', SULAYR_TEXTDOMAIN ) ] = MemberDates::show( (string) $row->fields['requested_date'] );
+            }
+        }
+        if ( '' !== (string) $row->reason ) {
+            $rows[ __( 'Motivo', SULAYR_TEXTDOMAIN ) ] = (string) $row->reason;
+        }
+
+        echo '<table class="form-table" role="presentation"><tbody>';
+        foreach ( $rows as $label => $value ) {
+            printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html( $label ), esc_html( $value ) );
         }
         echo '</tbody></table>';
     }
 
     /**
-     * Cambios y bajas que piden los socios desde Mi cuenta (6.2). Se resuelven en la ficha.
+     * Aprueba o rechaza una solicitud de cambio o baja desde su página (H14).
      *
      * @return 	void
-     * @access 	private
+     * @access 	public
      * @package	club-triatlon-sulayr
      */
-    private function render_pending_changes(): void {
-        echo '<h2>' . esc_html__( 'Cambios y bajas pedidos por socios', SULAYR_TEXTDOMAIN ) . '</h2>';
-        $rows = MemberChanges::pending();
-        if ( empty( $rows ) ) {
-            echo '<p>' . esc_html__( 'No hay ninguno pendiente.', SULAYR_TEXTDOMAIN ) . '</p>';
-            return;
+    public function handle_change(): void {
+        $id = isset( $_POST['change_id'] ) ? absint( $_POST['change_id'] ) : 0;
+        check_admin_referer( self::ACTION_CHANGE . '_' . $id );
+        $this->check_access();
+
+        $row = MemberChanges::get( $id );
+        if ( null === $row || MemberChanges::BY_MEMBER !== ( $row->fields['origin'] ?? '' ) ) {
+            $this->redirect( self::inbox_url(), 'error', __( 'Solicitud no encontrada.', SULAYR_TEXTDOMAIN ) );
         }
 
-        echo '<div class="sulayr-table-scroll"><table class="wp-list-table widefat fixed striped"><thead><tr><th>' . esc_html__( 'Pedido', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Socio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Solicitud', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Fecha calculada', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Decidir hasta', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
-        foreach ( $rows as $row ) {
-            $user = get_userdata( (int) $row->user_id );
-            printf(
-                '<tr><td>%1$s</td><td><a href="%2$s"><strong>%3$s</strong></a></td><td>%4$s</td><td>%5$s</td><td>%6$s</td></tr>',
-                esc_html( date_i18n( 'd/m/Y H:i', strtotime( (string) $row->created_at ) ) ),
-                esc_url( MembersMenu::member_url( (int) $row->user_id ) . '#acciones' ),
-                esc_html( false !== $user ? ( trim( $user->first_name . ' ' . $user->last_name ) ?: $user->display_name ) : '#' . $row->user_id ),
-                esc_html( MemberChanges::describe( $row ) ),
-                esc_html( MemberDates::show( (string) $row->effective_date ) ),
-                MembersMenu::deadline_html( (string) $row->effective_date ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escapado dentro.
-            );
+        $do = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
+        if ( 'aprobar' === $do ) {
+            $effective = AdminForms::read_effective();
+            $result = is_wp_error( $effective ) ? $effective : MemberChanges::approve( $id, $effective['date'], $effective['reason'] );
+            $done = __( 'Solicitud aprobada. Se ha avisado al socio.', SULAYR_TEXTDOMAIN );
+        } elseif ( 'rechazar' === $do ) {
+            $result = MemberChanges::reject( $id, sanitize_textarea_field( wp_unslash( $_POST['reason'] ?? '' ) ) );
+            $done = __( 'Solicitud rechazada. Se ha avisado al socio.', SULAYR_TEXTDOMAIN );
+        } else {
+            $result = new \WP_Error( 'sulayr_action', __( 'Acción desconocida.', SULAYR_TEXTDOMAIN ) );
+            $done = '';
         }
-        echo '</tbody></table></div>';
+
+        if ( is_wp_error( $result ) ) {
+            $this->redirect( self::change_url( $id ), 'error', $result->get_error_message() );
+        }
+        $this->redirect( self::inbox_url(), 'success', $done );
     }
 
     /**
@@ -246,7 +508,7 @@ class RequestsPage {
      */
     private function render_detail( int $id ): void {
         $request = JoinRequests::get( $id );
-        printf( '<p><a href="%s">← %s</a></p>', esc_url( self::url() ), esc_html__( 'Volver a solicitudes', SULAYR_TEXTDOMAIN ) );
+        printf( '<p><a href="%s">← %s</a></p>', esc_url( self::inbox_url() ), esc_html__( 'Volver a solicitudes', SULAYR_TEXTDOMAIN ) );
         if ( null === $request ) {
             echo '<p>' . esc_html__( 'Solicitud no encontrada.', SULAYR_TEXTDOMAIN ) . '</p>';
             return;
@@ -577,7 +839,6 @@ class RequestsPage {
         $state = $this->take_state();
 
         echo '<div class="wrap sulayr-members sulayr-brand">';
-        $this->styles();
         echo '<p class="sulayr-eyebrow">' . esc_html__( 'Socios · Altas', SULAYR_TEXTDOMAIN ) . '</p><h1>' . esc_html__( 'Nueva alta', SULAYR_TEXTDOMAIN ) . '</h1>';
         echo '<p>' . esc_html__( 'Crea una solicitud con los datos del socio. «Crear y aprobar» la aprueba en el mismo paso si nadie de la red tiene ese email ni ese DNI; si hay coincidencias, te lleva a la solicitud para decidir.', SULAYR_TEXTDOMAIN ) . '</p>';
         $this->print_notice();
@@ -873,29 +1134,4 @@ class RequestsPage {
         return is_array( $state ) ? $state : [];
     }
 
-    /**
-     * Estilos de las pantallas de alta.
-     *
-     * @return 	void
-     * @access 	private
-     * @package	club-triatlon-sulayr
-     */
-    private function styles(): void {
-        echo '<style>
-            .sulayr-join-admin .sulayr-join-group{border:1px solid #c3c4c7;background:#fff;padding:8px 16px 16px;margin:0 0 16px;max-width:900px}
-            .sulayr-join-admin legend{font-weight:600;padding:0 4px}
-            .sulayr-join-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-            .sulayr-join-field label{display:block;font-weight:600;margin-bottom:2px}
-            .sulayr-join-field input,.sulayr-join-field select{width:100%;max-width:100%}
-            .sulayr-join-service{padding:4px 0}
-            .sulayr-join-service.is-blocked{opacity:.5}
-            .sulayr-join-options{margin:4px 0 0 24px}
-            .sulayr-join-note{color:#646970}
-            .sulayr-join-consent-text{color:#646970;margin-left:24px}
-            .sulayr-join-error{color:#b32d2e;margin:2px 0 0}
-            .sulayr-indent{margin-left:24px}
-            .sulayr-tag{background:#f0f0f1;border-radius:3px;padding:0 6px;font-size:12px}
-            @media (max-width:782px){.sulayr-join-grid{grid-template-columns:1fr}}
-        </style>';
-    }
 }

@@ -25,6 +25,10 @@ class MemberLog {
     public const AREA_CONSENTS = 'consentimientos';
     /** Tarjeta guardada para el pago online (SPEC-COBROS C30). */
     public const AREA_CARD = 'tarjeta';
+    /** Emails enviados a un socio o al club sobre él (spec 23, H19). */
+    public const AREA_MAIL = 'comunicaciones';
+    /** Prefijo del campo de un email: «email:<plantilla>». */
+    public const MAIL_FIELD_PREFIX = 'email:';
 
     /** Metas que se registran y su área. */
     private const TRACKED_META = [
@@ -170,6 +174,10 @@ class MemberLog {
      * @package	club-triatlon-sulayr
      */
     public static function field_label( string $field ): string {
+        if ( 0 === strpos( $field, self::MAIL_FIELD_PREFIX ) ) {
+            $key = substr( $field, strlen( self::MAIL_FIELD_PREFIX ) );
+            return MemberSettings::email_labels()[ $key ] ?? $key;
+        }
         $labels = [
             'first_name' => __( 'Nombre', SULAYR_TEXTDOMAIN ),
             'last_name' => __( 'Apellidos', SULAYR_TEXTDOMAIN ),

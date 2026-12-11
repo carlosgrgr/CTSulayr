@@ -158,7 +158,7 @@ class AccountDetails {
             'email_nuevo' => $email,
             'enlace_html' => MemberMailer::button( $url, __( 'Confirmar mi email', SULAYR_TEXTDOMAIN ) ),
             'caduca' => wp_date( 'd/m/Y H:i', $expires ),
-        ] );
+        ], true, $user_id );
         if ( false === $sent ) {
             delete_user_meta( $user_id, self::META );
         }
