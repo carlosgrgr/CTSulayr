@@ -141,7 +141,7 @@ Actualiza el día del despliegue en:
 
 - la línea **Estado** y la sección 13 de la spec, y las secciones 18.5, 19.5 y 20.6 («desplegado el …»);
 - `docs/FASES.md`;
-- `AGENT.md` (sección «Club members module»);
+- `AGENTS.md` (sección «Club members module»);
 - [pruebas.md](pruebas.md): marca las pruebas de PROD que hayas hecho.
 
 ## Actualización: pestaña «Mis recibos» (spec 20.8)
@@ -177,7 +177,7 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 3. En **Socios → Ajustes → Socios y plazos**, poner la fecha de «Fin de temporada».
 4. En **Socios → Servicios**, crear «Competición»: precio general mensual con su fecha «desde»; marcar «Solo lo asigna un gestor»; desmarcar «Se prorratea», «Se anula al congelar en el mes en curso», «Da acceso a reservas de natación» y «Aparece en el listado del entrenador»; «Incompatible con»: Entrenamientos.
 5. Comprobar con un socio de prueba las pruebas de PROD de [pruebas.md](pruebas.md) (sección 11).
-6. Actualizar la línea **Estado** y la sección 21 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md` y `AGENT.md` con la fecha del despliegue.
+6. Actualizar la línea **Estado** y la sección 21 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md` y `AGENTS.md` con la fecha del despliegue.
 
 ## Actualización: gestión de socios, fase 2 (spec 23)
 
@@ -206,7 +206,7 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
      ```
 3. En **Socios → Ajustes → Pasos**, rellenar «Motivos de rechazo frecuentes» si el club quiere (H15).
 4. Hacer las pruebas de PROD de [pruebas.md](pruebas.md) (sección 13).
-5. Actualizar la línea **Estado** y la sección 23 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENT.md` con la fecha del despliegue. Hecho el 11 de diciembre de 2026.
+5. Actualizar la línea **Estado** y la sección 23 de la spec, `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENTS.md` con la fecha del despliegue. Hecho el 11 de diciembre de 2026.
 
 ## Actualización: gestión de socios, fases 3 y 4 (spec 24)
 
@@ -223,5 +223,5 @@ Con FileZilla, en `wp-content/plugins/club-triatlon-sulayr/`, después de una co
 2. Comprobar que el texto guardado de «Resultado de solicitud de cambio o baja» (Socios → Ajustes → Emails) lleva `{detalle}`: ahí va lo aprobado y el motivo de «Aprobar con cambios».
 3. Hacer las pruebas de staging y PROD de [pruebas.md](pruebas.md) (sección 14).
 4. Tarea del club: añadir las notas internas al registro de actividades de tratamiento (Drive).
-5. Actualizar la línea **Estado** de la spec (sección 24), `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENT.md` con la fecha del despliegue.
+5. Actualizar la línea **Estado** de la spec (sección 24), `docs/PRIORIDADES.md`, `docs/FASES.md`, la auditoría y `AGENTS.md` con la fecha del despliegue.
 

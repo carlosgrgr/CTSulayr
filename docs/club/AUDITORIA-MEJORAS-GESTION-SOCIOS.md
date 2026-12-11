@@ -1,6 +1,6 @@
 # Auditoría y propuesta de mejoras de la gestión de socios
 
-4 de diciembre de 2026 · Estado: propuesta revisada con las respuestas del club del 4 de diciembre de 2026 (sección G). La fase 1 está definida en la sección 22 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) y desplegada en PROD el 4 de diciembre de 2026. La fase 2 está definida en la sección 23 de esa spec (4 de diciembre de 2026), aprobada, implementada y desplegada en PROD el 11 de diciembre de 2026. Las fases 3 y 4 se hacen a la vez: definidas en la sección 24 de esa spec e implementadas en local el 11 de diciembre de 2026, pendientes de despliegue. No es una spec y no cambia requisitos ni decisiones aprobadas. Ninguna mejora se implementa hasta que tenga su propio documento.
+4 de diciembre de 2026 · Estado: propuesta revisada con las respuestas del club del 4 de diciembre de 2026 (sección G). La fase 1 está definida en la sección 22 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) y desplegada en PROD el 4 de diciembre de 2026. La fase 2 está definida en la sección 23 de esa spec (4 de diciembre de 2026), aprobada, implementada y desplegada en PROD el 11 de diciembre de 2026. Las fases 3 y 4 se hacen a la vez: definidas en la sección 24 de esa spec e implementadas y en `main` el 11 de diciembre de 2026, pendientes de despliegue. No es una spec y no cambia requisitos ni decisiones aprobadas. Ninguna mejora se implementa hasta que tenga su propio documento.
 
 Alcance: módulo de socios del plugin `club-triatlon-sulayr` (`src/Modules/Members/`) y lo que toca de pagos (`src/Modules/Payments/`) y del monedero. Se ha contrastado `docs/club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md` con el código y con las pantallas reales en local (copia de datos de PROD), con el usuario gestor. No se ha cambiado código, datos ni configuración.
 
@@ -463,7 +463,7 @@ Se ha valorado aprobar solos los casos sin riesgo (por ejemplo, dejar un servici
 - **Propuesta:** pasar de 14 a 7 entradas: Inicio (O2) · Socios · Solicitudes · Recibos · Listados (pestañas: Tareas pendientes, Entrenador, Por servicio, Welcome pack) · Catálogo y monedero (pestañas o enlaces: Servicios, Movimientos, Estado del monedero) · Ajustes. «Nueva alta» pasa a botón en Socios y en Solicitudes (ya lo es en Solicitudes). Las entradas «Añadir servicio» y «Añadir movimiento» deben seguir registradas para que WordPress deje entrar en `post-new.php`, pero pueden ocultarse del menú con CSS, que es la práctica habitual.
 - **Beneficio:** menos menú y entradas agrupadas por tarea.
 - **Complejidad:** baja. **Prioridad:** media.
-- **Dependencias:** cambia rutas del menú que citan los manuales y las guías: hay que actualizarlos (pasada de documentación de AGENT.md).
+- **Dependencias:** cambia rutas del menú que citan los manuales y las guías: hay que actualizarlos (pasada de documentación de AGENTS.md).
 
 #### O4 · Notas internas por socio
 

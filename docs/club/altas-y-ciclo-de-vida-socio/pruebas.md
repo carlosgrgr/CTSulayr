@@ -226,7 +226,7 @@ Probado en local el 11 de diciembre de 2026 en la rama `gestion-socios-fase3-4`,
 
 En local:
 
-- [x] El menú tiene Inicio, Socios, Solicitudes, Recibos, Listados (con la insignia), Catálogo y monedero y Ajustes; el clic en «Socios» abre Inicio. Entrenador marca «Listados», Nueva alta marca «Socios», Estado del monedero y los listados de servicios y movimientos marcan «Catálogo y monedero», con sus pestañas y su título. (I-d)
+- [x] El menú tiene Inicio, Socios, Solicitudes, Recibos, Listados (con la insignia), Servicios, Monedero y Ajustes; el clic en «Socios» abre Inicio. Entrenador marca «Listados», Nueva alta marca «Socios», Añadir servicio marca «Servicios», y Añadir movimiento y Estado del monedero marcan «Monedero»; cada página con sus pestañas y su título. (I-d) Repetido el 11 de diciembre de 2026 tras separar Servicios y Monedero.
 - [x] Inicio: los contadores coinciden con Solicitudes, Tareas pendientes y «Pendiente de cobro» (1.948,50 €); «Ejecutar ahora» está abajo y ya no en el listado. (I-e)
 - [x] Ficha: índice y cinco secciones; «Nueva subvención», «Registrar entrega» y la retribución, plegados; historial con «Precio entonces», estados y tipo. (I-a, I-b)
 - [x] Registro: 50 filas de 82, «Ver más» enseña el resto; filtrar por área «notas» y por autor «Sistema» funciona sin recargar. (I-c)
@@ -241,5 +241,5 @@ En local:
 En staging y PROD, después del despliegue:
 
 - [ ] La tabla de notas existe (Socios → Inicio carga; añadir y borrar una nota de prueba en una ficha).
-- [ ] El menú tiene 7 entradas e Inicio da números razonables.
+- [ ] El menú tiene 8 entradas e Inicio da números razonables.
 - [ ] «Exportar CSV» descarga y se abre en Excel con tildes.

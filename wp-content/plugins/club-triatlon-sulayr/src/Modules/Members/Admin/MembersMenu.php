@@ -69,7 +69,7 @@ class MembersMenu {
         add_action( 'admin_menu', [ $this, 'order_submenu' ], 1000 );
         add_filter( 'submenu_file', [ $this, 'highlight_parent' ] );
         add_action( 'admin_head', [ $this, 'print_menu_css' ] );
-        add_action( 'all_admin_notices', [ $this, 'print_catalog_tabs' ] );
+        add_action( 'all_admin_notices', [ $this, 'print_wallet_tabs' ] );
         add_action( 'edit_user_profile', [ $this, 'render_profile_link' ], 1 );
         add_action( 'admin_post_' . self::ACTION_TASK_DONE, [ $this, 'handle_task_done' ] );
         add_action( 'admin_post_' . self::ACTION_TASKS_DONE, [ $this, 'handle_tasks_done' ] );
@@ -346,13 +346,14 @@ class MembersMenu {
         }
         sort( $keyed );
 
-        // Siete entradas (spec 24, I5): el resto sigue registrado y se llega por botones
-        // y pestañas; se ocultan con una clase para que WordPress conserve su título.
+        // Eight entries (spec 24, I5): the rest stay registered and are reached through
+        // buttons and tabs; hidden with a class so WordPress keeps their page title.
         $items = array_column( $keyed, 2 );
         $hidden = array_keys( self::HIDDEN_PARENTS );
         $labels = [
             ListsPage::TASKS_SLUG => __( 'Listados', SULAYR_TEXTDOMAIN ),
-            'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME => __( 'Catálogo y monedero', SULAYR_TEXTDOMAIN ),
+            'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME => __( 'Servicios', SULAYR_TEXTDOMAIN ),
+            'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME => __( 'Monedero', SULAYR_TEXTDOMAIN ),
         ];
         foreach ( $items as $i => $item ) {
             if ( in_array( $item[2], $hidden, true ) ) {
@@ -374,9 +375,8 @@ class MembersMenu {
         ListsPage::SERVICE_SLUG => ListsPage::TASKS_SLUG,
         ListsPage::WELCOME_SLUG => ListsPage::TASKS_SLUG,
         'post-new.php?post_type=' . ServicePostType::POST_TYPE_NAME => 'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME,
-        'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME => 'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME,
-        'post-new.php?post_type=' . WalletPostType::POST_TYPE_NAME => 'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME,
-        WalletBalancePage::PAGE_SLUG => 'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME,
+        'post-new.php?post_type=' . WalletPostType::POST_TYPE_NAME => 'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME,
+        WalletBalancePage::PAGE_SLUG => 'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME,
     ];
 
     /**
@@ -416,33 +416,32 @@ class MembersMenu {
     }
 
     /**
-     * Pestañas de «Catálogo y monedero» (spec 24, I5) en los listados de
-     * servicios y movimientos y en «Estado del monedero».
+     * «Monedero» tabs (spec 24, I5) on the wallet movements list and on
+     * «Estado del monedero».
      *
      * @return 	void
      * @access 	public
      * @package	club-triatlon-sulayr
      */
-    public function print_catalog_tabs(): void {
+    public function print_wallet_tabs(): void {
         global $plugin_page;
 
         $screen = get_current_screen();
         $tabs = [
-            'edit.php?post_type=' . ServicePostType::POST_TYPE_NAME => __( 'Servicios', SULAYR_TEXTDOMAIN ),
-            'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME => __( 'Movimientos del monedero', SULAYR_TEXTDOMAIN ),
+            'edit.php?post_type=' . WalletPostType::POST_TYPE_NAME => __( 'Movimientos', SULAYR_TEXTDOMAIN ),
             'admin.php?page=' . WalletBalancePage::PAGE_SLUG => __( 'Estado del monedero', SULAYR_TEXTDOMAIN ),
         ];
         $current = '';
         if ( WalletBalancePage::PAGE_SLUG === $plugin_page ) {
             $current = 'admin.php?page=' . WalletBalancePage::PAGE_SLUG;
-        } elseif ( null !== $screen && 'edit' === $screen->base && in_array( $screen->post_type, [ ServicePostType::POST_TYPE_NAME, WalletPostType::POST_TYPE_NAME ], true ) ) {
+        } elseif ( null !== $screen && 'edit' === $screen->base && WalletPostType::POST_TYPE_NAME === $screen->post_type ) {
             $current = 'edit.php?post_type=' . $screen->post_type;
         }
         if ( '' === $current || false === current_user_can( MemberRoles::MANAGE_MEMBERS ) ) {
             return;
         }
 
-        echo '<div class="wrap sulayr-tabs-wrap"><nav class="nav-tab-wrapper sulayr-tabs" aria-label="' . esc_attr__( 'Catálogo y monedero', SULAYR_TEXTDOMAIN ) . '">';
+        echo '<div class="wrap sulayr-tabs-wrap"><nav class="nav-tab-wrapper sulayr-tabs" aria-label="' . esc_attr__( 'Monedero', SULAYR_TEXTDOMAIN ) . '">';
         foreach ( $tabs as $url => $label ) {
             printf( '<a href="%s" class="nav-tab%s"%s>%s</a>', esc_url( admin_url( $url ) ), $url === $current ? ' nav-tab-active' : '', $url === $current ? ' aria-current="page"' : '', esc_html( $label ) );
         }

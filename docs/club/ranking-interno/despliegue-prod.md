@@ -76,7 +76,7 @@ Si algo falla, desactiva el módulo volviendo a subir el `src/App/App.php` de `m
 
 ## Después
 
-Actualiza ese mismo día el estado en `docs/FASES.md`, en la spec (cabecera y sección 13.1), en este documento y en `AGENT.md`.
+Actualiza ese mismo día el estado en `docs/FASES.md`, en la spec (cabecera y sección 13.1), en este documento y en `AGENTS.md`.
 
 ## Registro del despliegue
 
