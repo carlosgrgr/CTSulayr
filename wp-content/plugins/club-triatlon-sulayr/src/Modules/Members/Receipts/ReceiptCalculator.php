@@ -62,102 +62,128 @@ class ReceiptCalculator {
      */
     public static function lines( int $user_id, string $period ): ?array {
         $first = $period . '-01';
-        $month = new \DateTimeImmutable( $first );
-        $last = $month->format( 'Y-m-t' );
-        $days_in_month = (int) $month->format( 't' );
+        $last = ( new \DateTimeImmutable( $first ) )->format( 'Y-m-t' );
 
         if ( false === self::active_in( $user_id, $first, $last ) ) {
             return null;
         }
 
-        $type = MemberTypes::for_month( $user_id, $period );
-        if ( '' === $type ) {
-            $type = ServiceCatalog::GENERAL;
-        }
-        $type_labels = MemberSettings::member_types();
-        $cancelled_services = self::cancelled_on_freeze( $user_id, $period );
+        return self::lines_for( $period, self::services_in( $user_id, $first, $last ), self::type_for_month( $user_id, $period ), array_keys( self::cancelled_on_freeze( $user_id, $period ) ), self::enrollment_fees( $user_id, $first, $last ), self::subsidies_in( $user_id, $first, $last ) );
+    }
 
-        // Servicios del mes, agrupados por servicio.
-        $by_service = [];
-        foreach ( self::services_in( $user_id, $first, $last ) as $row ) {
-            $by_service[ (int) $row->service_id ][] = $row;
-        }
+    /**
+     * Líneas de un mes a partir de datos ya cargados (spec 23, H2): las del
+     * recibo y las de una situación hipotética salen del mismo cálculo.
+     *
+     * @param   string  $period    AAAA-MM.
+     * @param   array   $rows      Filas de servicio (service_id, option_key, start_date, end_date).
+     * @param   string  $type      Tipo de socio del mes.
+     * @param   int[]   $cancelled Servicios anulados por congelación inmediata.
+     * @param   float[] $fees      Matrículas.
+     * @param   array   $subsidies Subvenciones, como las da subsidies_in().
+     * @return 	array<int, array{type: string, concept: string, amount: float, service_id: int, cancelled: int}>
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function lines_for( string $period, array $rows, string $type, array $cancelled = [], array $fees = [], array $subsidies = [] ): array {
+        $ids = array_map( function ( $row ) {
+            return (int) ( (array) $row )['service_id'];
+        }, $rows );
 
-        $lines = [];
-        $service_net = [];
-        foreach ( $by_service as $service_id => $rows ) {
-            $service = ServiceCatalog::get( $service_id );
+        return FeeCalculator::lines( $period, $rows, self::catalog_for( $ids, $type, $period . '-01' ), $cancelled, $fees, $subsidies, self::concept( $type ) );
+    }
+
+    /**
+     * Datos del catálogo que necesita FeeCalculator: base, prorrateo y precio
+     * del tipo de socio en una fecha.
+     *
+     * @param   int[]  $service_ids Servicios.
+     * @param   string $type        Tipo de socio ('' = general).
+     * @param   string $date        Y-m-d (día 1 del mes).
+     * @return 	array<int, array{is_base: bool, prorated: bool, price: array|null}>
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function catalog_for( array $service_ids, string $type, string $date ): array {
+        $type = '' !== $type ? $type : ServiceCatalog::GENERAL;
+        $out = [];
+        foreach ( array_unique( array_map( 'intval', $service_ids ) ) as $id ) {
+            $service = ServiceCatalog::get( $id );
             if ( null === $service ) {
                 continue;
             }
-            $price = ServiceCatalog::price_for( $service, $type, $first );
-            if ( null === $price ) {
-                continue;
-            }
-
-            $start = $last;
-            $latest = $rows[0];
-            foreach ( $rows as $row ) {
-                $row_start = (string) $row->start_date < $first ? $first : (string) $row->start_date;
-                if ( $row_start < $start ) {
-                    $start = $row_start;
-                }
-                if ( (string) $row->start_date >= (string) $latest->start_date ) {
-                    $latest = $row;
-                }
-            }
-
-            $name = MemberServices::label( $service_id, (string) $latest->option_key );
-            $factor = 1.0;
-            $concept = MemberSettings::fill( 'receipt_concept_service', [ 'servicio' => $name ] );
-            $line_type = $service->is_base ? self::TYPE_BASE : self::TYPE_SERVICE;
-            if ( $start > $first && $service->prorated ) {
-                $days = (int) ( new \DateTimeImmutable( $start ) )->diff( new \DateTimeImmutable( $last ) )->days + 1;
-                $factor = $days / $days_in_month;
-                $concept = MemberSettings::fill( 'receipt_concept_prorated', [ 'servicio' => $name, 'dias' => $days, 'dias_mes' => $days_in_month ] );
-                $line_type = self::TYPE_PRORATED;
-            }
-
-            $cancelled = isset( $cancelled_services[ $service_id ] ) ? 1 : 0;
-            $amount = round( $price['amount'] * $factor, 2 );
-            $general = null !== $price['general'] ? round( (float) $price['general'] * $factor, 2 ) : null;
-
-            if ( ServiceCatalog::GENERAL !== $price['member_type'] && null !== $general && $amount < $general ) {
-                $lines[] = self::line( $line_type, $concept, $general, $service_id, $cancelled );
-                $lines[] = self::line( self::TYPE_BONUS, MemberSettings::fill( 'receipt_concept_bonus', [ 'tipo' => $type_labels[ $type ] ?? $type, 'servicio' => $name ] ), round( $amount - $general, 2 ), $service_id, $cancelled );
-            } else {
-                $lines[] = self::line( $line_type, $concept, $amount, $service_id, $cancelled );
-            }
-
-            if ( 0 === $cancelled ) {
-                $service_net[ $service_id ] = $amount;
-            }
+            $out[ $id ] = [
+                'is_base' => $service->is_base,
+                'prorated' => $service->prorated,
+                'price' => ServiceCatalog::price_for( $service, $type, $date ),
+            ];
         }
 
-        // Matrícula del alta o reingreso de este mes (D5).
-        foreach ( self::enrollment_fees( $user_id, $first, $last ) as $fee ) {
-            $lines[] = self::line( self::TYPE_ENROLLMENT, MemberSettings::fill( 'receipt_concept_enrollment' ), $fee, 0, 0 );
-        }
+        return $out;
+    }
 
-        // Subvenciones (D35).
-        foreach ( Subsidies::in_range( $user_id, $first, $last ) as $subsidy ) {
-            $ids = Subsidies::service_ids( $subsidy );
-            $net = 0.0;
-            foreach ( $service_net as $service_id => $amount ) {
-                if ( empty( $ids ) || in_array( $service_id, $ids, true ) ) {
-                    $net += $amount;
-                }
-            }
-            if ( $net <= 0 ) {
-                continue;
-            }
-            $discount = Subsidies::MODE_PERCENT === $subsidy->mode ? round( $net * (float) $subsidy->value / 100, 2 ) : min( (float) $subsidy->value, round( $net, 2 ) );
-            if ( $discount > 0 ) {
-                $lines[] = self::line( self::TYPE_SUBSIDY, MemberSettings::fill( 'receipt_concept_subsidy', [ 'motivo' => (string) $subsidy->reason ] ), -$discount, 0, 0 );
-            }
-        }
+    /**
+     * Subvenciones de un socio vigentes algún día del intervalo, como arrays para FeeCalculator.
+     *
+     * @param   int    $user_id Socio.
+     * @param   string $first   Y-m-d.
+     * @param   string $last    Y-m-d.
+     * @return 	array<int, array{mode: string, value: float, service_ids: int[], reason: string}>
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function subsidies_in( int $user_id, string $first, string $last ): array {
+        return array_map( function ( $row ) {
+            return [
+                'mode' => (string) $row->mode,
+                'value' => (float) $row->value,
+                'service_ids' => Subsidies::service_ids( $row ),
+                'reason' => (string) $row->reason,
+            ];
+        }, Subsidies::in_range( $user_id, $first, $last ) );
+    }
 
-        return $lines;
+    /**
+     * Tipo de socio de un mes (el del día 1), o general.
+     *
+     * @param   int    $user_id Socio.
+     * @param   string $period  AAAA-MM.
+     * @return 	string
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function type_for_month( int $user_id, string $period ): string {
+        $type = MemberTypes::for_month( $user_id, $period );
+
+        return '' !== $type ? $type : ServiceCatalog::GENERAL;
+    }
+
+    /**
+     * Textos de las líneas, desde Socios → Ajustes.
+     *
+     * @param   string $type Tipo de socio del mes.
+     * @return 	callable
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function concept( string $type ): callable {
+        $type_labels = MemberSettings::member_types();
+
+        return function ( string $kind, array $context ) use ( $type, $type_labels ): string {
+            $name = isset( $context['service_id'] ) ? MemberServices::label( (int) $context['service_id'], (string) $context['option_key'] ) : '';
+            switch ( $kind ) {
+                case FeeCalculator::TYPE_PRORATED:
+                    return MemberSettings::fill( 'receipt_concept_prorated', [ 'servicio' => $name, 'dias' => $context['days'], 'dias_mes' => $context['days_in_month'] ] );
+                case FeeCalculator::TYPE_BONUS:
+                    return MemberSettings::fill( 'receipt_concept_bonus', [ 'tipo' => $type_labels[ $type ] ?? $type, 'servicio' => $name ] );
+                case FeeCalculator::TYPE_ENROLLMENT:
+                    return MemberSettings::fill( 'receipt_concept_enrollment' );
+                case FeeCalculator::TYPE_SUBSIDY:
+                    return MemberSettings::fill( 'receipt_concept_subsidy', [ 'motivo' => (string) $context['reason'] ] );
+                default:
+                    return MemberSettings::fill( 'receipt_concept_service', [ 'servicio' => $name ] );
+            }
+        };
     }
 
     /**
@@ -284,7 +310,7 @@ class ReceiptCalculator {
      * @access 	private
      * @package	club-triatlon-sulayr
      */
-    private static function services_in( int $user_id, string $first, string $last ): array {
+    public static function services_in( int $user_id, string $first, string $last ): array {
         global $wpdb;
 
         $table = MembersSchema::table( MembersSchema::SERVICES );
@@ -306,7 +332,7 @@ class ReceiptCalculator {
      * @access 	private
      * @package	club-triatlon-sulayr
      */
-    private static function cancelled_on_freeze( int $user_id, string $period ): array {
+    public static function cancelled_on_freeze( int $user_id, string $period ): array {
         global $wpdb;
 
         $table = MembersSchema::table( MembersSchema::REQUESTS );
@@ -343,7 +369,7 @@ class ReceiptCalculator {
      * @access 	private
      * @package	club-triatlon-sulayr
      */
-    private static function enrollment_fees( int $user_id, string $first, string $last ): array {
+    public static function enrollment_fees( int $user_id, string $first, string $last ): array {
         global $wpdb;
 
         $table = MembersSchema::table( MembersSchema::REQUESTS );
@@ -366,22 +392,5 @@ class ReceiptCalculator {
         }
 
         return $fees;
-    }
-
-    /**
-     * Línea.
-     *
-     * @return 	array{type: string, concept: string, amount: float, service_id: int, cancelled: int}
-     * @access 	private
-     * @package	club-triatlon-sulayr
-     */
-    private static function line( string $type, string $concept, float $amount, int $service_id, int $cancelled ): array {
-        return [
-            'type' => $type,
-            'concept' => $concept,
-            'amount' => round( $amount, 2 ),
-            'service_id' => $service_id,
-            'cancelled' => $cancelled,
-        ];
     }
 }
