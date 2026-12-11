@@ -27,6 +27,8 @@ Sitios locales (Apache, docroot `/var/www/html/CTSulayr`):
 
 `WP_DEBUG` y `WP_DEBUG_LOG` están activos; los errores van a `wp-content/debug.log`. `wp-config.php` está en `.gitignore`.
 
+Staging (montado el 24 de noviembre de 2026, detrás de la contraseña de Hostinger; se despliega desde la rama `staging`, así que un cambio se mergea en ella antes de subirlo): `staging.clubtriatlonsulayr.com` y `cnnazari-staging.clubtriatlonsulayr.com` (Hostinger no admite subdominios de varios niveles, así que staging pone `COOKIE_DOMAIN` a `.clubtriatlonsulayr.com`), una copia de PROD en Hostinger para probar antes de PROD. La instalación, el script de copia de la base de datos y los riesgos (emails, cron, pagos, datos personales) están en `docs/STAGING.md`. El código que envía emails o corre en el cron tiene que seguir funcionando con `pre_wp_mail` cortocircuitado y `DISABLE_WP_CRON` activo.
+
 ## Comandos
 
 No hay paso de compilación. Se comprueba con WP-CLI, con scripts que cargan WordPress y con una batería de PHPUnit para las clases PHP puras del plugin del club (abajo).
@@ -164,3 +166,4 @@ PROD está en Hostinger sin SSH ni WP-CLI. El código se despliega con FileZilla
 - **No toques `club-triatlon-sulayr` en trabajo de reservas.** La integración se engancha desde `sulayr-reservas`. Las specs del club (documentos, cobros de cuotas) se implementan en el plugin del club.
 - **Fallo conocido de WooCommerce.** Quitar un usuario del blog 2 lanza un gancho de WooCommerce que falla por la tabla inexistente `wp_2_wc_customer_lookup`. `SwimmerService` suprime ese error. No crees la tabla para silenciarlo.
 - **Commits.** No hagas commit si no te lo piden. No hay una rama de trabajo fija.
+- **Pull antes de commit o merge.** Antes de cualquier commit o merge en una rama, ejecuta `git fetch origin` y pon esa rama al día con `origin/<rama>` (`git pull --ff-only origin <rama>`). Haz lo mismo con la rama que se mergea. Si el pull no puede avanzar rápido porque la rama local tiene commits propios, para y pregunta: no elijas merge ni rebase por tu cuenta. No hagas nunca commit en una rama local que va por detrás de su remota. Motivo: el 25 de noviembre de 2026 se hizo un merge en `staging` sobre una rama local que iba por detrás de `origin/staging`, y el pull del usuario falló por ramas divergentes.
