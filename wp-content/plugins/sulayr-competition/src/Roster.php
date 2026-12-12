@@ -29,7 +29,7 @@ class Roster {
     }
 
     /**
-     * Members that have the service of the competition section today (K39). All of them if no service is set.
+     * Members that have the service of the competition section today (K39). All of them if no service is set, or if it no longer exists.
      *
      * @return array<int, array>
      */
@@ -37,7 +37,7 @@ class Roster {
         global $wpdb;
 
         $service_id = (int) Settings::get( 'section_service' );
-        if ( $service_id <= 0 ) {
+        if ( false === isset( Settings::services()[ $service_id ] ) ) {
             return self::members();
         }
 

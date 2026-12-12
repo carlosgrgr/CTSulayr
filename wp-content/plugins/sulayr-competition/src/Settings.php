@@ -22,7 +22,9 @@ class Settings {
      */
     public static function emails(): array {
         return [
+            'calendar_assigned' => [ __( 'El club asigna, cambia o quita competiciones', 'sulayr-competition' ), [ 'nombre', 'cambios_html', 'enlace_calendario' ] ],
             'calendar_changed' => [ __( 'Cambio de fecha', 'sulayr-competition' ), [ 'nombre', 'competicion', 'fecha_antes', 'fecha_ahora', 'enlace_calendario' ] ],
+            'calendar_cancelled' => [ __( 'Competición cancelada', 'sulayr-competition' ), [ 'nombre', 'competicion', 'fecha' ] ],
         ];
     }
 
@@ -77,6 +79,10 @@ class Settings {
         $defaults = [
             'notice_days' => 5,
             'categories' => "CTO de Andalucía\nCircuito andaluz\nCircuito provincial\nCopa de España\nCampeonato de España",
+            'email_calendar_assigned_subject' => 'El club ha actualizado tus objetivos de temporada',
+            'email_calendar_assigned_body' => "<p>Hola {nombre}:</p>\n<p>El club ha hecho estos cambios en tu calendario de competiciones:</p>\n{cambios_html}\n<p>{enlace_calendario}</p>",
+            'email_calendar_cancelled_subject' => 'Cancelada: {competicion}',
+            'email_calendar_cancelled_body' => "<p>Hola {nombre}:</p>\n<p><strong>{competicion}</strong>, prevista para el {fecha}, se ha cancelado.</p>\n<p>Sigue en tu calendario, tachada, y ya no cuenta en tu temporada. Si ya estabas inscrito, consulta la devolución en la web de la federación.</p>",
             'email_calendar_changed_subject' => 'Cambio de fecha: {competicion}',
             'email_calendar_changed_body' => "<p>Hola {nombre}:</p>\n<p><strong>{competicion}</strong>, que tienes en tu calendario, cambia de fecha.</p>\n<p>Antes: {fecha_antes}<br>Ahora: <strong>{fecha_ahora}</strong></p>\n<p>Si ya estabas inscrito, comprueba en la web de la federación si tienes que hacer algo.</p>\n<p>{enlace_calendario}</p>",
         ];

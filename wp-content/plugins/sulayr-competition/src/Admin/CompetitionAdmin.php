@@ -113,6 +113,12 @@ class CompetitionAdmin {
     public function row_actions( array $actions, \WP_Post $post ): array {
         if ( CompetitionPostType::POST_TYPE === $post->post_type ) {
             unset( $actions['inline hide-if-no-js'], $actions['view'] );
+            $competition = 'publish' === $post->post_status ? Competitions::get( (int) $post->ID ) : null;
+            foreach ( null !== $competition ? Menu::competition_actions( $competition ) : [] as $slug => list( $label, $url ) ) {
+                if ( 'editar' !== $slug && LogPage::SLUG !== $slug ) {
+                    $actions[ $slug ] = sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( $label ) );
+                }
+            }
         }
 
         return $actions;
@@ -246,7 +252,11 @@ class CompetitionAdmin {
             $categories .= sprintf( '<label class="sulayr-calendar-check"><input type="checkbox" name="%s[categories][]" value="%s"%s> %s</label>', esc_attr( self::FIELD ), esc_attr( $name ), checked( in_array( \SulayrCompetition\Calc\Text::normalize( $name ), $chosen, true ), true, false ), esc_html( $name ) );
         }
 
-        echo '<div class="sulayr-brand"><table class="form-table" role="presentation"><tbody>';
+        echo '<div class="sulayr-brand">';
+        if ( $competition->is_published() ) {
+            Menu::competition_links( $competition, 'editar' );
+        }
+        echo '<table class="form-table" role="presentation"><tbody>';
         $field( __( 'Fecha', 'sulayr-competition' ), $input( 'date', 'date', __( 'Fecha', 'sulayr-competition' ), 'required' ), __( 'Si cambias la fecha, se avisa por email a quienes la tienen en su calendario.', 'sulayr-competition' ) );
         $field( __( 'Lugar', 'sulayr-competition' ), $input( 'text', 'location', __( 'Lugar', 'sulayr-competition' ), 'class="regular-text" maxlength="190"' ) );
         $field( __( 'Categorías', 'sulayr-competition' ), '' !== $categories ? $categories : esc_html__( 'No hay categorías. Añádelas en Competiciones → Categorías.', 'sulayr-competition' ) );

@@ -179,6 +179,61 @@ class Marks {
         return self::set_outcome( $mark, $outcome );
     }
 
+    // --- Actions of the managers (the caller checks the capability) ------------
+
+    /**
+     * Makes a mark of the club, or changes it (K12, K14).
+     *
+     * @param string $type     TYPE_GOAL or TYPE_AGREED.
+     * @param string $priority A, B, C or ''.
+     * @return string Assignments::ADDED, CHANGED or NOTE, or '' if nothing changes.
+     */
+    public static function assign( int $user_id, Competition $competition, string $type, string $priority, string $note ): string {
+        $data = [
+            'origin' => self::ORIGIN_CLUB,
+            'club_type' => self::clean_type( $type ),
+            'priority' => self::clean_priority( $priority ),
+            'note' => mb_substr( $note, 0, 255 ),
+        ];
+        $mark = self::find( $competition->id, $user_id );
+        if ( null === $mark ) {
+            return self::insert( $competition, $user_id, $data ) > 0 ? Assignments::ADDED : '';
+        }
+        if ( self::ORIGIN_ATHLETE === $mark->origin ) {
+            self::update( $mark, $data + [ 'athlete_priority' => $mark->priority, 'athlete_had_mark' => 1 ] );
+            return Assignments::ADDED;
+        }
+
+        $change = '';
+        if ( $data['club_type'] !== $mark->club_type || $data['priority'] !== $mark->priority ) {
+            $change = Assignments::CHANGED;
+        } elseif ( $data['note'] !== $mark->note ) {
+            $change = Assignments::NOTE;
+        }
+        self::update( $mark, $data );
+
+        return $change;
+    }
+
+    /**
+     * Removes the mark of the club. If the athlete had it before, it is theirs again (K14).
+     *
+     * @param object $mark Mark of the club.
+     * @return string Assignments::REMOVED or RETURNED, or '' if it is not of the club.
+     */
+    public static function unassign( object $mark ): string {
+        if ( self::ORIGIN_CLUB !== $mark->origin ) {
+            return '';
+        }
+        if ( 1 === (int) $mark->athlete_had_mark ) {
+            self::update( $mark, [ 'origin' => self::ORIGIN_ATHLETE, 'club_type' => '', 'priority' => $mark->athlete_priority, 'note' => '', 'athlete_priority' => '', 'athlete_had_mark' => 0 ] );
+            return Assignments::RETURNED;
+        }
+        self::delete( $mark );
+
+        return Assignments::REMOVED;
+    }
+
     // --- Shared rules --------------------------------------------------------
 
     /**
@@ -229,6 +284,10 @@ class Marks {
         $priority = strtoupper( $priority );
 
         return in_array( $priority, self::PRIORITIES, true ) ? $priority : '';
+    }
+
+    public static function clean_type( string $type ): string {
+        return self::TYPE_AGREED === $type ? self::TYPE_AGREED : self::TYPE_GOAL;
     }
 
     // --- Effects of a change in the competition --------------------------------

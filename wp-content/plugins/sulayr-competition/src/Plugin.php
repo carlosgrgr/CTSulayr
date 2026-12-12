@@ -28,6 +28,10 @@ class Plugin {
             new Admin\Menu();
             new Admin\CompetitionAdmin();
             new Admin\ImportPage();
+            new Admin\AssignPage();
+            new Admin\MarksPage();
+            new Admin\ObjectivesPage();
+            new Admin\LogPage();
             new Admin\SettingsPage();
         }
 

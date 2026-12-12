@@ -68,4 +68,53 @@ class Log {
     private static function to_text( $value ): string {
         return is_array( $value ) ? implode( ', ', $value ) : (string) $value;
     }
+
+    /**
+     * @param array $filters competition_id, user_id, author_id and entity.
+     * @param int   $page    From 1.
+     * @return array{rows: object[], total: int} Newest first.
+     */
+    public static function query( array $filters, int $page = 1 ): array {
+        global $wpdb;
+
+        $table = Schema::table( Schema::LOG );
+        $where = [ '1 = 1' ];
+        $values = [];
+        foreach ( [ 'competition_id', 'user_id', 'author_id' ] as $column ) {
+            if ( ! empty( $filters[ $column ] ) ) {
+                $where[] = "{$column} = %d";
+                $values[] = (int) $filters[ $column ];
+            }
+        }
+        if ( ! empty( $filters['entity'] ) ) {
+            $where[] = 'entity = %s';
+            $values[] = $filters['entity'];
+        }
+        $where = implode( ' AND ', $where );
+        $values[] = self::PER_PAGE;
+        $values[] = ( max( 1, $page ) - 1 ) * self::PER_PAGE;
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Own columns.
+        $rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d OFFSET %d", $values ) );
+        $count = "SELECT COUNT(*) FROM {$table} WHERE {$where}";
+        $total = (int) $wpdb->get_var( count( $values ) > 2 ? $wpdb->prepare( $count, array_slice( $values, 0, -2 ) ) : $count );
+        // phpcs:enable
+
+        return [ 'rows' => $rows, 'total' => $total ];
+    }
+
+    /**
+     * People in the log, for its filters.
+     *
+     * @param string $column user_id or author_id.
+     * @return int[]
+     */
+    public static function people( string $column ): array {
+        global $wpdb;
+
+        $table = Schema::table( Schema::LOG );
+        $column = 'author_id' === $column ? 'author_id' : 'user_id';
+
+        return array_map( 'intval', $wpdb->get_col( "SELECT DISTINCT {$column} FROM {$table} WHERE {$column} > 0" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    }
 }

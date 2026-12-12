@@ -42,7 +42,11 @@ class CompetitionChanges {
             Marks::reset_outcomes( $after->id );
         }
 
-        if ( $date_changed && false === $after->cancelled ) {
+        if ( $after->cancelled && false === $before->cancelled ) {
+            foreach ( Marks::user_ids( $after->id ) as $user_id ) {
+                Mailer::send( 'calendar_cancelled', $user_id, [ 'competicion' => $after->name, 'fecha' => Labels::date( $after->date ) ] );
+            }
+        } elseif ( $date_changed && false === $after->cancelled ) {
             foreach ( Marks::user_ids( $after->id ) as $user_id ) {
                 Mailer::send( 'calendar_changed', $user_id, [
                     'competicion' => $after->name,

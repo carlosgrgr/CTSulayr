@@ -57,4 +57,33 @@ class CalendarData {
             return $row['competition']->season() === $season;
         } ) );
     }
+
+    /**
+     * Totals of some rows, without the cancelled ones (K22).
+     *
+     * @return array{total: int, ok: int, bad: int, pending: int, registered: int}
+     */
+    public static function totals( array $rows ): array {
+        $out = [ 'total' => 0, 'ok' => 0, 'bad' => 0, 'pending' => 0, 'registered' => 0 ];
+        $keys = [ MarkState::TONE_OK => 'ok', MarkState::TONE_BAD => 'bad', MarkState::TONE_NEUTRAL => 'pending' ];
+        foreach ( $rows as $row ) {
+            if ( false === isset( $keys[ $row['tone'] ] ) ) {
+                continue;
+            }
+            $out['total']++;
+            $out[ $keys[ $row['tone'] ] ]++;
+            $out['registered'] += (int) $row['mark']->registered;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Only the marks of the club.
+     */
+    public static function club_only( array $rows ): array {
+        return array_values( array_filter( $rows, function ( $row ) {
+            return Marks::ORIGIN_CLUB === $row['mark']->origin;
+        } ) );
+    }
 }

@@ -23,6 +23,7 @@ final class CalendarChecks {
     /** wp_mail() result of the intercepted emails. */
     public bool $mail_result = true;
 
+    private bool $cleaned = false;
     private array $users = [];
     private array $posts = [];
     private array $cleanups = [];
@@ -43,6 +44,13 @@ final class CalendarChecks {
     }
 
     public function run( callable $checks ): void {
+        // Also cleans if a screen ends the process.
+        register_shutdown_function( function () {
+            if ( false === $this->cleaned ) {
+                echo "FALLO El proceso ha terminado antes de tiempo.\n";
+                $this->clean();
+            }
+        } );
         try {
             $checks( $this );
         } catch ( Throwable $e ) {
@@ -198,6 +206,7 @@ final class CalendarChecks {
     private function clean(): void {
         global $wpdb;
 
+        $this->cleaned = true;
         Clock::use_today( '' );
         wp_set_current_user( $this->admin() );
         require_once ABSPATH . 'wp-admin/includes/user.php';
