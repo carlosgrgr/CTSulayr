@@ -2,7 +2,7 @@
 
 Proceso para subir con FileZilla el calendario de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARIO-COMPETICIONES.md). PROD no tiene SSH ni WP-CLI: todo se hace desde wp-admin.
 
-Escrito el 12 de diciembre de 2026, antes de subirlo. **Estado: en staging** desde el 12 de diciembre de 2026; sin desplegar en PROD. El código está en la rama `calendario-competiciones`, que incluye desde ese día la rama `php-8.2-minimo` (mínimo PHP 8.5): se sube todo junto. Con merge en `staging` y sin merge en `main`.
+Escrito el 12 de diciembre de 2026, antes de subirlo. **Estado: desplegado en staging y en PROD** el 12 de diciembre de 2026, desde `main` (`819ac6c38`), junto con el cambio del mínimo a PHP 8.5.
 
 ## Antes de empezar
 
@@ -90,5 +90,6 @@ Añade «calendario de competiciones» al registro de actividades de tratamiento
 
 ## Registro del despliegue
 
-- **Staging, 12 de diciembre de 2026:** archivos subidos desde la rama `staging`, plugin activado y CSV sin menores importado. Faltan los ajustes y las comprobaciones de [pruebas.md](pruebas.md).
-- **PROD:** sin desplegar.
+- **Staging, 12 de diciembre de 2026:** archivos subidos desde la rama `staging`, plugin activado y CSV sin menores importado. Ajustado y comprobado por el club ese día.
+- **PROD, 12 de diciembre de 2026:** pasos 1 a 5 hechos y comprobados por el club, también el enlace iCal: el cambio sale al momento y no hace falta excluir nada de la caché.
+- **Pendiente:** ver el 13 de diciembre, después de las 09:10, la primera ejecución de la tarea diaria (paso 5.5), y añadir el calendario al registro de actividades de tratamiento.

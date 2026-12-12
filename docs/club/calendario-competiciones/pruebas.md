@@ -21,22 +21,24 @@ Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARI
 
 «Script» quiere decir comprobado con los scripts de `tests/wp/`; «navegador», visto en las pantallas.
 
+**Staging y PROD:** el club desplegó y comprobó los dos el 12 de diciembre de 2026 y dio todo por correcto, sin anotar el resultado criterio a criterio. Por eso las columnas dicen «Sin detalle». El criterio 10 sí está confirmado en PROD.
+
 | Nº | Criterio (resumen) | Local | Staging | PROD |
 |---|---|---|---|---|
-| 1 | Importar 15 filas, repetir, cambiar una fecha, dudosas y celdas vacías | Script. En el navegador, la subida y la simulación | Pendiente | Pendiente |
-| 2 | El socio activo añade, prioriza y quita; el de baja no ve la pestaña y conserva sus marcas | Script. En el navegador, la parte del socio activo | Pendiente | Pendiente |
-| 3 | El club marca lo que el socio ya tenía y luego lo quita | Script. En el navegador, la asignación | Pendiente | Pendiente |
-| 4 | «La hice» desde el día de la prueba; «Sin confirmar» al día siguiente; plazo hasta el 30 de enero | Script, con fechas simuladas. En el navegador, «La hice» y el globo | Pendiente | Pendiente |
-| 5 | Resultado del ranking en el calendario, corrección al momento y un solo email | Script, guardando con el formulario del ranking y con un fallo provocado. En el navegador, el enlace, la posición, los puntos y un DNF | Pendiente | Pendiente |
-| 6 | Quien no sale en los resultados conserva su estado | Script | Pendiente | Pendiente |
-| 7 | Avisos 5 días antes y el día del cierre, sin repetir | Script, con la tarea ejecutada dos veces. En el navegador, «Ejecutar ahora» | Pendiente | Pendiente |
-| 8 | Cancelar tacha, avisa y la saca del resumen y del bloque público; con marcas no se borra | Script | Pendiente | Pendiente |
-| 9 | «Quién va» con todos los nombres y fotos, sin tipo, prioridad ni nota | Script y navegador | Pendiente | Pendiente |
-| 10 | Suscripción iCal en Google Calendar, «Copiar enlace» y «Regenerar» | Script y navegador: copiar, regenerar, el enlace viejo da 404 y las cabeceras. **Falta Google Calendar**, que no llega a un servidor local | No se puede: staging tiene contraseña | Pendiente |
-| 11 | El gestor deportivo solo ve Competiciones, sin «Importar resultados» | Script y navegador. WordPress enseña además «Escritorio» y «Perfil» a cualquiera que entra en wp-admin | Pendiente | Pendiente |
-| 12 | Sin el plugin del club, solo un aviso | Navegador y HTTP: portada, Mi cuenta, wp-admin y la ruta iCal, sin errores | Pendiente | No hacerlo en PROD |
-| 13 | Aplazar a una fecha futura devuelve «Hecha» a «Pendiente» | Script | Pendiente | Pendiente |
-| 14 | Dos pruebas con el mismo enlace y distinto nombre | Script | Pendiente | Pendiente |
+| 1 | Importar 15 filas, repetir, cambiar una fecha, dudosas y celdas vacías | Script. En el navegador, la subida y la simulación | Sin detalle | Sin detalle |
+| 2 | El socio activo añade, prioriza y quita; el de baja no ve la pestaña y conserva sus marcas | Script. En el navegador, la parte del socio activo | Sin detalle | Sin detalle |
+| 3 | El club marca lo que el socio ya tenía y luego lo quita | Script. En el navegador, la asignación | Sin detalle | Sin detalle |
+| 4 | «La hice» desde el día de la prueba; «Sin confirmar» al día siguiente; plazo hasta el 30 de enero | Script, con fechas simuladas. En el navegador, «La hice» y el globo | Sin detalle | Sin detalle |
+| 5 | Resultado del ranking en el calendario, corrección al momento y un solo email | Script, guardando con el formulario del ranking y con un fallo provocado. En el navegador, el enlace, la posición, los puntos y un DNF | Sin detalle | Sin detalle |
+| 6 | Quien no sale en los resultados conserva su estado | Script | Sin detalle | Sin detalle |
+| 7 | Avisos 5 días antes y el día del cierre, sin repetir | Script, con la tarea ejecutada dos veces. En el navegador, «Ejecutar ahora» | Sin detalle | Sin detalle |
+| 8 | Cancelar tacha, avisa y la saca del resumen y del bloque público; con marcas no se borra | Script | Sin detalle | Sin detalle |
+| 9 | «Quién va» con todos los nombres y fotos, sin tipo, prioridad ni nota | Script y navegador | Sin detalle | Sin detalle |
+| 10 | Suscripción iCal en Google Calendar, «Copiar enlace» y «Regenerar» | Script y navegador: copiar, regenerar, el enlace viejo da 404 y las cabeceras. | No se puede: staging tiene contraseña | Comprobado por el club (12 de diciembre de 2026) |
+| 11 | El gestor deportivo solo ve Competiciones, sin «Importar resultados» | Script y navegador. WordPress enseña además «Escritorio» y «Perfil» a cualquiera que entra en wp-admin | Sin detalle | Sin detalle |
+| 12 | Sin el plugin del club, solo un aviso | Navegador y HTTP: portada, Mi cuenta, wp-admin y la ruta iCal, sin errores | Sin detalle | No hacerlo en PROD |
+| 13 | Aplazar a una fecha futura devuelve «Hecha» a «Pendiente» | Script | Sin detalle | Sin detalle |
+| 14 | Dos pruebas con el mismo enlace y distinto nombre | Script | Sin detalle | Sin detalle |
 
 ## Comprobaciones manuales
 
