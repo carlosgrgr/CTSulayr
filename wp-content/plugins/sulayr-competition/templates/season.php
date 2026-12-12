@@ -121,7 +121,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <section class="sulayr-cal-options">
     <h2 class="sulayr-cal-title"><?php esc_html_e( 'En tu calendario del móvil', 'sulayr-competition' ); ?></h2>
-    <p><?php esc_html_e( 'Suscríbete con este enlace desde Google Calendar, Apple Calendar u Outlook y verás tus competiciones siempre al día.', 'sulayr-competition' ); ?></p>
+    <p><?php esc_html_e( 'Suscríbete con este enlace desde Google Calendar, Apple Calendar u Outlook y verás ahí tus competiciones.', 'sulayr-competition' ); ?></p>
     <div class="sulayr-cal-ics">
         <input type="text" id="sulayr-cal-ics-url" readonly value="<?php echo esc_url( $ics_url ); ?>" aria-label="<?php esc_attr_e( 'Enlace de tu calendario', 'sulayr-competition' ); ?>">
         <button type="button" class="button" data-sulayr-cal-copy="sulayr-cal-ics-url" data-done="<?php esc_attr_e( 'Copiado', 'sulayr-competition' ); ?>" hidden><?php esc_html_e( 'Copiar enlace', 'sulayr-competition' ); ?></button>
@@ -130,4 +130,11 @@ if ( ! defined( 'ABSPATH' ) ) {
         </form>
     </div>
     <p class="sulayr-cal-note"><?php esc_html_e( 'El enlace es privado: quien lo tenga puede ver tus competiciones. Si se lo has dado a alguien por error, pulsa «Regenerar».', 'sulayr-competition' ); ?></p>
+    <p><?php esc_html_e( 'Copia el enlace y añádelo siguiendo la ayuda de tu calendario (se abre en otra pestaña):', 'sulayr-competition' ); ?></p>
+    <ul>
+        <?php foreach ( \SulayrCompetition\Labels::calendar_guides() as $guide ) : ?>
+            <li><a href="<?php echo esc_url( $guide['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $guide['name'] ); ?></a>: <?php echo esc_html( $guide['hint'] ); ?></li>
+        <?php endforeach; ?>
+    </ul>
+    <p class="sulayr-cal-note"><?php esc_html_e( 'Los cambios no salen al momento: cada calendario decide cuándo se actualiza y puede tardar un día.', 'sulayr-competition' ); ?></p>
 </section>

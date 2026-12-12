@@ -164,4 +164,29 @@ class Labels {
             'result_email' => __( 'Email de resultado', 'sulayr-competition' ),
         ];
     }
+
+    /**
+     * Official help pages to subscribe to the calendar of an athlete.
+     *
+     * @return array<int, array{name: string, url: string, hint: string}>
+     */
+    public static function calendar_guides(): array {
+        return [
+            [
+                'name' => 'Google Calendar',
+                'url' => 'https://support.google.com/calendar/answer/37100?hl=es&co=GENIE.Platform%3DDesktop',
+                'hint' => __( 'hazlo desde un ordenador, en «Otros calendarios → Desde URL». Después sale también en el móvil.', 'sulayr-competition' ),
+            ],
+            [
+                'name' => __( 'iPhone', 'sulayr-competition' ),
+                'url' => 'https://support.apple.com/es-es/guide/iphone/iph3d1110d4/ios',
+                'hint' => __( 'en la app Calendario, «Añadir calendario de suscripción».', 'sulayr-competition' ),
+            ],
+            [
+                'name' => 'Outlook',
+                'url' => 'https://support.microsoft.com/es-es/outlook/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web',
+                'hint' => __( '«Agregar calendario → Suscribirse desde web». No subas un archivo: no se actualizaría.', 'sulayr-competition' ),
+            ],
+        ];
+    }
 }

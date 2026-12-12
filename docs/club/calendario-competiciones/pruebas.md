@@ -76,6 +76,7 @@ Hacen falta un administrador, un gestor deportivo, un gestor de ranking y dos so
 2. Google Calendar en el ordenador: **Otros calendarios → + → Desde URL**. También en un iPhone: **Ajustes → Calendario → Cuentas → Añadir cuenta → Otra → Calendario suscrito**.
 3. Salen las competiciones, y el cierre de inscripción de las que no tienen «Ya estoy inscrito». Google puede tardar horas en refrescar.
 4. **Regenerar**: el enlace viejo deja de funcionar.
+5. Los enlaces de ayuda de Google Calendar, iPhone y Outlook abren la página correcta en otra pestaña. Esto se puede probar también en staging.
 
 ### Bloque público
 

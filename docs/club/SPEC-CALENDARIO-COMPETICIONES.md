@@ -338,6 +338,7 @@ Los emails van al socio y a su tutor si lo tiene (como los demás emails del clu
 - Contenido: las marcas del socio de la temporada actual y de la siguiente, como eventos de día completo (`DTSTART;VALUE=DATE`), con UID estable (`competition-<id>-<user>@<dominio>`). El título lleva el estado: «🎯 [A] Triatlón de Motril», «✔ Triatlón de Motril · 12.º · 845 pts», «✖ … · DNF», «Cancelada · …». Un segundo evento el día del cierre de inscripción, «Cierra la inscripción: …», si no está inscrito.
 - Sin datos de otros socios. Un socio de baja o anonimizado recibe un calendario vacío.
 - Cabeceras `text/calendar; charset=utf-8` y sin caché.
+- Debajo del enlace privado hay enlaces a la ayuda oficial de Google Calendar, iPhone y Outlook para suscribirse (`Labels::calendar_guides()`).
 
 ---
 
