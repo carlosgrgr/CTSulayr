@@ -7,7 +7,7 @@ Este repositorio contiene un boilerplate para desarrollar plugins para WordPress
 Para poder desarrollar tu propio plugin a partir de este ejemplo, vas a necesitar, como mínimo:
 
 - [WordPress](https://es.wordpress.org/download/)
-- PHP 8.2
+- PHP 8.5
 - [Composer](https://getcomposer.org/download/)
 - Ganas de desarrollar un plugin para WordPress
 
