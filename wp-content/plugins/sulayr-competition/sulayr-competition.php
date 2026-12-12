@@ -9,7 +9,7 @@ Author URI: https://clubtriatlonsulayr.com
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: sulayr-competition
-Requires PHP: 7.4
+Requires PHP: 8.5
 */
 
 if ( false === defined( 'ABSPATH' ) ) {

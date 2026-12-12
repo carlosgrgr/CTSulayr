@@ -32,7 +32,7 @@ Comprobado el 11 de diciembre de 2026 sobre la rama `claude/happy-knuth-z8s0ss` 
 | # | Decisión |
 |---|---|
 | K1 | Plugin aparte, `sulayr-competition` (namespace `SulayrCompetition\`, autoloader propio). Depende de `club-triatlon-sulayr`: si el club no está activo, muestra un aviso en wp-admin y no hace nada más. Se activa solo en el blog 1, como el club. |
-| K2 | Mismas convenciones que el plugin del club: PHP 7.4, espacios, arrays cortos `[]`, condiciones Yoda, prefijo `SULAYR_COMPETITION_` en constantes. Textos de interfaz en español, código en inglés. Los assets y los handles usan el prefijo técnico `sulayr-calendar`. |
+| K2 | Mismas convenciones que el plugin del club: PHP 8.5 (cambiado con el club el 12 de diciembre de 2026, al pasar staging y PROD a esa versión; antes, 7.4), espacios, arrays cortos `[]`, condiciones Yoda, prefijo `SULAYR_COMPETITION_` en constantes. Textos de interfaz en español, código en inglés. Los assets y los handles usan el prefijo técnico `sulayr-calendar`. |
 | K3 | Hay dos catálogos enlazados. Las **competiciones del calendario** (este plugin) son todas las pruebas de la FATRI de la temporada. Las **competiciones del ranking** (tabla del club) siguen como están. Una competición del ranking puede enlazarse con una del calendario (K28). |
 | K4 | Las competiciones del calendario son el CPT `sulayr_competition`. Título = nombre. Campos: fecha, lugar, modalidad, distancia, fecha límite de inscripción, enlace FATRI, cancelada y competición del ranking enlazada (sección 3.1). |
 | K5 | Las categorías (CTO Andalucía, Circuito andaluz, Circuito provincial…) son la taxonomía `sulayr_competition_category`, sin jerarquía y de selección múltiple. El gestor las edita. |

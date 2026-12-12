@@ -62,7 +62,7 @@ for n in 1 2 3 4 5; do wp eval-file wp-content/plugins/sulayr-competition/tests/
 
 Los scripts de WordPress son solo para local. Crean y borran sus datos e interceptan los emails. `tests/` no se sube a PROD.
 
-El 12 de diciembre de 2026: 38 pruebas PHPUnit y 251 comprobaciones con WordPress (95, 49, 35, 43 y 29), en verde. El código apunta a PHP 7.4, pero en local solo se ha ejecutado con PHP 8.5.
+El 12 de diciembre de 2026: 38 pruebas PHPUnit y 251 comprobaciones con WordPress (95, 49, 35, 43 y 29), en verde. Se ejecutaron con PHP 8.5, el mínimo del plugin y la versión de local, staging y PROD desde ese día. El código de las fases 1 a 5 se escribió para PHP 7.4 y no hace falta reescribirlo.
 
 ## Pendiente
 
