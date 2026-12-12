@@ -34,6 +34,7 @@ final class CalendarChecks {
     public function __construct() {
         global $wpdb;
 
+        Clock::use_today( '' );
         $this->log_start = (int) $wpdb->get_var( 'SELECT COALESCE( MAX( id ), 0 ) FROM ' . Schema::table( Schema::LOG ) ); // phpcs:ignore
         $this->terms_before = array_keys( CompetitionPostType::categories() );
         $this->settings_before = get_option( 'sulayr_competition_settings' );
@@ -189,10 +190,12 @@ final class CalendarChecks {
 
     /**
      * Sends a form to admin-post.php with its nonce, as the current user.
+     *
+     * @param string $nonce Action of the nonce, if it is not the same.
      */
-    public function post_form( string $action, array $data ): string {
+    public function post_form( string $action, array $data, string $nonce = '' ): string {
         $_POST = wp_slash( $data );
-        $_REQUEST = $_POST + [ '_wpnonce' => wp_create_nonce( $action ) ];
+        $_REQUEST = $_POST + [ '_wpnonce' => wp_create_nonce( '' !== $nonce ? $nonce : $action ) ];
         try {
             return $this->redirected( function () use ( $action ) {
                 do_action( 'admin_post_' . $action );

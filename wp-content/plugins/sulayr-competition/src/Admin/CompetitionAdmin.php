@@ -9,6 +9,7 @@ use SulayrCompetition\CompetitionPostType;
 use SulayrCompetition\Competitions;
 use SulayrCompetition\Labels;
 use SulayrCompetition\Marks;
+use SulayrCompetition\Ranking;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -86,7 +87,7 @@ class CompetitionAdmin {
             'sulayr_modality' => Labels::modalities()[ $c->modality ] ?? '—',
             'sulayr_distance' => Labels::distances()[ $c->distance ] ?? '—',
             'sulayr_deadline' => Labels::date( $c->deadline ),
-            'sulayr_ranking' => $c->ranking_id > 0 ? __( 'Enlazada', 'sulayr-competition' ) : '—',
+            'sulayr_ranking' => Ranking::exists( $c->ranking_id ) ? __( 'Enlazada', 'sulayr-competition' ) : '—',
             'sulayr_cancelled' => $c->cancelled ? __( 'Sí', 'sulayr-competition' ) : '—',
         ];
         if ( 'sulayr_marks' === $column ) {

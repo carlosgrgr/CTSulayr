@@ -24,6 +24,8 @@ class Plugin {
         new CompetitionPostType();
         new Privacy();
         new DailyTask();
+        new RankingLink();
+        new ResultNotices();
 
         if ( is_admin() ) {
             new Admin\Menu();

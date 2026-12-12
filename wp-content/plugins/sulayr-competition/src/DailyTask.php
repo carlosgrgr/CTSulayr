@@ -44,7 +44,7 @@ class DailyTask {
     }
 
     /**
-     * @return array{deadline: int}|null Emails sent, or null if it is already running.
+     * @return array{deadline: int, result: int}|null Emails sent, or null if it is already running.
      */
     public static function run(): ?array {
         global $wpdb;
@@ -54,7 +54,7 @@ class DailyTask {
             return null;
         }
         try {
-            $result = [ 'deadline' => self::send_deadline_notices() ];
+            $result = [ 'deadline' => self::send_deadline_notices(), 'result' => ResultNotices::send_pending() ];
             update_option( self::LAST_RUN_OPTION, [ 'at' => Clock::now(), 'result' => $result ], false );
         } finally {
             $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lock ) );

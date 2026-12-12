@@ -1,6 +1,7 @@
 <?php
 namespace SulayrCompetition;
 
+use ClubTriatlonSulayr\Modules\Ranking\Calc\Keys;
 use ClubTriatlonSulayr\Modules\Ranking\Labels as RankingLabels;
 use SulayrCompetition\Calc\MarkState;
 
@@ -84,6 +85,27 @@ class Labels {
     }
 
     /**
+     * Result of the ranking: «12.º · 3.º en su grupo de edad · 845,00 puntos» or «DNF». '' without a result.
+     */
+    public static function result( array $row ): string {
+        if ( false === $row['has_result'] ) {
+            return '';
+        }
+        $result = $row['result'];
+        if ( Keys::STATUS_FINISHED !== $result->status ) {
+            return RankingLabels::status_short( $result->status );
+        }
+
+        return implode( ' · ', array_filter( [
+            null !== $result->position_sex ? $result->position_sex . '.º' : '',
+            /* translators: %d: position. */
+            null !== $result->position_age_group ? sprintf( __( '%d.º en su grupo de edad', 'sulayr-competition' ), $result->position_age_group ) : '',
+            /* translators: %s: points. */
+            sprintf( __( '%s puntos', 'sulayr-competition' ), RankingLabels::points( $result->points_absolute ) ),
+        ] ) );
+    }
+
+    /**
      * «Triatlón · Sprint»
      */
     public static function type( Competition $competition ): string {
@@ -124,6 +146,7 @@ class Labels {
             'note' => __( 'Nota', 'sulayr-competition' ),
             'registered' => __( 'Inscrito', 'sulayr-competition' ),
             'outcome' => __( 'Hecha o no hecha', 'sulayr-competition' ),
+            'result_email' => __( 'Email de resultado', 'sulayr-competition' ),
         ];
     }
 }

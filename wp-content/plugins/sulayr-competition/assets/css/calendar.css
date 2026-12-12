@@ -61,6 +61,7 @@
 .is-bad .sulayr-cal-state { background: var(--cal-sol); border-color: var(--cal-sol); }
 .is-neutral .sulayr-cal-state { background: var(--cal-nieve); }
 .sulayr-cal-club-note { background: var(--cal-nieve); border-radius: 4px; overflow-wrap: anywhere; padding: .4rem .7rem; }
+.sulayr-cal .sulayr-cal-result { font-family: var(--cal-mono); font-weight: 600; }
 .sulayr-cal-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .sulayr-cal-actions { align-items: flex-start; display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
 .sulayr-cal-actions:empty { display: none; }

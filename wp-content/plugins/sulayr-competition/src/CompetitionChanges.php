@@ -33,6 +33,8 @@ class CompetitionChanges {
             }
         }
 
+        RankingLink::forget_deleted( $after );
+
         if ( $before->deadline !== $after->deadline ) {
             Marks::reset_deadline_notices( $after->id );
         }

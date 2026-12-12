@@ -178,6 +178,15 @@ class CompetitionEditPage {
         self::render_results( $input['results'] ?? [], $errors['results'] ?? [], $validation['warnings'], $format, $members, $groups, $calc );
         self::render_references( $input['references'] ?? [], $errors['references'] ?? [], $validation, $format, $groups );
 
+        /**
+         * Fires inside the form, before its buttons.
+         *
+         * @param object $competition Row of the competition with the values of the form on top. A new or
+         *                            imported one has no id. Fields named competition[...] come back here
+         *                            after a validation error, and in sulayr_ranking_competition_saved.
+         */
+        do_action( 'sulayr_ranking_competition_form', (object) array_merge( (array) $competition, $input['competition'] ?? [] ) );
+
         echo '<p class="submit">';
         printf( '<button type="submit" name="do" value="save" class="button button-primary">%s</button> ', esc_html__( 'Guardar', SULAYR_TEXTDOMAIN ) );
         if ( null === $competition || Keys::COMPETITION_DRAFT === $competition->status ) {
@@ -711,6 +720,22 @@ class CompetitionEditPage {
 
         $wpdb->query( 'COMMIT' );
         RankingService::bump_cache();
+
+        /**
+         * Fires when a competition is saved, with everything already committed.
+         *
+         * @param int   $id   Competition.
+         * @param array $data Clean fields, plus any other field of the form named competition[...].
+         */
+        do_action( 'sulayr_ranking_competition_saved', $id, array_merge( $input['competition'], $v['competition'] ) );
+
+        /**
+         * Fires right after the previous one. Recalculations do not fire it.
+         *
+         * @param int $competition_id Competition. It may still be a draft.
+         */
+        do_action( 'sulayr_ranking_results_saved', $id );
+
         Notices::redirect( self::url( $id ), $type, $text );
     }
 

@@ -7,6 +7,7 @@
  * @var bool     $read_only Past season.
  */
 
+use SulayrCompetition\Calc\MarkState;
 use SulayrCompetition\Clock;
 use SulayrCompetition\Front\CalendarAccount;
 use SulayrCompetition\Front\Template;
@@ -40,6 +41,9 @@ $confirmed_by = Labels::confirmed_by( $row );
                 <span class="sulayr-cal-tag"><?php echo esc_html( $category ); ?></span>
             <?php endforeach; ?>
         </p>
+        <?php if ( $row['has_result'] && MarkState::DONE === $row['state'] ) : ?>
+            <p class="sulayr-cal-result"><?php echo esc_html( Labels::result( $row ) ); ?></p>
+        <?php endif; ?>
         <?php if ( '' !== $confirmed_by ) : ?>
             <p class="sulayr-cal-note"><?php echo esc_html( $confirmed_by ); ?></p>
         <?php endif; ?>

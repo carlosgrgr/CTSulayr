@@ -354,6 +354,8 @@ class Marks {
         global $wpdb;
 
         $ok = $wpdb->insert( Schema::table( Schema::MARKS ), $data + [
+            // With the results already published there is no email (K37 c).
+            'result_notice_at' => Ranking::is_published( $competition->ranking_id ) ? Clock::now() : null,
             'competition_id' => $competition->id,
             'user_id' => $user_id,
             'created_by' => get_current_user_id(),

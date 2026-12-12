@@ -1,6 +1,9 @@
 <?php
 namespace SulayrCompetition\Admin;
 
+use ClubTriatlonSulayr\Modules\Members\MemberRoles;
+use ClubTriatlonSulayr\Modules\Ranking\Admin\ImportPage as RankingImportPage;
+use SulayrCompetition\Clock;
 use SulayrCompetition\Competition;
 use SulayrCompetition\CompetitionPostType;
 use SulayrCompetition\Plugin;
@@ -170,12 +173,18 @@ class Menu {
      * @return array<string, array{0: string, 1: string}> Slug => text and URL.
      */
     public static function competition_actions( Competition $competition ): array {
-        return [
+        $actions = [
             MarksPage::SLUG => [ __( 'Ficha y marcas', 'sulayr-competition' ), MarksPage::url( $competition->id ) ],
             AssignPage::SLUG => [ __( 'Asignar deportistas', 'sulayr-competition' ), AssignPage::url( $competition->id ) ],
             'editar' => [ __( 'Editar competición', 'sulayr-competition' ), self::edit_url( $competition->id ) ],
             LogPage::SLUG => [ __( 'Registro', 'sulayr-competition' ), LogPage::url( [ 'competicion' => $competition->id ] ) ],
         ];
+        // K31: it is a screen of the ranking.
+        if ( $competition->date <= Clock::today() && false === $competition->cancelled && current_user_can( MemberRoles::MANAGE_RANKING ) ) {
+            $actions['resultados'] = [ __( 'Importar resultados', 'sulayr-competition' ), RankingImportPage::url() ];
+        }
+
+        return $actions;
     }
 
     /**

@@ -20,6 +20,11 @@ class CalendarData {
     public static function rows( array $marks ): array {
         $today = Clock::today();
         $competitions = Competitions::by_ids( array_column( $marks, 'competition_id' ) );
+        $ranking_ids = array_map( function ( Competition $c ) {
+            return $c->ranking_id;
+        }, $competitions );
+        $statuses = Ranking::statuses( $ranking_ids );
+        $results = Ranking::results( array_keys( $statuses ), array_column( $marks, 'user_id' ) );
 
         $rows = [];
         foreach ( $marks as $mark ) {
@@ -27,14 +32,18 @@ class CalendarData {
             if ( null === $competition || false === $competition->is_published() ) {
                 continue;
             }
-            $state = MarkState::resolve( $competition->date, $competition->cancelled, (string) $mark->outcome, '', '', $today );
+            $ranking_status = (string) ( $statuses[ $competition->ranking_id ] ?? '' );
+            $result = $results[ $competition->ranking_id ][ (int) $mark->user_id ] ?? null;
+            $result_status = null !== $result ? (string) $result->status : '';
+            $has_result = MarkState::has_result( $ranking_status, $result_status );
+            $state = MarkState::resolve( $competition->date, $competition->cancelled, (string) $mark->outcome, $ranking_status, $result_status, $today );
             $rows[] = [
                 'mark' => $mark,
                 'competition' => $competition,
                 'state' => $state,
                 'tone' => MarkState::tone( $state ),
-                'has_result' => false,
-                'result' => null,
+                'has_result' => $has_result,
+                'result' => $has_result ? $result : null,
                 'can_confirm' => MarkState::can_confirm( $competition->date, $competition->cancelled, $today ),
             ];
         }

@@ -26,6 +26,7 @@ class Settings {
             'calendar_deadline' => [ __( 'Cierre de inscripción', 'sulayr-competition' ), [ 'nombre', 'competiciones_html', 'enlace_calendario' ] ],
             'calendar_changed' => [ __( 'Cambio de fecha', 'sulayr-competition' ), [ 'nombre', 'competicion', 'fecha_antes', 'fecha_ahora', 'enlace_calendario' ] ],
             'calendar_cancelled' => [ __( 'Competición cancelada', 'sulayr-competition' ), [ 'nombre', 'competicion', 'fecha' ] ],
+            'calendar_result' => [ __( 'Resultado publicado en el ranking', 'sulayr-competition' ), [ 'nombre', 'competicion', 'resultado', 'enlace_ranking' ] ],
         ];
     }
 
@@ -86,6 +87,8 @@ class Settings {
             'email_calendar_cancelled_body' => "<p>Hola {nombre}:</p>\n<p><strong>{competicion}</strong>, prevista para el {fecha}, se ha cancelado.</p>\n<p>Sigue en tu calendario, tachada, y ya no cuenta en tu temporada. Si ya estabas inscrito, consulta la devolución en la web de la federación.</p>",
             'email_calendar_deadline_subject' => 'Se acaba el plazo de inscripción',
             'email_calendar_deadline_body' => "<p>Hola {nombre}:</p>\n<p>Se acaba el plazo de inscripción de estas competiciones de tu calendario:</p>\n{competiciones_html}\n<p>Si ya estás inscrito, pulsa «Ya estoy inscrito» en tu calendario y no te avisaremos más. Ahí también puedes desactivar estos emails.</p>\n<p>{enlace_calendario}</p>",
+            'email_calendar_result_subject' => 'Tu resultado en {competicion}',
+            'email_calendar_result_body' => "<p>Hola {nombre}:</p>\n<p>Ya están publicados los resultados de <strong>{competicion}</strong>.</p>\n<p>Tu resultado: <strong>{resultado}</strong></p>\n<p>{enlace_ranking}</p>",
             'email_calendar_changed_subject' => 'Cambio de fecha: {competicion}',
             'email_calendar_changed_body' => "<p>Hola {nombre}:</p>\n<p><strong>{competicion}</strong>, que tienes en tu calendario, cambia de fecha.</p>\n<p>Antes: {fecha_antes}<br>Ahora: <strong>{fecha_ahora}</strong></p>\n<p>Si ya estabas inscrito, comprueba en la web de la federación si tienes que hacer algo.</p>\n<p>{enlace_calendario}</p>",
         ];

@@ -47,7 +47,8 @@ class MarkFields {
     }
 
     public static function state( array $row ): string {
-        $by = Labels::confirmed_by( $row );
+        // DNF, DSQ, DNS and NC are already the state.
+        $by = MarkState::DONE === $row['state'] && $row['has_result'] ? Labels::result( $row ) : Labels::confirmed_by( $row );
 
         return sprintf( '<span class="sulayr-calendar-state is-%s">%s</span>%s', esc_attr( $row['tone'] ), esc_html( Labels::state( $row ) ), '' !== $by ? ' <span class="description">' . esc_html( $by ) . '</span>' : '' );
     }

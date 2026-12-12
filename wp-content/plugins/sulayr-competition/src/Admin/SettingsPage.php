@@ -55,8 +55,8 @@ class SettingsPage {
     }
 
     private static function summary( array $result ): string {
-        /* translators: %d: number of emails. */
-        return sprintf( __( 'Tarea ejecutada. Emails de cierre de inscripción: %d.', 'sulayr-competition' ), $result['deadline'] );
+        /* translators: 1: emails of entry deadlines, 2: emails of results. */
+        return sprintf( __( 'Emails enviados: %1$d de cierre de inscripción y %2$d de resultados.', 'sulayr-competition' ), $result['deadline'], $result['result'] ?? 0 );
     }
 
     public static function clean( array $input ): array {
@@ -110,7 +110,7 @@ class SettingsPage {
         $next = wp_next_scheduled( DailyTask::HOOK );
 
         echo '<div class="sulayr-brand-block"><h2>' . esc_html__( 'Tarea diaria', 'sulayr-competition' ) . '</h2>';
-        echo '<p>' . esc_html__( 'Envía los emails de cierre de inscripción. Puedes ejecutarla varias veces: no repite los que ya han salido.', 'sulayr-competition' ) . '</p>';
+        echo '<p>' . esc_html__( 'Envía los emails de cierre de inscripción y los de resultados que hayan quedado pendientes. Puedes ejecutarla varias veces: no repite los que ya han salido.', 'sulayr-competition' ) . '</p>';
         if ( is_array( $last ) ) {
             /* translators: %s: date and time. */
             echo '<p>' . esc_html( sprintf( __( 'Última vez: %s.', 'sulayr-competition' ), date_i18n( 'd/m/Y H:i', strtotime( $last['at'] ) ) ) . ' ' . self::summary( $last['result'] ) ) . '</p>';
