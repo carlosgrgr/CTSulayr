@@ -50,6 +50,44 @@ class MemberMailer {
             return $sent;
         }
 
+        return self::deliver( $key, $to, $subject, $body, $user_id );
+    }
+
+    /**
+     * Sends an email whose text is not in the member settings, with the brand
+     * layout and the same log entry as send().
+     *
+     * @param   string   $key     Template key, for the log.
+     * @param   string[] $to      Recipients.
+     * @param   string   $subject Subject, already filled in.
+     * @param   string   $body    Body HTML, already filled in and escaped.
+     * @param   int      $user_id Member it refers to (0 = not logged).
+     * @return 	bool
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function send_html( string $key, array $to, string $subject, string $body, int $user_id ): bool {
+        $to = array_values( array_unique( array_filter( array_map( 'sanitize_email', $to ), 'is_email' ) ) );
+        if ( empty( $to ) ) {
+            return false;
+        }
+
+        return self::deliver( $key, $to, wp_strip_all_tags( $subject ), $body, $user_id );
+    }
+
+    /**
+     * Sends with the brand layout and logs it.
+     *
+     * @param   string   $key     Template key.
+     * @param   string[] $to      Recipients, already clean.
+     * @param   string   $subject Subject.
+     * @param   string   $body    Body HTML.
+     * @param   int      $user_id Member (0 = not logged).
+     * @return 	bool
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function deliver( string $key, array $to, string $subject, string $body, int $user_id ): bool {
         // El escudo se incrusta en el mensaje (PHPMailer) solo durante este envío.
         $logo_file = self::logo_file();
         $embed = null;

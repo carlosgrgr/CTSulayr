@@ -158,10 +158,19 @@ class MemberRoles {
             return false;
         }
 
-        return user_can( $user, 'manage_options' )
-            || user_can( $user, self::MANAGE_MEMBERS )
-            || user_can( $user, self::MANAGE_SHOP )
-            || user_can( $user, self::MANAGE_RANKING );
+        /**
+         * Capabilities that open wp-admin. Another plugin can add its own.
+         *
+         * @param string[] $caps Any of them is enough.
+         */
+        $caps = (array) apply_filters( 'sulayr_admin_access_caps', [ 'manage_options', self::MANAGE_MEMBERS, self::MANAGE_SHOP, self::MANAGE_RANKING ] );
+        foreach ( $caps as $cap ) {
+            if ( user_can( $user, (string) $cap ) ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -97,7 +97,28 @@ class ManagerAccess {
             return admin_url( 'edit.php?post_type=product' );
         }
 
-        return admin_url();
+        /**
+         * Destination of «Gestión del club» for a manager of something else.
+         *
+         * @param string $url wp-admin URL (the dashboard by default).
+         */
+        return (string) apply_filters( 'sulayr_manager_admin_url', admin_url() );
+    }
+
+    /**
+     * Roles with a checkbox in the user profile.
+     *
+     * @return 	array<string, string> Role => label.
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function assignable_roles(): array {
+        /**
+         * Additional roles an administrator can tick. Another plugin can add its own.
+         *
+         * @param array<string, string> $roles Role => label.
+         */
+        return (array) apply_filters( 'sulayr_manager_roles', MemberRoles::extra_roles() );
     }
 
     /**
@@ -121,7 +142,7 @@ class ManagerAccess {
                 <th scope="row"><?php esc_html_e( 'Gestión', SULAYR_TEXTDOMAIN ); ?></th>
                 <td>
                     <input type="hidden" name="<?php echo esc_attr( self::FIELD ); ?>[]" value="">
-                    <?php foreach ( MemberRoles::extra_roles() as $role => $label ) : ?>
+                    <?php foreach ( self::assignable_roles() as $role => $label ) : ?>
                         <label style="display:block;margin-bottom:4px">
                             <input type="checkbox" name="<?php echo esc_attr( self::FIELD ); ?>[]" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( $role, (array) $user->roles, true ) ); ?>>
                             <?php echo esc_html( $label ); ?>
@@ -167,7 +188,7 @@ class ManagerAccess {
         // Evita volver a procesar si wp_update_user dispara profile_update de nuevo.
         unset( $_POST[ self::FIELD ] );
 
-        foreach ( array_keys( MemberRoles::extra_roles() ) as $role ) {
+        foreach ( array_keys( self::assignable_roles() ) as $role ) {
             $has = in_array( $role, (array) $user->roles, true );
             $want = in_array( $role, $wanted, true );
 

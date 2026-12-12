@@ -1,0 +1,118 @@
+/* Calendar in Mi cuenta and [sulayr_proximas_pruebas]. Colours and fonts come from the --sulayr-* variables of the theme. */
+.sulayr-cal {
+    --cal-noche: var(--sulayr-noche, #0B1638);
+    --cal-nieve: var(--sulayr-nieve, #F3F7FA);
+    --cal-cielo: var(--sulayr-cielo, #4FE6F2);
+    --cal-menta: var(--sulayr-menta, #1EE8A3);
+    --cal-sol: var(--sulayr-sol, #F46F5C);
+    --cal-texto2: var(--sulayr-texto2, #566079);
+    --cal-acento: var(--sulayr-acento, #0A7C8A);
+    --cal-linea: var(--mc-linea, #D6DCE5);
+    --cal-mono: var(--sulayr-mono, "JetBrains Mono", Consolas, monospace);
+    --cal-display: var(--sulayr-display, "Archivo", "Arial Narrow", Arial, sans-serif);
+    color: var(--cal-noche);
+    font-family: var(--sulayr-texto, "Instrument Sans", system-ui, "Segoe UI", Arial, sans-serif);
+}
+.sulayr-cal p { margin: 0 0 .5rem; }
+.sulayr-cal h3 { margin: 1.25rem 0 .5rem; }
+.sulayr-cal a:focus-visible,
+.sulayr-cal summary:focus-visible { outline: 2px solid var(--cal-acento); outline-offset: 2px; }
+.sulayr-cal .sulayr-cal-title { font-size: 1.5rem; font-stretch: 112%; font-style: italic; font-weight: 900; line-height: 1.1; margin: 0 0 1rem; }
+.sulayr-cal .sulayr-cal-note { color: var(--cal-texto2); font-size: .9rem; margin: 0 0 .35rem; }
+
+.sulayr-cal-notice { background: var(--cal-nieve); border-left: 4px solid var(--cal-menta); border-radius: 4px; margin-bottom: 1rem; padding: .7rem 1rem; }
+.sulayr-cal-notice.is-error { border-left-color: var(--cal-sol); }
+
+/* Season, tabs and filters */
+.sulayr-cal-seasons,
+.sulayr-cal-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sulayr-cal-seasons { margin-bottom: 1rem; }
+.sulayr-cal-seasons a,
+.sulayr-cal-tabs a { border: 1px solid var(--cal-linea); border-radius: 4px; font-family: var(--cal-mono); font-size: 14px; padding: .55rem .9rem; text-decoration: none; }
+.sulayr-cal .sulayr-cal-seasons a[aria-current],
+.sulayr-cal .sulayr-cal-tabs a[aria-current] { background: var(--cal-noche); border-color: var(--cal-noche); color: var(--cal-nieve); }
+.sulayr-cal-bar { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin: 1.25rem 0; }
+.sulayr-cal-filters { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; margin: 0 0 1.5rem; }
+.sulayr-cal-filters label { margin: 0; min-width: 0; }
+.sulayr-cal-filters label span { color: var(--cal-texto2); display: block; font-family: var(--cal-mono); font-size: 11px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; }
+.sulayr-cal-filters select,
+.sulayr-cal-filters input[type="text"] { max-width: 100%; width: 100%; }
+
+/* Competition card: the side colour is the state */
+.sulayr-cal-mark { background: #fff; border: 1px solid var(--cal-linea); border-left: 6px solid var(--cal-cielo); border-radius: 6px; display: flex; gap: 1rem; margin: 0 0 .75rem; padding: .9rem 1rem; }
+.sulayr-cal-mark.is-ok { border-left-color: var(--cal-menta); }
+.sulayr-cal-mark.is-bad { border-left-color: var(--cal-sol); }
+.sulayr-cal-mark.is-cancelled { border-left-color: var(--cal-linea); }
+.sulayr-cal-mark.is-plain { border-left-color: var(--cal-linea); }
+.sulayr-cal-mark.is-cancelled h3 { text-decoration: line-through; }
+.sulayr-cal-date { flex: 0 0 2.8rem; text-align: center; }
+.sulayr-cal-date b { display: block; font-family: var(--cal-display); font-size: 1.6rem; font-weight: 900; line-height: 1; }
+.sulayr-cal-date span { color: var(--cal-texto2); font-family: var(--cal-mono); font-size: 12px; text-transform: uppercase; }
+.sulayr-cal-body { flex: 1; min-width: 0; }
+.sulayr-cal-body h3 { font-size: 1.1rem; line-height: 1.25; margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.sulayr-cal-body h3 a { text-decoration: none; }
+.sulayr-cal-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.sulayr-cal-tag,
+.sulayr-cal-state { border: 1px solid var(--cal-linea); border-radius: 4px; font-family: var(--cal-mono); font-size: 12px; line-height: 1.5; padding: .05rem .5rem; }
+.sulayr-cal-tag.is-club { background: var(--cal-noche); border-color: var(--cal-noche); color: var(--cal-menta); }
+.sulayr-cal-tag.is-priority { border-color: var(--cal-noche); font-weight: 600; }
+.sulayr-cal-state { font-weight: 600; }
+.is-ok .sulayr-cal-state { background: var(--cal-menta); border-color: var(--cal-menta); }
+.is-bad .sulayr-cal-state { background: var(--cal-sol); border-color: var(--cal-sol); }
+.is-neutral .sulayr-cal-state { background: var(--cal-nieve); }
+.sulayr-cal-club-note { background: var(--cal-nieve); border-radius: 4px; overflow-wrap: anywhere; padding: .4rem .7rem; }
+.sulayr-cal-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.sulayr-cal-actions { align-items: flex-start; display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+.sulayr-cal-actions:empty { display: none; }
+.sulayr-cal-form { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.sulayr-cal-form select { max-width: 11rem; }
+.sulayr-cal-actions summary { cursor: pointer; padding: .6rem 0; }
+.sulayr-cal-actions details[open] .sulayr-cal-form { margin-bottom: .5rem; }
+.woocommerce-account .woocommerce-MyAccount-content .sulayr-cal button.is-plain { background: #fff; border: 1px solid var(--cal-noche); color: var(--cal-noche); }
+.woocommerce-account .woocommerce-MyAccount-content .sulayr-cal button.is-plain:hover { background: var(--cal-noche); color: var(--cal-nieve); }
+.woocommerce-account .woocommerce-MyAccount-content .sulayr-cal button:disabled { cursor: default; opacity: .45; }
+.sulayr-cal-past > summary { cursor: pointer; font-weight: 600; padding: .75rem 0; }
+
+/* Month */
+.sulayr-cal-month { margin-top: 2rem; }
+.sulayr-cal-month-head { align-items: center; display: flex; gap: 1rem; margin-bottom: .75rem; }
+.sulayr-cal-month-head .sulayr-cal-title { margin: 0; }
+.sulayr-cal-month-head a { border: 1px solid var(--cal-linea); border-radius: 4px; line-height: 1; padding: .7rem .9rem; text-decoration: none; }
+.sulayr-cal-grid { border-collapse: collapse; margin: 0; table-layout: fixed; width: 100%; }
+.sulayr-cal-grid th { background: var(--cal-noche); border: 0; color: var(--cal-nieve); font-family: var(--cal-mono); font-size: 12px; font-weight: 400; padding: .4rem; text-align: center; }
+.sulayr-cal-grid abbr { border: 0; cursor: default; text-decoration: none; }
+.sulayr-cal-grid td { border: 1px solid var(--cal-linea); height: 5.5rem; padding: .25rem; vertical-align: top; }
+.sulayr-cal-grid td.is-out { background: var(--cal-nieve); }
+.sulayr-cal-grid td.is-today { box-shadow: inset 0 0 0 2px var(--cal-cielo); }
+.sulayr-cal-day { color: var(--cal-texto2); display: block; font-family: var(--cal-mono); font-size: 12px; }
+.sulayr-cal .sulayr-cal-chip { background: var(--cal-nieve); border-left: 4px solid var(--cal-cielo); border-radius: 3px; color: var(--cal-noche); display: flex; font-size: 12px; gap: .25rem; line-height: 1.25; margin-top: .25rem; padding: .25rem .3rem; text-decoration: none; }
+.sulayr-cal .sulayr-cal-chip span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.sulayr-cal .sulayr-cal-chip.is-ok { background: var(--cal-menta); border-left-color: var(--cal-menta); }
+.sulayr-cal .sulayr-cal-chip.is-bad { background: var(--cal-sol); border-left-color: var(--cal-sol); }
+.sulayr-cal .sulayr-cal-chip.is-cancelled { border-left-color: var(--cal-linea); text-decoration: line-through; }
+.sulayr-cal-month-list { display: none; }
+
+/* One competition */
+.sulayr-cal-data { display: grid; gap: .75rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 1rem; }
+.sulayr-cal-data dt { color: var(--cal-texto2); font-family: var(--cal-mono); font-size: 11px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; }
+.sulayr-cal-data dd { margin: 0; }
+.sulayr-cal ul.sulayr-cal-people { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); list-style: none; margin: 0; padding: 0; }
+.sulayr-cal-people li { align-items: center; display: flex; gap: .6rem; margin: 0; }
+.sulayr-cal-people img,
+.sulayr-cal-people span { align-items: center; background: var(--cal-noche); border-radius: 50%; color: var(--cal-menta); display: flex; flex: 0 0 40px; font-family: var(--cal-mono); font-size: 13px; height: 40px; justify-content: center; object-fit: cover; width: 40px; }
+
+@media (max-width: 600px) {
+    /* Without a chosen view, a phone only shows the list. */
+    .sulayr-cal-month.is-secondary { display: none; }
+    .sulayr-cal-mark { gap: .7rem; padding: .8rem .75rem; }
+    .sulayr-cal-grid td { height: 3.4rem; padding: .15rem; }
+    .sulayr-cal .sulayr-cal-chip { border-left: 0; justify-content: center; min-height: 1.4rem; padding: .1rem; }
+    .sulayr-cal .sulayr-cal-chip.is-neutral { background: var(--cal-cielo); }
+    .sulayr-cal .sulayr-cal-chip.is-cancelled { background: var(--cal-linea); }
+    .sulayr-cal .sulayr-cal-chip span { display: none; }
+    .sulayr-cal ul.sulayr-cal-month-list { display: block; list-style: none; margin: 1rem 0 0; padding: 0; }
+    .sulayr-cal-month-list li { border-left: 5px solid var(--cal-cielo); margin: 0 0 .5rem; padding: .2rem 0 .2rem .6rem; }
+    .sulayr-cal-month-list li.is-ok { border-left-color: var(--cal-menta); }
+    .sulayr-cal-month-list li.is-bad { border-left-color: var(--cal-sol); }
+    .sulayr-cal-month-list li.is-cancelled { border-left-color: var(--cal-linea); }
+}
