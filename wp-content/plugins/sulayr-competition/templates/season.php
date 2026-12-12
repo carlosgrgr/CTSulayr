@@ -9,6 +9,8 @@
  * @var array  $rows      Rows of CalendarData.
  * @var array  $going     Competition => number of athletes.
  * @var array  $month     Month grid.
+ * @var array  $alerts    Rows of the strip: deadlines and unconfirmed.
+ * @var bool   $emails    The athlete wants the emails of the entry deadlines.
  */
 
 use SulayrCompetition\Front\CalendarAccount;
@@ -23,6 +25,10 @@ if ( ! defined( 'ABSPATH' ) ) {
         <a href="<?php echo esc_url( CalendarAccount::url( [ 'temporada' => $year ] ) ); ?>"<?php echo $year === $season ? ' aria-current="page"' : ''; ?>><?php echo (int) $year; ?></a>
     <?php endforeach; ?>
 </nav>
+
+<?php if ( ! empty( $alerts['deadlines'] ) || ! empty( $alerts['unconfirmed'] ) ) : ?>
+    <?php echo Template::render( 'alerts', [ 'alerts' => $alerts ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template. ?>
+<?php endif; ?>
 
 <div class="sulayr-cal-bar">
     <div class="sulayr-cal-tabs">
@@ -100,3 +106,11 @@ if ( ! defined( 'ABSPATH' ) ) {
         </ul>
     </section>
 <?php endif; ?>
+
+<section class="sulayr-cal-options">
+    <h2 class="sulayr-cal-title"><?php esc_html_e( 'Avisos por email', 'sulayr-competition' ); ?></h2>
+    <?php echo Template::form( 'emails' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped. ?>
+        <label><input type="checkbox" name="emails" value="1"<?php checked( $emails ); ?>> <?php esc_html_e( 'Recibir emails de cierre de inscripción', 'sulayr-competition' ); ?></label>
+        <button type="submit" class="is-plain"><?php esc_html_e( 'Guardar', 'sulayr-competition' ); ?></button>
+    </form>
+</section>

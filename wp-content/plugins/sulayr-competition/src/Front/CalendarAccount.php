@@ -1,6 +1,7 @@
 <?php
 namespace SulayrCompetition\Front;
 
+use SulayrCompetition\Alerts;
 use SulayrCompetition\Plugin;
 use SulayrCompetition\Roster;
 
@@ -81,6 +82,15 @@ class CalendarAccount {
             return;
         }
         self::enqueue_style();
+
+        // WooCommerce escapes the text of the menu: the badge goes in CSS.
+        $user_id = get_current_user_id();
+        $count = Roster::is_active( $user_id ) ? Alerts::count( $user_id ) : 0;
+        if ( $count > 0 ) {
+            /* translators: %d: number of alerts. */
+            $text = sprintf( _n( '%d aviso', '%d avisos', $count, 'sulayr-competition' ), $count );
+            wp_add_inline_style( 'sulayr-calendar', sprintf( '.woocommerce-MyAccount-navigation-link--%1$s a::after { content: "%2$d"; content: "%2$d" / " (%3$s)"; }', self::ENDPOINT, $count, $text ) );
+        }
     }
 
     public static function enqueue_style(): void {

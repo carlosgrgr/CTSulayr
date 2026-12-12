@@ -3,10 +3,12 @@ namespace SulayrCompetition\Front;
 
 use ClubTriatlonSulayr\Modules\Ranking\RankingRoster;
 use SulayrCompetition\Calc\Text;
+use SulayrCompetition\Alerts;
 use SulayrCompetition\CalendarData;
 use SulayrCompetition\Clock;
 use SulayrCompetition\Competition;
 use SulayrCompetition\Competitions;
+use SulayrCompetition\DailyTask;
 use SulayrCompetition\Labels;
 use SulayrCompetition\Marks;
 use SulayrCompetition\Roster;
@@ -63,6 +65,8 @@ class CalendarView {
         $rows = CalendarData::season( $this->user_id, $season );
 
         return Template::render( 'season', [
+            'alerts' => Alerts::for_user( $this->user_id ),
+            'emails' => DailyTask::wants_emails( $this->user_id ),
             'season' => $season,
             'seasons' => $seasons,
             'view' => $view,

@@ -33,6 +33,9 @@ $confirmed_by = Labels::confirmed_by( $row );
             <?php if ( '' !== $mark->priority ) : ?>
                 <span class="sulayr-cal-tag is-priority"><?php echo esc_html( sprintf( __( 'Prioridad %s', 'sulayr-competition' ), $mark->priority ) ); ?></span>
             <?php endif; ?>
+            <?php if ( 1 === (int) $mark->registered ) : ?>
+                <span class="sulayr-cal-tag is-priority"><?php esc_html_e( 'Inscrito', 'sulayr-competition' ); ?></span>
+            <?php endif; ?>
             <?php foreach ( $competition->categories as $category ) : ?>
                 <span class="sulayr-cal-tag"><?php echo esc_html( $category ); ?></span>
             <?php endforeach; ?>
@@ -60,6 +63,15 @@ $confirmed_by = Labels::confirmed_by( $row );
                 <?php echo Template::form( 'outcome', [ 'mark_id' => $mark_id ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped. ?>
                     <button type="submit" name="outcome" value="hecha"<?php echo 'hecha' === $mark->outcome ? ' disabled' : ''; ?>><?php esc_html_e( 'La hice', 'sulayr-competition' ); ?></button>
                     <button type="submit" name="outcome" value="no_hecha" class="is-plain"<?php echo 'no_hecha' === $mark->outcome ? ' disabled' : ''; ?>><?php esc_html_e( 'No la hice', 'sulayr-competition' ); ?></button>
+                </form>
+            <?php endif; ?>
+            <?php if ( false === $competition->cancelled && $competition->date >= Clock::today() ) : ?>
+                <?php echo Template::form( 'registered', [ 'mark_id' => $mark_id ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped. ?>
+                    <?php if ( 1 === (int) $mark->registered ) : ?>
+                        <button type="submit" name="registered" value="0" class="is-plain"><?php esc_html_e( 'No estoy inscrito', 'sulayr-competition' ); ?></button>
+                    <?php else : ?>
+                        <button type="submit" name="registered" value="1" class="is-plain"><?php esc_html_e( 'Ya estoy inscrito', 'sulayr-competition' ); ?></button>
+                    <?php endif; ?>
                 </form>
             <?php endif; ?>
             <?php if ( false === $read_only && false === $is_club ) : ?>

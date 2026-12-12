@@ -21,6 +21,9 @@ class Marks {
     public const TYPE_GOAL = 'objetivo';
     public const TYPE_AGREED = 'pactada';
 
+    /** User meta: '0' turns off the emails of the entry deadlines (K35). */
+    public const META_EMAILS = 'sulayr_calendar_deadline_emails';
+
     public const PRIORITIES = [ 'A', 'B', 'C' ];
 
     // --- Reads -------------------------------------------------------------
@@ -179,6 +182,22 @@ class Marks {
         return self::set_outcome( $mark, $outcome );
     }
 
+    /**
+     * «Ya estoy inscrito» (K34), until the day of the competition.
+     */
+    public static function set_own_registered( int $user_id, int $mark_id, bool $registered ): string {
+        list( $mark, $competition, $error ) = self::own_editable( $user_id, $mark_id );
+        if ( '' !== $error ) {
+            return $error;
+        }
+        if ( $competition->cancelled || $competition->date < Clock::today() ) {
+            return __( 'La competición está cancelada o ya se ha celebrado.', 'sulayr-competition' );
+        }
+        self::update( $mark, [ 'registered' => $registered ? 1 : 0 ] );
+
+        return '';
+    }
+
     // --- Actions of the managers (the caller checks the capability) ------------
 
     /**
@@ -291,6 +310,17 @@ class Marks {
     }
 
     // --- Effects of a change in the competition --------------------------------
+
+    /**
+     * Stores that a notice was sent.
+     *
+     * @param string $column deadline_notice_early_at, deadline_notice_day_at or result_notice_at.
+     */
+    public static function set_notice( int $mark_id, string $column ): void {
+        global $wpdb;
+
+        $wpdb->update( Schema::table( Schema::MARKS ), [ $column => Clock::now() ], [ 'id' => $mark_id ] );
+    }
 
     /**
      * A new deadline starts the notices again (spec 3.2).

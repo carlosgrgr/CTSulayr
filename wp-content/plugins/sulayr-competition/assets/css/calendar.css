@@ -73,6 +73,16 @@
 .woocommerce-account .woocommerce-MyAccount-content .sulayr-cal button:disabled { cursor: default; opacity: .45; }
 .sulayr-cal-past > summary { cursor: pointer; font-weight: 600; padding: .75rem 0; }
 
+/* Strip and badge */
+.sulayr-cal-alerts { border: 1px solid var(--cal-noche); border-radius: 6px; margin: 0 0 1.25rem; overflow: hidden; }
+.sulayr-cal-alert { align-items: center; border-left: 6px solid var(--cal-cielo); display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; padding: .7rem 1rem; }
+.sulayr-cal-alert + .sulayr-cal-alert { border-top: 1px solid var(--cal-linea); }
+.sulayr-cal-alert.is-bad { border-left-color: var(--cal-sol); }
+.sulayr-cal-alert p { flex: 1 1 16rem; margin: 0; }
+.woocommerce-MyAccount-navigation-link--calendario a::after { background: var(--sulayr-sol, #F46F5C); border-radius: 999px; color: var(--sulayr-noche, #0B1638); display: inline-block; font-family: var(--sulayr-mono, monospace); font-size: 12px; font-weight: 600; line-height: 20px; margin-left: 8px; min-width: 20px; padding: 0 6px; text-align: center; }
+.sulayr-cal-options { border-top: 1px solid var(--cal-linea); margin-top: 2rem; padding-top: 1.5rem; }
+.sulayr-cal-options label { margin: 0; }
+
 /* Month */
 .sulayr-cal-month { margin-top: 2rem; }
 .sulayr-cal-month-head { align-items: center; display: flex; gap: 1rem; margin-bottom: .75rem; }

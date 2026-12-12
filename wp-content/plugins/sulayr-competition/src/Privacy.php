@@ -27,5 +27,6 @@ class Privacy {
             return;
         }
         Marks::delete_for_user( $user_id );
+        delete_user_meta( $user_id, Marks::META_EMAILS );
     }
 }

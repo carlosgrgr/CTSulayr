@@ -23,6 +23,7 @@ class Plugin {
         new Roles();
         new CompetitionPostType();
         new Privacy();
+        new DailyTask();
 
         if ( is_admin() ) {
             new Admin\Menu();
@@ -66,6 +67,7 @@ class Plugin {
     }
 
     public static function deactivate(): void {
+        wp_clear_scheduled_hook( DailyTask::HOOK );
         update_option( 'sulayr_wc_flush_rewrite_rules', '1' );
     }
 

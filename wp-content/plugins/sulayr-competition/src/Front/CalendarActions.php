@@ -34,6 +34,12 @@ class CalendarActions {
                 return self::result( Marks::remove_own( $user_id, $mark_id ), __( 'Quitada de tu calendario.', 'sulayr-competition' ) );
             case 'priority':
                 return self::result( Marks::set_own_priority( $user_id, $mark_id, $text( 'priority' ) ), __( 'Prioridad guardada.', 'sulayr-competition' ) );
+            case 'registered':
+                $registered = '1' === $text( 'registered' );
+                return self::result( Marks::set_own_registered( $user_id, $mark_id, $registered ), $registered ? __( 'Apuntado como inscrito: no te avisaremos más del cierre.', 'sulayr-competition' ) : __( 'Ya no sales como inscrito.', 'sulayr-competition' ) );
+            case 'emails':
+                update_user_meta( $user_id, Marks::META_EMAILS, '1' === $text( 'emails' ) ? '1' : '0' );
+                return self::result( '', '1' === $text( 'emails' ) ? __( 'Recibirás los emails de cierre de inscripción.', 'sulayr-competition' ) : __( 'Ya no recibirás emails de cierre de inscripción. Los avisos seguirán saliendo aquí.', 'sulayr-competition' ) );
             case 'outcome':
                 $outcome = $text( 'outcome' );
                 return self::result( Marks::set_own_outcome( $user_id, $mark_id, $outcome ), MarkState::OUTCOME_DONE === $outcome ? __( 'Apuntada como hecha.', 'sulayr-competition' ) : __( 'Apuntada como no hecha.', 'sulayr-competition' ) );
