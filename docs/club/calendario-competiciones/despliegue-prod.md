@@ -2,27 +2,41 @@
 
 Proceso para subir con FileZilla el calendario de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARIO-COMPETICIONES.md). PROD no tiene SSH ni WP-CLI: todo se hace desde wp-admin.
 
-Escrito el 12 de diciembre de 2026, antes de subirlo. **Estado: sin desplegar** en staging ni en PROD. El código está en la rama `calendario-competiciones`, sin merge en `main`.
+Escrito el 12 de diciembre de 2026, antes de subirlo. **Estado: sin desplegar** en staging ni en PROD. El código está en la rama `calendario-competiciones`, que incluye desde ese día la rama `php-8.2-minimo` (mínimo PHP 8.5): se sube todo junto. Con merge en `staging` y sin merge en `main`.
 
 ## Antes de empezar
 
+0. **PHP 8.5.** En hPanel, la web tiene que usar PHP 8.5. Con una versión menor, los plugins propios avisan o no se activan.
 1. **Código cerrado.** Mergea la rama en `staging`, prueba allí con [pruebas.md](pruebas.md) y después mergea en `main`. Despliega desde `main`.
 2. **Comprueba que nada más cambia.** `git diff --stat <main anterior> main -- wp-content` tiene que dar solo los archivos de abajo.
 3. **Copia de seguridad.** hPanel → Copias de seguridad (archivos y base de datos).
 4. **No subas** `tests/`, `docs/` ni `wp-content/mu-plugins/`.
 
-## Paso 1. Plugin del club (primero)
+## Paso 1. Plugins que ya existen (primero)
 
-Sobrescribe estos 4 archivos. Rutas relativas a `wp-content/plugins/club-triatlon-sulayr/`:
+Sobrescribe estos 10 archivos del plugin del club. Rutas relativas a `wp-content/plugins/club-triatlon-sulayr/`:
 
 1. `src/Modules/Members/MemberRoles.php`
 2. `src/Modules/Members/Join/MemberMailer.php`
 3. `src/Modules/Members/Admin/ManagerAccess.php`
 4. `src/Modules/Ranking/Admin/CompetitionEditPage.php`
+5. `src/App/WpDependencies.php`
+6. `src/Modules/Members/Admin/MembersMenu.php`
+7. `src/Modules/Members/Receipts/Outstanding.php`
+8. `src/Modules/Members/Receipts/ReceiptExport.php`
+9. `src/Modules/Members/ServiceRoster.php`
+10. `src/Services/CsvImporterService.php`
 
-Solo añaden puntos de extensión: sin el plugin nuevo, la web se comporta igual. No hay archivos que borrar ni cambios de tablas.
+Y estos 2, en los que solo cambia el PHP mínimo de la cabecera. Rutas relativas a `wp-content/plugins/`:
 
-Comprueba que **Socios** y **Ranking → Añadir competición** se abren.
+1. `sulayr-reservas/sulayr-reservas.php`
+2. `sulayr-scripts-manager/sulayr-scripts-manager.php`
+
+`vendor/` no cambia.
+
+Los 4 primeros del club añaden puntos de extensión y los otros 6 son del cambio a PHP 8.5: sin el plugin nuevo, la web se comporta igual. No hay archivos que borrar ni cambios de tablas.
+
+Comprueba que **Socios** y **Ranking → Añadir competición** se abren, que **Socios → Exportar CSV** descarga el archivo y que la web de reservas carga.
 
 ## Paso 2. Subir el plugin nuevo
 
