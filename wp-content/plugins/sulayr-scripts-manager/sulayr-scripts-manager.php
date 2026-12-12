@@ -4,7 +4,7 @@
  * Description:       Inserta códigos de seguimiento (Google Tag Manager, Analytics…) en el head, al abrir el body o tras el footer. Cada sitio de la red tiene sus propios códigos en Ajustes → Scripts Manager.
  * Version:           1.0.0
  * Requires at least: 6.2
- * Requires PHP:      7.4
+ * Requires PHP:      8.2
  * Author:            Club Triatlón Sulayr
  * Text Domain:       sulayr-scripts-manager
  *

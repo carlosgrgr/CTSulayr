@@ -334,7 +334,7 @@ Parte C:
 - [x] Texto de la autorización de cargos recurrentes (C12): aprobado por la junta el 1 de diciembre de 2026 (texto completo de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md) §4.1 y casilla corta de la sección 15).
 - [ ] Socios del piloto (C25): preseleccionados por el club (1 de diciembre de 2026). Se les pone el medio «Tarjeta (TPV)» después del despliegue en PROD.
 - [ ] Credenciales reales del TPV: pedidas por el club el 1 de diciembre de 2026.
-- [x] PROD usa PHP 8.2 (se puede subir a 8.3, 8.4 o 8.5). Tarea cron del servidor y `DISABLE_WP_CRON` configurados y funcionando en PROD (6.2), comprobado el 17 de noviembre de 2026.
+- [x] PROD usa PHP 8.5.13 desde el 12 de diciembre de 2026, igual que staging (antes, 8.2). El club comprobó PROD ese día. Tarea cron del servidor y `DISABLE_WP_CRON` configurados y funcionando en PROD (6.2), comprobado el 17 de noviembre de 2026.
 
 **Respuestas del banco** (28 de octubre al 23 de noviembre de 2026)
 
@@ -566,7 +566,7 @@ Con el TPV del club en el entorno de pruebas, la tarjeta de pruebas `45488100000
 
 | Qué | Dónde | Notas |
 |---|---|---|
-| Módulo | `wp-content/plugins/redsyspur/` | «Pasarela Unificada de Redsys para WooCommerce» 2.1.5, sin tocar. Ya estaba en el repositorio desde el paso B3. Funciona en local con WooCommerce 11.3 y PHP 8.4; PROD usa PHP 8.2. Solo se activa la pasarela de redirección («Pagar con Tarjeta»); inSite y Bizum se quedan apagadas. |
+| Módulo | `wp-content/plugins/redsyspur/` | «Pasarela Unificada de Redsys para WooCommerce» 2.1.5, sin tocar. Ya estaba en el repositorio desde el paso B3. Funciona en local con WooCommerce 11.3 y PHP 8.4; PROD usa PHP 8.5.13 desde el 12 de diciembre de 2026 (antes, 8.2). Solo se activa la pasarela de redirección («Pagar con Tarjeta»); inSite y Bizum se quedan apagadas. |
 | Credenciales (C29) | `Payments\ShopGatewayCredentials` | Sustituye al leerlos el comercio, el terminal, la clave y el entorno de los ajustes del módulo por las constantes `SULAYR_REDSYS_*`, también si el módulo aún no ha guardado ajustes. El módulo firma con `HMAC_SHA512_V2`: la clave es `SULAYR_REDSYS_SHOP_SECRET_KEY` (SHA-512 del portal), y sin ella la SHA-256 de las cuotas, que solo vale en pruebas (la clave genérica de Redsys es la misma para los dos algoritmos; en real son distintas, 1 de diciembre de 2026). Al guardar los ajustes, los vacía: la clave nunca llega a la base de datos. Sin constantes no toca nada. |
 | Aviso en staging | `ShopGatewayCredentials::notify_url()`, `staging/redsys-notify/index.php` | Con `SULAYR_REDSYS_SHOP_NOTIFY_URL` (solo staging), el módulo pide a Redsys que avise a `redsys-notify/?tienda=1`, que pasa el aviso a `/?wc-api=WC_redsys` por fuera de la contraseña de Hostinger. Sin `?tienda`, la carpeta sigue pasando los avisos de cuotas a la ruta REST. |
 | Ajustes del módulo | WooCommerce → Ajustes → Pagos → «Pagar con Tarjeta» | Activada, «Estado del pedido al verificarse el pago» = Procesando, nombre del comercio «Club Triatlón Sulayr». El resto, por defecto. Son datos de la base de datos: se repiten a mano en staging y en PROD. |

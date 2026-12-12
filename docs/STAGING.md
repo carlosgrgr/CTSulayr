@@ -12,6 +12,8 @@ Flujo de trabajo: **local → staging → PROD**. El código se sube a staging i
 | Staging | `staging.clubtriatlonsulayr.com` | `cnnazari-staging.clubtriatlonsulayr.com` |
 | PROD | `clubtriatlonsulayr.com` | `cnnazari.clubtriatlonsulayr.com` |
 
+Los tres entornos usan PHP 8.5: staging y PROD, la 8.5.13 desde el 12 de diciembre de 2026 (antes, 8.2.36). Se cambia en hPanel. Los plugins propios funcionan desde PHP 8.2, por si hay que volver atrás.
+
 Reservas en staging es `cnnazari-staging` y no `cnnazari.staging`, porque Hostinger no admite subdominios de varios niveles («Multi-level subdomains are not supported»). WordPress multisite acepta que un sitio de la red tenga un dominio que no cuelga del dominio de la red. Lo que sí hace falta es `COOKIE_DOMAIN = '.clubtriatlonsulayr.com'` en el `wp-config.php` de staging, para que la sesión pase del club a reservas como en PROD.
 
 Archivos de esta guía:

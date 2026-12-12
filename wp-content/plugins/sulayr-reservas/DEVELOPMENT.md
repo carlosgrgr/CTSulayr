@@ -6,7 +6,7 @@ Si este documento contradice al SPEC, manda el SPEC. Donde `SPEC-MEJORAS-RESERVA
 
 ## Arquitectura
 
-Plugin de red en `wp-content/plugins/sulayr-reservas/`. PHP 7.4 o superior. Sin Composer y sin ACF.
+Plugin de red en `wp-content/plugins/sulayr-reservas/`. PHP 8.2 o superior. Sin Composer y sin ACF.
 
 El archivo principal registra un autoload `SulayrReservas\` → `src/` y arranca `Plugin` en `plugins_loaded`.
 
@@ -117,7 +117,7 @@ Si una capacidad `sulayr_` deja de estar en el mapa, se retira de `nadador`, `ge
 
 ## Convenciones
 
-- PHP compatible con 7.4: sin tipos unión, sin `mixed`, sin promoción de constructor y sin enumeraciones.
+- PHP 8.2 como mínimo desde el 12 de diciembre de 2026 (antes, 7.4). No uses sintaxis ni funciones de 8.3 o posteriores. Local, staging y PROD usan PHP 8.5.
 - Prefijo de capacidades, opciones, tablas y hooks internos: `sulayr_`.
 - Texto de administración en español.
 - Consultas dinámicas con `$wpdb->prepare()`.
@@ -173,7 +173,7 @@ No hay suite PHPUnit. Lo comprobado hasta la fase 6 se ha ejecutado con scripts 
 
 - Generación simultánea del mismo mes. En la fase 9 dos procesos generaron noviembre de 2026 a la vez, con la fecha fija del 26 de octubre. Uno creó el mes y el otro lo dejó igual: 38 sesiones, ninguna duplicada y ninguna en viernes ni domingo. Esas filas se borraron al terminar. No queda noviembre generado.
 - Envío real del correo de alta. La fase 6 comprobó que una cuenta nueva pide `wp_send_new_user_notifications()` y que una cuenta reutilizada no lo pide. El envío se interceptó. No se ha visto el mensaje en un buzón. No es un caso del apartado 18 del SPEC y no impide cerrar la fase 9. Queda para una revisión posterior.
-- PHP 7.4. Sigue siendo la versión objetivo. El código evita sintaxis de PHP 8. El entorno de las pruebas es PHP 8.4.17. No se ha ejecutado el plugin con PHP 7.4. No es un caso del apartado 18.
+- PHP 7.4 deja de ser una prueba pendiente: desde el 12 de diciembre de 2026 el mínimo es PHP 8.2, y staging y PROD usan 8.5.13. El club probó PROD con esa versión ese día, sin fallos.
 - La concurrencia de reservas de la fase 5 sí se probó. No vuelve a esta lista.
 - La reserva para otra persona y la reserva retroactiva ya cuentan en la semana que corresponde. Esas dos comprobaciones cierran el apartado 18.4.
 
