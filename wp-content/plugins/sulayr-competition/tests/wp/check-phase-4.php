@@ -22,6 +22,7 @@ use SulayrCompetition\Clock;
 use SulayrCompetition\Competitions;
 use SulayrCompetition\DailyTask;
 use SulayrCompetition\Front\CalendarView;
+use SulayrCompetition\IcsFeed;
 use SulayrCompetition\Marks;
 use SulayrCompetition\Roles;
 
@@ -162,6 +163,8 @@ require __DIR__ . '/lib.php';
     $t->check( 'Con resultado ya no se puede marcar a mano', '' !== Marks::set_own_outcome( $ana, $marks['ana'], 'hecha' ) );
     $html = ( new CalendarView( $ana, [] ) )->render();
     $t->check( 'Pantalla: posición y puntos, sin «La hice»', false !== strpos( $html, '12.º · 3.º en su grupo de edad' ) && false === strpos( $html, 'value="no_hecha"' ) );
+
+    $t->check( 'iCal: posición y puntos, o las siglas', 1 === preg_match( '/SUMMARY:✔ .*12\.º · [\d.]+\\\\,\d\d pts/u', str_replace( "\r\n ", '', IcsFeed::content( $ana ) ) ) && false !== strpos( str_replace( "\r\n ", '', IcsFeed::content( $ben ) ), ' · DNF' ) );
 
     // --- Corrections ---
     wp_set_current_user( $admin );

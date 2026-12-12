@@ -106,6 +106,21 @@ class Labels {
     }
 
     /**
+     * The same for a calendar title: «12.º · 845,00 pts». '' without a result.
+     */
+    public static function short_result( array $row ): string {
+        if ( false === $row['has_result'] || Keys::STATUS_FINISHED !== $row['result']->status ) {
+            return self::result( $row );
+        }
+
+        return implode( ' · ', array_filter( [
+            null !== $row['result']->position_sex ? $row['result']->position_sex . '.º' : '',
+            /* translators: %s: points. */
+            sprintf( __( '%s pts', 'sulayr-competition' ), RankingLabels::points( $row['result']->points_absolute ) ),
+        ] ) );
+    }
+
+    /**
      * «Triatlón · Sprint»
      */
     public static function type( Competition $competition ): string {

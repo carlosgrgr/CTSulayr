@@ -145,7 +145,7 @@ class IcsFeed {
     }
 
     /**
-     * State, priority, name and result: «✔ [A] Triatlón de Motril · 12.º · 845,00 puntos».
+     * State, priority, name and result: «✔ [A] Triatlón de Motril · 12.º · 845,00 pts».
      */
     private static function title( array $row ): string {
         $name = ( '' !== $row['mark']->priority ? '[' . $row['mark']->priority . '] ' : '' ) . $row['competition']->name;
@@ -155,7 +155,7 @@ class IcsFeed {
             case MarkState::PENDING:
                 return '🎯 ' . $name;
             case MarkState::DONE:
-                return implode( ' · ', array_filter( [ '✔ ' . $name, Labels::result( $row ) ] ) );
+                return implode( ' · ', array_filter( [ '✔ ' . $name, Labels::short_result( $row ) ] ) );
             default:
                 return '✖ ' . $name . ' · ' . Labels::state( $row );
         }
