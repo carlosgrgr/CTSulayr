@@ -16,7 +16,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 5     | Servicio de Competición            | Cerrada, desplegada en PROD | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
 | 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
 | 7     | Mejoras de la gestión de socios    | Auditada; fase 1 en PROD (spec 22); fase 2 en PROD (spec 23); fases 3 y 4 en PROD (spec 24) | [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) |
-| 8     | Calendario de competiciones        | Hecha en local (rama `calendario-competiciones`), sin desplegar | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
+| 8     | Calendario de competiciones        | En staging (12 de diciembre de 2026), sin desplegar en PROD | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 9     | Primas con importe y monedero      | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 10    | Competiciones propias fuera de la FATRI | Sin definir            | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 11    | Valoración tras la competición     | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |

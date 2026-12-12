@@ -2,7 +2,7 @@
 
 Plugin del calendario de competiciones y los objetivos de temporada. Implementa `docs/club/SPEC-CALENDARIO-COMPETICIONES.md`, que manda sobre este documento.
 
-**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local, en la rama `calendario-competiciones`. Sin merge en `main`, sin staging y sin PROD.
+**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local, en la rama `calendario-competiciones`. En staging desde ese día; sin merge en `main` y sin PROD.
 
 ## Dependencia del club
 

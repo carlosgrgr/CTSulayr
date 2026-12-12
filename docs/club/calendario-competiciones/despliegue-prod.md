@@ -2,7 +2,7 @@
 
 Proceso para subir con FileZilla el calendario de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARIO-COMPETICIONES.md). PROD no tiene SSH ni WP-CLI: todo se hace desde wp-admin.
 
-Escrito el 12 de diciembre de 2026, antes de subirlo. **Estado: sin desplegar** en staging ni en PROD. El código está en la rama `calendario-competiciones`, que incluye desde ese día la rama `php-8.2-minimo` (mínimo PHP 8.5): se sube todo junto. Con merge en `staging` y sin merge en `main`.
+Escrito el 12 de diciembre de 2026, antes de subirlo. **Estado: en staging** desde el 12 de diciembre de 2026; sin desplegar en PROD. El código está en la rama `calendario-competiciones`, que incluye desde ese día la rama `php-8.2-minimo` (mínimo PHP 8.5): se sube todo junto. Con merge en `staging` y sin merge en `main`.
 
 ## Antes de empezar
 
@@ -65,7 +65,7 @@ La pestaña se ve desde ese momento, todavía sin competiciones. Haz el paso 4 s
 
 1. **Competiciones → Ajustes** (solo administradores): días de preaviso (5), servicio de la sección de competición y textos de los emails. El servicio tiene que ser «Competición»; si sale «Ninguno», elígelo.
 2. **Usuarios** → ficha → **Roles adicionales del club** → **Gestor deportivo**.
-3. **Competiciones → Importar CSV** con el calendario real de la FATRI. El CSV de ejemplo tiene pruebas inventadas: no lo apliques en PROD.
+3. **Competiciones → Importar CSV** con [calendario-fatri-2027-provisional.csv](calendario-fatri-2027-provisional.csv), el calendario de la FATRI sin las pruebas de menores: la simulación da 68 nuevas y 0 errores. El CSV de ejemplo tiene pruebas inventadas: no lo apliques en PROD.
 4. Opcional: pon `[sulayr_proximas_pruebas]` en una página.
 
 ## Paso 5. Comprobar
@@ -90,4 +90,5 @@ Añade «calendario de competiciones» al registro de actividades de tratamiento
 
 ## Registro del despliegue
 
-Sin desplegar.
+- **Staging, 12 de diciembre de 2026:** archivos subidos desde la rama `staging`, plugin activado y CSV sin menores importado. Faltan los ajustes y las comprobaciones de [pruebas.md](pruebas.md).
+- **PROD:** sin desplegar.
