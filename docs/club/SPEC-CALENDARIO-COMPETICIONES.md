@@ -404,7 +404,7 @@ Ninguna (12 de diciembre de 2026).
 
 ## 17. Implementación (12 de diciembre de 2026)
 
-Rama `calendario-competiciones`, un commit por fase. Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Pruebas y estado de cada criterio: [calendario-competiciones/pruebas.md](calendario-competiciones/pruebas.md). Despliegue: [calendario-competiciones/despliegue-prod.md](calendario-competiciones/despliegue-prod.md). Presentación para la junta: [calendario-competiciones/presentacion-junta.html](calendario-competiciones/presentacion-junta.html).
+Rama `calendario-competiciones`, un commit por fase. Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Pruebas y estado de cada criterio: [calendario-competiciones/pruebas.md](calendario-competiciones/pruebas.md). Despliegue: [calendario-competiciones/despliegue-prod.md](calendario-competiciones/despliegue-prod.md). Presentación para la junta: [calendario-competiciones/presentacion-sulayr-competition.html](calendario-competiciones/presentacion-sulayr-competition.html).
 
 Detalles que la spec no fijaba:
 
