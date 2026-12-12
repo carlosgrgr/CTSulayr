@@ -139,6 +139,11 @@ class LogPage {
             'outcome' => [ MarkState::OUTCOME_DONE => __( 'Hecha', 'sulayr-competition' ), MarkState::OUTCOME_NOT_DONE => __( 'No la hice', 'sulayr-competition' ) ],
         ];
         if ( in_array( $field, [ 'created', 'removed' ], true ) ) {
+            // A competition is «name · date»; its name is not translated.
+            if ( 1 === preg_match( '/^(.*) · (\d{4}-\d{2}-\d{2})$/u', $value, $m ) ) {
+                return $m[1] . ' · ' . Labels::date( $m[2] );
+            }
+
             return strtr( $value, $names['origin'] + $names['club_type'] );
         }
 

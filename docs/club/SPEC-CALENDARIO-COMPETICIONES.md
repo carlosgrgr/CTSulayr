@@ -281,6 +281,8 @@ El parser y la comparación son PHP puro (`Calc\CsvParser`, `Calc\CsvDiff`), pro
 
 [calendario-competiciones/demo-competiciones-2027.csv](calendario-competiciones/demo-competiciones-2027.csv): 15 competiciones de 2027 inventadas (los nombres, las fechas y los enlaces no son reales). Se copia al plugin (`assets/demo/demo-competiciones-2027.csv`) y se descarga con el enlace «Descargar CSV de ejemplo» de «Importar CSV».
 
+El calendario real está en [calendario-competiciones/calendario-fatri-2027-provisional.csv](calendario-competiciones/calendario-fatri-2027-provisional.csv), sacado del PDF provisional de la FATRI del 9 de diciembre de 2026. Cómo se ha pasado a CSV: [pruebas.md](calendario-competiciones/pruebas.md#el-csv-de-la-fatri).
+
 ---
 
 ## 9. Enlace con el ranking
@@ -401,7 +403,7 @@ Ninguna (12 de diciembre de 2026).
 
 ## 17. Implementación (12 de diciembre de 2026)
 
-Rama `calendario-competiciones`, un commit por fase. Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Pruebas y estado de cada criterio: [calendario-competiciones/pruebas.md](calendario-competiciones/pruebas.md). Despliegue: [calendario-competiciones/despliegue-prod.md](calendario-competiciones/despliegue-prod.md).
+Rama `calendario-competiciones`, un commit por fase. Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Pruebas y estado de cada criterio: [calendario-competiciones/pruebas.md](calendario-competiciones/pruebas.md). Despliegue: [calendario-competiciones/despliegue-prod.md](calendario-competiciones/despliegue-prod.md). Presentación para la junta: [calendario-competiciones/presentacion-junta.html](calendario-competiciones/presentacion-junta.html).
 
 Detalles que la spec no fijaba:
 

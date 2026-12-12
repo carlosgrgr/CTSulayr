@@ -23,7 +23,7 @@ class MarkFields {
     public static function club( string $name, string $type, string $priority, string $note ): string {
         return self::select( $name . '[type]', Labels::club_types(), $type, __( 'Tipo', 'sulayr-competition' ) )
             . ' ' . self::select( $name . '[priority]', [ '' => '—', 'A' => 'A', 'B' => 'B', 'C' => 'C' ], $priority, __( 'Prioridad', 'sulayr-competition' ) )
-            . sprintf( ' <input type="text" name="%s[note]" value="%s" maxlength="255" aria-label="%s" placeholder="%s">', esc_attr( $name ), esc_attr( $note ), esc_attr__( 'Nota', 'sulayr-competition' ), esc_attr__( 'Nota (la ve el deportista)', 'sulayr-competition' ) );
+            . sprintf( ' <input type="text" class="sulayr-calendar-note" name="%s[note]" value="%s" maxlength="255" aria-label="%s" placeholder="%s">', esc_attr( $name ), esc_attr( $note ), esc_attr__( 'Nota', 'sulayr-competition' ), esc_attr__( 'Nota (la ve el deportista)', 'sulayr-competition' ) );
     }
 
     public static function remove( string $name ): string {

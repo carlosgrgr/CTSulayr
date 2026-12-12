@@ -139,7 +139,7 @@ Implementa `docs/club/SPEC-RANKING-INTERNO.md` (pasos R0 a R6 en `main` (`7fb03a
 
 ## Plugin del calendario de competiciones
 
-Implementa `docs/club/SPEC-CALENDARIO-COMPETICIONES.md` (fases 1 a 5 hechas y probadas en local el 12 de diciembre de 2026 en la rama `calendario-competiciones`; sin `main`, staging ni PROD). Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Lo que no es evidente:
+Implementa `docs/club/SPEC-CALENDARIO-COMPETICIONES.md` (fases 1 a 5 hechas y probadas en local el 12 de diciembre de 2026 en la rama `calendario-competiciones`; sin `main`, staging ni PROD). Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. `docs/club/calendario-competiciones/presentacion-junta.html` es la presentación no técnica para la junta (escrita a mano el 12 de diciembre de 2026, con capturas incrustadas); actualízala si cambia el funcionamiento. Lo que no es evidente:
 
 - **Depende del club, no al revés.** El plugin del club solo ofrece ganchos genéricos (spec §9.3, lista en su `readme.md`) y no nombra el calendario. Sin el club, este plugin solo muestra un aviso.
 - **Dos catálogos.** Las competiciones del calendario son el CPT `sulayr_competition`; las del ranking siguen en su tabla. El enlace es la meta `sulayr_competition_ranking_id`, y los resultados se leen en bloque al mostrarse, sin copiarlos.

@@ -61,5 +61,6 @@
 .sulayr-calendar-members:empty { display: none; }
 .sulayr-calendar-members li { margin: 0; }
 .sulayr-brand td select, .sulayr-brand td input[type=text] { margin: 2px 0; }
+.sulayr-brand input.sulayr-calendar-note { max-width: 100%; width: 24em; }
 .sulayr-brand .sulayr-sort-arrow { font-size: 9px; margin-left: 4px; opacity: .5; }
 .sulayr-brand .sulayr-sorted .sulayr-sort-arrow { opacity: 1; }

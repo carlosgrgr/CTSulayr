@@ -9,6 +9,16 @@ Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARI
 - **Plugin del club, sin regresiones:** 132 pruebas PHPUnit y sus 6 scripts de WordPress, sin fallos.
 - **Navegador:** Chromium sin interfaz, a 1280 y a 390 px, con usuarios de prueba y los emails interceptados. No se ha probado en un móvil real, ni en Safari ni en Firefox.
 
+- **Con el calendario real (12 de diciembre de 2026):** importado en local el [calendario provisional 2027 de la FATRI](calendario-fatri-2027-provisional.csv) (PDF del 9 de diciembre de 2026): 107 nuevas, 0 errores y, al repetir, 107 «Sin cambios». Después, 55 comprobaciones en el navegador con deportistas ficticios y fechas simuladas: objetivos, avisos, resultados del ranking, cambio de fecha, cancelación, iCal y bloque público. Las capturas están en [presentacion-junta.html](presentacion-junta.html), el resumen no técnico para la junta. Los datos de ejemplo se borraron al terminar.
+
+### El CSV de la FATRI
+
+- 100 pruebas con fecha del PDF, en 107 filas: 7 ofrecen dos distancias y van en dos filas (K49).
+- No está el XVIII Duatlón Cros Balneario de Marmolejo (Jaén): el PDF no le pone fecha.
+- El PDF no trae cierres de inscripción ni enlaces. Sin el cierre no hay avisos: hay que completarlos.
+- «Lugar» es la provincia. «Olímpica» es `estandar`; «Corta», «TRI77», «Multiprueba» y «-» van sin distancia.
+- Las pruebas de menores llevan la categoría «Menores».
+
 «Script» quiere decir comprobado con los scripts de `tests/wp/`; «navegador», visto en las pantallas.
 
 | Nº | Criterio (resumen) | Local | Staging | PROD |
