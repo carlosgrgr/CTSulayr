@@ -4,7 +4,7 @@
  * Description:       Reservas de sesiones de natación para el sitio de CN Nazarí, con sincronización desde el sitio del club.
  * Version:           0.1.0
  * Requires at least: 6.2
- * Requires PHP:      7.4
+ * Requires PHP:      8.5
  * Author:            Club Triatlón Sulayr
  * Text Domain:       sulayr-reservas
  * Network:           true

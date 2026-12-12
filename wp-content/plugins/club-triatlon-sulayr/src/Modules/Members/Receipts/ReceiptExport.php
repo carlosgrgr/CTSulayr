@@ -43,7 +43,7 @@ class ReceiptExport {
         $out = fopen( 'php://output', 'w' );
         fwrite( $out, "\xEF\xBB\xBF" );
         foreach ( $rows as $row ) {
-            fputcsv( $out, $row, ';' );
+            fputcsv( $out, $row, ';', '"', '\\' );
         }
         fclose( $out );
         exit;

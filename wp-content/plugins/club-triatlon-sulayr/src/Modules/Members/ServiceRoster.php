@@ -111,9 +111,9 @@ class ServiceRoster {
 
         $out = fopen( 'php://output', 'w' );
         fwrite( $out, "\xEF\xBB\xBF" );
-        fputcsv( $out, [ __( 'Nº socio', SULAYR_TEXTDOMAIN ), __( 'Nombre', SULAYR_TEXTDOMAIN ), __( 'Email', SULAYR_TEXTDOMAIN ), __( 'Teléfono', SULAYR_TEXTDOMAIN ), __( 'Opción', SULAYR_TEXTDOMAIN ), __( 'Estado', SULAYR_TEXTDOMAIN ) ], ';' );
+        fputcsv( $out, [ __( 'Nº socio', SULAYR_TEXTDOMAIN ), __( 'Nombre', SULAYR_TEXTDOMAIN ), __( 'Email', SULAYR_TEXTDOMAIN ), __( 'Teléfono', SULAYR_TEXTDOMAIN ), __( 'Opción', SULAYR_TEXTDOMAIN ), __( 'Estado', SULAYR_TEXTDOMAIN ) ], ';', '"', '\\' );
         foreach ( $members as $member ) {
-            fputcsv( $out, [ $member['number'], $member['name'], $member['email'], $member['phone'], $member['option'], $member['status'] ], ';' );
+            fputcsv( $out, [ $member['number'], $member['name'], $member['email'], $member['phone'], $member['option'], $member['status'] ], ';', '"', '\\' );
         }
         fclose( $out );
         exit;
