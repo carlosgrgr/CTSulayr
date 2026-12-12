@@ -26,6 +26,8 @@ class Plugin {
         new DailyTask();
         new RankingLink();
         new ResultNotices();
+        new IcsFeed();
+        new Front\UpcomingShortcode();
 
         if ( is_admin() ) {
             new Admin\Menu();

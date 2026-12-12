@@ -2,6 +2,7 @@
 namespace SulayrCompetition\Front;
 
 use SulayrCompetition\Calc\MarkState;
+use SulayrCompetition\IcsFeed;
 use SulayrCompetition\Marks;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,6 +41,9 @@ class CalendarActions {
             case 'emails':
                 update_user_meta( $user_id, Marks::META_EMAILS, '1' === $text( 'emails' ) ? '1' : '0' );
                 return self::result( '', '1' === $text( 'emails' ) ? __( 'Recibirás los emails de cierre de inscripción.', 'sulayr-competition' ) : __( 'Ya no recibirás emails de cierre de inscripción. Los avisos seguirán saliendo aquí.', 'sulayr-competition' ) );
+            case 'ics':
+                IcsFeed::regenerate( $user_id );
+                return self::result( '', __( 'Enlace nuevo creado. El anterior ya no funciona: cámbialo donde lo tuvieras suscrito.', 'sulayr-competition' ) );
             case 'outcome':
                 $outcome = $text( 'outcome' );
                 return self::result( Marks::set_own_outcome( $user_id, $mark_id, $outcome ), MarkState::OUTCOME_DONE === $outcome ? __( 'Apuntada como hecha.', 'sulayr-competition' ) : __( 'Apuntada como no hecha.', 'sulayr-competition' ) );

@@ -9,6 +9,8 @@
  * @var array  $rows      Rows of CalendarData.
  * @var array  $going     Competition => number of athletes.
  * @var array  $month     Month grid.
+ * @var string $summary   HTML of the season summary.
+ * @var string $ics_url   iCal subscription of the athlete.
  * @var array  $alerts    Rows of the strip: deadlines and unconfirmed.
  * @var bool   $emails    The athlete wants the emails of the entry deadlines.
  */
@@ -25,6 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
         <a href="<?php echo esc_url( CalendarAccount::url( [ 'temporada' => $year ] ) ); ?>"<?php echo $year === $season ? ' aria-current="page"' : ''; ?>><?php echo (int) $year; ?></a>
     <?php endforeach; ?>
 </nav>
+
+<?php echo $summary; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template. ?>
 
 <?php if ( ! empty( $alerts['deadlines'] ) || ! empty( $alerts['unconfirmed'] ) ) : ?>
     <?php echo Template::render( 'alerts', [ 'alerts' => $alerts ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template. ?>
@@ -113,4 +117,17 @@ if ( ! defined( 'ABSPATH' ) ) {
         <label><input type="checkbox" name="emails" value="1"<?php checked( $emails ); ?>> <?php esc_html_e( 'Recibir emails de cierre de inscripción', 'sulayr-competition' ); ?></label>
         <button type="submit" class="is-plain"><?php esc_html_e( 'Guardar', 'sulayr-competition' ); ?></button>
     </form>
+</section>
+
+<section class="sulayr-cal-options">
+    <h2 class="sulayr-cal-title"><?php esc_html_e( 'En tu calendario del móvil', 'sulayr-competition' ); ?></h2>
+    <p><?php esc_html_e( 'Suscríbete con este enlace desde Google Calendar, Apple Calendar u Outlook y verás tus competiciones siempre al día.', 'sulayr-competition' ); ?></p>
+    <div class="sulayr-cal-ics">
+        <input type="text" id="sulayr-cal-ics-url" readonly value="<?php echo esc_url( $ics_url ); ?>" aria-label="<?php esc_attr_e( 'Enlace de tu calendario', 'sulayr-competition' ); ?>">
+        <button type="button" class="button" data-sulayr-cal-copy="sulayr-cal-ics-url" data-done="<?php esc_attr_e( 'Copiado', 'sulayr-competition' ); ?>" hidden><?php esc_html_e( 'Copiar enlace', 'sulayr-competition' ); ?></button>
+        <?php echo Template::form( 'ics' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped. ?>
+            <button type="submit" class="is-plain" data-sulayr-cal-confirm="<?php esc_attr_e( '¿Crear un enlace nuevo? El anterior dejará de funcionar.', 'sulayr-competition' ); ?>"><?php esc_html_e( 'Regenerar', 'sulayr-competition' ); ?></button>
+        </form>
+    </div>
+    <p class="sulayr-cal-note"><?php esc_html_e( 'El enlace es privado: quien lo tenga puede ver tus competiciones. Si se lo has dado a alguien por error, pulsa «Regenerar».', 'sulayr-competition' ); ?></p>
 </section>

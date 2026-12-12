@@ -1,7 +1,10 @@
 <?php
 namespace SulayrCompetition\Front;
 
+use ClubTriatlonSulayr\Modules\Ranking\Labels as RankingLabels;
 use ClubTriatlonSulayr\Modules\Ranking\RankingRoster;
+use ClubTriatlonSulayr\Modules\Ranking\RankingService;
+use ClubTriatlonSulayr\Modules\Ranking\RankingSettings;
 use SulayrCompetition\Calc\Text;
 use SulayrCompetition\Alerts;
 use SulayrCompetition\CalendarData;
@@ -9,8 +12,10 @@ use SulayrCompetition\Clock;
 use SulayrCompetition\Competition;
 use SulayrCompetition\Competitions;
 use SulayrCompetition\DailyTask;
+use SulayrCompetition\IcsFeed;
 use SulayrCompetition\Labels;
 use SulayrCompetition\Marks;
+use SulayrCompetition\ResultNotices;
 use SulayrCompetition\Roster;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,6 +70,8 @@ class CalendarView {
         $rows = CalendarData::season( $this->user_id, $season );
 
         return Template::render( 'season', [
+            'summary' => $this->summary( $rows, $season ),
+            'ics_url' => IcsFeed::url( $this->user_id ),
             'alerts' => Alerts::for_user( $this->user_id ),
             'emails' => DailyTask::wants_emails( $this->user_id ),
             'season' => $season,
@@ -74,6 +81,29 @@ class CalendarView {
             'rows' => $rows,
             'going' => array_map( 'count', Marks::going( self::ids( $rows ) ) ),
             'month' => $this->month( $rows, $season, $seasons, $view ),
+        ] );
+    }
+
+    /**
+     * Totals, goals of the club and position in the ranking.
+     */
+    private function summary( array $rows, int $season ): string {
+        $position = RankingService::standings( $season )['positions'][ $this->user_id ] ?? [];
+        $ranking = null;
+        if ( isset( $position['absolute'] ) ) {
+            $ranking = [
+                'absolute' => (int) $position['absolute']['rank'],
+                'points' => RankingLabels::points( $position['absolute']['total'] ),
+                'group' => (int) ( $position['group']['rank'] ?? 0 ),
+                'group_label' => isset( $position['group'] ) ? RankingSettings::groups( $season )->label( (string) $position['group']['group'] ) : '',
+                'url' => ResultNotices::ranking_url( $this->user_id, $season ),
+            ];
+        }
+
+        return Template::render( 'summary', [
+            'totals' => CalendarData::totals( $rows ),
+            'club' => CalendarData::totals( CalendarData::club_only( $rows ) ),
+            'ranking' => $ranking,
         ] );
     }
 

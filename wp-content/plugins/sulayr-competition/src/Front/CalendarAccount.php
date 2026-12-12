@@ -82,6 +82,7 @@ class CalendarAccount {
             return;
         }
         self::enqueue_style();
+        wp_enqueue_script( 'sulayr-calendar', SULAYR_COMPETITION_URL . 'assets/js/calendar.js', [], Plugin::asset_version( 'assets/js/calendar.js' ), true );
 
         // WooCommerce escapes the text of the menu: the badge goes in CSS.
         $user_id = get_current_user_id();
