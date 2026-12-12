@@ -1,0 +1,66 @@
+/* Competiciones in wp-admin. Same look as Members\Admin\BrandStyles of the club plugin, which only covers its own screens. */
+.sulayr-brand { --s-noche: #0B1638; --s-cielo: #4FE6F2; --s-menta: #1EE8A3; --s-sol: #F46F5C; --s-nieve: #F3F7FA; --s-pizarra: #2A3550; --s-texto2: #566079; --s-acento: #0A7C8A; --s-linea: #D6DCE5;
+    --s-display: "Archivo", "Arial Narrow", Arial, sans-serif; --s-texto: "Instrument Sans", system-ui, "Segoe UI", Arial, sans-serif; --s-mono: "JetBrains Mono", Consolas, monospace;
+    color: var(--s-noche); font-family: var(--s-texto); }
+.sulayr-brand p, .sulayr-brand td, .sulayr-brand th, .sulayr-brand li, .sulayr-brand label, .sulayr-brand input, .sulayr-brand select, .sulayr-brand textarea, .sulayr-brand .button { font-family: var(--s-texto); }
+.sulayr-brand .sulayr-eyebrow { color: var(--s-acento); font-family: var(--s-mono); font-size: 12px; letter-spacing: .14em; margin: 12px 0 0; text-transform: uppercase; }
+.sulayr-brand h1 { color: var(--s-noche); font-family: var(--s-display); font-size: 30px; font-stretch: 118%; font-style: italic; font-weight: 900; line-height: 1.05; margin-bottom: 12px; padding-bottom: 12px; position: relative; }
+.sulayr-brand h1::after { background: linear-gradient(90deg, var(--s-cielo) 0 33.33%, var(--s-menta) 33.33% 66.66%, var(--s-sol) 66.66% 100%); bottom: 0; content: ""; height: 4px; left: 0; position: absolute; width: 120px; }
+.sulayr-brand .wp-header-end { border: 0; margin: 0; }
+.sulayr-brand h2 { color: var(--s-noche); font-family: var(--s-display); font-size: 20px; font-stretch: 108%; font-weight: 700; margin-top: 28px; }
+.sulayr-brand a:not(.button) { color: var(--s-acento); }
+.sulayr-brand a:not(.button):hover { color: var(--s-noche); }
+.sulayr-brand .description { color: var(--s-texto2); }
+
+.sulayr-brand .widefat { border: 1px solid var(--s-linea); border-collapse: separate; border-radius: 6px; border-spacing: 0; box-shadow: none; overflow: hidden; }
+.sulayr-brand .widefat thead th, .sulayr-brand .widefat thead td { background: var(--s-noche); border-bottom: 0; color: var(--s-nieve); font-family: var(--s-mono); font-size: 11px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; }
+.sulayr-brand .widefat thead th a { color: var(--s-nieve); text-decoration: none; }
+.sulayr-brand .widefat thead th a:hover, .sulayr-brand .widefat thead th.sulayr-sorted a { color: var(--s-cielo); }
+.sulayr-brand .widefat td { color: var(--s-noche); vertical-align: top; }
+.sulayr-brand .widefat.striped > tbody > :nth-child(odd) { background: #fff; }
+.sulayr-brand .widefat.striped > tbody > :nth-child(even) { background: var(--s-nieve); }
+.sulayr-brand .form-table th { color: var(--s-texto2); font-family: var(--s-mono); font-size: 11px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; }
+.sulayr-table-scroll { max-width: 100%; overflow-x: auto; }
+.sulayr-table-scroll > .widefat { min-width: 680px; }
+
+.sulayr-brand input[type=text], .sulayr-brand input[type=url], .sulayr-brand input[type=search], .sulayr-brand input[type=number], .sulayr-brand input[type=date], .sulayr-brand select, .sulayr-brand textarea { border-color: var(--s-linea); border-radius: 4px; color: var(--s-noche); }
+.sulayr-brand input:focus, .sulayr-brand select:focus, .sulayr-brand textarea:focus { border-color: var(--s-acento); box-shadow: 0 0 0 1px var(--s-acento); }
+.sulayr-brand .button { background: #fff; border: 1px solid var(--s-noche); border-radius: 4px; color: var(--s-noche); }
+.sulayr-brand .button:hover, .sulayr-brand .button:focus { background: var(--s-nieve); border-color: var(--s-noche); color: var(--s-noche); }
+.sulayr-brand .button-primary { background: var(--s-noche); color: var(--s-nieve); }
+.sulayr-brand .button-primary.sulayr-cta { background: var(--s-sol); border-color: var(--s-sol); color: var(--s-noche); font-weight: 600; }
+.sulayr-brand .button-primary.sulayr-cta:hover, .sulayr-brand .button-primary.sulayr-cta:focus { background: var(--s-noche); border-color: var(--s-noche); color: var(--s-nieve); }
+.sulayr-brand .button:focus { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--s-acento); }
+
+.sulayr-brand-block { background: #fff; border: 1px solid #D6DCE5; border-radius: 6px; margin: 20px 0; max-width: 1100px; padding: 4px 20px 16px; }
+.sulayr-brand details { background: #fff; border: 1px solid var(--s-linea); border-radius: 6px; margin: 10px 0; max-width: 1100px; padding: 0 16px; }
+.sulayr-brand details > summary { cursor: pointer; font-family: var(--s-display); font-size: 15px; font-weight: 700; padding: 12px 0; }
+.sulayr-calendar-list { list-style: disc; margin: 4px 0 8px; padding-left: 20px; }
+.sulayr-calendar-list li { margin: 2px 0; }
+.sulayr-calendar-code { overflow-wrap: anywhere; }
+.sulayr-calendar-check { display: inline-block; margin: 0 16px 6px 0; }
+.sulayr-calendar-filters { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
+.sulayr-calendar-state { border: 1px solid var(--s-linea); border-radius: 4px; display: inline-block; font-family: var(--s-mono); font-size: 11px; padding: 1px 7px; }
+.sulayr-calendar-state.is-ok { background: var(--s-menta); border-color: var(--s-menta); }
+.sulayr-calendar-state.is-bad { background: var(--s-sol); border-color: var(--s-sol); }
+.sulayr-calendar-state.is-cancelled { color: var(--s-texto2); text-decoration: line-through; }
+
+/* WordPress screens of the post type: what does not apply to a competition */
+.post-type-sulayr_competition #misc-publishing-actions .misc-pub-visibility, .post-type-sulayr_competition #misc-publishing-actions .misc-pub-curtime { display: none; }
+
+@media (max-width: 782px) {
+    .sulayr-brand h1 { font-size: 24px; }
+    .sulayr-brand-block, .sulayr-brand details { padding-left: 12px; padding-right: 12px; }
+    .sulayr-brand select, .sulayr-brand input, .sulayr-brand textarea { box-sizing: border-box; max-width: 100%; }
+}
+.sulayr-brand h1.wp-heading-inline { margin-right: 12px; }
+.sulayr-brand .wp-list-table .column-title { width: 22%; }
+.sulayr-brand .wp-list-table .sorting-indicator::before { color: var(--s-cielo); }
+.sulayr-brand [hidden] { display: none; }
+.sulayr-calendar-members { background: #fff; border: 1px solid var(--s-linea); border-radius: 6px; display: grid; gap: 6px 20px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); margin: 0; max-height: 420px; overflow-y: auto; padding: 12px 16px; }
+.sulayr-calendar-members:empty { display: none; }
+.sulayr-calendar-members li { margin: 0; }
+.sulayr-brand td select, .sulayr-brand td input[type=text] { margin: 2px 0; }
+.sulayr-brand input.sulayr-calendar-note { max-width: 100%; width: 24em; }
+.sulayr-brand .sulayr-sort-arrow { font-size: 9px; margin-left: 4px; opacity: .5; }
+.sulayr-brand .sulayr-sorted .sulayr-sort-arrow { opacity: 1; }

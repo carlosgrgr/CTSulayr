@@ -70,7 +70,7 @@ class CsvImporterService {
         }
         
         // Parsear encabezados usando str_getcsv para manejar correctamente el separador
-        $headers = str_getcsv( $headers_line, ';' );
+        $headers = str_getcsv( $headers_line, ';', '"', '\\' );
         
         if ( empty( $headers ) ) {
             $result['messages'][] = __( 'No se pudieron leer los encabezados del CSV.', SULAYR_TEXTDOMAIN );
@@ -104,7 +104,7 @@ class CsvImporterService {
             }
             
             // Parsear la línea usando str_getcsv
-            $row = str_getcsv( $line, ';' );
+            $row = str_getcsv( $line, ';', '"', '\\' );
             
             // Saltar filas vacías
             if ( empty( array_filter( $row ) ) ) {

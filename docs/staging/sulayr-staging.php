@@ -7,7 +7,7 @@
  * No se sube a PROD; aun así, si llegara allí, no haría nada porque PROD no define
  * WP_ENVIRONMENT_TYPE = 'staging'.
  *
- * PHP 7.4.
+ * PHP 8.5.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

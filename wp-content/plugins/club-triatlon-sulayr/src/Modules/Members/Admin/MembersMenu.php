@@ -699,7 +699,7 @@ class MembersMenu {
         header( 'Content-Disposition: attachment; filename="socios-' . current_time( 'Y-m-d' ) . '.csv"' );
         $out = fopen( 'php://output', 'w' );
         fwrite( $out, "\xEF\xBB\xBF" );
-        fputcsv( $out, [ __( 'Nº', SULAYR_TEXTDOMAIN ), __( 'Nombre', SULAYR_TEXTDOMAIN ), __( 'Email', SULAYR_TEXTDOMAIN ), __( 'Teléfono', SULAYR_TEXTDOMAIN ), __( 'DNI', SULAYR_TEXTDOMAIN ), __( 'Tipo', SULAYR_TEXTDOMAIN ), __( 'Estado', SULAYR_TEXTDOMAIN ), __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ), __( 'Avisos', SULAYR_TEXTDOMAIN ) ], ';' );
+        fputcsv( $out, [ __( 'Nº', SULAYR_TEXTDOMAIN ), __( 'Nombre', SULAYR_TEXTDOMAIN ), __( 'Email', SULAYR_TEXTDOMAIN ), __( 'Teléfono', SULAYR_TEXTDOMAIN ), __( 'DNI', SULAYR_TEXTDOMAIN ), __( 'Tipo', SULAYR_TEXTDOMAIN ), __( 'Estado', SULAYR_TEXTDOMAIN ), __( 'Servicios vigentes', SULAYR_TEXTDOMAIN ), __( 'Avisos', SULAYR_TEXTDOMAIN ) ], ';', '"', '\\' );
         foreach ( $ids as $id ) {
             if ( ! isset( $rows[ $id ] ) ) {
                 continue;
@@ -715,7 +715,7 @@ class MembersMenu {
                 $statuses[ $row['status'] ] ?? $row['status'],
                 implode( ', ', $row['services'] ),
                 trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( '</span>', '</span> · ', self::flags_html( $row ) ) ) ), ' ·' ),
-            ], ';' );
+            ], ';', '"', '\\' );
         }
         fclose( $out );
         exit;

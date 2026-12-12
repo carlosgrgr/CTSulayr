@@ -118,7 +118,7 @@ class Outstanding {
         if ( $with_failed ) {
             $head[] = __( 'Último cobro con tarjeta fallido', SULAYR_TEXTDOMAIN );
         }
-        fputcsv( $out, $head, ';' );
+        fputcsv( $out, $head, ';', '"', '\\' );
         foreach ( $rows as $row ) {
             $line = [
                 $row['number'],
@@ -135,7 +135,7 @@ class Outstanding {
             if ( $with_failed ) {
                 $line[] = self::failed_text( $row['failed'] );
             }
-            fputcsv( $out, $line, ';' );
+            fputcsv( $out, $line, ';', '"', '\\' );
         }
         fclose( $out );
         exit;

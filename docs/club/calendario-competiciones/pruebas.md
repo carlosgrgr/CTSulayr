@@ -1,0 +1,83 @@
+# Pruebas manuales — Calendario de competiciones
+
+Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARIO-COMPETICIONES.md), sección 15. Se marcan solo cuando se han hecho de verdad.
+
+## Lo que ya está comprobado en local (12 de diciembre de 2026)
+
+- **PHPUnit del plugin nuevo:** 38 pruebas (estados, CSV, comparación, avisos e iCal).
+- **Con WordPress** (`tests/wp/`): fase 1, 95 comprobaciones; fase 2, 49; fase 3, 35; fase 4, 43; fase 5, 29.
+- **Plugin del club, sin regresiones:** 132 pruebas PHPUnit y sus 6 scripts de WordPress, sin fallos.
+- **Navegador:** Chromium sin interfaz, a 1280 y a 390 px, con usuarios de prueba y los emails interceptados. No se ha probado en un móvil real, ni en Safari ni en Firefox.
+
+- **Con el calendario real (12 de diciembre de 2026):** importado en local el [calendario provisional 2027 de la FATRI](calendario-fatri-2027-provisional.csv) (PDF del 9 de diciembre de 2026): 107 nuevas, 0 errores y, al repetir, 107 «Sin cambios». Después, 55 comprobaciones en el navegador con deportistas ficticios y fechas simuladas: objetivos, avisos, resultados del ranking, cambio de fecha, cancelación, iCal y bloque público. Las capturas están en [presentacion-junta.html](presentacion-junta.html), el resumen no técnico para la junta. Los datos de ejemplo se borraron al terminar.
+
+### El CSV de la FATRI
+
+- 100 pruebas con fecha del PDF, en 107 filas: 7 ofrecen dos distancias y van en dos filas (K49).
+- No está el XVIII Duatlón Cros Balneario de Marmolejo (Jaén): el PDF no le pone fecha.
+- El PDF no trae cierres de inscripción ni enlaces. Sin el cierre no hay avisos: hay que completarlos.
+- «Lugar» es la provincia. «Olímpica» es `estandar`; «Corta», «TRI77», «Multiprueba» y «-» van sin distancia.
+- Las pruebas de menores llevan la categoría «Menores».
+
+«Script» quiere decir comprobado con los scripts de `tests/wp/`; «navegador», visto en las pantallas.
+
+| Nº | Criterio (resumen) | Local | Staging | PROD |
+|---|---|---|---|---|
+| 1 | Importar 15 filas, repetir, cambiar una fecha, dudosas y celdas vacías | Script. En el navegador, la subida y la simulación | Pendiente | Pendiente |
+| 2 | El socio activo añade, prioriza y quita; el de baja no ve la pestaña y conserva sus marcas | Script. En el navegador, la parte del socio activo | Pendiente | Pendiente |
+| 3 | El club marca lo que el socio ya tenía y luego lo quita | Script. En el navegador, la asignación | Pendiente | Pendiente |
+| 4 | «La hice» desde el día de la prueba; «Sin confirmar» al día siguiente; plazo hasta el 30 de enero | Script, con fechas simuladas. En el navegador, «La hice» y el globo | Pendiente | Pendiente |
+| 5 | Resultado del ranking en el calendario, corrección al momento y un solo email | Script, guardando con el formulario del ranking y con un fallo provocado. En el navegador, el enlace, la posición, los puntos y un DNF | Pendiente | Pendiente |
+| 6 | Quien no sale en los resultados conserva su estado | Script | Pendiente | Pendiente |
+| 7 | Avisos 5 días antes y el día del cierre, sin repetir | Script, con la tarea ejecutada dos veces. En el navegador, «Ejecutar ahora» | Pendiente | Pendiente |
+| 8 | Cancelar tacha, avisa y la saca del resumen y del bloque público; con marcas no se borra | Script | Pendiente | Pendiente |
+| 9 | «Quién va» con todos los nombres y fotos, sin tipo, prioridad ni nota | Script y navegador | Pendiente | Pendiente |
+| 10 | Suscripción iCal en Google Calendar, «Copiar enlace» y «Regenerar» | Script y navegador: copiar, regenerar, el enlace viejo da 404 y las cabeceras. **Falta Google Calendar**, que no llega a un servidor local | No se puede: staging tiene contraseña | Pendiente |
+| 11 | El gestor deportivo solo ve Competiciones, sin «Importar resultados» | Script y navegador. WordPress enseña además «Escritorio» y «Perfil» a cualquiera que entra en wp-admin | Pendiente | Pendiente |
+| 12 | Sin el plugin del club, solo un aviso | Navegador y HTTP: portada, Mi cuenta, wp-admin y la ruta iCal, sin errores | Pendiente | No hacerlo en PROD |
+| 13 | Aplazar a una fecha futura devuelve «Hecha» a «Pendiente» | Script | Pendiente | Pendiente |
+| 14 | Dos pruebas con el mismo enlace y distinto nombre | Script | Pendiente | Pendiente |
+
+## Comprobaciones manuales
+
+Hacen falta un administrador, un gestor deportivo, un gestor de ranking y dos socios activos, uno con la sección de competición. En staging los emails no salen: mira el registro de cambios del socio, área «comunicaciones».
+
+### Gestor deportivo
+
+1. Administrador: **Usuarios** → ficha → **Roles adicionales del club** → **Gestor deportivo** → **Actualizar usuario**.
+2. Con esa cuenta, **Mi cuenta → Gestión del club** lleva a **Competiciones**. No salen Socios, Ranking, «Importar resultados» ni Ajustes.
+3. **Importar CSV**: descarga el CSV de ejemplo, súbelo, revisa la simulación (15 nuevas) y aplica. Súbelo otra vez: todo «Sin cambios». El CSV lleva pruebas inventadas: en PROD usa uno real.
+4. Cambia una fecha en el CSV y súbelo: sale en «Cambiadas», con el antes y el después.
+5. **Asignar deportistas**: marca a dos socios como Objetivo, prioridad A y con una nota. Cada uno recibe un email.
+6. **Objetivos de temporada**: ordena por columnas, entra en un deportista, cambia una marca y quita otra. Recibe un solo email con todo.
+7. Cancela una competición con marcas. Sale tachada, llega el email y no deja borrarla.
+8. **Registro**: filtra por competición, socio y autor.
+
+### Deportista (ordenador y móvil)
+
+1. **Calendario**: añade dos competiciones, pon prioridad a una y quita la otra.
+2. En una del club no puede cambiar el tipo, la prioridad ni la nota, ni quitarla.
+3. Cambia entre **Lista** y **Mes**, y de temporada.
+4. En una competición con cierre en los próximos 5 días sale la franja y el globo. Pulsa **Ya estoy inscrito**: desaparecen.
+5. En una ya pasada, **La hice** la pone en verde y **No la hice**, en rojo.
+6. **Quién va**: nombres y fotos, sin más datos.
+7. Nada obliga a desplazar la pantalla en horizontal, salvo la cuadrícula si hiciera falta.
+
+### Ranking
+
+1. Gestor de ranking: en una competición pasada del calendario, **Importar resultados** abre la importación del ranking.
+2. Al guardar la competición del ranking, abajo sale **Competición del calendario** con la propuesta. Compruébala y guarda en borrador: ningún email.
+3. Publica: cada deportista que la tenía marcada y tiene resultado recibe **un** email.
+4. Corrige un resultado y guarda: el calendario cambia y no llega otro email.
+
+### iCal (solo en PROD)
+
+1. **Calendario → En tu calendario del móvil → Copiar enlace**.
+2. Google Calendar en el ordenador: **Otros calendarios → + → Desde URL**. También en un iPhone: **Ajustes → Calendario → Cuentas → Añadir cuenta → Otra → Calendario suscrito**.
+3. Salen las competiciones, y el cierre de inscripción de las que no tienen «Ya estoy inscrito». Google puede tardar horas en refrescar.
+4. **Regenerar**: el enlace viejo deja de funcionar.
+
+### Bloque público
+
+1. En una página, `[sulayr_proximas_pruebas limite="5"]` y otro con `categoria="circuito-andaluz"`.
+2. Sin iniciar sesión se ve «Van N del club» y ningún nombre. Si la página está en caché, los cambios tardan en verse.

@@ -5,7 +5,7 @@ namespace ClubTriatlonSulayr\App;
  * WpDependencies
  */
 class WpDependencies {
-    const MIN_PHP_VERSION = '7.4.0';
+    const MIN_PHP_VERSION = '8.5.0';
     const MIN_WP_VERSION = '5.0';
     const DEPENDENCIES = [
         'Advanced Custom Fields PRO' => 'advanced-custom-fields-pro/acf.php',
