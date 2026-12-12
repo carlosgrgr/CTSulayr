@@ -1,0 +1,72 @@
+# Sulayr Competition — referencia técnica
+
+Plugin del calendario de competiciones y los objetivos de temporada. Implementa `docs/club/SPEC-CALENDARIO-COMPETICIONES.md`, que manda sobre este documento.
+
+**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local, en la rama `calendario-competiciones`. Sin merge en `main`, sin staging y sin PROD.
+
+## Dependencia del club
+
+- Arranca en `plugins_loaded` con prioridad 20, después de `club-triatlon-sulayr`. `Plugin::club_is_ready()` comprueba las clases del club y `MemberMailer::send_html()`. Si falta algo, solo pinta un aviso en wp-admin.
+- No lleva la cabecera `Requires Plugins`: WordPress impediría desactivar el club, y el criterio 12 pide un aviso.
+- Se activa solo en el blog 1. No llama a `switch_to_blog()`.
+- Usa estos puntos de extensión del club, que son genéricos (spec §9.3):
+
+| Gancho | Para qué |
+|---|---|
+| `sulayr_admin_access_caps` (filtro) | Que el gestor deportivo entre en wp-admin |
+| `sulayr_manager_roles` (filtro) | Su casilla en la ficha de usuario |
+| `sulayr_manager_admin_url` (filtro) | A dónde lleva «Gestión del club» |
+| `MemberMailer::send_html()` | Emails con la marca y registro en `MemberLog` |
+| `sulayr_ranking_competition_form` (acción) | Pintar el desplegable del calendario |
+| `sulayr_ranking_competition_saved` (acción) | Guardar el enlace |
+| `sulayr_ranking_results_saved` (acción) | Enviar los emails de resultado |
+| `sulayr_member_anonymize` (acción) | Borrar las marcas y el token. El club aún no lo lanza |
+
+## Clases
+
+| Clase | Responsabilidad |
+|---|---|
+| `Calc\*` | PHP puro, sin WordPress: `MarkState` (estado), `CsvParser`, `CsvDiff`, `DeadlineNotices`, `IcsCalendar`, `Dates`, `Text` |
+| `Competitions`, `Competition`, `CompetitionPostType` | CPT `sulayr_competition`, metas y lectura |
+| `CompetitionChanges` | Qué pasa con las marcas al cambiar la fecha, el cierre o la cancelación |
+| `Marks` | Única puerta a la tabla de marcas. Las acciones `*_own` son del deportista y comprueban el dueño y los plazos |
+| `Assignments` | Marcas del club (K14). Junta los cambios y `finish()` envía un email por socio |
+| `CalendarData` | Filas listas para pintar: marca, competición, resultado y estado, leídos en bloque |
+| `Ranking`, `RankingLink`, `ResultNotices` | Lectura del ranking, desplegable y email de resultado |
+| `DailyTask` | Avisos de inscripción y resultados pendientes, a las 09:10 |
+| `IcsFeed`, `Front\UpcomingShortcode` | iCal y `[sulayr_proximas_pruebas]` |
+| `Roles`, `Roster` | Capacidad y rol; quién sale en el calendario |
+| `Settings`, `Mailer`, `Log`, `Privacy`, `Schema`, `Labels`, `Clock` | Ajustes, envío, registro, anonimización, tablas, textos y fecha |
+| `Front\*` y `templates/` | Pestaña de Mi cuenta |
+| `Admin\*` | Pantallas de Competiciones |
+
+## Reglas que no hay que romper
+
+- **Permisos con la capacidad**, nunca con el rol: `sulayr_manage_calendar`. «Ajustes» y «Ejecutar ahora» piden `manage_options`; «Importar resultados», `sulayr_manage_ranking`.
+- **La fecha sale de `Clock`.** `Clock::use_today()` la simula en las pruebas.
+- **El estado no se guarda.** Lo calcula `MarkState` cada vez, y el resultado del ranking se lee, no se copia.
+- **Los emails salen una vez.** Cada aviso marca su columna solo si `wp_mail()` devuelve `true`; si falla, lo repite la tarea diaria. La tarea corre con `GET_LOCK`.
+- **El email de resultado** no sale si la marca se creó después de la última publicación, aunque se enlace más tarde. El registro (`result_email`) evita repetirlo al quitar y volver a poner la marca.
+- **El token iCal** se guarda tal cual (`sulayr_calendar_ics_token`) y solo lo ve su dueño. No lo pongas en el registro ni en wp-admin. Se compara con `hash_equals()`, porque MySQL no distingue mayúsculas. Al anonimizar se borra y queda su SHA-256, para que el calendario salga vacío y no con error.
+- **Formularios del deportista:** a la misma página, con nonce. No usan `admin-post.php`, porque los deportistas no entran en wp-admin.
+- **Esquema:** `Schema`, con `dbDelta` y la opción `sulayr_competition_db_version`.
+- **CSS y JS** con `Plugin::asset_version()`: PROD los guarda en caché siete días.
+
+## Pruebas
+
+```bash
+cd wp-content/plugins/sulayr-competition/tests && composer install && vendor/bin/phpunit
+cd /var/www/html/CTSulayr
+for n in 1 2 3 4 5; do wp eval-file wp-content/plugins/sulayr-competition/tests/wp/check-phase-$n.php; done
+```
+
+Los scripts de WordPress son solo para local. Crean y borran sus datos e interceptan los emails. `tests/` no se sube a PROD.
+
+El 12 de diciembre de 2026: 38 pruebas PHPUnit y 251 comprobaciones con WordPress (95, 49, 35, 43 y 29), en verde. El código apunta a PHP 7.4, pero en local solo se ha ejecutado con PHP 8.5.
+
+## Pendiente
+
+- Pruebas manuales de `docs/club/calendario-competiciones/pruebas.md`, sobre todo la suscripción en Google Calendar, que necesita una web pública.
+- `MemberLog` enseña la clave del email (`calendar_assigned`…) y no un nombre en español: la lista de nombres del club no admite añadidos.
+- El gancho `sulayr_member_anonymize` no se lanza hasta P1 de la spec de protección de datos.
+- El manual del gestor no tiene capturas.

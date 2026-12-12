@@ -15,6 +15,8 @@ Después de cada competición, el gestor mete los resultados de los socios que p
 
 Cuentan las 6 mejores pruebas de cada socio. Solo lo ven los socios activos y congelados, con su sesión iniciada. Los deportistas no pueden meter sus tiempos.
 
+Con el calendario de competiciones (plugin `sulayr-competition`, en la rama `calendario-competiciones` desde el 12 de diciembre de 2026, sin desplegar), el formulario de la competición tiene abajo **Competición del calendario**. Elige la que corresponda, o comprueba la propuesta: al publicar, los deportistas que la tienen en su calendario ven ahí su resultado y reciben un email, una sola vez.
+
 ## 2. Quién lo gestiona
 
 Hace falta el rol **Gestor de ranking** (o ser administrador). Lo da un administrador: **Usuarios** → ficha del socio → **Roles adicionales del club** → **Gestor de ranking** → **Actualizar usuario**. El gestor sigue usando Mi cuenta como cualquier socio y además ve el menú **Ranking** en wp-admin.

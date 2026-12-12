@@ -112,7 +112,7 @@ Archivos nuevos:
 | `Ranking/RankingRoster.php` | Socios que pueden tener resultados y salir en el ranking; sexo y grupo. |
 | `Ranking/Admin/RankingMenu.php` | Menú «Ranking» y botón «Recalcular todo». |
 | `Ranking/Admin/CompetitionsPage.php` | Listado de competiciones. |
-| `Ranking/Admin/CompetitionEditPage.php` | Alta y edición de una competición: datos, referencias y resultados. |
+| `Ranking/Admin/CompetitionEditPage.php` | Alta y edición de una competición: datos, referencias y resultados. Desde el 12 de diciembre de 2026 (rama `calendario-competiciones`) lanza tres ganchos genéricos: `sulayr_ranking_competition_form`, y `sulayr_ranking_competition_saved` y `sulayr_ranking_results_saved` después del `COMMIT` ([SPEC-CALENDARIO-COMPETICIONES.md](SPEC-CALENDARIO-COMPETICIONES.md) §9.3). |
 | `Ranking/Admin/StandingsPage.php` | Clasificación vista desde wp-admin. |
 | `Ranking/Admin/AthletesPage.php` | Deportistas del ranking: sexo, grupo de edad y avisos. |
 | `Ranking/Admin/LogPage.php` | Registro de cambios. |

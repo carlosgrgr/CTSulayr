@@ -1,7 +1,7 @@
 # SPEC — Calendario de competiciones y objetivos de temporada
 
 **Proyecto:** Club Triatlón Sulayr / plugin nuevo `sulayr-competition`, que depende de `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. Sin implementar: no hay rama ni código. Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
+**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. **Implementadas las fases 1 a 5** el 12 de diciembre de 2026 en la rama `calendario-competiciones` y probadas en local (sección 17). Sin merge en `main`, sin staging y sin PROD. Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
 **Fecha:** 11 de diciembre de 2026
 
 El club carga cada temporada las competiciones del calendario de la Federación Andaluza de Triatlón (FATRI). Cada deportista marca en su perfil las competiciones que quiere hacer, y el club le marca las que son objetivo o las que se han pactado con él (bonificaciones, primas). Todo aparece en la pestaña «Calendario» de Mi cuenta, en lista y en cuadrícula mensual. Cuando la competición pasa, se pone en verde si se hizo (con su resultado del ranking interno, si lo hay) o en rojo si no se confirmó o no se terminó (con las siglas de la FATRI). Es la hoja de ruta del deportista, de la sección de competición o no.
@@ -192,8 +192,8 @@ El cálculo es PHP puro (`SulayrCompetition\Calc\MarkState`) para poder probarlo
 |---|---|
 | Ver la pestaña Calendario, «quién va», marcar y desmarcar las propias, prioridad de las propias, «Ya estoy inscrito», «La hice / No la hice», iCal | Socio `athlete` activo o congelado (K10). |
 | «Importar resultados» (K31) | `sulayr_manage_ranking`. |
-| Crear, editar, cancelar, borrar e importar competiciones desde CSV; asignar; Objetivos de temporada; registro; ajustes; marcar el resultado por un deportista | `sulayr_manage_calendar`. |
-| Ajustes del plugin y casilla del rol «Gestor deportivo» en la ficha de usuario | Administradores (`manage_options`). |
+| Crear, editar, cancelar, borrar e importar competiciones desde CSV; asignar; Objetivos de temporada; registro; marcar el resultado por un deportista | `sulayr_manage_calendar`. |
+| Ajustes del plugin, «Ejecutar ahora» (aclarado con el club el 12 de diciembre de 2026) y casilla del rol «Gestor deportivo» en la ficha de usuario | Administradores (`manage_options`). |
 
 El rol y la capacidad se crean y se sincronizan cuando cambia una versión (como `MemberRoles`). Para que WooCommerce no eche de wp-admin al gestor deportivo, el club acepta capacidades extra (sección 9.3).
 
@@ -396,3 +396,21 @@ Las pruebas de PHPUnit cubren `MarkState`, `CsvParser`, `CsvDiff` y el cálculo 
 ## 16. Preguntas abiertas
 
 Ninguna (12 de diciembre de 2026).
+
+---
+
+## 17. Implementación (12 de diciembre de 2026)
+
+Rama `calendario-competiciones`, un commit por fase. Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Pruebas y estado de cada criterio: [calendario-competiciones/pruebas.md](calendario-competiciones/pruebas.md). Despliegue: [calendario-competiciones/despliegue-prod.md](calendario-competiciones/despliegue-prod.md).
+
+Detalles que la spec no fijaba:
+
+- **Plazo de confirmación.** El del 30 de enero (K18) vale también para los gestores.
+- **Temporadas abiertas.** Solo se añaden o cambian marcas de la temporada actual y la siguiente.
+- **Emails de asignación.** Cambiar solo la nota no envía email. Los emails solo salen a socios activos o congelados y a su tutor.
+- **Cancelar.** Cambiar la fecha de una cancelada no avisa, y quitar la cancelación tampoco.
+- **Competiciones con marcas.** No se pueden borrar ni devolver a borrador.
+- **Propuesta del ranking (K28).** Misma fecha, nombre con un parecido del 70 % o más, y modalidad y distancia iguales si las tienen. Con dos candidatas no propone ninguna. El desplegable no incluye las canceladas.
+- **Email de resultado.** No sale si la competición del calendario está cancelada, ni si la marca es posterior a la última publicación, aunque se enlace más tarde.
+- **iCal.** El token se crea la primera vez que el socio abre su calendario. Un token desconocido da 404. Al anonimizar se borra y queda su SHA-256, para responder con un calendario vacío.
+- **Shortcode.** Máximo 50 competiciones.

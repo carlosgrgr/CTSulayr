@@ -1,0 +1,79 @@
+# Despliegue en PROD — Calendario de competiciones
+
+Proceso para subir con FileZilla el calendario de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARIO-COMPETICIONES.md). PROD no tiene SSH ni WP-CLI: todo se hace desde wp-admin.
+
+Escrito el 12 de diciembre de 2026, antes de subirlo. **Estado: sin desplegar** en staging ni en PROD. El código está en la rama `calendario-competiciones`, sin merge en `main`.
+
+## Antes de empezar
+
+1. **Código cerrado.** Mergea la rama en `staging`, prueba allí con [pruebas.md](pruebas.md) y después mergea en `main`. Despliega desde `main`.
+2. **Comprueba que nada más cambia.** `git diff --stat <main anterior> main -- wp-content` tiene que dar solo los archivos de abajo.
+3. **Copia de seguridad.** hPanel → Copias de seguridad (archivos y base de datos).
+4. **No subas** `tests/`, `docs/` ni `wp-content/mu-plugins/`.
+
+## Paso 1. Plugin del club (primero)
+
+Sobrescribe estos 4 archivos. Rutas relativas a `wp-content/plugins/club-triatlon-sulayr/`:
+
+1. `src/Modules/Members/MemberRoles.php`
+2. `src/Modules/Members/Join/MemberMailer.php`
+3. `src/Modules/Members/Admin/ManagerAccess.php`
+4. `src/Modules/Ranking/Admin/CompetitionEditPage.php`
+
+Solo añaden puntos de extensión: sin el plugin nuevo, la web se comporta igual. No hay archivos que borrar ni cambios de tablas.
+
+Comprueba que **Socios** y **Ranking → Añadir competición** se abren.
+
+## Paso 2. Subir el plugin nuevo
+
+Sube la carpeta `wp-content/plugins/sulayr-competition/` **sin `tests/`**: `sulayr-competition.php`, `src/`, `templates/` y `assets/`. Espera a que termine la cola y mira que no haya «Transferencias fallidas». Hasta que se active, no hace nada.
+
+## Paso 3. Activarlo solo en el blog 1
+
+1. Entra en `https://clubtriatlonsulayr.com/wp-admin/plugins.php`, el escritorio **del club**.
+2. **Sulayr Competition → Activar**.
+
+**No uses** «Mis sitios → Administrador de la red → Plugins → Activar para la red», ni lo actives en el sitio de reservas.
+
+Al activarlo:
+
+- se crean las tablas `wp_sulayr_competition_marks` y `wp_sulayr_competition_log`;
+- se crea el rol «Gestor deportivo», y reciben `sulayr_manage_calendar` ese rol, los administradores y el gestor de ranking;
+- se crean las 5 categorías iniciales;
+- se programa la tarea diaria de las 09:10;
+- sale la pestaña **Calendario** en Mi cuenta de los socios activos y congelados.
+
+Si sale el aviso de que necesita el plugin del club «activo y actualizado», falta algún archivo del paso 1.
+
+La pestaña se ve desde ese momento, todavía sin competiciones. Haz el paso 4 seguido.
+
+## Paso 4. Configurar
+
+1. **Competiciones → Ajustes** (solo administradores): días de preaviso (5), servicio de la sección de competición y textos de los emails. El servicio tiene que ser «Competición»; si sale «Ninguno», elígelo.
+2. **Usuarios** → ficha → **Roles adicionales del club** → **Gestor deportivo**.
+3. **Competiciones → Importar CSV** con el calendario real de la FATRI. El CSV de ejemplo tiene pruebas inventadas: no lo apliques en PROD.
+4. Opcional: pon `[sulayr_proximas_pruebas]` en una página.
+
+## Paso 5. Comprobar
+
+Lo mínimo, con [pruebas.md](pruebas.md):
+
+1. Como socio: **Mi cuenta → Calendario** se abre, deja añadir una competición y se ve bien en el móvil. Si da 404, entra en **Ajustes → Enlaces permanentes** y pulsa **Guardar cambios**.
+2. Como gestor deportivo: ve Competiciones y no ve Socios, Ranking ni Ajustes.
+3. **Ajustes → Ejecutar ahora** termina sin error. **Envía emails de verdad** a quien tenga una marca con el cierre cerca.
+4. Suscribe un iCal en Google Calendar. Abre el enlace en una ventana privada antes y después de cambiar una marca: el cambio sale al momento. Si no, excluye `/wp-json/sulayr-competition/` de la caché del hosting.
+5. Al día siguiente, **Ajustes → Tarea diaria** muestra una ejecución nueva.
+
+## Si algo falla
+
+**Plugins → Sulayr Competition → Desactivar**. Desaparecen la pestaña, el menú y la tarea. Las tablas, las competiciones y las marcas se quedan, y vuelven al activarlo. Si wp-admin no abre, renombra la carpeta del plugin con FileZilla. No hace falta deshacer el paso 1.
+
+## Después
+
+Actualiza ese mismo día el estado en `docs/FASES.md`, `docs/PRIORIDADES.md`, la spec, `AGENTS.md`, el `DEVELOPMENT.md` del plugin y este documento.
+
+Añade «calendario de competiciones» al registro de actividades de tratamiento (spec de protección de datos, §8.1). Conviene tenerlo antes de abrirlo a los socios.
+
+## Registro del despliegue
+
+Sin desplegar.
