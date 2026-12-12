@@ -73,7 +73,7 @@ La auditoría no es una spec. Cada fase necesita su propio documento antes de im
 
 ## 8. Calendario de competiciones
 
-Añadido el 11 de diciembre de 2026. [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md) (decisiones K1 a K48), definida con el club ese día. El club carga el calendario de la FATRI (también desde CSV), el deportista marca las competiciones que quiere hacer y el club le marca las de objetivo o las pactadas, con prioridad A/B/C. Todo sale en Mi cuenta → Calendario, en verde si la hizo (con su resultado del ranking interno) y en rojo si no la confirmó o no terminó. Incluye avisos de cierre de inscripción, «Objetivos de temporada» para el gestor deportivo, suscripción iCal, resumen de temporada y un bloque público de próximas competiciones. Es un plugin aparte, `sulayr-competition`, que depende de `club-triatlon-sulayr`. Sin implementar.
+Añadido el 11 de diciembre de 2026. [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md) (decisiones K1 a K49), definida con el club ese día. El club carga el calendario de la FATRI (también desde CSV), el deportista marca las competiciones que quiere hacer y el club le marca las de objetivo o las pactadas, con prioridad A/B/C. Todo sale en Mi cuenta → Calendario, en verde si la hizo (con su resultado del ranking interno) y en rojo si no la confirmó o no terminó. Incluye avisos de cierre de inscripción, «Objetivos de temporada» para el gestor deportivo, suscripción iCal, resumen de temporada y un bloque público de próximas competiciones. Es un plugin aparte, `sulayr-competition`, que depende de `club-triatlon-sulayr`. Sin implementar.
 
 ## 9. Primas con importe y monedero
 
