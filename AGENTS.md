@@ -183,7 +183,7 @@ scripts/tests/deploy-test.sh              # pruebas en local, sin servidor ni ba
 - Los datos de conexión están en `~/.config/ctsulayr-deploy.conf`, fuera del repositorio.
 - WordPress y los plugins se actualizan en local y se despliegan. No los actualices desde el panel del servidor: el siguiente despliegue pisaría el cambio.
 
-Estado: usado en staging por primera vez el 13 de diciembre de 2026, con la actualización a WordPress 7.2. En PROD todavía no se ha usado, y esa actualización no está allí. Las guías `despliegue-prod.md` anteriores describen subidas con FileZilla y se conservan como historial.
+Estado: usado por primera vez en staging y en PROD el 13 de diciembre de 2026, con la actualización a WordPress 7.2 (`57352b5b2`). `--rollback` solo se ha probado en local. Las guías `despliegue-prod.md` anteriores describen subidas con FileZilla y se conservan como historial.
 
 Las partes B, C y D de socios se subieron a PROD el 12 de noviembre de 2026 siguiendo `docs/club/altas-y-ciclo-de-vida-socio/despliegue-prod.md` (pasos 1 a 4); todos sus pasos están hechos. Cualquier tarea puntual de datos que haga falta en PROD tiene que poder lanzarla un administrador desde wp-admin, con una simulación antes.
 
