@@ -181,7 +181,7 @@ scripts/tests/deploy-test.sh              # pruebas en local, sin servidor ni ba
 - Las copias quedan en `~/deploy-backups/<destino>/<ID>/` del servidor. Incluyen la base de datos, con datos personales: borra a mano las antiguas.
 - Hostinger desactiva `proc_open`, así que allí fallan `wp db export` y `wp core update-db --network`.
 - Los datos de conexión están en `~/.config/ctsulayr-deploy.conf`, fuera del repositorio.
-- WordPress y los plugins se actualizan en local y se despliegan. No los actualices desde el panel del servidor: el siguiente despliegue pisaría el cambio.
+- WordPress y los plugins se actualizan en local y se despliegan. No los actualices desde el panel del servidor: el siguiente despliegue pisaría el cambio. Las actualizaciones automáticas están desactivadas en PROD y staging desde el 13 de diciembre de 2026, en hPanel y con `AUTOMATIC_UPDATER_DISABLED` en `wp-config.php`. Por eso hay que revisarlas a mano una vez al mes, y enseguida si sale un parche de seguridad. `la-joya-escondida` queda fuera y mantiene las suyas.
 
 Estado: usado por primera vez en staging y en PROD el 13 de diciembre de 2026, con la actualización a WordPress 7.2 (`57352b5b2`). `--rollback` solo se ha probado en local. Las guías `despliegue-prod.md` anteriores describen subidas con FileZilla y se conservan como historial.
 

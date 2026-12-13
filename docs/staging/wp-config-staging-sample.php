@@ -70,6 +70,9 @@ define( 'WPMS_DO_NOT_SEND', true );
 define( 'WP_DEBUG', true );
 define( 'WP_DEBUG_LOG', true );
 define( 'WP_DEBUG_DISPLAY', false );
+
+// Las actualizaciones llegan con scripts/deploy.sh (ver «Producción» en AGENTS.md).
+define( 'AUTOMATIC_UPDATER_DISABLED', true );
 @ini_set( 'display_errors', '0' );
 
 /* Lo que sigue («That's all, stop editing!», ABSPATH, require wp-settings.php)
