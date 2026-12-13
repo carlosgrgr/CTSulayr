@@ -181,7 +181,7 @@ remote "$(list_packages "$DEST")" </dev/null > "$WORK/on-server"
 bash -c "$(list_packages "$EXPORT")" > "$WORK/in-branch"
 
 SOURCES=(./wp-admin/ ./wp-includes/)
-for f in *.php license.txt readme.html; do
+for f in *.php license.txt readme.html wp-content/maintenance.php; do
   [ ! -f "$f" ] || SOURCES+=("./$f")
 done
 while IFS= read -r item; do
