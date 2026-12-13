@@ -191,7 +191,7 @@ class Cookie_Law_Info_Admin {
 			'edit.php?post_type=' . CLI_POST_TYPE,
 			__( 'Settings', 'cookie-law-info' ),
 			__( 'Settings', 'cookie-law-info' ),
-			'manage_options',
+			cky_manage_capability(),
 			'cookie-law-info',
 			array( $this, 'admin_settings_page' )
 		);
@@ -199,7 +199,7 @@ class Cookie_Law_Info_Admin {
 			'edit.php?post_type=' . CLI_POST_TYPE,
 			__( 'Privacy Overview', 'cookie-law-info' ),
 			__( 'Privacy Overview', 'cookie-law-info' ),
-			'manage_options',
+			cky_manage_capability(),
 			'cookie-law-info-poverview',
 			array( $this, 'privacy_overview_page' )
 		);
@@ -239,7 +239,7 @@ class Cookie_Law_Info_Admin {
 	* @since 1.7.7
 	*/
 	public function privacy_overview_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			wp_die( esc_html__( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) );
 		}
 
@@ -275,7 +275,7 @@ class Cookie_Law_Info_Admin {
 	*/
 	public function admin_settings_page() {
 		 // Lock out non-admins:
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			wp_die( esc_html__( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) );
 		}
 		// Get options:

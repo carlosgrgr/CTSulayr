@@ -204,6 +204,7 @@ class Admin {
 			'languages',
 			'gcm',
 			'affiliate_banner',
+			'bfcm_banner',
 			'dashboard_widget',
 			'connect_banner',
 		);
@@ -262,7 +263,7 @@ class Admin {
 			$is_onboarding_path = 'cookie-law-info-wizard' === $current_page; // phpcs:ignore WordPress.Security.NonceVerification
 
 			// On these pages, or during these events, postpone the redirect.
-			if ( wp_doing_ajax() || is_network_admin() || ! current_user_can( 'manage_options' ) ) {
+			if ( wp_doing_ajax() || is_network_admin() || ! cky_current_user_can_manage() ) {
 				$do_redirect = false;
 			}
 
@@ -397,10 +398,16 @@ class Admin {
 			'ckyAppMenus',
 			$this->get_registered_menus( true )
 		);
+		$app_notices = $notice->get();
+		// The review notice is for administrators only (<CkyReviewNotice /> renders when it is
+		// present). A user granted manage_cookieyes must not see it, nor dismiss it for the site.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			unset( $app_notices['review_notice'] );
+		}
 		wp_localize_script(
 			$global_script,
 			'ckyAppNotices',
-			$notice->get()
+			$app_notices
 		);
 		wp_localize_script(
 			$global_script,
@@ -453,7 +460,7 @@ class Admin {
 	 * @return void
 	 */
 	public function admin_menu() {
-		$capability = 'manage_options';
+		$capability = cky_manage_capability();
 		$slug       = 'cookie-law-info';
 
 		$hook = add_menu_page(
@@ -892,7 +899,7 @@ class Admin {
 		if ( CLI_PLUGIN_BASENAME !== $plugin ) {
 			return;
 		}
-		if ( wp_doing_ajax() || is_network_admin() || ! current_user_can( 'manage_options' ) ) {
+		if ( wp_doing_ajax() || is_network_admin() || ! cky_current_user_can_manage() ) {
 			return;
 		}
 		wp_safe_redirect( admin_url( 'admin.php?page=cookie-law-info' ) );

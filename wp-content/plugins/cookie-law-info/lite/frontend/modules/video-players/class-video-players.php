@@ -401,13 +401,15 @@ class Video_Players {
 
 	/**
 	 * Whether the CookieYes banner script is on this page: the plugin's script when standalone (only
-	 * enqueued with an active banner), the CDN script when connected.
+	 * enqueued with an active banner), the CDN script when connected. Neither is printed where
+	 * cky_disable_banner() is true. That is asked here, when the script is printed, not when this
+	 * module is loaded: it loads while plugins load, before WordPress knows the user or the page.
 	 *
 	 * @return boolean
 	 */
 	private function banner_loads() {
 		if ( null === $this->banner_loads ) {
-			$this->banner_loads = wp_script_is( 'cookie-law-info', 'enqueued' ) || $this->is_connected();
+			$this->banner_loads = true !== cky_disable_banner() && ( wp_script_is( 'cookie-law-info', 'enqueued' ) || $this->is_connected() );
 		}
 		return $this->banner_loads;
 	}

@@ -958,7 +958,17 @@ var __async = (__this, __arguments, generator) => {
   const scheduleScanSvg = "" + new URL("../assets/schedule-scan.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
   const scanResultSvg = "" + new URL("../assets/scan-result.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
   const connectSuccessSvg = "data:image/svg+xml,%3csvg%20width='91'%20height='90'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M45.5.375a44.625%2044.625%200%201%201%200%2089.25%2044.625%2044.625%200%200%201%200-89.25zm-5.559%2053.429-9.913-9.92a3.827%203.827%200%201%200-5.412%205.413l12.622%2012.622a3.813%203.813%200%200%200%205.412%200l26.138-26.144a3.824%203.824%200%201%200-5.406-5.412L39.94%2053.803z'%20fill='%232DAD70'/%3e%3c/svg%3e";
-  const affiliateBgSvg = "" + new URL("../assets/affiliate-bg.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmLogoSvg = "" + new URL("../assets/bfcm-sale-wordmark.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmBannerArtSvg = "" + new URL("../assets/bfcm-sale-backdrop.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmRibbonLeftPng = "" + new URL("../assets/bfcm-ribbon-left.png", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmRibbonRightPng = "" + new URL("../assets/bfcm-ribbon-right.png", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmOfferTagSvg = "data:image/svg+xml,%3csvg%20width='73.6171'%20height='24.8711'%20viewBox='0%200%2073.6171%2024.8711'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20id='Rectangle%201'%20d='M7.08038%200.912746C7.44902%200.343595%208.08093%200%208.75904%200L71.6171%200C72.7217%200%2073.6171%200.895431%2073.6171%202V22.8711C73.6171%2023.9757%2072.7217%2024.8711%2071.6171%2024.8711H8.75903C8.08093%2024.8711%207.44902%2024.5275%207.08038%2023.9583L0.321345%2013.5228C-0.107115%2012.8613%20-0.107115%2012.0098%200.321346%2011.3483L7.08038%200.912746Z'%20fill='%23009262'/%3e%3c/svg%3e";
+  const bfcmUpgradeBackdropSvg = "" + new URL("../assets/bfcm-upgrade-backdrop.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmUpgradeRibbonLeftPng = "" + new URL("../assets/bfcm-upgrade-ribbon-left.png", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmUpgradeRibbonRightPng = "" + new URL("../assets/bfcm-upgrade-ribbon-right.png", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
+  const bfcmUpgradeArrowSvg = "data:image/svg+xml,%3csvg%20preserveAspectRatio='none'%20overflow='visible'%20style='display:%20block;'%20width='16'%20height='24'%20viewBox='0%200%2016%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20id='Icons/arrow-right'%3e%3cpath%20id='Vector'%20d='M3.33333%2012H12.6667M8.66667%206L12.6667%2012L8.66667%2018'%20stroke-width='1.25'%20stroke-linecap='round'%20stroke-linejoin='round'%20stroke='white'/%3e%3c/g%3e%3c/svg%3e";
+  const bfcmArrowUpRightSvg = "data:image/svg+xml,%3csvg%20preserveAspectRatio='none'%20overflow='visible'%20style='display:%20block;'%20width='16'%20height='16'%20viewBox='0%200%2016%2016'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20id='Icons/arrow-up-right'%3e%3cpath%20id='Vector'%20d='M11.3333%204.66667L4.66667%2011.3333M11.3333%2010.6667V4.66667H5.33333'%20stroke-width='1.25'%20stroke-linecap='round'%20stroke-linejoin='round'%20stroke='%23A8C0FF'/%3e%3c/g%3e%3c/svg%3e";
+  const bfcmCloseSvg = "data:image/svg+xml,%3csvg%20preserveAspectRatio='none'%20overflow='visible'%20style='display:%20block;'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20id='tabler:x'%3e%3cpath%20id='Vector'%20d='M18%206L6%2018M6%206L18%2018'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%20stroke='white'/%3e%3c/g%3e%3c/svg%3e";
   const logoSvg = "data:image/svg+xml,%3csvg%20width='188'%20height='30'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M13.225%202.954c6.265%200%2010.947%203.5%2012.466%209.228h-7.024c-1.076-2.291-3.1-3.373-5.505-3.373-3.923%200-6.644%202.927-6.644%207.636%200%204.71%202.72%207.636%206.644%207.636%202.404%200%204.43-1.145%205.505-3.372h7.024c-1.519%205.727-6.201%209.227-12.466%209.227C5.442%2029.872%200%2024.336%200%2016.382%200%208.427%205.442%202.954%2013.225%202.954zM38.473%2030c-6.138%200-10.757-4.136-10.757-10.818%200-6.682%204.746-10.818%2010.884-10.818S49.483%2012.5%2049.483%2019.182c0%206.682-4.872%2010.818-11.01%2010.818zm0-5.6c2.278%200%204.43-1.718%204.43-5.218%200-3.564-2.089-5.218-4.367-5.218-2.341%200-4.366%201.654-4.366%205.218.063%203.5%201.962%205.218%204.303%205.218zM62.202%2030c-6.138%200-10.757-4.136-10.757-10.818%200-6.682%204.746-10.818%2010.884-10.818S73.213%2012.5%2073.213%2019.182C73.213%2025.864%2068.34%2030%2062.203%2030zm0-5.6c2.278%200%204.43-1.718%204.43-5.218%200-3.564-2.088-5.218-4.366-5.218-2.342%200-4.366%201.654-4.366%205.218%200%203.5%201.961%205.218%204.302%205.218zM75.49%202.954h6.392V17.21l6.328-8.527h7.91l-8.67%2010.5%208.796%2010.5h-7.91l-6.391-8.846v8.846h-6.391V2.953h-.063zM97.638%203.018c0-1.973%201.519-3.5%203.797-3.5%202.278%200%203.796%201.527%203.796%203.5%200%201.91-1.518%203.436-3.796%203.436-2.278%200-3.797-1.527-3.797-3.436zm.633%205.6h6.391v21h-6.391v-21zM117.571%2030c-6.138%200-10.568-4.136-10.568-10.818%200-6.682%204.366-10.818%2010.568-10.818%206.074%200%2010.44%204.072%2010.44%2010.5%200%20.572-.063%201.273-.126%201.909h-14.491c.253%202.736%201.899%204.009%203.987%204.009%201.772%200%202.784-.891%203.353-2.037h6.835c-1.076%204.073-4.746%207.255-9.998%207.255zm-4.113-12.854h8.036c0-2.291-1.772-3.628-3.923-3.628-2.152%200-3.734%201.273-4.113%203.628zM157.562%2030c-6.138%200-10.567-4.136-10.567-10.818%200-6.682%204.366-10.818%2010.567-10.818%206.075%200%2010.441%204.072%2010.441%2010.5%200%20.572-.063%201.273-.126%201.909h-14.491c.253%202.736%201.898%204.009%203.987%204.009%201.771%200%202.784-.891%203.353-2.037h6.834c-1.075%204.073-4.809%207.255-9.998%207.255zm-4.176-12.854h8.036c0-2.291-1.771-3.628-3.923-3.628-2.088%200-3.733%201.273-4.113%203.628zM179.583%2030c-5.568%200-9.302-3.118-9.618-7.19h6.328c.126%201.463%201.455%202.417%203.227%202.417%201.645%200%202.531-.763%202.531-1.718%200-3.372-11.39-.954-11.39-8.654%200-3.564%203.037-6.491%208.479-6.491%205.379%200%208.416%202.99%208.796%207.127h-5.948c-.19-1.4-1.266-2.354-3.101-2.354-1.519%200-2.341.572-2.341%201.59%200%203.373%2011.326.955%2011.453%208.846.063%203.627-3.164%206.427-8.416%206.427z'%20fill='%23404041'/%3e%3cpath%20d='M134.656%209h-6.645l6.075%2011.327h6.644L134.656%209z'%20fill='%230056A7'/%3e%3cpath%20d='m133.96%2020.01.189.317h6.645l-4.367-7.954-2.467%207.636z'%20fill='%232E3191'/%3e%3cpath%20d='m146.109-.545-11.96%2020.872h6.645L152.753-.545h-6.644zM134.149%2023.445h6.455V30h-6.455v-6.555z'%20fill='%230056A7'/%3e%3c/svg%3e";
   const sessionExpiredSvg = "" + new URL("../assets/session-expired.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
   const privacyPolicySvg = "" + new URL("../assets/privacy-policy.svg", document.currentScript && document.currentScript.tagName.toUpperCase() === "SCRIPT" && document.currentScript.src || document.baseURI).href;
@@ -1005,7 +1015,6 @@ var __async = (__this, __arguments, generator) => {
     scheduleScan: scheduleScanSvg,
     scanResult: scanResultSvg,
     connectSuccess: connectSuccessSvg,
-    affiliateBg: affiliateBgSvg,
     logo: logoSvg,
     sessionExpired: sessionExpiredSvg,
     privacyPolicy: privacyPolicySvg,
@@ -1020,7 +1029,20 @@ var __async = (__this, __arguments, generator) => {
     globalPrivacy: globalPrivacySvg,
     partnerAgency: partnerAgencySvg,
     partnerAffiliate: partnerAffiliateSvg,
-    rocket: rocketSvg
+    rocket: rocketSvg,
+    bfcm: {
+      logo: bfcmLogoSvg,
+      bannerArt: bfcmBannerArtSvg,
+      ribbonLeft: bfcmRibbonLeftPng,
+      ribbonRight: bfcmRibbonRightPng,
+      offerTag: bfcmOfferTagSvg,
+      upgradeBackdrop: bfcmUpgradeBackdropSvg,
+      upgradeRibbonLeft: bfcmUpgradeRibbonLeftPng,
+      upgradeRibbonRight: bfcmUpgradeRibbonRightPng,
+      upgradeArrow: bfcmUpgradeArrowSvg,
+      arrowUpRight: bfcmArrowUpRightSvg,
+      close: bfcmCloseSvg
+    }
   };
   if (typeof document !== "undefined") {
     const root2 = document.documentElement;
@@ -27666,7 +27688,7 @@ var __async = (__this, __arguments, generator) => {
   var RadioGroup$2 = MenuRadioGroup;
   var RadioItem = MenuRadioItem;
   var ItemIndicator$1 = MenuItemIndicator;
-  var Separator$1 = MenuSeparator;
+  var Separator$2 = MenuSeparator;
   var Arrow2$1 = MenuArrow;
   var SubTrigger = MenuSubTrigger;
   var SubContent = MenuSubContent;
@@ -27851,7 +27873,7 @@ var __async = (__this, __arguments, generator) => {
   var DropdownMenuSeparator$1 = reactExports.forwardRef((props, forwardedRef) => {
     const _a2 = props, { __scopeDropdownMenu } = _a2, separatorProps = __objRest(_a2, ["__scopeDropdownMenu"]);
     const menuScope = useMenuScope(__scopeDropdownMenu);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Separator$1, __spreadProps(__spreadValues(__spreadValues({}, menuScope), separatorProps), { ref: forwardedRef }));
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Separator$2, __spreadProps(__spreadValues(__spreadValues({}, menuScope), separatorProps), { ref: forwardedRef }));
   });
   DropdownMenuSeparator$1.displayName = SEPARATOR_NAME$1;
   var ARROW_NAME$2 = "DropdownMenuArrow";
@@ -34771,7 +34793,7 @@ For more information, see https://radix-ui.com/primitives/docs/components/${titl
   var ItemIndicator = SelectItemIndicator;
   var ScrollUpButton = SelectScrollUpButton$1;
   var ScrollDownButton = SelectScrollDownButton$1;
-  var Separator = SelectSeparator$1;
+  var Separator$1 = SelectSeparator$1;
   const Select = Root2$2;
   const SelectValue = Value;
   const SelectTrigger$1 = reactExports.forwardRef((_vb, ref) => {
@@ -34889,14 +34911,14 @@ For more information, see https://radix-ui.com/primitives/docs/components/${titl
   const SelectSeparator = reactExports.forwardRef((_Hb, ref) => {
     var _Ib = _Hb, { className } = _Ib, props = __objRest(_Ib, ["className"]);
     return /* @__PURE__ */ jsxRuntimeExports.jsx(
-      Separator,
+      Separator$1,
       __spreadValues({
         ref,
         className: cn$1("cky:-mx-1 cky:my-1 cky:h-px cky:bg-muted", className)
       }, props)
     );
   });
-  SelectSeparator.displayName = Separator.displayName;
+  SelectSeparator.displayName = Separator$1.displayName;
   const CKY_SELECT_CONTENT_CLASS = "cky:z-[100000001] cky:border cky:border-solid cky:border-gray-300 cky:rounded-[8px] cky:bg-gray-700 cky:text-white";
   const CKY_SELECT_ITEM_CLASS = "cky-select-item cky:px-[14px] cky:py-[8px] cky:text-sm cky:text-white cky:cursor-pointer cky:focus:bg-blue-500 cky:focus:text-white cky:data-[highlighted]:bg-blue-500 cky:data-[highlighted]:text-white";
   const CKY_SELECT_ITEM_MODAL_CLASS = "cky-select-item cky:px-[14px] cky:py-[8px] cky:text-sm cky:text-white cky:cursor-pointer cky:focus:bg-gray-50 cky:focus:text-gray-900 cky:data-[highlighted]:bg-gray-50 cky:data-[highlighted]:text-gray-900";
@@ -64234,7 +64256,7 @@ ${colorConfig.map(([key, itemConfig]) => {
     return url.toString();
   }
   __name(getSessionExpiredUrl, "getSessionExpiredUrl");
-  function getCheckoutUrl(plan, currency) {
+  function getCheckoutUrl(plan, currency, coupon = "") {
     const base = webApp().checkoutUrl;
     if (!base) return "";
     const url = new URL(base);
@@ -64248,6 +64270,7 @@ ${colorConfig.map(([key, itemConfig]) => {
     else if (ctaType === "pro") ctaType = "c";
     else ctaType = "d";
     url.searchParams.append("ref", `WPCY${version()}${ctaType}`);
+    if (coupon) url.searchParams.append("coupon", coupon);
     return url.toString();
   }
   __name(getCheckoutUrl, "getCheckoutUrl");
@@ -64423,10 +64446,10 @@ ${colorConfig.map(([key, itemConfig]) => {
       },
       []
     );
-    const connectToPaidPlan = reactExports.useCallback((plan, currency) => {
+    const connectToPaidPlan = reactExports.useCallback((plan, currency, coupon = "") => {
       setConnectionTriggered(true);
       emitWindowEvent("beforeConnection");
-      openInNewWindow(getCheckoutUrl(plan, currency));
+      openInNewWindow(getCheckoutUrl(plan, currency, coupon));
     }, []);
     const sessionExpiredLogin = reactExports.useCallback(() => {
       var _a2;
@@ -65367,7 +65390,7 @@ ${colorConfig.map(([key, itemConfig]) => {
       const slug = String(((_d = (_c2 = s2.info) == null ? void 0 : _c2.plan) == null ? void 0 : _d.slug) || ((_f = (_e2 = s2.options) == null ? void 0 : _e2.account) == null ? void 0 : _f.plan) || "free").toLowerCase();
       return !FREE_PLAN_SLUGS.includes(slug);
     });
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:px-5 cky:py-4 cky-header-gradient", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:items-center", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:px-5 cky:min-h-[60px] cky:flex cky:items-center cky-header-gradient", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:items-center cky:w-full", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:w-1/3", children: /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: "https://www.cookieyes.com/", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CkyIcon, { width: "120px", icon: "logo", color: "#ffffff" }) }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:w-2/3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:items-center cky:justify-end cky:gap-4", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBecomePartner, {}),
@@ -65565,6 +65588,12 @@ ${colorConfig.map(([key, itemConfig]) => {
     return String(planRaw).toLowerCase();
   }
   __name(planNameLower, "planNameLower");
+  function planSlugLower(info) {
+    var _a2;
+    const slug = info && typeof info === "object" && ((_a2 = info.plan) == null ? void 0 : _a2.slug);
+    return String(slug || "").toLowerCase();
+  }
+  __name(planSlugLower, "planSlugLower");
   function canStartOptoutTrial(info) {
     const website = info && typeof info === "object" ? info.website : void 0;
     return !!(website && website.canStartOptoutTrial);
@@ -65582,7 +65611,7 @@ ${colorConfig.map(([key, itemConfig]) => {
       const planLower = planNameLower(info);
       const canTrial = canStartOptoutTrial(info);
       let url = "";
-      if (planLower === "ultimate") {
+      if (planLower === "ultimate" && planSlugLower(info) !== "ultimate-monthly") {
         url = ENTERPRISE_URL;
       } else {
         const base = String((_c2 = (_b2 = (_a3 = window.ckyGlobals) == null ? void 0 : _a3.webApp) == null ? void 0 : _b2.url) != null ? _c2 : "").replace(/\/$/, "");
@@ -65714,12 +65743,12 @@ ${colorConfig.map(([key, itemConfig]) => {
         void navigate({ to: `/${next}`, replace: true });
       }
     }, [visibleTabValues, activeTab, navigate, disconnectSuccessOverlay]);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: navContainerRef, className: "cky:px-8 cky:bg-white cky:relative", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:grid cky:w-full cky:min-w-0 cky:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] cky:items-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:min-w-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Tabs, { value: resolvedTab, onValueChange: handleNavigate, children: /* @__PURE__ */ jsxRuntimeExports.jsx(TabsList, { className: "cky:bg-transparent cky:h-auto cky:p-0 cky:inline-flex cky:max-w-full cky:flex-nowrap cky:overflow-x-auto", children: visibleMenus.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: navContainerRef, className: "cky:px-8 cky:bg-white cky:relative cky:h-12", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:grid cky:w-full cky:h-full cky:min-w-0 cky:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] cky:items-center", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:min-w-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Tabs, { value: resolvedTab, onValueChange: handleNavigate, children: /* @__PURE__ */ jsxRuntimeExports.jsx(TabsList, { className: "cky:bg-transparent cky:h-auto cky:p-0 cky:inline-flex cky:max-w-full cky:flex-nowrap cky:overflow-x-auto cky:overflow-y-hidden cky:[scrollbar-width:none] cky:[&::-webkit-scrollbar]:hidden", children: visibleMenus.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
         TabsTrigger,
         {
           value: item.to.name,
-          className: "cky:data-[state=active]:bg-transparent cky:data-[state=active]:shadow-none cky:py-3.5 cky:px-0 cky:mx-2.5 cky:first:ml-0 cky:transition-all cky:duration-200 cky:cursor-pointer cky:border-0 cky:bg-transparent cky:data-[state=active]:text-blue-600 cky:data-[state=active]:text-[15px]! cky:data-[state=active]:font-semibold! cky:text-gray-700 cky:hover:text-[var(--cky-primary-dark)] cky:shrink-0",
+          className: "cky:data-[state=active]:bg-transparent cky:data-[state=active]:shadow-none cky:h-12 cky:py-0 cky:px-0 cky:mx-2.5 cky:first:ml-0 cky:transition-all cky:duration-200 cky:cursor-pointer cky:border-0 cky:bg-transparent cky:data-[state=active]:text-blue-600 cky:data-[state=active]:text-[15px]! cky:data-[state=active]:font-semibold! cky:text-gray-700 cky:hover:text-[var(--cky-primary-dark)] cky:shrink-0",
           children: item.text
         },
         item.to.name
@@ -66038,6 +66067,503 @@ ${colorConfig.map(([key, itemConfig]) => {
       )
     ] });
   }, "CkyDashboardOverview");
+  const ART_WIDTH = 1280;
+  const ART = {
+    "dual-offer": {
+      height: 92,
+      backdrop: assets.bfcm.bannerArt,
+      ribbonLeft: { src: assets.bfcm.ribbonLeft, width: 51.75 },
+      ribbonRight: { src: assets.bfcm.ribbonRight, width: 53.25 },
+      // Content starts 61px from the left, as in the design, so the logo sits on the art's glow.
+      sectionClass: "cky:min-h-[92px] cky:pl-[61px] cky:pr-14 cky:py-2.5 cky:max-[1200px]:px-14 cky:max-[782px]:px-4 cky:max-[782px]:py-4",
+      contentClass: "cky:justify-start cky:max-[1200px]:justify-center"
+    },
+    "existing-user": {
+      height: 74,
+      backdrop: assets.bfcm.upgradeBackdrop,
+      ribbonLeft: { src: assets.bfcm.upgradeRibbonLeft, width: 104 },
+      ribbonRight: { src: assets.bfcm.upgradeRibbonRight, width: 98.75 },
+      // The design centres this banner's single row.
+      sectionClass: "cky:min-h-[74px] cky:px-14 cky:py-2.5 cky:max-[782px]:px-4 cky:max-[782px]:py-4",
+      contentClass: "cky:justify-center"
+    }
+  };
+  const ART_HALF_CLASS = "cky:absolute cky:inset-y-0 cky:w-1/2 cky:overflow-hidden cky:pointer-events-none cky:select-none";
+  const ART_IMG_CLASS = "cky:absolute cky:top-0 cky:max-w-none";
+  const RIBBON_CLASS = "cky:absolute cky:top-0 cky:max-w-none cky:pointer-events-none cky:select-none";
+  const CkyBfcmBannerShell = /* @__PURE__ */ __name(({ testId, variant, onDismiss, children }) => {
+    const art = ART[variant];
+    const size2 = { width: `${ART_WIDTH}px`, height: `${art.height}px` };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "section",
+      {
+        className: cn$1(
+          "cky-bfcm-banner cky:relative cky:overflow-hidden cky:mx-[-20px]",
+          "cky:flex cky:items-center cky:bg-[var(--cky-bfcm-bg)]",
+          art.sectionClass
+        ),
+        "aria-label": __("Black Friday offer", "cookie-law-info"),
+        "data-testid": testId,
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "aria-hidden": "true", className: cn$1(ART_HALF_CLASS, "cky:left-0"), children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: art.backdrop, alt: "", width: ART_WIDTH, height: art.height, style: size2, className: cn$1(ART_IMG_CLASS, "cky:left-0") }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "aria-hidden": "true", className: cn$1(ART_HALF_CLASS, "cky:right-0"), children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: art.backdrop, alt: "", width: ART_WIDTH, height: art.height, style: size2, className: cn$1(ART_IMG_CLASS, "cky:right-0") }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "img",
+            {
+              src: art.ribbonLeft.src,
+              alt: "",
+              "aria-hidden": "true",
+              width: Math.round(art.ribbonLeft.width),
+              height: art.height,
+              style: { width: `${art.ribbonLeft.width}px`, height: `${art.height}px` },
+              className: cn$1(RIBBON_CLASS, "cky:left-0")
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "img",
+            {
+              src: art.ribbonRight.src,
+              alt: "",
+              "aria-hidden": "true",
+              width: Math.round(art.ribbonRight.width),
+              height: art.height,
+              style: { width: `${art.ribbonRight.width}px`, height: `${art.height}px` },
+              className: cn$1(RIBBON_CLASS, "cky:right-0")
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cn$1("cky:relative cky:z-[1] cky:w-full cky:flex", art.contentClass), children }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: onDismiss,
+              "aria-label": __("Dismiss Black Friday offer", "cookie-law-info"),
+              className: cn$1(
+                "cky:absolute cky:top-0 cky:right-0 cky:z-[2] cky:size-[38px] cky:flex cky:items-center cky:justify-center",
+                "cky:bg-transparent cky:border-0 cky:p-0 cky:cursor-pointer cky:hover:opacity-70",
+                "cky:focus-visible:outline cky:focus-visible:outline-2 cky:focus-visible:outline-white"
+              ),
+              "data-testid": "bfcm-dismiss-button",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: assets.bfcm.close, alt: "", "aria-hidden": "true", width: 24, height: 24 })
+            }
+          )
+        ]
+      }
+    );
+  }, "CkyBfcmBannerShell");
+  const CHIP_CLASS = "cky-bfcm-countdown-chip cky:flex cky:items-center cky:justify-center cky:gap-0.5 cky:px-1.5 cky:py-1 cky:rounded-md cky:text-white";
+  const Chip = /* @__PURE__ */ __name(({
+    value,
+    unit: unit2,
+    testId,
+    variant
+  }) => (
+    // Inline (existing-user, Figma 3942:20060): 41px minimum, unit as heavy as the number.
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: cn$1(CHIP_CLASS, variant === "inline" && "cky:min-w-[41px]"), "data-testid": testId, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: cn$1("cky:text-sm cky:font-semibold", variant === "inline" ? "cky:leading-[22px]" : "cky:leading-5"), children: value }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "span",
+        {
+          className: cn$1(
+            variant === "inline" ? "cky:text-sm cky:font-semibold cky:leading-[22px]" : "cky:text-xs cky:font-medium cky:leading-5"
+          ),
+          children: unit2
+        }
+      )
+    ] })
+  ), "Chip");
+  const Separator = /* @__PURE__ */ __name(() => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", className: "cky:text-sm cky:font-medium cky:leading-5 cky:text-[var(--cky-bfcm-text-subtle)]", children: ":" }), "Separator");
+  const CkyBfcmCountdown = /* @__PURE__ */ __name(({
+    timeLeft,
+    variant = "stacked"
+  }) => {
+    if (timeLeft.ended) return null;
+    const label = sprintf$2(
+      /* translators: 1: days, 2: hours, 3: minutes left in the Black Friday offer. */
+      __("%1$d days, %2$d hours, %3$d minutes remaining", "cookie-law-info"),
+      timeLeft.days,
+      timeLeft.hours,
+      timeLeft.minutes
+    );
+    const units = variant === "inline" ? [__("D", "cookie-law-info"), __("H", "cookie-law-info"), __("M", "cookie-law-info")] : [__("d", "cookie-law-info"), __("h", "cookie-law-info"), __("m", "cookie-law-info")];
+    const chips = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:items-center cky:gap-[5px]", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Chip, { value: timeLeft.days, unit: units[0], testId: "bfcm-countdown-days", variant }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Separator, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Chip, { value: timeLeft.hours, unit: units[1], testId: "bfcm-countdown-hours", variant }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Separator, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Chip, { value: timeLeft.minutes, unit: units[2], testId: "bfcm-countdown-minutes", variant })
+    ] });
+    if (variant === "inline") {
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: "cky:relative cky:flex cky:items-center cky:gap-[5px] cky:pl-7",
+          role: "timer",
+          "aria-label": label,
+          "data-testid": "bfcm-countdown-timer",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", className: "cky:absolute cky:left-[3px] cky:top-1/2 cky:-translate-y-1/2 cky:h-4 cky:w-px cky:bg-[var(--cky-bfcm-divider)]" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", className: "cky:pr-1.5 cky:text-sm cky:font-medium cky:leading-[22px] cky:text-[var(--cky-bfcm-text-subtle)] cky:whitespace-nowrap", children: __("Ends in:", "cookie-law-info") }),
+            chips
+          ]
+        }
+      );
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:flex-col cky:items-start cky:gap-0.5", role: "timer", "aria-label": label, "data-testid": "bfcm-countdown-timer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cky:text-[11px] cky:font-medium cky:leading-4 cky:text-[var(--cky-bfcm-text-subtle)]", children: __("Ends in", "cookie-law-info") }),
+      chips
+    ] });
+  }, "CkyBfcmCountdown");
+  function formatBfcmPercent(percent) {
+    if (!Number.isFinite(percent)) return "";
+    return Number.isInteger(percent) ? String(percent) : String(Number(percent.toFixed(2)));
+  }
+  __name(formatBfcmPercent, "formatBfcmPercent");
+  const MINUTE = 60 * 1e3;
+  function getBfcmTimeLeft(endsAt, now) {
+    const diff = endsAt - now;
+    if (diff <= 0) {
+      return { days: 0, hours: 0, minutes: 0, ended: true };
+    }
+    const totalMinutes = Math.floor(diff / MINUTE);
+    return {
+      days: Math.floor(totalMinutes / (60 * 24)),
+      hours: Math.floor(totalMinutes / 60 % 24),
+      minutes: totalMinutes % 60,
+      ended: false
+    };
+  }
+  __name(getBfcmTimeLeft, "getBfcmTimeLeft");
+  function useBfcmCountdown(endsAt, thenEndsAt = "") {
+    const [now, setNow] = reactExports.useState(() => Date.now());
+    const first = Date.parse(endsAt);
+    const then = Date.parse(thenEndsAt);
+    const end = !Number.isNaN(first) && now > first && !Number.isNaN(then) && then > first ? then : first;
+    const hasEnd = !Number.isNaN(end);
+    reactExports.useEffect(() => {
+      if (!hasEnd) return;
+      const id = window.setInterval(() => setNow(Date.now()), MINUTE / 2);
+      return () => window.clearInterval(id);
+    }, [hasEnd]);
+    if (Number.isNaN(end)) {
+      return { days: 0, hours: 0, minutes: 0, ended: true };
+    }
+    return getBfcmTimeLeft(end, now);
+  }
+  __name(useBfcmCountdown, "useBfcmCountdown");
+  const AGENCY_URL = "https://cookieyes.com/wordpress-black-friday/?source=bfcm26wp&ref=bfcm26wp";
+  const AGENCY_PERCENT = 55;
+  const HEADING_CLASS = "cky:m-0! cky:text-base! cky:font-semibold cky:leading-5 cky:text-white";
+  const BODY_CLASS = "cky:m-0! cky:text-[13px]! cky:leading-[22px] cky:text-[var(--cky-bfcm-text-subtle)]";
+  const Offer = /* @__PURE__ */ __name(({ heading, percent, lead, rest, cta }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:shrink-0 cky:items-center cky:gap-5", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:flex-col cky:gap-0.5 cky:whitespace-nowrap", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: HEADING_CLASS, children: heading }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: BODY_CLASS, children: [
+        __("Up to", "cookie-law-info"),
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "cky:font-bold cky:text-white", children: percent }),
+        " ",
+        lead,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
+        rest
+      ] })
+    ] }),
+    cta
+  ] }), "Offer");
+  const Body$1 = /* @__PURE__ */ __name(({ status }) => {
+    const { endsAt, finalEndsAt, maxPercent, dismiss: onDismiss } = status;
+    const navigate = useNavigate();
+    const timeLeft = useBfcmCountdown(endsAt, finalEndsAt);
+    const openPlans = reactExports.useCallback(() => {
+      navigate({ to: "/dashboard/plans", search: { available: "all" } });
+    }, [navigate]);
+    if (timeLeft.ended) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBfcmBannerShell, { testId: "bfcm-dual-offer-banner", variant: "dual-offer", onDismiss, children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:@container cky:w-full", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        className: cn$1(
+          "cky:flex cky:items-center cky:gap-8",
+          "cky:@max-[1120px]:flex-wrap cky:@max-[1120px]:gap-x-8 cky:@max-[1120px]:gap-y-4 cky:@max-[1120px]:justify-center"
+        ),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:shrink-0 cky:items-center cky:gap-6 cky:pr-4", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "img",
+              {
+                src: assets.bfcm.logo,
+                alt: __("Black Friday Cyber Monday sale", "cookie-law-info"),
+                width: 174,
+                height: 43,
+                className: "cky:block"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBfcmCountdown, { timeLeft })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Offer,
+            {
+              heading: __("For this website", "cookie-law-info"),
+              percent: sprintf$2(
+                /* translators: %s: discount percentage. */
+                __("%s%% off", "cookie-law-info"),
+                formatBfcmPercent(maxPercent)
+              ),
+              lead: __("when", "cookie-law-info"),
+              rest: __("you connect to CookieYes", "cookie-law-info"),
+              cta: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Button,
+                {
+                  onClick: openPlans,
+                  className: cn$1(
+                    "cky:!h-auto cky:px-3 cky:py-1.5 cky:rounded cky:text-sm cky:font-medium cky:leading-[22px] cky:tracking-[0.12px]",
+                    "cky:bg-[var(--cky-primary-dark)] cky:border-[1.5px] cky:border-solid cky:border-[var(--cky-primary-dark)] cky:text-white",
+                    "cky:hover:bg-[var(--cky-primary)] cky:hover:border-[var(--cky-primary)]"
+                  ),
+                  "data-testid": "bfcm-claim-discount-button",
+                  children: __("Claim my discount", "cookie-law-info")
+                }
+              )
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "aria-hidden": "true", className: "cky:w-px cky:h-14 cky:shrink-0 cky:bg-[var(--cky-bfcm-divider)] cky:@max-[1120px]:hidden" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Offer,
+            {
+              heading: __("For agencies", "cookie-law-info"),
+              percent: sprintf$2(
+                /* translators: %s: discount percentage. */
+                __("%s%% off", "cookie-law-info"),
+                String(AGENCY_PERCENT)
+              ),
+              lead: __("with", "cookie-law-info"),
+              rest: __("3 or more client sites", "cookie-law-info"),
+              cta: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "a",
+                {
+                  href: AGENCY_URL,
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  className: cn$1(
+                    "cky:inline-flex cky:items-center cky:gap-1.5 cky:text-sm cky:font-semibold cky:leading-[22px] cky:tracking-[0.12px]",
+                    "cky:text-[var(--cky-bfcm-link)]! cky:no-underline cky:hover:underline cky:focus-visible:outline cky:focus-visible:outline-white"
+                  ),
+                  "data-testid": "bfcm-claim-agency-discount-link",
+                  children: [
+                    __("Claim agency discount", "cookie-law-info"),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: assets.bfcm.arrowUpRight, alt: "", "aria-hidden": "true", width: 16, height: 16 }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "screen-reader-text", children: __("(opens in a new tab)", "cookie-law-info") })
+                  ]
+                }
+              )
+            }
+          )
+        ]
+      }
+    ) }) });
+  }, "Body$1");
+  const CkyBfcmDualOfferBanner = /* @__PURE__ */ __name(({ status }) => {
+    if (!status.show) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Body$1, { status });
+  }, "CkyBfcmDualOfferBanner");
+  const Body = /* @__PURE__ */ __name(({ status }) => {
+    const { endsAt, finalEndsAt, maxPercent, dismiss: onDismiss } = status;
+    const timeLeft = useBfcmCountdown(endsAt, finalEndsAt);
+    const websiteId = useAppStore((s2) => {
+      var _a2, _b2;
+      return (_b2 = (_a2 = s2.options) == null ? void 0 : _a2.account) == null ? void 0 : _b2.website_id;
+    });
+    const openUpgrade = reactExports.useCallback(() => {
+      var _a2, _b2, _c2;
+      const base = String((_c2 = (_b2 = (_a2 = window.ckyGlobals) == null ? void 0 : _a2.webApp) == null ? void 0 : _b2.url) != null ? _c2 : "").replace(/\/$/, "");
+      if (!base) return;
+      const params = new URLSearchParams({
+        upgrade_id: String(websiteId != null ? websiteId : ""),
+        openUpgrade: "true",
+        upgrade_source: "cypluginupgrade"
+      });
+      const url = `${base}/settings?${params.toString()}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }, [websiteId]);
+    if (timeLeft.ended) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBfcmBannerShell, { testId: "bfcm-existing-user-banner", variant: "existing-user", onDismiss, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:items-center cky:gap-10 cky:max-[1200px]:flex-wrap cky:max-[1200px]:gap-y-3 cky:max-[1200px]:justify-center", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:items-center cky:gap-6", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "img",
+          {
+            src: assets.bfcm.logo,
+            alt: __("Black Friday Cyber Monday sale", "cookie-law-info"),
+            width: 152,
+            height: 37,
+            className: "cky:block cky:h-[37.44px] cky:w-[152.44px]"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "cky:m-0! cky:text-[15px]! cky:leading-[22px] cky:tracking-[0.12px] cky:text-white cky:whitespace-nowrap", children: [
+          __("Your CookieYes upgrade just got better.", "cookie-law-info"),
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "cky:font-semibold", children: sprintf$2(
+            /* translators: %s: highest discount percentage on offer. */
+            __("Save up to %s%%", "cookie-law-info"),
+            formatBfcmPercent(maxPercent)
+          ) })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:items-center cky:gap-5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBfcmCountdown, { timeLeft, variant: "inline" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Button,
+          {
+            onClick: openUpgrade,
+            className: cn$1(
+              "cky:!h-auto cky:gap-1.5 cky:px-[15px] cky:py-[9px] cky:rounded cky:text-sm cky:font-medium cky:leading-[22px] cky:tracking-[0.12px]",
+              "cky:bg-[var(--cky-primary-dark)] cky:border cky:border-solid cky:border-[var(--cky-bfcm-cta-border)] cky:text-white",
+              "cky:hover:bg-[var(--cky-primary)]"
+            ),
+            "data-testid": "bfcm-upgrade-button",
+            children: [
+              __("Upgrade and save", "cookie-law-info"),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: assets.bfcm.upgradeArrow, alt: "", "aria-hidden": "true", width: 16, height: 16, className: "cky:size-4" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "screen-reader-text", children: __("(opens in a new tab)", "cookie-law-info") })
+            ]
+          }
+        )
+      ] })
+    ] }) });
+  }, "Body");
+  const CkyBfcmExistingUserBanner = /* @__PURE__ */ __name(({ status }) => {
+    if (!status.show) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Body, { status });
+  }, "CkyBfcmExistingUserBanner");
+  const CkyBfcmOfferTag = /* @__PURE__ */ __name(({ percent, testId }) => {
+    const shape = `url("${assets.bfcm.offerTag}")`;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "span",
+      {
+        className: "cky:relative cky:inline-flex cky:h-[26px] cky:w-[80px] cky:shrink-0 cky:items-center",
+        "data-testid": testId,
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "span",
+            {
+              "aria-hidden": "true",
+              className: "cky:absolute cky:left-0 cky:top-[0.56px] cky:h-[24.871px] cky:w-[80px] cky:bg-[var(--cky-discount-chip)]",
+              style: {
+                WebkitMaskImage: shape,
+                maskImage: shape,
+                WebkitMaskSize: "100% 100%",
+                maskSize: "100% 100%",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat"
+              }
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cky:relative cky:pl-[11px] cky:text-sm cky:font-normal cky:leading-[22px] cky:tracking-[0.12px] cky:text-white cky:whitespace-nowrap", children: sprintf$2(
+            /* translators: %s: discount percentage. */
+            __("%s%% OFF", "cookie-law-info"),
+            formatBfcmPercent(percent)
+          ) })
+        ]
+      }
+    );
+  }, "CkyBfcmOfferTag");
+  const BFCM_NEW_USER_PATH = "settings/notices/bfcm_2026_new_user";
+  const BFCM_EXISTING_USER_PATH = "settings/notices/bfcm_2026_existing_user";
+  function bfcmMaxPercent(offer) {
+    return Math.max(0, ...Object.values(offer != null ? offer : {}).filter((p2) => typeof p2 === "number" && p2 > 0 && p2 < 100));
+  }
+  __name(bfcmMaxPercent, "bfcmMaxPercent");
+  function useBfcmBannerStatus(path, enabled = true) {
+    var _a2, _b2;
+    const [status, setStatus] = reactExports.useState(null);
+    reactExports.useEffect(() => {
+      if (!enabled) {
+        setStatus(null);
+        return;
+      }
+      let cancelled = false;
+      (() => __async(null, null, function* () {
+        try {
+          const res = yield ckyRest.get({ path });
+          if (!cancelled) setStatus(res != null ? res : null);
+        } catch (e) {
+          if (!cancelled) setStatus(null);
+        }
+      }))();
+      return () => {
+        cancelled = true;
+      };
+    }, [path, enabled]);
+    const dismiss = reactExports.useCallback(() => __async(null, null, function* () {
+      setStatus(null);
+      try {
+        yield ckyRest.post({ path, data: {} });
+      } catch (e) {
+        console.error("Error dismissing Black Friday banner:", e);
+      }
+    }), [path]);
+    const maxPercent = bfcmMaxPercent(status == null ? void 0 : status.offer);
+    const endsAt = (_a2 = status == null ? void 0 : status.ends_at) != null ? _a2 : "";
+    const finalEndsAt = (_b2 = status == null ? void 0 : status.final_ends_at) != null ? _b2 : "";
+    const ended = useBfcmCountdown(endsAt, finalEndsAt).ended;
+    const show = enabled && !!(status == null ? void 0 : status.show) && !!endsAt && maxPercent > 0 && !ended;
+    return {
+      show,
+      endsAt,
+      finalEndsAt,
+      maxPercent,
+      dismiss
+    };
+  }
+  __name(useBfcmBannerStatus, "useBfcmBannerStatus");
+  const NOT_LIVE = { live: false, show: false, endsAt: null, finalEndsAt: null, offer: {} };
+  function bfcmPercentFor(campaign, planSlug) {
+    if (!campaign.live) return 0;
+    const pct = campaign.offer[planSlug];
+    return typeof pct === "number" && pct > 0 && pct < 100 ? pct : 0;
+  }
+  __name(bfcmPercentFor, "bfcmPercentFor");
+  function bfcmDiscountedPrice(listPrice, percent) {
+    const value = Math.round(listPrice * (100 - percent)) / 100;
+    return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+  }
+  __name(bfcmDiscountedPrice, "bfcmDiscountedPrice");
+  function useBfcmCampaign() {
+    var _a2, _b2;
+    const connected = useAppStore((s2) => {
+      var _a3, _b3;
+      return !!((_b3 = (_a3 = s2.options) == null ? void 0 : _a3.account) == null ? void 0 : _b3.connected);
+    });
+    const [campaign, setCampaign] = reactExports.useState(NOT_LIVE);
+    reactExports.useEffect(() => {
+      if (connected) {
+        setCampaign(NOT_LIVE);
+        return;
+      }
+      let cancelled = false;
+      (() => __async(null, null, function* () {
+        var _a3, _b3;
+        try {
+          const res = yield ckyRest.get({ path: BFCM_NEW_USER_PATH });
+          if (cancelled || !res) return;
+          setCampaign({
+            live: res.live === true,
+            show: res.show === true,
+            endsAt: (_a3 = res.ends_at) != null ? _a3 : null,
+            finalEndsAt: (_b3 = res.final_ends_at) != null ? _b3 : null,
+            offer: res.offer && typeof res.offer === "object" ? res.offer : {}
+          });
+        } catch (e) {
+          if (!cancelled) setCampaign(NOT_LIVE);
+        }
+      }))();
+      return () => {
+        cancelled = true;
+      };
+    }, [connected]);
+    const timeLeft = useBfcmCountdown((_a2 = campaign.endsAt) != null ? _a2 : "", (_b2 = campaign.finalEndsAt) != null ? _b2 : "");
+    if (connected || campaign.live && timeLeft.ended) return NOT_LIVE;
+    return campaign;
+  }
+  __name(useBfcmCampaign, "useBfcmCampaign");
   const CARD_BASE_CLASS = "cky:border-[#D7E1F2] cky:rounded-[5px] cky:bg-white cky:shadow-sm cky:transition-all cky:duration-200 cky:overflow-hidden";
   const BODY_BASE_CLASS = "cky:pt-4 cky:pb-4 cky:min-h-[152px] cky:relative";
   const CONNECT_EXPAND_VALUE = "connect-card-content";
@@ -66183,6 +66709,7 @@ ${colorConfig.map(([key, itemConfig]) => {
     );
     const ckyCardRef = reactExports.useRef(null);
     const { connectToApp } = useConnectFlow();
+    const bfcm = useBfcmCampaign();
     const [syncing, setSyncing] = reactExports.useState(false);
     const [hasFilter2, setHasFilter] = reactExports.useState(false);
     const [isConnectNoticeClosed, setIsConnectNoticeClosed] = reactExports.useState(connect_notice);
@@ -66227,17 +66754,18 @@ ${colorConfig.map(([key, itemConfig]) => {
       (isExistingAccount) => __async(null, null, function* () {
         const response = yield applyFilter({});
         if ((response == null ? void 0 : response.prevent_navigation) === true) return;
+        const upgradeAfterConnect = isExistingAccount && bfcm.live ? { after_connect: "upgrade" } : {};
         if (hasFilterData(response) && (response == null ? void 0 : response.filter_result) && typeof response.filter_result === "object") {
-          connectToApp(isExistingAccount, "", response.filter_result);
+          connectToApp(isExistingAccount, "", __spreadValues(__spreadValues({}, response.filter_result), upgradeAfterConnect));
           return;
         }
         if (isExistingAccount) {
-          connectToApp(true);
+          connectToApp(true, "", Object.keys(upgradeAfterConnect).length ? upgradeAfterConnect : null);
         } else {
           navigate({ to: "/dashboard/plans", search: { available: "all" } });
         }
       }),
-      [connectToApp, navigate]
+      [connectToApp, navigate, bfcm.live]
     );
     const handleExistingAccount = reactExports.useCallback(() => connectAfterFilter(true), [connectAfterFilter]);
     const handleConnectToNewAccount = reactExports.useCallback(() => connectAfterFilter(false), [connectAfterFilter]);
@@ -66839,127 +67367,19 @@ ${colorConfig.map(([key, itemConfig]) => {
       )
     ] }) }) });
   }, "CkyMigrationBackNotice");
-  const AFFILIATE_URL = "https://www.cookieyes.com/partners/affiliates/onboarding/?ref=aiaflwp";
-  const CARD_CLASS = cn$1(
+  cn$1(
     "cky-affiliate-banner cky:relative cky:overflow-hidden cky:mb-0 cky:mx-[-20px]",
     "cky:border-0 cky:bg-transparent cky:shadow-[0_8px_26px_-4px_rgba(39,40,60,0.2)] cky:rounded-none",
     "cky:py-3 cky:px-[50px]",
     "cky:max-[782px]:py-4 cky:max-[782px]:px-4"
   );
-  const CLOSE_BUTTON_CLASS = cn$1(
+  cn$1(
     "cky-affiliate-close cky:absolute cky:top-1.5 cky:right-3 cky:z-20",
     "cky:!h-7 cky:!w-7 cky:p-0 cky:shrink-0",
     "cky:text-[20px]! cky:font-light cky:leading-none cky:tracking-normal",
     "cky:text-white! cky:shadow-none! cky:border-0!",
     "cky:hover:bg-transparent! cky:hover:text-white! cky:hover:opacity-70!"
   );
-  const AFFILIATE_CARD_BACKGROUND_STYLE = {
-    backgroundImage: `url(${assets.affiliateBg})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundRepeat: "no-repeat"
-  };
-  const CkyAffiliateNotice = /* @__PURE__ */ __name(() => {
-    const [visible, setVisible] = reactExports.useState(false);
-    const [loaded, setLoaded] = reactExports.useState(false);
-    const setAffiliateBannerVisible = useAppStore((s2) => s2.setAffiliateBannerVisible);
-    reactExports.useEffect(() => {
-      let cancelled = false;
-      (() => __async(null, null, function* () {
-        try {
-          const res = yield ckyRest.get({ path: "settings/notices/affiliate_banner" });
-          if (!cancelled) {
-            const show = !!(res == null ? void 0 : res.show);
-            setVisible(show);
-            setAffiliateBannerVisible(show);
-            setLoaded(true);
-          }
-        } catch (e) {
-          if (!cancelled) setLoaded(true);
-        }
-      }))();
-      return () => {
-        cancelled = true;
-      };
-    }, [setAffiliateBannerVisible]);
-    const handleDismiss = reactExports.useCallback(() => __async(null, null, function* () {
-      setVisible(false);
-      setAffiliateBannerVisible(false);
-      try {
-        yield ckyRest.post({
-          path: "settings/notices/affiliate_banner",
-          data: { expiry: 0 }
-        });
-      } catch (e) {
-        console.error("Error dismissing affiliate banner:", e);
-      }
-    }), [setAffiliateBannerVisible]);
-    const handleLearnMore = reactExports.useCallback(() => {
-      const w = window.open(AFFILIATE_URL, "_blank", "noopener,noreferrer");
-      if (w) w.opener = null;
-    }, []);
-    if (!loaded || !visible) return null;
-    const highlightText = __("Join our affiliate program", "cookie-law-info");
-    const baseText = __(
-      " and earn commissions when your referrals become paying customers.",
-      "cookie-law-info"
-    );
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Card, { className: CARD_CLASS, style: AFFILIATE_CARD_BACKGROUND_STYLE, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Button,
-        {
-          variant: "ghost",
-          size: "icon",
-          "aria-label": __("Close", "cookie-law-info"),
-          onClick: handleDismiss,
-          className: CLOSE_BUTTON_CLASS,
-          children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "×" })
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        CardContent,
-        {
-          fullWidth: true,
-          className: cn$1(
-            "cky:!min-h-0 cky:flex cky:items-center cky:gap-10",
-            "cky:relative cky:z-[1]",
-            "cky:max-[1200px]:flex-wrap cky:max-[1200px]:gap-6",
-            "cky:max-[782px]:flex-col cky:max-[782px]:items-start cky:max-[782px]:gap-5"
-          ),
-          children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex-1 cky:flex cky:flex-col", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "cky:m-0! cky:text-lg! cky:font-bold cky:text-white cky:leading-[27px] cky:max-[782px]:text-base cky:max-[782px]:leading-6", children: __("Promote privacy by referring others to CookieYes.", "cookie-law-info") }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "cky:m-0! cky:text-sm! cky:font-normal cky:text-white cky:leading-5", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "span",
-                  {
-                    className: "cky:font-bold",
-                    style: {
-                      background: "linear-gradient(72deg, #E44B26 -64.63%, #F3CF4E 201.77%)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text"
-                    },
-                    children: highlightText
-                  }
-                ),
-                baseText
-              ] })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cky:shrink-0 cky:flex cky:items-center cky:gap-8 cky:max-[1200px]:flex-col cky:max-[1200px]:items-start cky:max-[1200px]:gap-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-              Button,
-              {
-                variant: "outline",
-                onClick: handleLearnMore,
-                className: "cky-external-link cky:text-[#0D47A1] cky:bg-white cky:border-white hover:cky:bg-white/90 cky:shadow-[0_8px_26px_-4px_rgba(39,40,60,0.20)]",
-                children: __("Learn More", "cookie-law-info")
-              }
-            ) })
-          ]
-        }
-      )
-    ] });
-  }, "CkyAffiliateNotice");
   const CkyTableMissingNotice = /* @__PURE__ */ __name(() => {
     const info = useAppStore((s2) => s2.info);
     const [loading, setLoading] = reactExports.useState(false);
@@ -77357,11 +77777,20 @@ ${colorConfig.map(([key, itemConfig]) => {
     const isAgencyPlan = useIsAgencyPlan();
     const affiliateBannerRoute = useAffiliateBannerRoute();
     const hideNav = useHideNav();
-    const showAffiliateBanner = infoLoaded && connected && !isAgencyPlan && affiliateBannerRoute;
+    const showBfcmDualOfferBanner = infoLoaded && !connected && affiliateBannerRoute;
+    const planSlug = useAppStore((s2) => {
+      var _a2, _b2, _c2, _d;
+      return String(((_b2 = (_a2 = s2.info) == null ? void 0 : _a2.plan) == null ? void 0 : _b2.slug) || ((_d = (_c2 = s2.options) == null ? void 0 : _c2.account) == null ? void 0 : _d.plan) || "free").toLowerCase();
+    });
+    const askBfcmExistingUser = infoLoaded && connected && !isAgencyPlan && !planSlug.startsWith("ultimate") && affiliateBannerRoute;
+    const bfcmDualOffer = useBfcmBannerStatus(BFCM_NEW_USER_PATH, showBfcmDualOfferBanner);
+    const bfcmExistingUser = useBfcmBannerStatus(BFCM_EXISTING_USER_PATH, askBfcmExistingUser);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(App, { hideNav }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: hideNav ? APP_BODY_WITHOUT_NAV_CLASS : APP_BODY_CLASS, children: [
-        showAffiliateBanner ? /* @__PURE__ */ jsxRuntimeExports.jsx(CkyAffiliateNotice, {}) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBfcmDualOfferBanner, { status: bfcmDualOffer }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBfcmExistingUserBanner, { status: bfcmExistingUser }),
+        null,
         /* @__PURE__ */ jsxRuntimeExports.jsx(CkyTableMissingNotice, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsx(CkyReviewNotice, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsx(CkyApiErrorNotice, {}),
@@ -81144,6 +81573,16 @@ ${colorConfig.map(([key, itemConfig]) => {
     );
   }
   __name(LanguagesEdit, "LanguagesEdit");
+  const NEW_USER_CODES = {
+    basic: "BFB20WP",
+    pro: "BFP40WP",
+    ultimate: "BFU50WP"
+  };
+  function newUserBfcmCode(planSlug) {
+    var _a2;
+    return (_a2 = NEW_USER_CODES[planSlug.split("-")[0]]) != null ? _a2 : "";
+  }
+  __name(newUserBfcmCode, "newUserBfcmCode");
   const arrowBackSvg = '<svg width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.667 16h18.666M6.667 16l8 8m-8-8 8-8" stroke="#4E4B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>\n';
   const PAGE_LIMIT_LONG = __(
     "A pageview is every instance that a page on a website with CookieYes code is loaded or reloaded.<br>If Extra Pageviews are enabled for your account, you'll be charged [OVERAGE_PRICE] for every 1,000 additional pageviews per site, beyond your monthly plan limit.",
@@ -81225,6 +81664,7 @@ ${colorConfig.map(([key, itemConfig]) => {
     const [selected, setSelected] = reactExports.useState("USD");
     const [symbol, setSymbol] = reactExports.useState("$");
     const [available, setAvailable] = reactExports.useState("all");
+    const bfcm = useBfcmCampaign();
     const contents = reactExports.useMemo(
       () => ({
         showMonthly: __("/month/domain", "cookie-law-info"),
@@ -81537,7 +81977,7 @@ ${colorConfig.map(([key, itemConfig]) => {
         connectToApp();
       } else if (paidPlans.includes(plan)) {
         const planSlug = showMonthly ? `${plan}-monthly` : `${plan}-yearly`;
-        connectToPaidPlan(planSlug, selected);
+        connectToPaidPlan(planSlug, selected, bfcmPercentFor(bfcm, plan) > 0 ? newUserBfcmCode(planSlug) : "");
       }
     }, "connectToWebapp");
     const usageFeatures = /* @__PURE__ */ __name((plan) => {
@@ -81687,6 +82127,7 @@ ${colorConfig.map(([key, itemConfig]) => {
           showPlanGrid ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: cn$1("cky:grid! cky:gap-[15px]! cky:pt-4!", gridCols), children: plans.map((plan) => {
             const usageFeats = usageFeatures(plan.slug);
             const planFeats = planFeatureArrays[plan.slug] || [];
+            const bfcmPct = bfcmPercentFor(bfcm, plan.slug);
             return /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "div",
               {
@@ -81726,13 +82167,37 @@ ${colorConfig.map(([key, itemConfig]) => {
                         children: plan.description
                       }
                     ),
+                    (() => {
+                      if (!bfcm.live) return null;
+                      if (plan.slug === "free" || !bfcmPct) {
+                        return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "aria-hidden": "true", className: "cky:h-[26px] cky:mb-1" });
+                      }
+                      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:mb-1 cky:flex cky:h-[26px] cky:items-center cky:gap-1.5", children: [
+                        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                          "s",
+                          {
+                            className: "cky:text-sm cky:font-medium cky:leading-5 cky:text-[#6E7191]",
+                            "data-testid": `plans-original-price-${plan.slug}`,
+                            children: [
+                              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "screen-reader-text", children: [
+                                __("Original price", "cookie-law-info"),
+                                " "
+                              ] }),
+                              symbol + getPrice(plan.slug)
+                            ]
+                          }
+                        ),
+                        /* @__PURE__ */ jsxRuntimeExports.jsx(CkyBfcmOfferTag, { percent: bfcmPct, testId: `plans-discount-badge-${plan.slug}` })
+                      ] });
+                    })(),
                     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cky:flex cky:w-full cky:items-baseline", children: [
                       /* @__PURE__ */ jsxRuntimeExports.jsx(
                         "h1",
                         {
-                          className: "cky:m-0! cky:pr-[6px] cky:font-bold cky:leading-[30px] cky:text-[#14142A]",
+                          className: "cky:m-0! cky:pr-[6px] cky:font-bold! cky:leading-[30px] cky:text-[#14142A]!",
                           style: { fontSize: "32px" },
-                          children: plan.slug === "free" ? symbol + "0" : symbol + getPrice(plan.slug)
+                          "data-testid": `plans-price-${plan.slug}`,
+                          children: plan.slug === "free" ? symbol + "0" : symbol + (bfcmPct ? bfcmDiscountedPrice(Number(getPrice(plan.slug)), bfcmPct) : getPrice(plan.slug))
                         }
                       ),
                       plan.slug === "free" ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "cky:m-0! cky:text-[13px] cky:font-normal cky:leading-[18px] cky:text-[#6E7191]", children: __("Free forever", "cookie-law-info") }) : showMonthly ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "cky:m-0! cky:text-[13px] cky:font-normal cky:leading-[18px] cky:text-[#6E7191]", children: contents.showMonthly }) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "cky:m-0! cky:text-[13px] cky:font-normal cky:leading-[18px] cky:text-[#6E7191]", children: contents.showYearly })
@@ -81744,10 +82209,13 @@ ${colorConfig.map(([key, itemConfig]) => {
                         variant: "default",
                         className: cn$1(
                           "cky:mt-4! cky:w-full! cky:border-none! cky:text-center!",
+                          // Figma "Buttons" (4166:11370): 40px high, Inter Medium 16/24.
+                          "cky:h-10! cky:text-base! cky:font-medium! cky:leading-6!",
                           // Vue .cky-info-items-1 / .cky-info-items-2 .cky-button: max-width 140px
                           (planCount === 1 || planCount === 2) && "cky:max-w-[140px]!"
                         ),
                         onClick: /* @__PURE__ */ __name(() => connectToWebapp(plan.slug), "onClick"),
+                        "data-testid": `plans-select-button-${plan.slug}`,
                         children: plan.slug === "free" ? __("Get started", "cookie-law-info") : __("Start free trial", "cookie-law-info")
                       }
                     )

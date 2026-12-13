@@ -61,7 +61,9 @@ class Review_Request {
 	 */
 	public static function get_for_app() {
 		return array(
-			'show'      => self::should_show(),
+			// Administrators only, like the review notice on the Plugins screen: users granted
+			// manage_cookieyes must not see it, nor dismiss it for the whole site.
+			'show'      => current_user_can( 'manage_options' ) && self::should_show(),
 			'reviewUrl' => self::REVIEW_URL,
 		);
 	}

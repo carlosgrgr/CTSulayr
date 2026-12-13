@@ -14,7 +14,7 @@
     let announcedType = null;
     // Whether the type was announced once the page was ready, for plugins whose scripts load after this one.
     let announcedWhenReady = false;
-    // Whether a stored choice has been passed to the WP Consent API on this page load.
+    // Whether the stored choice (or, for GDPR, the lack of one) has been passed to the WP Consent API on this page load.
     let storedChoiceApplied = false;
 
     function getConsentData() {
@@ -39,18 +39,49 @@
     }
 
     /**
-     * Set window.wp_consent_type and announce it with wp_consent_type_defined.
+     * Set window.wp_consent_type, without announcing it yet.
      *
      * @param {object} consentData getCkyConsent() result.
-     * @param {boolean} force Announce even when this type was announced already.
+     * @returns {string} The type set.
      */
-    function setConsentType(consentData, force) {
+    function setConsentType(consentData) {
         const type = consentType[consentData.activeLaw] || 'optin';
         window.wp_consent_type = type;
+        return type;
+    }
+
+    /**
+     * Announce the type with wp_consent_type_defined. Called only after the visitor's consent has
+     * been passed to wp_set_consent(), so plugins that call wp_has_consent() on this event read the
+     * current choice, not consent left over from an earlier one.
+     *
+     * @param {string} type Type set with setConsentType().
+     * @param {boolean} force Announce even when this type was announced already.
+     */
+    function announceConsentType(type, force) {
         if (force || type !== announcedType) {
             announcedType = type;
             document.dispatchEvent(new CustomEvent('wp_consent_type_defined'));
         }
+    }
+
+    /**
+     * The value wp_has_consent() reads for a WP Consent API category: its cookie, or '' if unset.
+     *
+     * @param {string} category WP Consent API category.
+     * @returns {string}
+     */
+    function getStoredStatus(category) {
+        const prefix = (typeof consent_api !== 'undefined' && consent_api && consent_api.cookie_prefix) || 'wp_consent';
+        const name = prefix + '_' + category + '=';
+        const cookies = (document.cookie || '').split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.indexOf(name) === 0) {
+                return cookie.substring(name.length);
+            }
+        }
+        return '';
     }
 
     /**
@@ -72,6 +103,52 @@
         return categories.length > 0;
     }
 
+    // Site Kit: no explicit deny signals before the visitor has made a choice.
+    function skipsDefaults(consentData) {
+        return consentData.isUserActionCompleted === false && gskEnabled && !Object.values(consentData.categories || {}).slice(1).includes(true);
+    }
+
+    /**
+     * GDPR visitor with no valid CookieYes choice (first visit, or the choice is missing or expired).
+     * The WP Consent API may still hold "allow" from an earlier choice, which wp_has_consent() would
+     * keep reporting; every category gets the banner's default instead. Site Kit sites still get no
+     * deny signal before a choice, except to replace such a leftover "allow".
+     *
+     * @returns {boolean} Whether the categories were applied.
+     */
+    function applyWithoutChoice(consentData) {
+        if (!skipsDefaults(consentData)) {
+            return applyCategories(consentData);
+        }
+        if (typeof wp_set_consent !== 'function') {
+            return false;
+        }
+        Object.keys(consentData.categories || {}).forEach((key) => {
+            if (!(key in categoryMap) || consentData.categories[key]) {
+                return;
+            }
+            [].concat(categoryMap[key]).forEach((category) => {
+                if (getStoredStatus(category) === 'allow') {
+                    wp_set_consent(category, 'deny');
+                }
+            });
+        });
+        return true;
+    }
+
+    /**
+     * Pass the visitor's consent to the WP Consent API.
+     *
+     * @param {object} consentData getCkyConsent() result.
+     * @returns {boolean} Whether the categories were applied.
+     */
+    function applyConsent(consentData) {
+        if (consentData.isUserActionCompleted !== true && consentData.activeLaw === 'gdpr') {
+            return applyWithoutChoice(consentData);
+        }
+        return skipsDefaults(consentData) ? false : applyCategories(consentData);
+    }
+
     // On every consent update: the banner's defaults on a first visit, and each choice the visitor makes.
     function onConsentUpdate() {
         const consentData = getConsentData();
@@ -79,13 +156,9 @@
             return;
         }
         // Always set the type, also when Site Kit is active: an unset type makes wp_has_consent() allow everything.
-        setConsentType(consentData, true);
-        const categories = consentData.categories || {};
-        // Site Kit: no explicit deny signals before the visitor has made a choice.
-        if ((consentData.isUserActionCompleted === false) && gskEnabled && !Object.values(categories).slice(1).includes(true)) {
-            return;
-        }
-        applyCategories(consentData);
+        const type = setConsentType(consentData);
+        applyConsent(consentData);
+        announceConsentType(type, true);
     }
 
     /**
@@ -106,12 +179,14 @@
         if (pageReady) {
             announcedWhenReady = true;
         }
-        setConsentType(consentData, announceAgain);
-        // Only a stored choice: before the banner has stored its defaults every category reads as not
-        // granted, which would opt CCPA visitors out. Defaults arrive with cookieyes_consent_update.
-        if (!storedChoiceApplied && consentData.isUserActionCompleted === true) {
-            storedChoiceApplied = applyCategories(consentData);
+        const type = setConsentType(consentData);
+        // A stored choice, or a GDPR visitor without one. Not CCPA defaults: before the banner has
+        // stored them every category reads as not granted, which would opt CCPA visitors out.
+        // Defaults arrive with cookieyes_consent_update.
+        if (!storedChoiceApplied && (consentData.isUserActionCompleted === true || consentData.activeLaw === 'gdpr')) {
+            storedChoiceApplied = applyConsent(consentData);
         }
+        announceConsentType(type, announceAgain);
     }
 
     /**
