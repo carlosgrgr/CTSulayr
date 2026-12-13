@@ -1,7 +1,7 @@
 # SPEC — Calendario de competiciones y objetivos de temporada
 
 **Proyecto:** Club Triatlón Sulayr / plugin nuevo `sulayr-competition`, que depende de `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. **Implementadas las fases 1 a 5** el 12 de diciembre de 2026 en la rama `calendario-competiciones` y probadas en local (sección 17). En staging desde ese día; sin merge en `main` y sin PROD. Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
+**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. **Implementadas las fases 1 a 5** el 12 de diciembre de 2026 y probadas en local (sección 17). **En `main`, staging y PROD desde ese día.** Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
 **Fecha:** 11 de diciembre de 2026
 
 El club carga cada temporada las competiciones del calendario de la Federación Andaluza de Triatlón (FATRI). Cada deportista marca en su perfil las competiciones que quiere hacer, y el club le marca las que son objetivo o las que se han pactado con él (bonificaciones, primas). Todo aparece en la pestaña «Calendario» de Mi cuenta, en lista y en cuadrícula mensual. Cuando la competición pasa, se pone en verde si se hizo (con su resultado del ranking interno, si lo hay) o en rojo si no se confirmó o no se terminó (con las siglas de la FATRI). Es la hoja de ruta del deportista, de la sección de competición o no.
@@ -404,7 +404,7 @@ Ninguna (12 de diciembre de 2026).
 
 ## 17. Implementación (12 de diciembre de 2026)
 
-Rama `calendario-competiciones`, un commit por fase. Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Pruebas y estado de cada criterio: [calendario-competiciones/pruebas.md](calendario-competiciones/pruebas.md). Despliegue: [calendario-competiciones/despliegue-prod.md](calendario-competiciones/despliegue-prod.md). Presentación para la junta: [calendario-competiciones/presentacion-junta.html](calendario-competiciones/presentacion-junta.html).
+Rama `calendario-competiciones`, un commit por fase. Referencia técnica: `wp-content/plugins/sulayr-competition/DEVELOPMENT.md`. Pruebas y estado de cada criterio: [calendario-competiciones/pruebas.md](calendario-competiciones/pruebas.md). Despliegue: [calendario-competiciones/despliegue-prod.md](calendario-competiciones/despliegue-prod.md). Presentación para la junta: [calendario-competiciones/presentacion-sulayr-competition.html](calendario-competiciones/presentacion-sulayr-competition.html).
 
 Detalles que la spec no fijaba:
 

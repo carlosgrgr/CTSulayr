@@ -1,6 +1,6 @@
 # Prioridades
 
-4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2, cerrada y desplegada en PROD el 11 de diciembre de 2026; las fases 3 y 4 (spec 24), cerradas y desplegadas en PROD el 11 de diciembre de 2026. El 11 de diciembre de 2026 se añadieron los puntos 8 a 11: el punto 8 (calendario de competiciones) está definido, e implementado en local el 12 de diciembre de 2026, y los puntos 9 a 11 salen de él y están sin definir.
+4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2, cerrada y desplegada en PROD el 11 de diciembre de 2026; las fases 3 y 4 (spec 24), cerradas y desplegadas en PROD el 11 de diciembre de 2026. El 11 de diciembre de 2026 se añadieron los puntos 8 a 11: el punto 8 (calendario de competiciones) está implementado y desplegado en PROD el 12 de diciembre de 2026, y los puntos 9 a 11 salen de él y están sin definir.
 
 Este documento fija el orden de lo que falta por definir. No es una spec y no cambia requisitos ya escritos. Una fila de aquí no se implementa hasta que tenga su propio documento.
 
@@ -16,7 +16,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 5     | Servicio de Competición            | Cerrada, desplegada en PROD | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
 | 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
 | 7     | Mejoras de la gestión de socios    | Auditada; fase 1 en PROD (spec 22); fase 2 en PROD (spec 23); fases 3 y 4 en PROD (spec 24) | [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) |
-| 8     | Calendario de competiciones        | En staging (12 de diciembre de 2026), sin desplegar en PROD | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
+| 8     | Calendario de competiciones        | En PROD desde el 12 de diciembre de 2026 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 9     | Primas con importe y monedero      | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 10    | Competiciones propias fuera de la FATRI | Sin definir            | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 11    | Valoración tras la competición     | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
@@ -73,7 +73,7 @@ La auditoría no es una spec. Cada fase necesita su propio documento antes de im
 
 ## 8. Calendario de competiciones
 
-Añadido el 11 de diciembre de 2026. [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md) (decisiones K1 a K49), definida con el club ese día. El club carga el calendario de la FATRI (también desde CSV), el deportista marca las competiciones que quiere hacer y el club le marca las de objetivo o las pactadas, con prioridad A/B/C. Todo sale en Mi cuenta → Calendario, en verde si la hizo (con su resultado del ranking interno) y en rojo si no la confirmó o no terminó. Incluye avisos de cierre de inscripción, «Objetivos de temporada» para el gestor deportivo, suscripción iCal, resumen de temporada y un bloque público de próximas competiciones. Es un plugin aparte, `sulayr-competition`, que depende de `club-triatlon-sulayr`. Fases 1 a 5 implementadas y probadas en local el 12 de diciembre de 2026 en la rama `calendario-competiciones`; sin merge en `main` y sin desplegar en staging ni en PROD.
+Añadido el 11 de diciembre de 2026. [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md) (decisiones K1 a K49), definida con el club ese día. El club carga el calendario de la FATRI (también desde CSV), el deportista marca las competiciones que quiere hacer y el club le marca las de objetivo o las pactadas, con prioridad A/B/C. Todo sale en Mi cuenta → Calendario, en verde si la hizo (con su resultado del ranking interno) y en rojo si no la confirmó o no terminó. Incluye avisos de cierre de inscripción, «Objetivos de temporada» para el gestor deportivo, suscripción iCal, resumen de temporada y un bloque público de próximas competiciones. Es un plugin aparte, `sulayr-competition`, que depende de `club-triatlon-sulayr`. Fases 1 a 5 implementadas y probadas en local el 12 de diciembre de 2026 y desplegadas en PROD ese mismo día.
 
 ## 9. Primas con importe y monedero
 

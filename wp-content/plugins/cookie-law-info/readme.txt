@@ -3,17 +3,17 @@ Contributors: webtoffee, cookieyesdev
 Donate link: https://www.cookieyes.com/
 Tags: cookie consent, cookie banner, cookie notice, gdpr, ccpa
 Requires at least: 5.0.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 3.5.9
+Stable tag: 3.6.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Google-certified CMP: cookie banner, cookie notice and cookie consent for GDPR/CCPA compliance, with cookie blocker, cookie scanner and consent log.
+Cookie banner, cookie consent and cookie notice for GDPR, CCPA and DSGVO, with cookie scanner, Google Consent Mode v2 and a Google-certified CMP.
 
 == Description ==
 
-CookieYes is a Google-certified CMP (consent management platform) for WordPress. Add a cookie banner or cookie notice and block cookies until visitors agree, all from one cookie plugin. Connect the free CookieYes web app to scan your site, keep a consent log and generate your cookie policy. It runs on over 1 million WordPress sites, holds a 4.8-star rating from 3,200+ reviews, and offers banners in 40+ languages on paid plans.
+CookieYes is a cookie consent plugin and Google-certified CMP (consent management platform) for WordPress. Add a cookie banner or cookie notice for GDPR, CCPA and DSGVO, and block cookies until visitors give their cookie consent, all from one cookie plugin. Connect the free CookieYes web app for the cookie scanner, a consent log, Google Consent Mode v2 and your cookie policy. It runs on over 1 million WordPress sites, holds a 4.8-star rating from 3,200+ reviews, and offers banners in 40+ languages on paid plans.
 
 CookieYes helps you work toward compliance with GDPR, UK GDPR and the ePrivacy Directive, DSGVO and TDDDG (formerly TTDSG) in Germany, RGPD in France and Spain, CNIL guidelines in France, AVG in the Netherlands, PECR in the UK, CCPA/CPRA and other US state laws (VCDPA, CPA, CTDPA, UCPA), LGPD (Brazil), PIPEDA and Law 25 (Canada and Quebec), POPIA (South Africa), nFADP (Switzerland), the Australian Privacy Act, PDPA (Singapore and Thailand) and PDPL (Saudi Arabia).
 
@@ -31,7 +31,7 @@ https://www.youtube.com/watch?v=qw2iYti4aZ8
 1. **Install and activate.** A cookie consent banner appears on your site straight away, with no account needed.
 2. **Scan your site.** Connect the plugin to the CookieYes web app on its free plan, and the cookie scanner finds the cookies your site sets.
 3. **Review cookie categories.** Cookies are grouped into categories such as necessary, functional, analytics and advertising, which you can edit in the cookie manager.
-4. **Choose your consent model.** Use an opt-in banner for GDPR-style laws or an opt-out banner for US state laws. To show both, each by region, use geo-targeting on Pro and Ultimate plans.
+4. **Choose your consent model.** Use an opt-in banner for GDPR-style laws or an opt-out banner for CCPA and other US state laws. To show both, each by region, use geo-targeting on Pro and Ultimate plans.
 5. **Block cookies.** Non-essential cookies stay blocked until a visitor agrees. With a web app connection, their choice is also passed to Google Consent Mode v2.
 6. **Record and document.** With a web app connection, each choice is saved in the consent log and your Cookie Policy and Privacy Policy are generated from your scan results.
 
@@ -47,16 +47,18 @@ When you connect the plugin to the web app, your banner is then served and manag
 
 = Free plugin: works without an account =
 
-- **Cookie Consent Banner:** A banner appears on activation, with Accept All, Reject All and Customize buttons. Choose a GDPR opt-in template or a US State Laws opt-out template.
+- **Cookie Consent Banner:** A banner appears on activation, with Accept All, Reject All and Customize buttons. Choose a GDPR opt-in template or a US State Laws (CCPA) opt-out template.
 - **Automatic Cookie Blocking:** Add cookies in the cookie manager with their script URL patterns, and the built-in cookie blocker holds back the matching scripts and embeds until visitors give explicit consent.
-- **Blocked Content Placeholder:** Show a placeholder over blocked YouTube videos until the visitor consents.
+- **Blocked Content Placeholder:** Show a placeholder over blocked embeds, such as YouTube videos, until the visitor consents.
 - **Preference Center:** Let visitors accept cookies, reject them or manage cookies by category, with a cookie list for each category.
 - **Revisit Consent Button:** A floating button lets visitors change their choices at any time.
 - **CCPA/CPRA Opt-Out:** Add a "Do Not Sell or Share My Personal Information" link for California residents, with an opt-out confirmation on the US State Laws banner.
 - **Banner Design:** Choose a bar or box layout and a light, dark or custom colour scheme, edit every word of the cookie notice or cookie message, including button labels, and add a Read More link to your cookie or privacy policy and an optional close (X) button.
 - **Banner Language:** Your banner shows in one language of your choice. Adding more languages needs a paid plan.
 - **Cookie Manager:** Add, edit or delete cookies, rename or describe cookie categories, and edit cookie list content in your preferred language.
+- **Cookie List Shortcode:** Display your cookie list on any page, such as your cookie policy page, using a shortcode.
 - **Consent Settings:** Set how long consent lasts, and optionally reload the page after a visitor makes a consent choice.
+- **User Role Access:** Give a non-admin role or user access to CookieYes in WordPress by granting the manage_cookieyes capability with a role editor plugin or a code snippet. In a role editor plugin, add manage_cookieyes as a custom capability first: it is not listed until you add it. Administrators have access by default. This applies inside WordPress only and does not add users to your CookieYes web app account.
 - **Accessibility:** The banner meets WCAG 2.1 AA.
 
 = Free CookieYes web app: needs a free account =
@@ -85,11 +87,13 @@ When you connect the plugin to the web app, your banner is then served and manag
 
 These work without an account unless marked.
 
-- **WordPress and page builders:** WooCommerce, Elementor, Divi, Gutenberg, Contact Form 7 and WPForms.
+- **WordPress and page builders:** WooCommerce, Elementor, Divi, Breakdance, Beaver Builder, Gutenberg, Contact Form 7 and WPForms.
 - **Multilingual plugins:** WPML, Polylang and TranslatePress, for banners in more than one language on paid plans.
 - **WP Consent API:** shares consent states with other compatible plugins through the [WP Consent API](https://wordpress.org/plugins/wp-consent-api).
 - **Google and Microsoft Advertising:** passes consent to Google Tag Manager, Google Analytics 4 and Google Ads through Google Consent Mode v2, and to Microsoft Advertising through UET Consent Mode, with a free web app connection.
 - **Other tags:** passes consent to Microsoft Clarity and Meta Pixel, with a web app connection.
+- **Embedded videos and maps:** YouTube, Vimeo and Google Maps embeds stay blocked until the visitor consents, with a placeholder in their place. Also works with WP Go Maps, Video Player for YouTube and Vimeify, and Google Maps embeds are kept out of WP Rocket's and LiteSpeed Cache's iframe lazy loading so they stay blocked until consent.
+- **Caching and optimisation plugins:** CookieYes automatically excludes its scripts from WP Rocket (Delay JS, Minify JS and Load JS deferred), LiteSpeed Cache (JS minify and combine, Delay JS and Guest Mode), Autoptimize and NitroPack, so the banner and Google Consent Mode defaults load before Google tags. LiteSpeed Cache's and NitroPack's page caches are cleared when you save banner, cookie or settings changes.
 - **Performance:** compatible with major caching plugins and optimised for PHP 8.
 
 = AI and Agent Tools =
@@ -175,7 +179,7 @@ The plugin sets one cookie, "cookieyes-consent", to remember each visitor's cons
 
 = Which privacy laws does CookieYes support? =
 
-CookieYes helps you work toward compliance with GDPR, UK GDPR, the ePrivacy Directive, DSGVO, TDDDG, RGPD, CNIL guidelines, AVG, PECR, CCPA/CPRA, VCDPA, CPA, CTDPA, UCPA, LGPD, PIPEDA, Law 25, POPIA, nFADP, the Australian Privacy Act, PDPA (Singapore and Thailand) and PDPL (Saudi Arabia). Choose an opt-in banner for GDPR-style laws or an opt-out banner for US state laws.
+CookieYes helps you work toward compliance with GDPR, UK GDPR, the ePrivacy Directive, DSGVO, TDDDG, RGPD, CNIL guidelines, AVG, PECR, CCPA/CPRA, VCDPA, CPA, CTDPA, UCPA, LGPD, PIPEDA, Law 25, POPIA, nFADP, the Australian Privacy Act, PDPA (Singapore and Thailand) and PDPL (Saudi Arabia). Choose an opt-in banner for GDPR-style laws or an opt-out banner for CCPA and other US state laws.
 
 = What is GDPR cookie consent? =
 
@@ -243,7 +247,7 @@ Yes. CookieYes is a free cookie consent plugin. Without an account, it shows you
 
 = Will a cookie banner slow down my website? =
 
-CookieYes is built not to. Scanning, consent logging and processing run in the CookieYes cloud rather than in your WordPress database, and the banner script adds no database queries on page load. It is compatible with major caching plugins.
+CookieYes is built not to. Scanning, consent logging and processing run in the CookieYes cloud rather than in your WordPress database, and the banner script adds no database queries on page load. It is compatible with major caching plugins, and automatically excludes itself from WP Rocket, LiteSpeed Cache, Autoptimize and NitroPack optimisations, so no manual exclusions are needed.
 
 = Does the plugin block cookies before consent? =
 
@@ -253,9 +257,13 @@ Yes. Non-essential cookies are blocked until a visitor consents, while strictly 
 
 Yes, once your site is connected to the CookieYes web app, including on the free plan. Consent Mode v2 passes each visitor's consent choices to Google Analytics 4, Google Ads and Google Tag Manager, in Basic or Advanced mode. Since March 2024, Google has required it for relevant Google Ads and Analytics uses with visitors in the EEA. CookieYes also supports Microsoft UET Consent Mode.
 
+= How do I set up Google Consent Mode v2 in WordPress? =
+
+Connect the plugin to a free CookieYes web app account, then open CookieYes > Google Consent Mode (GCM) in your WordPress dashboard and turn it on. Set the default consent states, by region if you need to, adjust options such as wait for update, URL passthrough and ads data redaction, then publish your changes. Your Google tags for Google Analytics 4, Google Ads or Google Tag Manager then receive each visitor's consent choices.
+
 = Does CookieYes work with WooCommerce, Elementor and page builders? =
 
-Yes. It works with WooCommerce, Elementor, Divi, Gutenberg, Contact Form 7 and WPForms, integrates with the WP Consent API and, with a free web app connection, passes consent to Google Tag Manager, Google Analytics 4, Google Ads and Microsoft Advertising. With a web app connection, it also passes consent to Microsoft Clarity and Meta Pixel.
+Yes. It works with WooCommerce, Elementor, Divi, Breakdance, Beaver Builder, Gutenberg, Contact Form 7 and WPForms, integrates with the WP Consent API and, with a free web app connection, passes consent to Google Tag Manager, Google Analytics 4, Google Ads and Microsoft Advertising. With a web app connection, it also passes consent to Microsoft Clarity and Meta Pixel.
 
 = How does the cookie scanner work? =
 
@@ -264,6 +272,10 @@ The scanner crawls your site, finds the cookies it sets and sorts them into cate
 = Can I customise the cookie banner? =
 
 Yes, without an account. Choose a bar or box layout and a light, dark or custom colour scheme, edit all banner text and button labels, and turn the Reject All and Customize buttons on or off. Paid plans add custom CSS, Pro and Ultimate add the Cookie Popup layout, and Ultimate adds your logo and removes CookieYes branding.
+
+= What is a consent log, and does the GDPR (DSGVO) require one? =
+
+A consent log is a record of each visitor's consent choice: when they made it and which cookie categories they accepted or rejected. The GDPR (DSGVO in Germany) requires you to be able to show that a visitor consented, and a consent log is the usual way to do that. CookieYes keeps a consent log once your site is connected to the CookieYes web app, including on the free plan.
 
 = Can I export consent records for audits? =
 
@@ -307,7 +319,7 @@ With a web app connection, consent logs are stored in EU-based data centres unde
 
 = Is the cookie banner accessible? =
 
-Yes. The CookieYes banner meets WCAG 2.1 AA, and keyboard focus for the revisit consent button was improved in version 3.5.8.
+Yes. The CookieYes banner meets WCAG 2.1 AA. Keyboard focus for the revisit consent button was improved in version 3.5.8. From version 3.5.10, keyboard focus stays inside the preference center while it is open, and the banner no longer covers keyboard-focused items on the page. From version 3.6.0, screen readers read each cookie's label together with its value in the preference center.
 
 = Do I need to connect to the CookieYes web app? =
 
@@ -354,17 +366,39 @@ Update notifications appear on your Plugins page, and you can update directly fr
 
 == Screenshots ==
 
-1. Cookie banner on the user end
-2. Cookie preference center
-3. CookieYes admin panel
-4. Cookie banner settings
-5. Manage cookies
-6. Add new cookie
-7. Banner language settings
-8. Google Consent Mode v2 settings
-9. Policy generators
+1. GDPR cookie consent banner with Accept All, Reject All and Customize
+2. Cookie preference center: visitors manage consent by category
+3. Cookie banner settings: GDPR opt-in or CCPA opt-out template
+4. Cookie manager with categorised cookies and auto-blocking
+5. Cookie scanner results (free web app account)
+6. Consent log with CSV export and proof of consent (free web app account)
+7. Google Consent Mode v2 settings for GA4, Google Ads and GTM (free web app account)
+8. DSGVO-ready banner in German, plus box and dark layout options
 
 == Changelog ==
+
+= 3.6.0 - 2026-12-07 =
+
+New: Breakdance: for users who can edit, the banner and script blocking no longer load inside the Breakdance builder and its preview, so the builder works with CookieYes active.
+New: Beaver Builder: for users who can edit, the banner and script blocking no longer load inside the Beaver Builder editor, so the editor works with CookieYes active.
+New: User role access: the new manage_cookieyes capability lets site owners give a non-admin role or user access to CookieYes. Grant or remove it with a role editor plugin (add manage_cookieyes there as a custom capability, it is not listed until you add it) or a code snippet. Administrators keep access by default.
+New: The new cky_disable_banner filter turns all CookieYes output (banner, scripts, styles and script blocking) off or on for a request. Return true to turn it off, or false to keep it on.
+Improvement: Tested with WordPress 7.2.
+Improvement: Accessibility: screen readers now read each cookie's label with its value in the preference center (WCAG 1.3.1).
+Fix: Divi, Elementor and Cornerstone: CookieYes now turns off in these editors and in the Customizer only for logged-in users who can edit. Visitors who open an editor URL get the banner and script blocking as usual.
+Fix: Corrected the German label of the banner's Close button.
+
+= 3.5.10 - 2026-11-26 =
+
+New: LiteSpeed Cache: CookieYes scripts and the banner settings are now automatically excluded from JS minify and combine, Delay JS and Guest Mode, so the banner loads on time and consent defaults are set before tracking scripts run.
+New: LiteSpeed Cache: the banner's styles are kept out of CSS combine, and Google Maps iframes are kept out of Lazy Load Iframes.
+New: LiteSpeed Cache: saving banner, cookie or settings changes now clears only LiteSpeed's page cache, once per save, instead of all of LiteSpeed's caches several times.
+New: A Black Friday offer on the Dashboard and Plans page, until December 15, 2026. The banner can be dismissed and stops showing on its own when the offer ends.
+New: WP Consent API: the new cky_wp_consent_api_bridge_enabled filter turns off the CookieYes WP Consent API bridge script.
+Improvement: Accessibility: while the preference center is open, keyboard focus stays inside it, and Tab and Shift+Tab loop through its controls (WCAG 2.4.3).
+Improvement: Accessibility: while the banner shows, the page scrolls keyboard-focused items clear of it, keeping the site's own scroll-padding (WCAG 2.4.11).
+Fix: WP Consent API: plugins now get the visitor's current choice, and on GDPR banners an "allow" left over from an expired or missing choice is replaced with the banner's defaults.
+Fix: Cookies REST API: editing a cookie or category now keeps its saved data, an unknown ID returns a 404, and the cookie list returns every cookie, or one category's cookies when filtered.
 
 = 3.5.9 - 2026-11-12 =
 
@@ -443,10 +477,9 @@ For the changelog of earlier versions, please refer to the [changelog.txt](https
 
 == Upgrade Notice ==
 
-= 3.5.9 =
+= 3.6.0 =
 
-New: WP Go Maps, Video Player for YouTube and Vimeify wait for consent.
-New: WP Rocket, Autoptimize and NitroPack support.
-Improvement: Support links open WordPress.org.
-Fix: Correct WP Consent API choices and Plugin Check warnings.
-Security: Two legacy-settings fixes.
+New: Breakdance and Beaver Builder support.
+New: Non-admin roles can be given access to CookieYes.
+Improvement: Tested with WordPress 7.2.
+Improvement: Screen readers read each cookie's label with its value.

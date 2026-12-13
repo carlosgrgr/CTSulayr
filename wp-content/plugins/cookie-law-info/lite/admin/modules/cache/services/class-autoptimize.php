@@ -87,20 +87,6 @@ class Autoptimize extends Services {
 	}
 
 	/**
-	 * Path pattern for the plugin's front-end script files.
-	 *
-	 * Autoptimize turns the script URL into a file path, so the folder name must
-	 * be the one in the URL. It comes from plugin_basename(), which WordPress
-	 * maps back to the plugins folder for a symlinked install; the folder of
-	 * CLI_PLUGIN_BASEPATH would be the symlink's target instead.
-	 *
-	 * @return string
-	 */
-	public static function script_path_pattern() {
-		return dirname( CLI_PLUGIN_BASENAME ) . '/lite/frontend/js/';
-	}
-
-	/**
 	 * Append patterns to a comma-separated list, keeping the site owner's
 	 * entries and skipping patterns already in it.
 	 *

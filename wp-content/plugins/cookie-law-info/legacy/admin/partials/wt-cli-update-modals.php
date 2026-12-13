@@ -3,6 +3,10 @@
 if ( ! defined( 'WPINC' ) ) {
 	die;
 }
+// Administrator-only, like the update banner that opens these modals.
+if ( ! current_user_can( 'manage_options' ) ) {
+	return;
+}
 $cli_uf_img          = CLI_PLUGIN_URL . 'admin/images/upgrade-flow/';
 $cli_feature_cards   = array(
 	array( 'icon' => 'icon-accessibility.svg',  'title' => __( 'Improved accessibility', 'cookie-law-info' ),         'desc' => __( 'Deliver a more inclusive experience with WCAG-compliant banner design.', 'cookie-law-info' ) ),

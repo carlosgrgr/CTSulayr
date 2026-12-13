@@ -20,7 +20,7 @@ class Cookie_Law_Info_Cookie_Scanner_Ajax extends Cookie_Law_Info_Cookie_Scaner 
 	 * @return void
 	 */
 	public function ajax_cookie_scaner() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			wp_die( esc_html( __( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) ) );
 		}
 		check_ajax_referer( 'cli_cookie_scaner', 'security' );
@@ -412,7 +412,7 @@ class Cookie_Law_Info_Cookie_Scanner_Ajax extends Cookie_Law_Info_Cookie_Scaner 
 			'scan_id'  => $scan_id,
 			'message'  => __( 'Unable to handle your request', 'cookie-law-info' ),
 		);
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			$out['message'] = __( 'You do not have sufficient permissions to access this page.', 'cookie-law-info' );
 			return $out;
 		}

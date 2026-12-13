@@ -470,16 +470,6 @@ class Cookie_Law_Info_Public {
 	 * @return bool
 	 */
 	public function is_page_editor_active() {
-		global $wp_customize;
-		if ( isset( $_GET['et_fb'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			|| ( defined( 'ET_FB_ENABLED' ) && ET_FB_ENABLED )
-			|| isset( $_GET['elementor-preview'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			|| isset( $_POST['cs_preview_state'] ) // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			|| isset( $wp_customize )
-		) {
-			return true;
-		}
-
-		return false;
+		return cky_is_page_builder_request();
 	}
 }

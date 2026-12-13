@@ -2,7 +2,7 @@
 
 Plugin del calendario de competiciones y los objetivos de temporada. Implementa `docs/club/SPEC-CALENDARIO-COMPETICIONES.md`, que manda sobre este documento.
 
-**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local, en la rama `calendario-competiciones`. En staging desde ese día; sin merge en `main` y sin PROD.
+**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local. En `main`, staging y PROD desde ese día.
 
 ## Dependencia del club
 
@@ -66,7 +66,6 @@ El 12 de diciembre de 2026: 38 pruebas PHPUnit y 251 comprobaciones con WordPres
 
 ## Pendiente
 
-- Pruebas manuales de `docs/club/calendario-competiciones/pruebas.md`, sobre todo la suscripción en Google Calendar, que necesita una web pública.
 - `MemberLog` enseña la clave del email (`calendar_assigned`…) y no un nombre en español: la lista de nombres del club no admite añadidos.
 - El gancho `sulayr_member_anonymize` no se lanza hasta P1 de la spec de protección de datos.
 - El manual del gestor no tiene capturas.
