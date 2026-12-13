@@ -87,6 +87,9 @@ for u in one two; do
   check "database updated under maintenance: $u" grep -q "url=http://$u.invalid/ core update-db maintenance=on" "$WP_LOG"
 done
 check "network database version saved" grep -qE 'wpmu_upgrade_site [0-9]+ maintenance=on' "$WP_LOG"
+if git -C "$REPO" cat-file -e "$NEW:wp-content/maintenance.php" 2>/dev/null; then
+  check "maintenance page deployed" cmp "$T/new/wp-content/maintenance.php" "$SITE/wp-content/maintenance.php"
+fi
 check "maintenance off at the end" refute test -e "$SITE/.maintenance"
 check "backup is private" test "$(stat -c %a "$T/backups/$(last_backup)/database.sql.gz")" = 600
 run "" ; check "second run has nothing to deploy" grep -q 'Nothing to deploy' "$T/out"
