@@ -126,4 +126,4 @@ Antes de subir, el cambio se mergea en la rama `staging` y los archivos se suben
 El pago online tiene su propia guía: [club/pago-online/despliegue-staging.md](club/pago-online/despliegue-staging.md). Además de los archivos, incluye la entrada `redsys-notify/`, que deja pasar los avisos de Redsys sin la contraseña de Hostinger.
 
 
-Se suben los archivos cambiados a `public_html/staging` igual que se hace en PROD, siguiendo el `despliegue-prod.md` de la spec si lo tiene. Si el cambio crea o modifica tablas, la migración se ejecuta en staging primero. Cuando todo funciona en staging, se repiten los mismos pasos en PROD.
+Los archivos se suben con `scripts/deploy.sh staging`, que primero simula, y después con `--apply` (ver «Producción» en `AGENTS.md`). Si la spec tiene un `despliegue-prod.md`, sigue también sus pasos de configuración y comprobación. Si el cambio crea o modifica tablas, la migración se ejecuta en staging primero. Cuando todo funciona en staging, se mergea en `main` y se repiten los mismos pasos en PROD con `scripts/deploy.sh prod`.

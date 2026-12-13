@@ -21,6 +21,9 @@
 # ~/deploy-backups/<target>/<ID>/. database.sql.gz holds personal data: delete
 # old backups by hand. A rollback restores files only, never the database.
 #
+# Hostinger disables proc_open, so "wp db export" and "wp core update-db
+# --network" do not work there.
+#
 # Connection data: ~/.config/ctsulayr-deploy.conf (SSH_HOST, SSH_PORT, SSH_USER,
 # SSH_KEY).
 #
@@ -237,8 +240,13 @@ BACKUP="$BACKUP_ROOT/$BACKUP_ID"
 step "Backup in $BACKUP"
 remote "umask 077; mkdir -p '$BACKUP'; cat > '$BACKUP/new-files.txt'" < "$WORK/new-files.txt"
 remote "umask 077; echo '$REF $COMMIT' > '$BACKUP/deployed-commit.txt'
-  cd '$DEST' && wp db export - --skip-plugins --skip-themes | gzip > '$BACKUP/database.sql.gz'
-  test \$(gzip -dc '$BACKUP/database.sql.gz' | wc -c) -gt 1000" </dev/null \
+  cd '$DEST'
+  config() { wp config get \"\$1\" --skip-plugins --skip-themes; }
+  MYSQL_PWD=\"\$(config DB_PASSWORD)\"; export MYSQL_PWD
+  db_host=\"\$(config DB_HOST)\"; db_user=\"\$(config DB_USER)\"; db_name=\"\$(config DB_NAME)\"
+  mysqldump --no-tablespaces --single-transaction --default-character-set=utf8mb4 \
+    -h \"\$db_host\" -u \"\$db_user\" \"\$db_name\" | gzip > '$BACKUP/database.sql.gz'
+  gzip -dc '$BACKUP/database.sql.gz' | tail -1 | grep -q '^-- Dump completed'" </dev/null \
   || die "the database backup failed; the site was not changed"
 
 on_failure() {
@@ -252,7 +260,14 @@ step "Uploading"
 maintenance_on
 sync_files --backup --backup-dir="$BACKUP/files" > "$WORK/applied"
 step "Updating the database"
-remote "cd '$DEST' && wp core update-db --network" </dev/null
+# Site by site: "--network" needs proc_open, which Hostinger disables.
+remote "cd '$DEST'
+  urls=\"\$(wp site list --field=url)\"
+  test -n \"\$urls\"
+  for url in \$urls; do echo \"\$url\"; wp --url=\"\$url\" core update-db; done
+  db_version=\"\$(sed -n 's/^\\\$wp_db_version = \\([0-9]*\\);.*/\\1/p' wp-includes/version.php)\"
+  test -n \"\$db_version\"
+  wp network meta update 1 wpmu_upgrade_site \"\$db_version\"" </dev/null
 maintenance_off
 
 step "Checking the site"

@@ -165,7 +165,27 @@ Implementa `docs/club/SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md` (parte B en curso e
 
 ## Producción
 
-PROD está en Hostinger sin SSH ni WP-CLI. El código se despliega con FileZilla: primero se suben los archivos nuevos, luego se sobrescriben los cambiados, y al final se borran a mano los quitados (FileZilla no borra). Las partes B, C y D de socios se subieron a PROD el 12 de noviembre de 2026 siguiendo `docs/club/altas-y-ciclo-de-vida-socio/despliegue-prod.md` (pasos 1 a 4); todos sus pasos están hechos. Cualquier tarea puntual de datos que haga falta en PROD tiene que poder lanzarla un administrador desde wp-admin, con una simulación antes. WP-CLI solo está en local.
+PROD y staging están en Hostinger, con acceso SSH, `rsync` y WP-CLI desde diciembre de 2026. El código se despliega con `scripts/deploy.sh` (rsync por SSH), que sustituye a FileZilla:
+
+```bash
+scripts/deploy.sh staging                 # simula: no escribe nada en el servidor
+scripts/deploy.sh staging --apply         # despliega, tras escribir el nombre del destino
+scripts/deploy.sh staging --rollback ID   # restaura los archivos de una copia (no la base de datos)
+scripts/tests/deploy-test.sh              # pruebas en local, sin servidor ni base de datos
+```
+
+- `staging` despliega la rama `staging` y `prod` la rama `main`. Solo se envía lo commiteado, y `--apply` exige que la rama local coincida con la de `origin`.
+- Revisa siempre la simulación, sobre todo los borrados, antes de `--apply`. No despliegues sin que el usuario lo pida.
+- **Dentro del `public_html` de PROD están `staging/` y otra web, `la-joya-escondida/`.** Nunca lances un `rsync --delete` ni un borrado en ese nivel.
+- No se tocan `uploads`, `mu-plugins`, `wp-config.php`, el `.htaccess` raíz ni los plugins y temas que solo están en el servidor. Un plugin o tema nuevo se instala con `--add plugins/NOMBRE`. Tampoco se sube el `installed-fonts.json` de dompdf, porque guarda rutas absolutas de cada servidor.
+- Las copias quedan en `~/deploy-backups/<destino>/<ID>/` del servidor. Incluyen la base de datos, con datos personales: borra a mano las antiguas.
+- Hostinger desactiva `proc_open`, así que allí fallan `wp db export` y `wp core update-db --network`.
+- Los datos de conexión están en `~/.config/ctsulayr-deploy.conf`, fuera del repositorio.
+- WordPress y los plugins se actualizan en local y se despliegan. No los actualices desde el panel del servidor: el siguiente despliegue pisaría el cambio.
+
+Estado: usado en staging por primera vez el 13 de diciembre de 2026, con la actualización a WordPress 7.2. En PROD todavía no se ha usado, y esa actualización no está allí. Las guías `despliegue-prod.md` anteriores describen subidas con FileZilla y se conservan como historial.
+
+Las partes B, C y D de socios se subieron a PROD el 12 de noviembre de 2026 siguiendo `docs/club/altas-y-ciclo-de-vida-socio/despliegue-prod.md` (pasos 1 a 4); todos sus pasos están hechos. Cualquier tarea puntual de datos que haga falta en PROD tiene que poder lanzarla un administrador desde wp-admin, con una simulación antes.
 
 ## Convenciones
 
