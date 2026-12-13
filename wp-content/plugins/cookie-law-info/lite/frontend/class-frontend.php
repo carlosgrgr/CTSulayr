@@ -157,12 +157,12 @@ class Frontend {
 	/**
 	 * Load all the modules
 	 *
+	 * Also where cky_disable_banner() is true. That cannot be asked here, while plugins load:
+	 * WordPress does not know the user yet, nor the page. A module asks when it prints something.
+	 *
 	 * @return void
 	 */
 	public function load_modules() {
-		if ( true === cky_disable_banner() ) {
-			return;
-		}
 		foreach ( $this->get_default_modules() as $module ) {
 			$parts      = explode( '_', $module );
 			$class      = implode( '_', $parts );
@@ -194,6 +194,11 @@ class Frontend {
 		$suffix = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 		if ( false === $this->settings->is_connected() ) {
 			if ( ! $this->template ) {
+				// Not loaded on `init` if cky_disable_banner() was true then and is false now. A
+				// callback on its filter that goes by the page can only tell after the main query.
+				$this->load_banner();
+			}
+			if ( ! $this->template ) {
 				return;
 			}
 			$css    = isset( $this->template['styles'] ) ? $this->template['styles'] : '';
@@ -201,7 +206,7 @@ class Frontend {
 			wp_localize_script( $this->plugin_name, '_ckyConfig', $this->get_store_data() );
 			wp_localize_script( $this->plugin_name, '_ckyStyles', array( 'css' => $css ) );
 		}
-		if ( true === $this->is_wpconsentapi_enabled() ) {
+		if ( true === $this->is_wpconsentapi_enabled() && true === $this->is_wca_bridge_enabled() ) {
 			// Depending on the WP Consent API script moves it from the footer into the head, before this one,
 			// so wp_set_consent() exists when wca.js applies a returning visitor's stored consent.
 			$this->register_wca_script( array( 'wp-consent-api' ) );
@@ -519,10 +524,12 @@ var _ckyGcm = <?php echo $gcm_json; //phpcs:ignore WordPress.Security.EscapeOutp
 		$data['config']['videoPlaceholder']['status'] = $properties['config']['videoPlaceholder']['status'];
 		$data['config']['videoPlaceholder']['styles'] = array_merge( $properties['config']['videoPlaceholder']['styles'], $properties['config']['videoPlaceholder']['elements']['title']['styles'] );
 		$data['config']['readMore']                   = $properties['config']['notice']['elements']['buttons']['elements']['readMore'];
-		$data['config']['showMore']                    = $properties['config']['accessibilityOverrides']['elements']['preferenceCenter']['elements']['showMore'] ?? array();
-		$data['config']['showLess']                    = $properties['config']['accessibilityOverrides']['elements']['preferenceCenter']['elements']['showLess'] ?? array();
-		$data['config']['alwaysActive']                = $properties['config']['accessibilityOverrides']['elements']['preferenceCenter']['elements']['alwaysActive'] ?? array();
-		$data['config']['manualLinks']                 = $properties['config']['accessibilityOverrides']['elements']['manualLinks'] ?? array();
+		// isset() and not the ?? operator: the plugin supports PHP 5.6.
+		$overrides                                    = isset( $properties['config']['accessibilityOverrides']['elements'] ) ? $properties['config']['accessibilityOverrides']['elements'] : array();
+		$data['config']['showMore']                   = isset( $overrides['preferenceCenter']['elements']['showMore'] ) ? $overrides['preferenceCenter']['elements']['showMore'] : array();
+		$data['config']['showLess']                   = isset( $overrides['preferenceCenter']['elements']['showLess'] ) ? $overrides['preferenceCenter']['elements']['showLess'] : array();
+		$data['config']['alwaysActive']               = isset( $overrides['preferenceCenter']['elements']['alwaysActive'] ) ? $overrides['preferenceCenter']['elements']['alwaysActive'] : array();
+		$data['config']['manualLinks']                = isset( $overrides['manualLinks'] ) ? $overrides['manualLinks'] : array();
 		$data['config']['auditTable']['status']       = $properties['config']['auditTable']['status'];
 		$data['config']['optOption']['status']        = $properties['config']['optoutPopup']['elements']['optOption']['status'];
 		$data['config']['optOption']['toggle']        = $properties['config']['optoutPopup']['elements']['optOption']['elements']['toggle'];
@@ -683,10 +690,31 @@ var _ckyGcm = <?php echo $gcm_json; //phpcs:ignore WordPress.Security.EscapeOutp
 	}
 
 	/**
+	 * Whether to load the WP Consent API bridge script (wca.js).
+	 *
+	 * @since 3.5.10
+	 * @return boolean
+	 */
+	private function is_wca_bridge_enabled() {
+		/**
+		 * Filters whether CookieYes loads its WP Consent API bridge script (wca.js), which passes
+		 * the visitor's choice to the WP Consent API in the browser. Return false to turn it off,
+		 * for example to replace it with your own. The consent type is still reported on the
+		 * server (wp_get_consent_type).
+		 *
+		 * @since 3.5.10
+		 * @param bool $enabled Whether to load the bridge. Default true.
+		 */
+		return (bool) apply_filters( 'cky_wp_consent_api_bridge_enabled', true );
+	}
+
+	/**
 	 * Whether CookieYes reports consent to the WP Consent API on this request.
 	 *
 	 * Page views and AJAX and REST requests (checkout, add to cart), but not wp-admin screens or
 	 * cron, where there is no visitor, and not page builder previews, which run without the banner.
+	 * Before `init` cky_disable_banner() is false, as WordPress does not know the user yet, so the
+	 * request reports like a page view. Without a type the WP Consent API allows everything.
 	 *
 	 * @return boolean
 	 */

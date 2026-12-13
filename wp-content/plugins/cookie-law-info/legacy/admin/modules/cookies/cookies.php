@@ -115,7 +115,10 @@ class Cookie_Law_Info_Cookies {
 		}
 	}
 	public function register_custom_post_type() {
-		$labels = array(
+		// Every cookie operation needs the CookieYes capability (administrators, plus any
+		// role or user granted manage_cookieyes).
+		$capability = cky_manage_capability();
+		$labels     = array(
 			'name'               => __( 'GDPR Cookie Consent', 'cookie-law-info' ),
 			'all_items'          => __( 'Cookie List', 'cookie-law-info' ),
 			'singular_name'      => __( 'Cookie', 'cookie-law-info' ),
@@ -138,15 +141,15 @@ class Cookie_Law_Info_Cookies {
 			'query_var'           => true,
 			'rewrite'             => true,
 			'capabilities'        => array(
-				'publish_posts'       => 'manage_options',
-				'edit_posts'          => 'manage_options',
-				'edit_others_posts'   => 'manage_options',
-				'delete_posts'        => 'manage_options',
-				'delete_others_posts' => 'manage_options',
-				'read_private_posts'  => 'manage_options',
-				'edit_post'           => 'manage_options',
-				'delete_post'         => 'manage_options',
-				'read_post'           => 'manage_options',
+				'publish_posts'       => $capability,
+				'edit_posts'          => $capability,
+				'edit_others_posts'   => $capability,
+				'delete_posts'        => $capability,
+				'delete_others_posts' => $capability,
+				'read_private_posts'  => $capability,
+				'edit_post'           => $capability,
+				'delete_post'         => $capability,
+				'read_post'           => $capability,
 			),
 			'menu_icon'           => plugin_dir_url( __FILE__ ) . 'images/cli_icon.png',
 			'hierarchical'        => false,
@@ -158,7 +161,7 @@ class Cookie_Law_Info_Cookies {
 	}
 
 	public function add_category_meta( $term_id ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			return;
 		}
 		$this->cookie_save_defaultstate( $term_id );
@@ -166,7 +169,7 @@ class Cookie_Law_Info_Cookies {
 		$this->save_priority_meta( $term_id );
 	}
 	public function edit_category_meta( $term_id ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			return;
 		}
 		$this->cookie_save_defaultstate( $term_id );
@@ -316,6 +319,7 @@ class Cookie_Law_Info_Cookies {
 	 * @return void
 	 */
 	public function create_taxonomy() {
+		$capability = cky_manage_capability();
 		register_taxonomy(
 			'cookielawinfo-category',
 			'cookielawinfo',
@@ -334,13 +338,13 @@ class Cookie_Law_Info_Cookies {
 				// Without explicit capabilities WordPress falls back to its defaults
 				// (assign_terms => edit_posts, manage/edit/delete_terms => manage_categories),
 				// which let Contributors and Editors create or edit cookie categories —
-				// and their scripts — through Quick Edit / Bulk Edit. Require manage_options
-				// for every term operation, matching the cookie CPT.
+				// and their scripts — through Quick Edit / Bulk Edit. Require the CookieYes
+				// capability for every term operation, matching the cookie CPT.
 				'capabilities'        => array(
-					'manage_terms' => 'manage_options',
-					'edit_terms'   => 'manage_options',
-					'delete_terms' => 'manage_options',
-					'assign_terms' => 'manage_options',
+					'manage_terms' => $capability,
+					'edit_terms'   => $capability,
+					'delete_terms' => $capability,
+					'assign_terms' => $capability,
 				),
 				'show_in_menu'        => ( $this->check_if_old_category_table() === true ? false : true ),
 			)
@@ -420,7 +424,7 @@ class Cookie_Law_Info_Cookies {
 				'edit.php?post_type=' . CLI_POST_TYPE,
 				__( 'Non-necessary', 'cookie-law-info' ),
 				__( 'Non-necessary', 'cookie-law-info' ),
-				'manage_options',
+				cky_manage_capability(),
 				'cookie-law-info-thirdparty',
 				array( $this, 'admin_non_necessary_cookie_page' )
 			);
@@ -428,7 +432,7 @@ class Cookie_Law_Info_Cookies {
 				'edit.php?post_type=' . CLI_POST_TYPE,
 				__( 'Necessary', 'cookie-law-info' ),
 				__( 'Necessary', 'cookie-law-info' ),
-				'manage_options',
+				cky_manage_capability(),
 				'cookie-law-info-necessary',
 				array( $this, 'admin_necessary_cookie_page' )
 			);
@@ -733,11 +737,12 @@ class Cookie_Law_Info_Cookies {
 	}
 
 	public function save_scripts_meta( $term_id ) {
-		// Category scripts run for every visitor and in the admin's session, so only
-		// administrators may write them. Lower roles can reach the create/edited term
-		// hooks through Quick Edit / Bulk Edit tax_input, so this guard — not the
-		// taxonomy capabilities alone — is what stops the injection.
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// Category scripts run for every visitor and in the admin's session, so only users
+		// who can manage CookieYes may write them. Lower roles can reach the create/edited
+		// term hooks through Quick Edit / Bulk Edit tax_input, so this guard — not the
+		// taxonomy capabilities alone — is what stops the injection. The unfiltered_html
+		// check below still applies to them (CAP-226).
+		if ( ! cky_current_user_can_manage() ) {
 			return;
 		}
 
@@ -774,7 +779,7 @@ class Cookie_Law_Info_Cookies {
 		global $wp_version;
 		if ( isset( $_GET['cat-migrate'] ) && $_GET['cat-migrate'] === 'yes' ) {
 
-			if ( check_admin_referer( 'migrate', 'cookie_law_info_nonce' ) && current_user_can( 'manage_options' ) ) {
+			if ( check_admin_referer( 'migrate', 'cookie_law_info_nonce' ) && cky_current_user_can_manage() ) {
 				if ( version_compare( $wp_version, '4.4', '<' ) ) {
 					echo '<div class="fade error"><p><strong>';
 					echo esc_html__( 'WordPress 4.4 or higher is the required version. Please consider upgrading the WordPress before migrating the cookie categories.', 'cookie-law-info' );
@@ -794,7 +799,7 @@ class Cookie_Law_Info_Cookies {
 	}
 
 	public function admin_non_necessary_cookie_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			wp_die( esc_html__( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) );
 		}
 		if ( isset( $_POST['update_thirdparty_settings_form'] ) || isset( $_POST['cli_non-necessary_ajax_update'] ) ) {
@@ -807,7 +812,7 @@ class Cookie_Law_Info_Cookies {
 		require_once plugin_dir_path( __FILE__ ) . 'views/non-necessary-settings.php';
 	}
 	public function admin_necessary_cookie_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			wp_die( esc_html__( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) );
 		}
 		if ( isset( $_POST['update_necessary_settings_form'] ) || isset( $_POST['cli_necessary_ajax_update'] ) ) {

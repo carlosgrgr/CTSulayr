@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Smash Balloon Social Photo Feed – Easy Social Feeds Plugin - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-11-15 20:29:15+0000\n"
+"PO-Revision-Date: 2026-11-23 12:38:12+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -11,134 +11,158 @@ msgstr ""
 "Language: es\n"
 "Project-Id-Version: Plugins - Smash Balloon Social Photo Feed – Easy Social Feeds Plugin - Stable (latest release)\n"
 
+#: inc/sbi-pro-standby.php:152
+msgid "Dismiss this notice"
+msgstr "Descartar este aviso"
+
+#: inc/sbi-pro-standby.php:139
+msgid "Deleting it does not remove your feeds or settings."
+msgstr "Si lo borras, no se eliminarán tus feeds ni tus ajustes."
+
+#: inc/sbi-pro-standby.php:138
+msgid "You can keep this plugin or delete it."
+msgstr "Puedes quedarte con este plugin o borrarlo."
+
+#: inc/sbi-pro-standby.php:137
+msgid "If you deactivate Pro, the free version runs your feeds again."
+msgstr "Si desactivas la versión Pro, la versión gratuita volverá a mostrar tus feeds."
+
+#: inc/sbi-pro-standby.php:136
+msgid "It loads no feeds, menus or settings of its own."
+msgstr "No carga ningún feed, menú ni ajustes propios."
+
+#: inc/sbi-pro-standby.php:135
+msgid "Instagram Feed Pro is active, so this free version is on standby."
+msgstr "Instagram Feed Pro está activo, así que esta versión gratuita está en espera."
+
 #: inc/Builder/SBI_Feed_Saver_Manager.php:839
 msgid "Could not save the bio. Reconnect this account, then try again."
 msgstr "No se pudo guardar la biografía. Vuelve a conectar esta cuenta e inténtalo de nuevo."
 
 #. translators: %d: the post ID.
-#: inc/Builder/SBI_Feed_Builder.php:1792
+#: inc/Builder/SBI_Feed_Builder.php:1798
 msgid "(no title) #%d"
 msgstr "(sin título) #%d"
 
-#: inc/Builder/SBI_Feed_Builder.php:1790
+#: inc/Builder/SBI_Feed_Builder.php:1796
 msgid "Private"
 msgstr "Privado"
 
-#: inc/Builder/SBI_Feed_Builder.php:1789
+#: inc/Builder/SBI_Feed_Builder.php:1795
 msgid "Scheduled"
 msgstr "Programado"
 
-#: inc/Builder/SBI_Feed_Builder.php:1788
+#: inc/Builder/SBI_Feed_Builder.php:1794
 msgid "Pending"
 msgstr "Pendiente"
 
-#: inc/Builder/SBI_Feed_Builder.php:1787
+#: inc/Builder/SBI_Feed_Builder.php:1793
 msgid "Draft"
 msgstr "Borrador"
 
-#: inc/Builder/SBI_Feed_Builder.php:1786
+#: inc/Builder/SBI_Feed_Builder.php:1792
 msgid "Something went wrong. Please try again."
 msgstr "Algo salió mal. Inténtalo de nuevo."
 
-#: inc/Builder/SBI_Feed_Builder.php:1784
+#: inc/Builder/SBI_Feed_Builder.php:1790
 msgid "Available once you save"
 msgstr "Disponible una vez que guardes"
 
-#: inc/Builder/SBI_Feed_Builder.php:1782
+#: inc/Builder/SBI_Feed_Builder.php:1788
 msgid "Shortcode copied"
 msgstr "Shortcode copiado"
 
-#: inc/Builder/SBI_Feed_Builder.php:1781
+#: inc/Builder/SBI_Feed_Builder.php:1787
 msgid "Use a shortcode"
 msgstr "Usar un shortcode"
 
-#: inc/Builder/SBI_Feed_Builder.php:1780
+#: inc/Builder/SBI_Feed_Builder.php:1786
 msgid "Open Widgets"
 msgstr "Abrir widgets"
 
-#: inc/Builder/SBI_Feed_Builder.php:1779
+#: inc/Builder/SBI_Feed_Builder.php:1785
 msgid "Drop it into a sidebar or footer area."
 msgstr "Déjalo dentro de una barra lateral o un área de pié de página."
 
-#: inc/Builder/SBI_Feed_Builder.php:1777
+#: inc/Builder/SBI_Feed_Builder.php:1783
 msgid "Open Site Editor"
 msgstr "Abrir el editor del sitio"
 
-#: inc/Builder/SBI_Feed_Builder.php:1776
+#: inc/Builder/SBI_Feed_Builder.php:1782
 msgid "Add it once in the Site Editor."
 msgstr "Añádelo una vez en el editor de sitio"
 
 #. translators: %s: the block title.
-#: inc/Builder/SBI_Feed_Builder.php:1775
+#: inc/Builder/SBI_Feed_Builder.php:1781
 msgid "Search “%s” and drop it in."
 msgstr "Buscar «%s» y dejarlo en."
 
-#: inc/Builder/SBI_Feed_Builder.php:1773
+#: inc/Builder/SBI_Feed_Builder.php:1779
 msgid "Show this on every page"
 msgstr "Mostrar esto en cada página"
 
-#: inc/Builder/SBI_Feed_Builder.php:1772
+#: inc/Builder/SBI_Feed_Builder.php:1778
 msgid "draft"
 msgstr "borrador"
 
 #. translators: %s: the word draft.
-#: inc/Builder/SBI_Feed_Builder.php:1771
+#: inc/Builder/SBI_Feed_Builder.php:1777
 msgid "Saved as a %s. Nothing is public until you publish it."
 msgstr "Guardado como un %s. Nada es público hasta que tu lo publiques."
 
-#: inc/Builder/SBI_Feed_Builder.php:1769
+#: inc/Builder/SBI_Feed_Builder.php:1775
 msgid "Add and Go to Page"
 msgstr "Añadir e ir a la página"
 
-#: inc/Builder/SBI_Feed_Builder.php:1768
+#: inc/Builder/SBI_Feed_Builder.php:1774
 msgid "Create Page and Go"
 msgstr "Crear página e ir"
 
-#: inc/Builder/SBI_Feed_Builder.php:1767
+#: inc/Builder/SBI_Feed_Builder.php:1773
 msgid "We will redirect you to Gutenberg editor"
 msgstr "Te redirigiremos al editor de Gutenberg."
 
-#: inc/Builder/SBI_Feed_Builder.php:1766
+#: inc/Builder/SBI_Feed_Builder.php:1772
 msgid "Post or a Page"
 msgstr "Entrada o una página"
 
-#: inc/Builder/SBI_Feed_Builder.php:1765
+#: inc/Builder/SBI_Feed_Builder.php:1771
 msgid "Save first. The shortcode and links become available once this exists on the site."
 msgstr "Guarda primero. El shortcode y enlaces estarán disponibles una vez esto exista en el sitio."
 
-#: inc/Builder/SBI_Feed_Builder.php:1762
+#: inc/Builder/SBI_Feed_Builder.php:1768
 msgid "Create a new page"
 msgstr "Crear una página nueva"
 
-#: inc/Builder/SBI_Feed_Builder.php:1761
+#: inc/Builder/SBI_Feed_Builder.php:1767
 msgid "Create page"
 msgstr "Crear página"
 
-#: inc/Builder/SBI_Feed_Builder.php:1760
+#: inc/Builder/SBI_Feed_Builder.php:1766
 msgid "No pages or posts yet."
 msgstr "Todavía no hay páginas o entradas."
 
-#: inc/Builder/SBI_Feed_Builder.php:1759
+#: inc/Builder/SBI_Feed_Builder.php:1765
 msgid "Nothing matched that search."
 msgstr "Nada coincide con esa búsqueda."
 
-#: inc/Builder/SBI_Feed_Builder.php:1758
+#: inc/Builder/SBI_Feed_Builder.php:1764
 msgid "Search for a page or a post"
 msgstr "Buscar una página o una entrada"
 
-#: inc/Builder/SBI_Feed_Builder.php:1757
+#: inc/Builder/SBI_Feed_Builder.php:1763
 msgid "Cancel and search instead"
 msgstr "Cancela y busca en su lugar"
 
-#: inc/Builder/SBI_Feed_Builder.php:1756
+#: inc/Builder/SBI_Feed_Builder.php:1762
 msgid "New page title"
 msgstr "Título de la nueva página"
 
-#: inc/Builder/SBI_Feed_Builder.php:1755
+#: inc/Builder/SBI_Feed_Builder.php:1761
 msgid "Page title"
 msgstr "Título de página"
 
-#: inc/Builder/SBI_Feed_Builder.php:1754
+#: inc/Builder/SBI_Feed_Builder.php:1760
 msgid "Choose a different page"
 msgstr "Elige una página diferente"
 
@@ -146,7 +170,7 @@ msgstr "Elige una página diferente"
 msgid "Could not copy. Select the text and copy it manually."
 msgstr "No se pudo copiar. Selecciona el texto y cópialo manualmente."
 
-#: inc/Builder/SBI_Feed_Builder.php:645 inc/Builder/SBI_Feed_Builder.php:1785
+#: inc/Builder/SBI_Feed_Builder.php:645 inc/Builder/SBI_Feed_Builder.php:1791
 msgid "The page could not be created. Please try again."
 msgstr "No se pudo crear la página. Inténtalo de nuevo."
 
@@ -447,100 +471,100 @@ msgstr "Describir los ajustes editables de Instagram Feed"
 msgid "Creates a new USER-type feed (the connected accounts' own posts) like the Feed Builder does: optional quick settings, and optional already-connected accounts as sources. Free has no feed-template picker. Returns the new feed id and its shortcode. Requires AI write access. A setting that is not in this schema may be a Pro-only feature: call describe-settings-schema (pro_only) or get-pro-features."
 msgstr "Crea un nuevo feed de tipo USER (las propias publicaciones de las cuentas conectadas) como lo hace el creador de feeds: ajustes rápidos opcionales, y cuentas ya conectadas opcionales como fuentes. La versión gratuita no tiene selector de plantillas de feed. Devuelve el ID del nuevo feed y su shortcode. Requiere acceso de escritura de la IA. Un ajuste que no esté en este esquema puede ser una función exclusiva de Pro: llama a describe-settings-schema (pro_only) o a get-pro-features."
 
-#: admin/SBI_Global_Settings.php:1483
+#: admin/SBI_Global_Settings.php:1487
 msgid "(opens in a new tab)"
 msgstr "(se abre en una pestaña nueva)"
 
-#: admin/SBI_Global_Settings.php:1480
+#: admin/SBI_Global_Settings.php:1484
 msgid "Do more with AI on Pro"
 msgstr "Haz más con la IA en Pro"
 
-#: admin/SBI_Global_Settings.php:1088
+#: admin/SBI_Global_Settings.php:1093
 msgid "This will allow your AI agent to make changes to Instagram Feed."
 msgstr "Esto permitirá a tu agente de IA hacer cambios en Instagram Feed."
 
-#: admin/SBI_Global_Settings.php:1087
+#: admin/SBI_Global_Settings.php:1092
 msgid "MCP Write Access"
 msgstr "Acceso de escritura de MCP"
 
-#: admin/SBI_Global_Settings.php:1080
+#: admin/SBI_Global_Settings.php:1085
 msgid "Couldn't install WPVibe. <a href=\"%s\">Install it from the Plugins screen</a> instead."
 msgstr "No se pudo instalar WPVibe. <a href=\"%s\">Instálalo desde la pantalla de Plugins</a> en su lugar."
 
-#: admin/SBI_Global_Settings.php:1072
+#: admin/SBI_Global_Settings.php:1077
 msgid "Open WPVibe"
 msgstr "Abrir WPVibe"
 
-#: admin/SBI_Global_Settings.php:1069
+#: admin/SBI_Global_Settings.php:1074
 msgid "Manage Instagram Feed from your favorite AI agent.<br>Connect Claude, ChatGPT, Cursor or any MCP client in WPVibe."
 msgstr "Gestiona Instagram Feed desde tu agente de IA favorito.<br>Conecta Claude, ChatGPT, Cursor o cualquier cliente MCP en WPVibe."
 
-#: admin/SBI_Global_Settings.php:1067
+#: admin/SBI_Global_Settings.php:1072
 msgid "WPVibe is connected to Instagram Feed."
 msgstr "WPVibe está conectado a Instagram Feed."
 
-#: admin/SBI_Global_Settings.php:1064
+#: admin/SBI_Global_Settings.php:1069
 msgid "Activate WPVibe"
 msgstr "Activar WPVibe"
 
-#: admin/SBI_Global_Settings.php:1059
+#: admin/SBI_Global_Settings.php:1064
 msgid "Install WPVibe for free"
 msgstr "Instalar WPVibe gratis"
 
-#: admin/SBI_Global_Settings.php:1057 admin/SBI_Global_Settings.php:1062
-#: admin/SBI_Global_Settings.php:1075
+#: admin/SBI_Global_Settings.php:1062 admin/SBI_Global_Settings.php:1067
+#: admin/SBI_Global_Settings.php:1080
 msgid "Use Instagram Feed with Claude, ChatGPT and more."
 msgstr "Usa Instagram Feed con Claude, ChatGPT y más."
 
-#: admin/SBI_Global_Settings.php:1047
+#: admin/SBI_Global_Settings.php:1052
 msgid "Works with ChatGPT, Cursor and Claude"
 msgstr "Funciona con ChatGPT, Cursor y Claude"
 
-#: admin/SBI_Global_Settings.php:1046
+#: admin/SBI_Global_Settings.php:1051
 msgid "AI Agents"
 msgstr "Agentes de IA"
 
-#: admin/SBI_Global_Settings.php:990
+#: admin/SBI_Global_Settings.php:995
 msgid "Manage Instagram Feed from your favorite AI agent.<br>Works through <a href=\"%s\" target=\"_blank\" rel=\"noopener\">WPVibe</a>, a free plugin you install once."
 msgstr "Gestiona Instagram Feed desde tu agente de IA favorito.<br>Funciona a través de <a href=\"%s\" target=\"_blank\" rel=\"noopener\">WPVibe</a>, un plugin gratuito que instalas una vez."
 
-#: admin/SBI_Global_Settings.php:1277
+#: admin/SBI_Global_Settings.php:1282
 msgid "We send you in-plugin notifications about updates, fixes, and new features."
 msgstr "Te enviamos avisos dentro del plugin sobre actualizaciones, correcciones y nuevas características."
 
-#: admin/SBI_Global_Settings.php:1276
+#: admin/SBI_Global_Settings.php:1281
 msgid "In-Plugin Notifications"
 msgstr "Avisos dentro del plugin"
 
-#: admin/SBI_Global_Settings.php:1272
+#: admin/SBI_Global_Settings.php:1277
 msgid "Privacy"
 msgstr "Privacidad"
 
-#: admin/SBI_Global_Settings.php:1271
+#: admin/SBI_Global_Settings.php:1276
 msgid "Terms & Conditions"
 msgstr "Términos y condiciones"
 
-#: admin/SBI_Global_Settings.php:1270
+#: admin/SBI_Global_Settings.php:1275
 msgid "What permissions are being granted?"
 msgstr "¿Qué permisos se están concediendo?"
 
-#: admin/SBI_Global_Settings.php:1269
+#: admin/SBI_Global_Settings.php:1274
 msgid "We share limited, non-sensitive usage data to keep your plugins updated and improve our products. We never collect your feed content or your visitors’ personal information."
 msgstr "Compartimos datos de uso limitados y no sensibles para mantener tus plugins actualizados y mejorar nuestros productos. Nunca recopilamos el contenido de tus feeds ni la información personal de tus visitantes."
 
-#: admin/SBI_Global_Settings.php:1268
+#: admin/SBI_Global_Settings.php:1273
 msgid "Data sharing"
 msgstr "Compartición de datos"
 
-#: inc/if-functions.php:1785
+#: inc/if-functions.php:1809
 msgid "To check the connection and get it working again, please visit the %sInstagram Feed settings page%s on your website."
 msgstr "Para comprobar la conexión y hacer que vuelva a funcionar, visita la %spágina de ajustes de Instagram Feed%s de tu sitio web."
 
-#: inc/if-functions.php:1779
+#: inc/if-functions.php:1803
 msgid "An Instagram feed on your website has not been able to get new posts from Instagram for %d days, so visitors are seeing an old saved copy of your feed. Your website looks normal, which makes this easy to miss, but new Instagram posts will not appear until the connection is fixed."
 msgstr "Un feed de Instagram de tu sitio web no ha podido obtener nuevas publicaciones de Instagram durante %d días, así que los visitantes están viendo una copia antigua guardada de tu feed. Tu sitio web parece normal, lo que hace que esto pase desapercibido fácilmente, pero las nuevas publicaciones de Instagram no aparecerán hasta que se solucione la conexión."
 
-#: inc/if-functions.php:1778
+#: inc/if-functions.php:1802
 msgid "An Instagram Feed on Your Website is Showing Old Posts"
 msgstr "Un feed de Instagram de tu sitio web está mostrando publicaciones antiguas"
 
@@ -604,7 +628,7 @@ msgstr "Error: la aplicación Smash Balloon ya no está autorizada para esta cue
 msgid "Check my feed connection"
 msgstr "Comprobar la conexión de mi feed"
 
-#: inc/admin/actions.php:351 inc/if-functions.php:1782
+#: inc/admin/actions.php:351 inc/if-functions.php:1806
 msgid "%d feeds on this site are affected."
 msgstr "%d feeds de este sitio se ven afectados."
 
@@ -704,15 +728,15 @@ msgstr "Instalador de Facebook"
 msgid "Disable Facebook oEmbeds"
 msgstr "Desactivar las incrustaciones de Facebook"
 
-#: admin/SBI_Global_Settings.php:1229
+#: admin/SBI_Global_Settings.php:1234
 msgid "Report recipient email addresses"
 msgstr "Direcciones de correo electrónico de los destinatarios del informe"
 
-#: admin/SBI_Global_Settings.php:1127
+#: admin/SBI_Global_Settings.php:1132
 msgid "Caching update time AM/PM"
 msgstr "Hora de actualización de la caché AM/PM"
 
-#: admin/SBI_Global_Settings.php:1126
+#: admin/SBI_Global_Settings.php:1131
 msgid "Caching update time"
 msgstr "Hora de actualización de la caché"
 
@@ -757,7 +781,7 @@ msgstr "Cambiar el tipo de feed"
 msgid "Smash Balloon extensions"
 msgstr "Extensiones de Smash Balloon"
 
-#: inc/Builder/SBI_Feed_Builder.php:1764
+#: inc/Builder/SBI_Feed_Builder.php:1770
 msgid "Embed feed"
 msgstr "Incrustar el feed"
 
@@ -819,7 +843,7 @@ msgstr "Diapositiva anterior"
 msgid "License key"
 msgstr "Clave de licencia"
 
-#: admin/SBI_Global_Settings.php:1188
+#: admin/SBI_Global_Settings.php:1193
 msgid "Send a weekly report to Smash Balloon to help improve the product. No sensitive data is collected. You can disable this at any time. %s"
 msgstr "Envía un informe semanal a Smash Balloon para ayudar a mejorar el producto. No se recopilan datos sensibles. Puedes desactivarlo en cualquier momento. %s"
 
@@ -907,11 +931,11 @@ msgstr "Plugin WPChat"
 msgid "Upgrade for 50% OFF"
 msgstr "Actualiza con un 50 % DE DESCUENTO"
 
-#: instagram-feed.php:34
+#: instagram-feed.php:43
 msgid "How do I upgrade PHP?"
 msgstr "¿Cómo actualizo PHP?"
 
-#: instagram-feed.php:33
+#: instagram-feed.php:42
 msgid "Instagram Feed now requires PHP 7.4 or higher. Your PHP version is not compatible. Reach out to your host and ask to update your PHP version."
 msgstr "Instagram Feed ahora requiere PHP 7.4 o superior. Tu versión de PHP no es compatible. Contacta con tu proveedor de alojamiento y pídele que actualice tu versión de PHP."
 
@@ -976,28 +1000,28 @@ msgstr "Asegúrate de que los contenidos de tus redes sociales cumplen la normat
 msgid "Install a GDPR plugin"
 msgstr "Instala un plugin GDPR"
 
-#: admin/SBI_Global_Settings.php:1158
+#: admin/SBI_Global_Settings.php:1163
 msgid "Install WPConsent"
 msgstr "Instalar WPConsent"
 
-#: admin/SBI_Global_Settings.php:1157
+#: admin/SBI_Global_Settings.php:1162
 msgid "Smash Balloon plugins work great with WPConsent."
 msgstr "Los plugins Smash Balloon funcionan muy bien con WPConsent."
 
-#: admin/SBI_Global_Settings.php:1156
+#: admin/SBI_Global_Settings.php:1161
 msgid "Manage cookie and privacy preference features from a single place."
 msgstr "Gestiona las funciones de cookies y preferencias de privacidad desde un único lugar."
 
-#: admin/SBI_Global_Settings.php:1155
+#: admin/SBI_Global_Settings.php:1160
 msgid "Install WPConsent for GDPR"
 msgstr "Instalar WPConsent para GDPR"
 
 #: admin/builder/templates/preview/light-box.php:49
-#: inc/admin/blocks/class-sbi-blocks.php:206
+#: inc/admin/blocks/class-sbi-blocks.php:207
 msgid "Share"
 msgstr "Compartir"
 
-#: instagram-feed.php:626 instagram-feed.php:639
+#: instagram-feed.php:644 instagram-feed.php:657
 msgid "<strong>There was an error when trying to update the database for connected accounts:</strong><br><br><code>%s</code><br>"
 msgstr "<strong>Ha ocurrido un error al intentar actualizar la base de datos de las cuentas conectadas:</strong><br><br><code>%s</code><br>"
 
@@ -1009,7 +1033,7 @@ msgstr "Plugin Social Wall"
 msgid "Pro version"
 msgstr "Versión Pro"
 
-#: inc/Builder/SBI_Source.php:986 inc/Builder/SBI_Source.php:987
+#: inc/Builder/SBI_Source.php:1156 inc/Builder/SBI_Source.php:1157
 msgid "Failed to update or insert the source data."
 msgstr "Error al actualizar o insertar los datos de origen."
 
@@ -1017,7 +1041,7 @@ msgstr "Error al actualizar o insertar los datos de origen."
 msgid "There was an error when trying to update the database."
 msgstr "Se ha producido un error al intentar actualizar la base de datos."
 
-#: inc/Builder/SBI_Db.php:276 inc/Builder/SBI_Db.php:328
+#: inc/Builder/SBI_Db.php:284 inc/Builder/SBI_Db.php:379
 msgid "There was an error when trying to update the part of the database that stores connected accounts:"
 msgstr "Se produjo un error al intentar actualizar la parte de la base de datos que almacena las cuentas conectadas:"
 
@@ -1049,35 +1073,35 @@ msgstr "Debido a cambios en Instagram, todas las cuentas «personales» dejarán
 msgid "Deprecation notice"
 msgstr "Aviso de obsolescencia"
 
-#: admin/SBI_Global_Settings.php:1183
+#: admin/SBI_Global_Settings.php:1188
 msgid "JPG"
 msgstr "JPG"
 
-#: admin/SBI_Global_Settings.php:1182
+#: admin/SBI_Global_Settings.php:1187
 msgid "WebP"
 msgstr "WebP"
 
-#: admin/SBI_Global_Settings.php:1180
+#: admin/SBI_Global_Settings.php:1185
 msgid "Default Image Format"
 msgstr "Formato de imagen por defecto"
 
-#: admin/SBI_Global_Settings.php:1179
+#: admin/SBI_Global_Settings.php:1184
 msgid "Use dynamic sizes"
 msgstr "Utiliza tamaños dinámicos"
 
-#: admin/SBI_Global_Settings.php:1178
+#: admin/SBI_Global_Settings.php:1183
 msgid "Reset Image Storage"
 msgstr "Restablecer almacenamiento de imágenes"
 
-#: admin/SBI_Global_Settings.php:1177
+#: admin/SBI_Global_Settings.php:1182
 msgid "Uses local WordPress storage."
 msgstr "Utiliza el almacenamiento local de WordPress."
 
-#: admin/SBI_Global_Settings.php:1177
+#: admin/SBI_Global_Settings.php:1182
 msgid "Creates multiple local copies of image in different sizes and uses smallest size based on where it is displayed. "
 msgstr "Crea varias copias locales de la imagen en diferentes tamaños y utiliza el tamaño más pequeño en función de dónde se muestre. "
 
-#: admin/SBI_Global_Settings.php:1176
+#: admin/SBI_Global_Settings.php:1181
 msgid "Image Optimization (Recommended)"
 msgstr "Optimización de imágenes (Recomendado)"
 
@@ -1097,43 +1121,43 @@ msgstr "Los usuarios de Instagram Feed también instalan estos plugins"
 msgid "oEmbed account successfully connected. You are all set to continue creating oEmbeds."
 msgstr "Cuenta oEmbed conectada correctamente. Ya tienes todo preparado para seguir creando oEmbeds."
 
-#: admin/SBI_Callout.php:432
+#: admin/SBI_Callout.php:458
 msgid "Skip this step"
 msgstr "Omitir este paso"
 
-#: admin/SBI_Callout.php:429
+#: admin/SBI_Callout.php:455
 msgid "Plugin"
 msgstr "Plugin"
 
-#: admin/SBI_Callout.php:429
+#: admin/SBI_Callout.php:455
 msgid "Go to"
 msgstr "Ir a"
 
-#: admin/SBI_Callout.php:418
+#: admin/SBI_Callout.php:444
 msgid "Go to Plugin"
 msgstr "Ir al plugin"
 
-#: admin/SBI_Callout.php:414
+#: admin/SBI_Callout.php:440
 msgid "Create a"
 msgstr "Crea un"
 
-#: admin/SBI_Callout.php:414
+#: admin/SBI_Callout.php:440
 msgid "Create an"
 msgstr "Crea un"
 
-#: admin/SBI_Callout.php:405
+#: admin/SBI_Callout.php:431
 msgid "Complete your Smash Balloon feed setup and increase engagement"
 msgstr "Completa la configuración de tu feed de Smash Balloon y aumenta la participación"
 
-#: admin/SBI_Callout.php:404
+#: admin/SBI_Callout.php:430
 msgid "Setup is almost complete"
 msgstr "La configuración está casi terminada"
 
-#: admin/SBI_Callout.php:321 admin/SBI_Callout.php:385
+#: admin/SBI_Callout.php:347 admin/SBI_Callout.php:411
 msgid "Smash Balloon Feeds"
 msgstr "Feeds de Smash Balloon"
 
-#: admin/SBI_Callout.php:383
+#: admin/SBI_Callout.php:409
 msgid "Only Visible to you"
 msgstr "Visible solo para ti"
 
@@ -1141,11 +1165,11 @@ msgstr "Visible solo para ti"
 msgid "Clicking Next will install "
 msgstr "Al hacer clic en «Siguiente» se instalará "
 
-#: admin/SBI_Global_Settings.php:1173
+#: admin/SBI_Global_Settings.php:1178
 msgid "This would revert your CSS file for the feed to the file used in version 6.2. Enable this setting if your customizations are not working properly. "
 msgstr "Esto revertiría tu archivo CSS para el feed al archivo utilizado en la versión 6.2. Activa esta opción si tus personalizaciones no funcionan correctamente. "
 
-#: admin/SBI_Global_Settings.php:1172
+#: admin/SBI_Global_Settings.php:1177
 msgid "Use legacy CSS"
 msgstr "Utilizar CSS heredado"
 
@@ -1245,7 +1269,7 @@ msgstr "Selecciona un feed"
 msgid "Instagram Feed Settings"
 msgstr "Ajustes de Instagram Feed"
 
-#: admin/SBI_Callout.php:414 inc/Integrations/Divi/SBInstagramFeed.php:60
+#: admin/SBI_Callout.php:440 inc/Integrations/Divi/SBInstagramFeed.php:60
 msgid "Feed"
 msgstr "Feed"
 
@@ -1261,7 +1285,7 @@ msgstr "Instagram Feeds es una forma altamente personalizable de mostrar las pub
 msgid "Custom Facebook Feeds is a highly customizable way to display posts from your Facebook account. Promote your latest content and update your site content automatically."
 msgstr "Custom Facebook Feeds es una forma altamente personalizable de mostrarlas publicaciones de tu cuenta de Facebook. Promociona tu contenido más reciente y actualiza automáticamente el contenido de tu sitio."
 
-#: inc/Builder/SBI_Db.php:358
+#: inc/Builder/SBI_Db.php:411
 msgid "Choose a Feed"
 msgstr "Elige un feed"
 
@@ -1414,15 +1438,15 @@ msgstr "Copiar el enlace"
 msgid "delete"
 msgstr "borrar"
 
-#: admin/SBI_Global_Settings.php:1502
+#: admin/SBI_Global_Settings.php:1506
 msgid "plugin"
 msgstr "plugin"
 
-#: admin/SBI_Global_Settings.php:1136
+#: admin/SBI_Global_Settings.php:1141
 msgid "Video posts will link to the post on Instagram.com for visitors to watch."
 msgstr "Las publicaciones de video ahora enlazan a la publicación en instagram.com para que los visitantes puedan verlos."
 
-#: admin/SBI_Global_Settings.php:1027
+#: admin/SBI_Global_Settings.php:1032
 msgid "upgrading to Pro."
 msgstr "actualización a Pro."
 
@@ -1690,39 +1714,39 @@ msgstr "Seleccionar feed"
 msgid "Reels"
 msgstr "Carretes"
 
-#: inc/Builder/SBI_Feed_Builder.php:1736
+#: inc/Builder/SBI_Feed_Builder.php:1742
 msgid "Upload Profile Picture"
 msgstr "Subir imagen de perfil"
 
-#: inc/Builder/SBI_Feed_Builder.php:1735
+#: inc/Builder/SBI_Feed_Builder.php:1741
 msgid "No, maybe later"
 msgstr "No, quizá más tarde"
 
-#: inc/Builder/SBI_Feed_Builder.php:1734
+#: inc/Builder/SBI_Feed_Builder.php:1740
 msgid "Yes, let's do it"
 msgstr "Sí, vamos a hacerlo"
 
-#: inc/Builder/SBI_Feed_Builder.php:1733
+#: inc/Builder/SBI_Feed_Builder.php:1739
 msgid "Add your profile bio here"
 msgstr "Añade aquí la bio de tu perfil"
 
-#: inc/Builder/SBI_Feed_Builder.php:1732
+#: inc/Builder/SBI_Feed_Builder.php:1738
 msgid "Bio (140 Characters)"
 msgstr "Bio (140 caracteres)"
 
-#: inc/Builder/SBI_Feed_Builder.php:1731
+#: inc/Builder/SBI_Feed_Builder.php:1737
 msgid "Instagram does not provide us access to your profile picture or bio for personal accounts. Would you like to set up a custom profile photo and bio?"
 msgstr "Instagram no nos permite acceder a la foto de perfil o la bio de las cuentas personales. ¿Te gustaría configurar una foto de perfil y tu bio?"
 
-#: inc/Builder/SBI_Feed_Builder.php:1730
+#: inc/Builder/SBI_Feed_Builder.php:1736
 msgid "Add Instagram Profile Picture and Bio"
 msgstr "Añadir foto de perfil y bio de Instagram"
 
-#: inc/Builder/SBI_Feed_Builder.php:1729
+#: inc/Builder/SBI_Feed_Builder.php:1735
 msgid "Update Personal Account"
 msgstr "Actualizar información personal"
 
-#: inc/Builder/SBI_Feed_Builder.php:1728
+#: inc/Builder/SBI_Feed_Builder.php:1734
 msgid "We’re almost there..."
 msgstr "Ya casi hemos terminado..."
 
@@ -1783,24 +1807,24 @@ msgstr "Tu feed de Instagram no se ha visto en los últimos 14 días. De acuerdo
 msgid "An account admin has deauthorized the Smash Balloon app used to power the Instagram Feed plugin. The page was not reconnected within the 7 day limit and all Instagram data was automatically deleted on your website due to Facebook data privacy rules."
 msgstr "Un usuario con cuenta de administrador ha retirado la autorización de la aplicación Smash Balloon utilizada para alimentar el plugin Instagram Feed. La página no se volvió a conectar dentro del límite de 7 días y todos los datos de Instagram se eliminaron automáticamente en tu web de acuerdo con las normas de privacidad de datos de Facebook."
 
-#: inc/class-sb-instagram-posts-manager.php:1109
+#: inc/class-sb-instagram-posts-manager.php:1110
 msgid "<br><br>To prevent the automated data deletion for the source, please reconnect your source within 7 days."
 msgstr "<br><br>Para evitar la eliminación automática de los datos de origen, vuelve a conectarla en un plazo de 7 días."
 
-#: inc/class-sb-instagram-posts-manager.php:1108
+#: inc/class-sb-instagram-posts-manager.php:1109
 msgid "If the Instagram source is not reconnected within 7 days then all Instagram data will be automatically deleted on your website for this account (ID: %s) due to Facebook data privacy rules."
 msgstr "Si la fuente de Instagram no se vuelve a conectar en un plazo de 7 días, todos los datos de Instagram se eliminarán automáticamente en tu web para esta cuenta (ID: %s) de acuerdo con las normas de privacidad de datos de Facebook."
 
-#: inc/class-sb-instagram-posts-manager.php:1107 inc/Platform_Data.php:240
+#: inc/class-sb-instagram-posts-manager.php:1108 inc/Platform_Data.php:240
 msgid "An account admin has deauthorized the Smash Balloon app used to power the Instagram Feed plugin."
 msgstr "Un usuario con cuenta de administrador ha retirado la autorización de la aplicación Smash Balloon utilizada para el plugin de Instagram Feed."
 
-#: inc/class-sb-instagram-posts-manager.php:1106 inc/Platform_Data.php:288
+#: inc/class-sb-instagram-posts-manager.php:1107 inc/Platform_Data.php:288
 #: inc/Platform_Data.php:334
 msgid "Action Required Within 7 Days"
 msgstr "Acción requerida en 7 días"
 
-#: inc/class-sb-instagram-posts-manager.php:1091
+#: inc/class-sb-instagram-posts-manager.php:1092
 msgid "Instagram Feed related data for the account(s) %s was removed due to permission for the Smash Balloon App on Facebook or Instagram being revoked. <br><br> To prevent the automated data deletion for the account, please reconnect your account within 7 days."
 msgstr "Los datos relacionados con el feed de Instagram de la(s) cuenta(s) %s se han eliminado debido a que se ha retirado el permiso para la aplicación Smash Balloon en Facebook o Instagram. <br><br> Para evitar la eliminación automática de los datos de la cuenta, por favor, vuelve a conectar tu cuenta en un plazo de 7 días."
 
@@ -2144,27 +2168,27 @@ msgstr "Heredar"
 msgid "Add a Block"
 msgstr "Añadir un bloque"
 
-#: inc/Builder/SBI_Source.php:854
+#: inc/Builder/SBI_Source.php:1023
 msgid "Uh oh. It looks like this Facebook account is not currently connected to an Instagram Business profile. Please check that you are logged into the %1$sFacebook account%2$s in this browser which is associated with your Instagram Business Profile. If you are, in fact, logged-in to the correct account please make sure you have Instagram accounts connected with your Facebook account by following %3$sthis FAQ%4$s"
 msgstr "Oh, oh. Parece que esta cuenta de Facebook no está actualmente conectada a un perfil comercial de Instagram. Comprueba que has iniciado sesión en este navegador con la %1$scuenta de Facebook%2$s que está asociada a tu perfil comercial de Instagram. Si de hecho has iniciado sesión en la cuenta correcta, asegúrate de que tienes las cuentas de Instagram conectadas con tu cuenta de Facebook siguiendo %3$sestas FAQ%4$s"
 
-#: inc/Builder/SBI_Source.php:757
+#: inc/Builder/SBI_Source.php:927
 msgid "Uh oh. It looks like this Facebook account is not currently connected to an Instagram Business profile. Please check that you are logged into the %1$sFacebook account%2$s in this browser which is associated with your Instagram Business Profile."
 msgstr "Oh, oh. Parece que esta cuenta de Facebook no está actualmente conectada a un perfil comercial de Instagram. Comprueba que has iniciado sesión en este navegador con la %1$scuenta de Facebook%2$s que está asociada a tu perfil comercial de Instagram."
 
-#: inc/Builder/SBI_Source.php:756 inc/Builder/SBI_Source.php:853
+#: inc/Builder/SBI_Source.php:926 inc/Builder/SBI_Source.php:1022
 msgid "Couldn't find Business Profile"
 msgstr "No se ha podido encontrar un perfil comercial"
 
-#: inc/Builder/SBI_Source.php:745
+#: inc/Builder/SBI_Source.php:915
 msgid "Your server could not complete a remote request to Facebook's API. Your host may be blocking access or there may be a problem with your server."
 msgstr "Tu servidor no ha podido completar una solicitud remota a la API de Facebook. Es posible que tu host esté bloqueando el acceso o que haya un problema con tu servidor."
 
-#: inc/Builder/SBI_Source.php:175
+#: inc/Builder/SBI_Source.php:185
 msgid "Connection Error: %s "
 msgstr "Error de conexión: %s "
 
-#: inc/Builder/SBI_Source.php:66
+#: inc/Builder/SBI_Source.php:76
 msgid "Something went wrong. Please make sure the ID and access token are correct."
 msgstr "Algo ha salido mal. Por favor, asegúrate de que el ID y el token de acceso son correctos."
 
@@ -2212,11 +2236,11 @@ msgstr "Hashtag público"
 msgid "Fetch posts from your Instagram profile"
 msgstr "Obtener publicaciones de tu perfil de Instagram"
 
-#: inc/Builder/SBI_Feed_Builder.php:1695 inc/Builder/SBI_Feed_Builder.php:1696
+#: inc/Builder/SBI_Feed_Builder.php:1701 inc/Builder/SBI_Feed_Builder.php:1702
 msgid "(unknown location)"
 msgstr "(ubicación desconocida)"
 
-#: inc/Builder/SBI_Feed_Builder.php:1695 inc/Builder/SBI_Feed_Builder.php:1696
+#: inc/Builder/SBI_Feed_Builder.php:1701 inc/Builder/SBI_Feed_Builder.php:1702
 msgid "Legacy Feed"
 msgstr "Feed heredado"
 
@@ -2224,15 +2248,15 @@ msgstr "Feed heredado"
 msgid "Extensions"
 msgstr "Extensiones"
 
-#: inc/Builder/SBI_Feed_Builder.php:2000
+#: inc/Builder/SBI_Feed_Builder.php:2006
 msgid "Tap “Add” or “Update” on an<br/>image to add/update it’s URL"
 msgstr "Pulsa «Añadir» o «Actualizar» en una<br/>imagen para añadir/actualizar esta URL"
 
-#: inc/Builder/SBI_Feed_Builder.php:1999
+#: inc/Builder/SBI_Feed_Builder.php:2005
 msgid "This feature links the post to the one specified in your caption.<br/><br/>Don’t want to add links to the caption? You can add links manually to each post.<br/><br><br>"
 msgstr "Esta característica enlaza la publicación con la especificada en su leyenda.<br/><br/>¿No quieres añadir enlaces a la leyenda? Puedes añadir enlaces manualmente a cada publicación.<br/><br><br>"
 
-#: inc/Builder/SBI_Feed_Builder.php:1998
+#: inc/Builder/SBI_Feed_Builder.php:2004
 msgid "Upgrade to Pro and make your Instagram Feed Shoppable"
 msgstr "Actualiza a Pro y haz que tu Instagram Feed tenga feeds de compra"
 
@@ -2240,151 +2264,151 @@ msgstr "Actualiza a Pro y haz que tu Instagram Feed tenga feeds de compra"
 msgid "Icon"
 msgstr "Icono"
 
-#: inc/Builder/SBI_Feed_Builder.php:1994
+#: inc/Builder/SBI_Feed_Builder.php:2000
 msgid "Reset Overrides."
 msgstr "Restablecer anulaciones."
 
-#: inc/Builder/SBI_Feed_Builder.php:1993
+#: inc/Builder/SBI_Feed_Builder.php:1999
 msgid "Colors that have been overridden from individual post element settings will not change. To change them, you will have to reset overrides."
 msgstr "Los colores que han sido anulados desde los ajustes individuales de los elementos de la publicación no cambiarán. Para cambiarlos, tendrás que restablecer las anulaciones."
 
-#: inc/Builder/SBI_Feed_Builder.php:1992
+#: inc/Builder/SBI_Feed_Builder.php:1998
 msgid "Overrides"
 msgstr "Anulaciones"
 
-#: admin/SBI_Support.php:175 inc/Builder/SBI_Feed_Builder.php:1990
+#: admin/SBI_Support.php:175 inc/Builder/SBI_Feed_Builder.php:1996
 msgid "Link"
 msgstr "Enlace"
 
-#: inc/Builder/SBI_Feed_Builder.php:1989
+#: inc/Builder/SBI_Feed_Builder.php:1995
 msgid "Text 2"
 msgstr "Texto 2"
 
-#: inc/Builder/SBI_Feed_Builder.php:1988
+#: inc/Builder/SBI_Feed_Builder.php:1994
 msgid "Background 2"
 msgstr "Fondo 2"
 
-#: inc/Builder/SBI_Feed_Builder.php:1987
+#: inc/Builder/SBI_Feed_Builder.php:1993
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:492
 msgid "Custom Palette"
 msgstr "Paleta personalizada"
 
-#: inc/Builder/SBI_Feed_Builder.php:1986
+#: inc/Builder/SBI_Feed_Builder.php:1992
 #: inc/Builder/Tabs/SBI_Builder_Customizer_Tab.php:137
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:482
 msgid "Custom"
 msgstr "Personalizado"
 
-#: inc/Builder/SBI_Feed_Builder.php:1985
+#: inc/Builder/SBI_Feed_Builder.php:1991
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:477
 msgid "Dark"
 msgstr "Oscuro"
 
-#: inc/Builder/SBI_Feed_Builder.php:1984
+#: inc/Builder/SBI_Feed_Builder.php:1990
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:472
 msgid "Light"
 msgstr "Claro"
 
-#: inc/Builder/SBI_Feed_Builder.php:1983
+#: inc/Builder/SBI_Feed_Builder.php:1989
 msgid "Scheme"
 msgstr "Esquema"
 
-#: inc/Builder/SBI_Feed_Builder.php:1979
+#: inc/Builder/SBI_Feed_Builder.php:1985
 msgid "Change post background, border radius, shadow etc."
 msgstr "Cambia el fondo de la publicación, la redondez de los bordes, la sombra, etc."
 
-#: inc/Builder/SBI_Feed_Builder.php:1978
+#: inc/Builder/SBI_Feed_Builder.php:1984
 msgid "Tweak Post Styles"
 msgstr "Retocar los estilos de las publicaciones"
 
-#: inc/Builder/SBI_Feed_Builder.php:1976
+#: inc/Builder/SBI_Feed_Builder.php:1982
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:364
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:430
 msgid "Mobile"
 msgstr "Móvil"
 
-#: inc/Builder/SBI_Feed_Builder.php:1975
+#: inc/Builder/SBI_Feed_Builder.php:1981
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:408
 msgid "Tablet"
 msgstr "Tableta"
 
-#: inc/Builder/SBI_Feed_Builder.php:1974
+#: inc/Builder/SBI_Feed_Builder.php:1980
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:355
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:385
 msgid "Desktop"
 msgstr "Sobremesa"
 
-#: inc/Builder/SBI_Feed_Builder.php:1973
+#: inc/Builder/SBI_Feed_Builder.php:1979
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:374
 msgid "Columns"
 msgstr "Columnas"
 
-#: inc/Builder/SBI_Feed_Builder.php:1972
+#: inc/Builder/SBI_Feed_Builder.php:1978
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:344
 msgid "Number of Posts"
 msgstr "Número de publicaciones"
 
-#: inc/Builder/SBI_Feed_Builder.php:1971
+#: inc/Builder/SBI_Feed_Builder.php:1977
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:317
 msgid "Feed Height"
 msgstr "Altura del feed"
 
-#: inc/Builder/SBI_Feed_Builder.php:1967
+#: inc/Builder/SBI_Feed_Builder.php:1973
 msgid "List"
 msgstr "Lista"
 
-#: inc/Builder/SBI_Feed_Builder.php:1963
+#: inc/Builder/SBI_Feed_Builder.php:1969
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:66
 msgid "Load More Button"
 msgstr "Botón cargar más"
 
-#: inc/Builder/SBI_Feed_Builder.php:1962
+#: inc/Builder/SBI_Feed_Builder.php:1968
 msgid "Like Box"
 msgstr "Caja «Me gusta»"
 
-#: inc/Builder/SBI_Feed_Builder.php:1961
+#: inc/Builder/SBI_Feed_Builder.php:1967
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:52
 msgid "Posts"
 msgstr "Publicaciones"
 
-#: inc/Builder/SBI_Feed_Builder.php:1959
+#: inc/Builder/SBI_Feed_Builder.php:1965
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:37
 msgid "Color Scheme"
 msgstr "Esquema de color"
 
-#: inc/Builder/SBI_Feed_Builder.php:936 inc/Builder/SBI_Feed_Builder.php:1958
+#: inc/Builder/SBI_Feed_Builder.php:936 inc/Builder/SBI_Feed_Builder.php:1964
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:32
 msgid "Feed Layout"
 msgstr "Diseño del feed"
 
-#: inc/Builder/SBI_Feed_Builder.php:1950
+#: inc/Builder/SBI_Feed_Builder.php:1956
 msgid "Combine sources from multiple platforms using our Social Wall plugin"
 msgstr "Combina fuentes de varias plataformas con nuestro plugin Social Wall"
 
-#: inc/Builder/SBI_Feed_Builder.php:1949
+#: inc/Builder/SBI_Feed_Builder.php:1955
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:886
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:996
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:1132
 msgid "Hover State"
 msgstr "Estado al pasar el cursor"
 
-#: inc/Builder/SBI_Feed_Builder.php:1948
+#: inc/Builder/SBI_Feed_Builder.php:1954
 msgid "Enter Text"
 msgstr "Introduce texto"
 
-#: inc/Builder/SBI_Feed_Builder.php:1947
+#: inc/Builder/SBI_Feed_Builder.php:1953
 msgid "Select"
 msgstr "Selecciona"
 
-#: inc/Builder/SBI_Feed_Builder.php:1946
+#: inc/Builder/SBI_Feed_Builder.php:1952
 msgid "Placeholder"
 msgstr "Marcador de posición"
 
-#: inc/Builder/SBI_Feed_Builder.php:1945
+#: inc/Builder/SBI_Feed_Builder.php:1951
 msgid "Height"
 msgstr "Alto"
 
-#: inc/Builder/SBI_Feed_Builder.php:1944
+#: inc/Builder/SBI_Feed_Builder.php:1950
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:649
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:975
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:1111
@@ -2394,18 +2418,18 @@ msgstr "Alto"
 msgid "Color"
 msgstr "Color"
 
-#: inc/Builder/SBI_Feed_Builder.php:1943
+#: inc/Builder/SBI_Feed_Builder.php:1949
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:1295
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:1355
 msgid "Size"
 msgstr "Tamaño"
 
-#: inc/Builder/SBI_Feed_Builder.php:1942
+#: inc/Builder/SBI_Feed_Builder.php:1948
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:467
 msgid "Inherit from Theme"
 msgstr "Heredado del tema"
 
-#: inc/Builder/SBI_Feed_Builder.php:1941
+#: inc/Builder/SBI_Feed_Builder.php:1947
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:625
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:965
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:1007
@@ -2417,7 +2441,7 @@ msgstr "Heredado del tema"
 msgid "Text"
 msgstr "Texto"
 
-#: inc/Builder/SBI_Feed_Builder.php:1940
+#: inc/Builder/SBI_Feed_Builder.php:1946
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:501
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:985
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:1121
@@ -2426,37 +2450,37 @@ msgstr "Texto"
 msgid "Background"
 msgstr "Fondo"
 
-#: inc/Builder/SBI_Feed_Builder.php:1938
+#: inc/Builder/SBI_Feed_Builder.php:1944
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:42
 msgid "Sections"
 msgstr "Secciones"
 
-#: inc/Builder/SBI_Feed_Builder.php:1937
+#: inc/Builder/SBI_Feed_Builder.php:1943
 msgid "Save"
 msgstr "Guardar"
 
-#: inc/Builder/SBI_Feed_Builder.php:1936
+#: inc/Builder/SBI_Feed_Builder.php:1942
 msgid "Embed"
 msgstr "Incrustar"
 
-#: inc/Builder/SBI_Feed_Builder.php:2036
+#: inc/Builder/SBI_Feed_Builder.php:2042
 msgid "Update your feed source, filter your posts, or change advanced settings here."
 msgstr "Actualiza tu fuente del feed, filtra tus publicaciones o cambia los ajustes avanzados aquí."
 
-#: inc/Builder/SBI_Feed_Builder.php:2030
+#: inc/Builder/SBI_Feed_Builder.php:2036
 msgid "Change your feed layout, color scheme, or customize individual feed sections here."
 msgstr "Cambia el diseño de tu feed, la combinación de colores o personaliza secciones individuales del feed aquí."
 
-#: inc/Builder/SBI_Feed_Builder.php:1954 inc/Builder/SBI_Feed_Builder.php:2029
+#: inc/Builder/SBI_Feed_Builder.php:1960 inc/Builder/SBI_Feed_Builder.php:2035
 #: inc/Builder/Tabs/SBI_Builder_Customizer_Tab.php:30
 msgid "Customize"
 msgstr "Personalizar"
 
-#: inc/Builder/SBI_Feed_Builder.php:2024
+#: inc/Builder/SBI_Feed_Builder.php:2030
 msgid "After you are done customizing the feed, click here to add it to a page or a widget."
 msgstr "Cuando hayas terminado de personalizar el feed, haz clic aquí para añadirlo a una página o a un widget."
 
-#: inc/Builder/SBI_Feed_Builder.php:2023
+#: inc/Builder/SBI_Feed_Builder.php:2029
 msgid "Embedding a Feed"
 msgstr "Incrustación de un feed"
 
@@ -3048,7 +3072,7 @@ msgstr "Token"
 msgid "ID"
 msgstr "ID"
 
-#: inc/Builder/SBI_Feed_Builder.php:654 inc/Builder/SBI_Feed_Builder.php:1934
+#: inc/Builder/SBI_Feed_Builder.php:654 inc/Builder/SBI_Feed_Builder.php:1940
 msgid "Preview"
 msgstr "Vista previa"
 
@@ -3148,7 +3172,7 @@ msgstr "Crear feed"
 msgid "Back to all feeds"
 msgstr "Volver a todos los feeds"
 
-#: inc/Builder/SBI_Feed_Builder.php:613 inc/Builder/SBI_Feed_Builder.php:1753
+#: inc/Builder/SBI_Feed_Builder.php:613 inc/Builder/SBI_Feed_Builder.php:1759
 msgid "Back"
 msgstr "Volver"
 
@@ -3193,8 +3217,8 @@ msgid "Done"
 msgstr "Hecho"
 
 #: inc/Builder/SBI_Feed_Builder.php:780
-msgid "30 day money back guarantee"
-msgstr "Garantía de devolución de dinero de 30 días"
+msgid "14-day money-back guarantee"
+msgstr "Garantía de devolución de dinero de 14 días"
 
 #: inc/Builder/SBI_Feed_Builder.php:774
 msgid "Combine multiple feed types"
@@ -3212,11 +3236,11 @@ msgstr "Feeds con opción de compra"
 msgid "Highlight specific posts"
 msgstr "Destaca publicaciones específicas"
 
-#: inc/Builder/SBI_Feed_Builder.php:1778
+#: inc/Builder/SBI_Feed_Builder.php:1784
 msgid "Add to a Widget"
 msgstr "Añadir al widget"
 
-#: inc/Builder/SBI_Feed_Builder.php:1763
+#: inc/Builder/SBI_Feed_Builder.php:1769
 msgid "Embed Feed"
 msgstr "Incrustar feed"
 
@@ -3434,8 +3458,8 @@ msgstr "No se ha podido instalar la actualización. Por favor, descárgala de sm
 msgid "Could not connect."
 msgstr "No se ha podido conectar."
 
-#: admin/SBI_Upgrader.php:78 admin/SBI_Upgrader.php:340
-#: admin/SBI_Upgrader.php:363
+#: admin/SBI_Upgrader.php:78 admin/SBI_Upgrader.php:344
+#: admin/SBI_Upgrader.php:367
 msgid "You are not licensed."
 msgstr "No tienes licencia."
 
@@ -3488,7 +3512,7 @@ msgid "Expand"
 msgstr "Ampliar"
 
 #: admin/SBI_Support.php:207 inc/Builder/SBI_Feed_Builder.php:624
-#: inc/Builder/SBI_Feed_Builder.php:1783
+#: inc/Builder/SBI_Feed_Builder.php:1789
 msgid "Copy"
 msgstr "Copiar"
 
@@ -3600,7 +3624,7 @@ msgstr "Cuando se pega un enlace a una publicación de Instagram o Facebook en W
 msgid "What else can the Instagram Feed plugin do?"
 msgstr "¿Qué más puede hacer el plugin Instagram Feed?"
 
-#: admin/SBI_oEmbeds.php:228 inc/Builder/SBI_Feed_Builder.php:1939
+#: admin/SBI_oEmbeds.php:228 inc/Builder/SBI_Feed_Builder.php:1945
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:582
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:945
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:1081
@@ -3634,261 +3658,261 @@ msgstr "Utiliza Smash Balloon para hacer que funcione cualquier oEmbed de Instag
 msgid "Note: Clicking \"Clear All Caches\" will reset this schedule."
 msgstr "Nota: Al hacer clic en «Vaciar todas las cachés» se restablecerá esta programación."
 
-#: admin/SBI_Global_Settings.php:1286 inc/Builder/SBI_Feed_Builder.php:353
+#: admin/SBI_Global_Settings.php:1291 inc/Builder/SBI_Feed_Builder.php:353
 msgid "This source is being used in a feed on your site. If you delete this source then new posts can no longer be retrieved for these feeds."
 msgstr "Esta fuente está siendo utilizada en un feed de tu sitio. Si eliminas esta fuente, ya no se podrán recuperar nuevas publicaciones para estos feeds."
 
-#: admin/SBI_Global_Settings.php:1285 inc/Builder/SBI_Feed_Builder.php:352
+#: admin/SBI_Global_Settings.php:1290 inc/Builder/SBI_Feed_Builder.php:352
 #: inc/Builder/SBI_Feed_Builder.php:356 inc/Builder/SBI_Feed_Builder.php:360
 msgid "Delete \"#\"?"
 msgstr "¿Borrar \"#\"?"
 
-#: admin/SBI_Global_Settings.php:1228
+#: admin/SBI_Global_Settings.php:1233
 msgid "Enter one or more email addresses separated by comma"
 msgstr "Introduce una o varias direcciones de correo electrónico separadas por comas"
 
-#: admin/SBI_Global_Settings.php:1227
+#: admin/SBI_Global_Settings.php:1232
 msgid "to"
 msgstr "a"
 
-#: admin/SBI_Global_Settings.php:1226
+#: admin/SBI_Global_Settings.php:1231
 msgid "Send a report every"
 msgstr "Enviar un informe cada"
 
-#: admin/SBI_Global_Settings.php:1225
+#: admin/SBI_Global_Settings.php:1230
 msgid "If the feed is down due to a critical issue, we will switch to a cached version and notify you based on these settings. <a href=\""
 msgstr "Si el feed está fuera de servicio debido a un problema crítico, cambiaremos a una versión en caché y te avisaremos en función de estos ajustes. <a href=\""
 
-#: admin/SBI_Global_Settings.php:1224
+#: admin/SBI_Global_Settings.php:1229
 msgid "Feed Issue Email Reports"
 msgstr "Informes de correo electrónico sobre los problemas en el feed"
 
-#: admin/SBI_Global_Settings.php:1221
+#: admin/SBI_Global_Settings.php:1226
 msgid "This will disable or enable the feed error notice that displays in the bottom right corner of your site for logged-in admins."
 msgstr "Esto desactivará o activará el aviso de error de feed que se muestra en la esquina inferior derecha de tu sitio para los administradores conectados."
 
-#: admin/SBI_Global_Settings.php:1220
+#: admin/SBI_Global_Settings.php:1225
 msgid "Admin Error Notice"
 msgstr "Aviso de error de administración"
 
-#: admin/SBI_Global_Settings.php:1216
+#: admin/SBI_Global_Settings.php:1221
 msgid "Fix a text shortening issue caused by some themes"
 msgstr "Corregir un problema de acortamiento de texto causado por algunos temas"
 
-#: admin/SBI_Global_Settings.php:1213
+#: admin/SBI_Global_Settings.php:1218
 msgid "Load images on the client side with JS, instead of server side."
 msgstr "Carga de imágenes en el lado del cliente con JS, en lugar del lado del servidor."
 
-#: admin/SBI_Global_Settings.php:1212
+#: admin/SBI_Global_Settings.php:1217
 msgid "JavaScript Image Loading"
 msgstr "Carga de imágenes en JavaScript"
 
-#: admin/SBI_Global_Settings.php:1208
+#: admin/SBI_Global_Settings.php:1213
 msgid "Enqueue CSS only on pages with the Feed"
 msgstr "Poner en cola el CSS sólo en las páginas con el feed"
 
-#: admin/SBI_Global_Settings.php:1205
+#: admin/SBI_Global_Settings.php:1210
 msgid "Add the JavaScript file for the plugin in the HTML \"head\" instead of the footer."
 msgstr "Añade el archivo JavaScript para el plugin en la «cabecera» HTML en lugar del pie de página."
 
-#: admin/SBI_Global_Settings.php:1204
+#: admin/SBI_Global_Settings.php:1209
 msgid "Enqueue JavaScript in head"
 msgstr "Poner en cola el JavaScript en la cabecera"
 
-#: admin/SBI_Global_Settings.php:1200
+#: admin/SBI_Global_Settings.php:1205
 msgid "Load Initial Posts with AJAX"
 msgstr "Cargar las publicaciones iniciales con AJAX"
 
-#: admin/SBI_Global_Settings.php:1197
+#: admin/SBI_Global_Settings.php:1202
 msgid "Fixes issues caused by Ajax loading themes. It can also be used to work around JavaScript errors on the page."
 msgstr "Corrige los problemas causados por la carga Ajax de los temas. También se puede utilizar para solucionar errores de JavaScript en la página."
 
-#: admin/SBI_Global_Settings.php:1196
+#: admin/SBI_Global_Settings.php:1201
 msgid "AJAX theme loading fix"
 msgstr "Corrección de la carga de AJAX del tema"
 
-#: admin/SBI_Global_Settings.php:1192
+#: admin/SBI_Global_Settings.php:1197
 msgid "Clear all errors stored in the error log."
 msgstr "Vacía todos los errores almacenados en el registro de errores."
 
-#: admin/SBI_Global_Settings.php:1187
+#: admin/SBI_Global_Settings.php:1192
 msgid "Usage Tracking"
 msgstr "Seguimiento de uso"
 
-#: admin/SBI_Global_Settings.php:1193 inc/Builder/SBI_Feed_Builder.php:653
+#: admin/SBI_Global_Settings.php:1198 inc/Builder/SBI_Feed_Builder.php:653
 msgid "Reset"
 msgstr "Restablecer"
 
-#: admin/SBI_Global_Settings.php:1167
+#: admin/SBI_Global_Settings.php:1172
 msgid "Enter any custom JS here"
 msgstr "Introduce aquí cualquier JS personalizado"
 
-#: admin/SBI_Global_Settings.php:1166
+#: admin/SBI_Global_Settings.php:1171
 msgid "Custom JS"
 msgstr "JS personalizado"
 
-#: admin/SBI_Global_Settings.php:1163
+#: admin/SBI_Global_Settings.php:1168
 msgid "Enter any custom CSS here"
 msgstr "Introduce aquí cualquier CSS personalizado"
 
-#: admin/SBI_Global_Settings.php:1138
+#: admin/SBI_Global_Settings.php:1143
 msgid "The maximum image resolution will be 640 pixels wide in the lightbox."
 msgstr "La resolución máxima de la imagen será de 640 píxeles de ancho en la caja de luz."
 
-#: admin/SBI_Global_Settings.php:1137
+#: admin/SBI_Global_Settings.php:1142
 msgid "Carousel posts will only show the first image in the lightbox."
 msgstr "Las publicaciones en carrusel sólo mostrarán la primera imagen en la caja de luz."
 
-#: admin/SBI_Global_Settings.php:1132
+#: admin/SBI_Global_Settings.php:1137
 msgid "Features that would be disabled or limited include: "
 msgstr "Las características que se desactivarían o limitarían incluyen: "
 
-#: admin/SBI_Global_Settings.php:1147
+#: admin/SBI_Global_Settings.php:1152
 msgid "Some Instagram Feed features will be limited for visitors to ensure GDPR compliance, until they give consent."
 msgstr "Algunas características de Instagram Feed se limitarán a los visitantes para garantizar el cumplimiento del RGPD, hasta que den su consentimiento."
 
-#: admin/SBI_Global_Settings.php:1146
+#: admin/SBI_Global_Settings.php:1151
 msgid "The plugin will function as normal and load images and videos directly from Instagram"
 msgstr "El plugin funcionará con normalidad y cargará imágenes y vídeos directamente desde Instagram"
 
-#: admin/SBI_Global_Settings.php:1145
+#: admin/SBI_Global_Settings.php:1150
 msgid "No requests will be made to third-party websites. To accommodate this, some features of the plugin will be limited."
 msgstr "No se realizarán peticiones a webs de terceros. Para poder hacer esto algunas características del plugin estarán limitadas."
 
-#: admin/SBI_Global_Settings.php:1125
+#: admin/SBI_Global_Settings.php:1130
 msgid "Clear All Caches"
 msgstr "Vaciar todas la cachés"
 
-#: admin/SBI_Global_Settings.php:1124
+#: admin/SBI_Global_Settings.php:1129
 msgid "PM"
 msgstr "PM"
 
-#: admin/SBI_Global_Settings.php:1123
+#: admin/SBI_Global_Settings.php:1128
 msgid "AM"
 msgstr "AM"
 
-#: admin/SBI_Global_Settings.php:1116
+#: admin/SBI_Global_Settings.php:1121
 msgid "In the Background"
 msgstr "En el fondo."
 
-#: admin/SBI_Global_Settings.php:1115
+#: admin/SBI_Global_Settings.php:1120
 msgid "When the Page loads"
 msgstr "Cuando se carga la página"
 
-#: admin/SBI_Global_Settings.php:1114
+#: admin/SBI_Global_Settings.php:1119
 msgid "Caching"
 msgstr "Almacenamiento en caché"
 
-#: admin/SBI_Global_Settings.php:1111
+#: admin/SBI_Global_Settings.php:1116
 msgid "Timezone"
 msgstr "Zona horaria"
 
-#: admin/SBI_Global_Settings.php:1107
+#: admin/SBI_Global_Settings.php:1112
 msgid "Localization"
 msgstr "Traducción"
 
-#: admin/SBI_Global_Settings.php:1102 admin/SBI_Support.php:208
+#: admin/SBI_Global_Settings.php:1107 admin/SBI_Support.php:208
 msgid "Export"
 msgstr "Exportar"
 
-#: admin/SBI_Global_Settings.php:1101
+#: admin/SBI_Global_Settings.php:1106
 msgid "Export settings for one or more of your feeds"
 msgstr "Exportar los ajustes de uno o varios de tus feeds"
 
-#: admin/SBI_Global_Settings.php:1100
+#: admin/SBI_Global_Settings.php:1105
 msgid "Export Feed Settings"
 msgstr "Exportar los ajustes del feed"
 
-#: admin/SBI_Global_Settings.php:1097
+#: admin/SBI_Global_Settings.php:1102
 msgid "Import"
 msgstr "Importar"
 
-#: admin/SBI_Global_Settings.php:1096
+#: admin/SBI_Global_Settings.php:1101
 msgid "You will need a JSON file previously exported from the Instagram Feed Plugin"
 msgstr "Necesitarás un archivo JSON previamente exportado desde el plugin de Instagram Feed"
 
-#: admin/SBI_Global_Settings.php:1095
+#: admin/SBI_Global_Settings.php:1100
 msgid "Import Feed Settings"
 msgstr "Importar los ajustes del feed"
 
-#: admin/SBI_Global_Settings.php:1092
+#: admin/SBI_Global_Settings.php:1097
 msgid "This will make sure that all of your feeds and settings are still saved even if the plugin is uninstalled"
 msgstr "Esto asegurará que todos tus feeds y ajustes se sigan guardando aunque se desinstale el plugin"
 
-#: admin/SBI_Global_Settings.php:1091
+#: admin/SBI_Global_Settings.php:1096
 msgid "Preserve settings if plugin is removed"
 msgstr "Mantener los ajustes si se elimina el plugin"
 
-#: admin/SBI_Global_Settings.php:1043
+#: admin/SBI_Global_Settings.php:1048
 msgid "Add or remove connected Instagram accounts"
 msgstr "Añadir o eliminar cuentas de Instagram conectadas"
 
-#: admin/SBI_Global_Settings.php:1042
+#: admin/SBI_Global_Settings.php:1047
 msgid "Manage Sources"
 msgstr "Gestionar fuentes"
 
-#: admin/SBI_Global_Settings.php:1036
+#: admin/SBI_Global_Settings.php:1041
 msgid "View error"
 msgstr "Ver el error"
 
-#: admin/SBI_Global_Settings.php:1035
+#: admin/SBI_Global_Settings.php:1040
 msgid "Connection failed"
 msgstr "Conexión fallida"
 
-#: admin/SBI_Global_Settings.php:1034
+#: admin/SBI_Global_Settings.php:1039
 msgid "Connection successful"
 msgstr "Conexión correcta"
 
-#: admin/SBI_Global_Settings.php:1033
+#: admin/SBI_Global_Settings.php:1038
 msgid "License expired"
 msgstr "Licencia caducada"
 
-#: admin/SBI_Global_Settings.php:1032
+#: admin/SBI_Global_Settings.php:1037
 msgid "License valid"
 msgstr "Licencia válida"
 
-#: admin/SBI_Global_Settings.php:1031
+#: admin/SBI_Global_Settings.php:1036
 msgid "Recheck license"
 msgstr "Volver a comprobar la licencia"
 
-#: admin/SBI_Global_Settings.php:1030
+#: admin/SBI_Global_Settings.php:1035
 msgid "Test Connection"
 msgstr "Prueba de conexión"
 
-#: admin/SBI_Global_Settings.php:1029
+#: admin/SBI_Global_Settings.php:1034
 msgid "Manage License"
 msgstr "Gestionar la licencia"
 
-#: admin/SBI_Global_Settings.php:1028
+#: admin/SBI_Global_Settings.php:1033
 msgid "As a valued user of our Lite plugin, you receive 50% OFF - automatically applied at checkout!"
 msgstr "Como valioso usuario de nuestro plugin Lite, recibirás un 50% de descuento, que se aplicará automáticamente en el momento del pago."
 
-#: admin/SBI_Global_Settings.php:1027
+#: admin/SBI_Global_Settings.php:1032
 msgid "You are using the Lite version of the plugin–no license needed. Enjoy! 🙂 To unlock more features, consider %s."
 msgstr "Estás usando la versión Lite del plugin–no necesitas licencia. ¡Que lo disfrutes! 🙂 Para desbloquear más funciones, considera %s."
 
 #: admin/builder/templates/onboarding/success-page.php:64
-#: admin/SBI_Global_Settings.php:1026
+#: admin/SBI_Global_Settings.php:1031
 msgid "Paste license key here"
 msgstr "Pega aquí la clave de licencia"
 
-#: admin/SBI_Global_Settings.php:1025
+#: admin/SBI_Global_Settings.php:1030
 msgid "Already purchased? Simply enter your license key below to activate Instagram Feed Pro."
 msgstr "¿Ya lo has comprado? Simplemente introduce a continuación tu clave de licencia para activar Instagram Feed Pro."
 
-#: admin/SBI_Global_Settings.php:1024
+#: admin/SBI_Global_Settings.php:1029
 msgid "Your <b>Instagram Feed Pro</b> license is Inactive!"
 msgstr "¡Tu Licencia <b>Instagram Feed Pro</b> está desactivada!"
 
-#: admin/SBI_Global_Settings.php:1023
+#: admin/SBI_Global_Settings.php:1028
 msgid "Your <b>Instagram Feed Pro</b> license is Active!"
 msgstr "¡Tu Licencia <b>Instagram Feed Pro</b> está activa!"
 
-#: admin/SBI_Global_Settings.php:1022
+#: admin/SBI_Global_Settings.php:1027
 msgid "Your license key provides access to updates and support"
 msgstr "Tu clave de licencia ofrece acceso a actualizaciones y soporte"
 
-#: admin/SBI_Global_Settings.php:1021
+#: admin/SBI_Global_Settings.php:1026
 msgid "License Key"
 msgstr "Clave de licencia"
 
@@ -3908,7 +3932,7 @@ msgstr "Por favor, renuévela e inténtelo de nuevo."
 msgid "The license expired on "
 msgstr "La licencia expiró el "
 
-#: admin/SBI_Global_Settings.php:1037
+#: admin/SBI_Global_Settings.php:1042
 msgid "Upgrade"
 msgstr "Actualizar"
 
@@ -3947,7 +3971,7 @@ msgid "Out-of-the-box SEO for WordPress. Features like XML Sitemaps, SEO for cus
 msgstr "SEO listo para usar para WordPress. Características como mapas de sitio XML, SEO para tipos de contenido personalizados, SEO para blogs, sitios comerciales o sitios de comercio electrónico, y mucho más."
 
 #: admin/SBI_oEmbeds.php:221 admin/SBI_Support.php:177
-#: inc/Builder/SBI_Feed_Builder.php:650 inc/Builder/SBI_Feed_Builder.php:1935
+#: inc/Builder/SBI_Feed_Builder.php:650 inc/Builder/SBI_Feed_Builder.php:1941
 msgid "Help"
 msgstr "Ayuda"
 
@@ -3955,24 +3979,24 @@ msgstr "Ayuda"
 msgid "Visit our FAQ page for help"
 msgstr "Visita nuestra página FAQ para obtener ayuda"
 
-#: inc/class-sb-instagram-connected-account.php:341
+#: inc/class-sb-instagram-connected-account.php:343
 msgid "Using backup editor method."
 msgstr "Utilizando el método del editor de copias de seguridad."
 
-#: admin/SBI_Global_Settings.php:1263
+#: admin/SBI_Global_Settings.php:1268
 msgid "Warning: Clicking this button will permanently delete all Instagram data, including all connected accounts, cached posts, and stored images."
 msgstr "Advertencia: Al hacer clic en este botón se borrarán permanentemente todos los datos de Instagram, incluidas todas las cuentas conectadas, las publicaciones en caché y las imágenes almacenadas."
 
-#: admin/SBI_Global_Settings.php:1264
+#: admin/SBI_Global_Settings.php:1269
 msgid "Delete all Platform Data"
 msgstr "Borrar todos los datos de la plataforma"
 
-#: admin/SBI_Global_Settings.php:1262
+#: admin/SBI_Global_Settings.php:1267
 msgid "Manage Data"
 msgstr "Gestionar datos"
 
 #: admin/builder/templates/sections/popup/temp-login-about.php:61
-#: admin/SBI_Callout.php:388
+#: admin/SBI_Callout.php:414
 msgid "Dismiss"
 msgstr "Descartar"
 
@@ -3984,17 +4008,17 @@ msgstr "Prueba la demostración de la versión Pro"
 msgid "Connected Accounts"
 msgstr "Cuentas conectadas"
 
-#: inc/Builder/SBI_Feed_Builder.php:1416 inc/Builder/SBI_Feed_Builder.php:1599
+#: inc/Builder/SBI_Feed_Builder.php:1416 inc/Builder/SBI_Feed_Builder.php:1605
 #: inc/class-sb-instagram-feed-locator.php:472
 msgid "Footer"
 msgstr "Pie de página"
 
-#: inc/Builder/SBI_Feed_Builder.php:1418 inc/Builder/SBI_Feed_Builder.php:1601
+#: inc/Builder/SBI_Feed_Builder.php:1418 inc/Builder/SBI_Feed_Builder.php:1607
 #: inc/class-sb-instagram-feed-locator.php:467
 msgid "Sidebar"
 msgstr "Barra lateral"
 
-#: inc/Builder/SBI_Feed_Builder.php:1420 inc/Builder/SBI_Feed_Builder.php:1603
+#: inc/Builder/SBI_Feed_Builder.php:1420 inc/Builder/SBI_Feed_Builder.php:1609
 #: inc/class-sb-instagram-feed-locator.php:458
 msgid "Content"
 msgstr "Contenido"
@@ -4054,23 +4078,23 @@ msgstr "Error: No hay establecidos usuarios."
 msgid "A connected account related to the user is required to display user feeds. Please connect an account for this user on the %s."
 msgstr "Para mostrar los feeds del usuario, es necesaria una cuenta conectada relacionada con el usuario. Por favor, conecta una cuenta para este usuario en %s."
 
-#: inc/class-sb-instagram-gdpr-integrations.php:227
+#: inc/class-sb-instagram-gdpr-integrations.php:201
 msgid "Retest"
 msgstr "Volver a probar"
 
-#: inc/class-sb-instagram-gdpr-integrations.php:222
+#: inc/class-sb-instagram-gdpr-integrations.php:196
 msgid "An image editor is not available on your server. Instagram Feed is unable to create local resized images. See %1$sthis FAQ%2$s for more information"
 msgstr "No hay un editor de imágenes disponible en tu servidor. Instagram Feed no puede crear imágenes locales redimensionadas. Consulta %1$sesta FAQ%2$s para obtener más información"
 
-#: inc/class-sb-instagram-gdpr-integrations.php:219
+#: inc/class-sb-instagram-gdpr-integrations.php:193
 msgid "Tables used for storing information about resized images were not successfully created."
 msgstr "No se han creado correctamente las tablas para almacenar la información sobre las imágenes redimensionadas."
 
-#: inc/class-sb-instagram-gdpr-integrations.php:216
+#: inc/class-sb-instagram-gdpr-integrations.php:190
 msgid "A folder for storing resized images was not successfully created."
 msgstr "No se ha creado correctamente una carpeta para almacenar las imágenes redimensionadas."
 
-#: admin/SBI_Global_Settings.php:1502
+#: admin/SBI_Global_Settings.php:1506
 msgid "No GDPR consent plugin detected. Install a compatible GDPR consent %s, or manually enable the setting to display a GDPR compliant version of the feed to all visitors."
 msgstr "No se ha detectado ningún plugin de consentimiento RGPD. Instala un %s de consentimiento RGPD compatible o activa manualmente el ajuste anterior para mostrarle una versión del feed que cumpla con la RGPD a todos los visitantes."
 
@@ -4078,23 +4102,23 @@ msgstr "No se ha detectado ningún plugin de consentimiento RGPD. Instala un %s 
 msgid "Error:"
 msgstr "Error:"
 
-#: admin/SBI_Global_Settings.php:1148
+#: admin/SBI_Global_Settings.php:1153
 msgid "What will be limited?"
 msgstr "¿Qué será limitado?"
 
-#: admin/SBI_Global_Settings.php:1135
+#: admin/SBI_Global_Settings.php:1140
 msgid "Placeholder blank images will be displayed until images are available."
 msgstr "Se mostrarán imágenes en blanco de marcador de posición hasta que estén disponibles las imágenes."
 
-#: admin/SBI_Global_Settings.php:1134
+#: admin/SBI_Global_Settings.php:1139
 msgid "Only local images (not from Instagram's CDN) will be displayed in the feed."
 msgstr "Solo se mostrarán en el feed las imágenes locales (no las de la CDN de Instagram)."
 
-#: admin/SBI_Global_Settings.php:1141
+#: admin/SBI_Global_Settings.php:1146
 msgid "Automatic"
 msgstr "Automático"
 
-#: admin/SBI_Global_Settings.php:1130
+#: admin/SBI_Global_Settings.php:1135
 msgid "GDPR"
 msgstr "RGPD"
 
@@ -4110,7 +4134,7 @@ msgstr "Mensaje anterior"
 msgid "Dismiss this message"
 msgstr "Descartar este mensaje"
 
-#: admin/SBI_Global_Settings.php:1482 inc/admin/actions.php:39
+#: admin/SBI_Global_Settings.php:1486 inc/admin/actions.php:39
 #: inc/admin/actions.php:40 inc/admin/actions.php:143
 #: inc/Builder/SBI_Feed_Builder.php:752 inc/Builder/SBI_Feed_Builder.php:1226
 msgid "Upgrade to Pro"
@@ -4120,7 +4144,7 @@ msgstr "Actualizar a Pro"
 msgid "Free"
 msgstr "Gratis"
 
-#: admin/SBI_Global_Settings.php:1077
+#: admin/SBI_Global_Settings.php:1082
 msgid "Try again"
 msgstr "Intentar de nuevo"
 
@@ -4163,28 +4187,28 @@ msgstr "Feed de Facebook"
 msgid "oEmbeds"
 msgstr "oEmbeds"
 
-#: inc/if-functions.php:1795
+#: inc/if-functions.php:1819
 msgid "To prevent your account expiring every 60 days %sswitch your account to be public%s. For more information and to refresh your account, click here to visit the %sInstagram Feed settings page%s on your website."
 msgstr "Para evitar que tu cuenta caduque cada 60 días %scambia tu cuenta para que sea pública%s. Para más información y actualizar tu cuenta, haz clic aquí para visitar la %spágina de ajustes de Instagram Feed%s en tu web."
 
-#: inc/if-functions.php:1794
+#: inc/if-functions.php:1818
 msgid "As your Instagram account is set to be \"Private\", Instagram requires that you reauthenticate your account every 60 days. This is a courtesy email to let you know that you need to take action to allow the Instagram feed on your website to continue updating. If you don't refresh your account, then a backup cache will be displayed instead."
 msgstr "Como tu cuenta de Instagram está configurada para que sea «privada», Instagram necesita que vuelvas a identificarte en tu cuenta cada 60 días. Este es un correo electrónico de cortesía para hacerte saber que tienes que llevar a cabo una acción para permitir que se siga actualizando el feed de Instagram en tu web. Si no refrescas tu cuenta, entonces se mostrará en su lugar una copia de la caché."
 
-#: inc/if-functions.php:1793
+#: inc/if-functions.php:1817
 msgid "Access Token Refresh Needed"
 msgstr "Es necesario actualizar el token de acceso"
 
-#: inc/if-functions.php:1792
+#: inc/if-functions.php:1816
 msgid "Your Private Instagram Feed Account Needs to be Reauthenticated"
 msgstr "Tienes que volver a identificarte en tu cuenta del feed privado de Instagram"
 
-#: inc/class-sb-instagram-posts-manager.php:1139
+#: inc/class-sb-instagram-posts-manager.php:1140
 #: inc/class-sb-instagram-settings.php:1365
 msgid "Error: Private Instagram Account."
 msgstr "Error: Cuenta de Instagram privada."
 
-#: inc/class-sb-instagram-posts-manager.php:1140
+#: inc/class-sb-instagram-posts-manager.php:1141
 msgid "It looks like your Instagram account is private. Instagram requires private accounts to be reauthenticated every 60 days. Refresh your account to allow it to continue updating, or %1$smake your Instagram account public%2$s."
 msgstr "Parece que tu cuenta de Instagram es privada. Instagram obliga a las cuentas privadas a volver a identificarse cada 60 días. Actualiza tu cuenta para permitir que siga actualizándose, o %1$shaz pública tu cuenta de Instagram%2$s."
 
@@ -4196,7 +4220,7 @@ msgstr "Cargar más"
 msgid "Once Weekly"
 msgstr "Una vez a la semana"
 
-#: inc/class-sb-instagram-posts-manager.php:1110 inc/Platform_Data.php:293
+#: inc/class-sb-instagram-posts-manager.php:1111 inc/Platform_Data.php:293
 msgid "More Information"
 msgstr "Más información"
 
@@ -4214,7 +4238,7 @@ msgid "This is a courtesy email sent from the Smash Balloon Instagram Feed plugi
 msgstr "Este es un correo electrónico de cortesía enviado desde el plugin Smash Balloon Instagram Feed de tu web para alertarle cuando hay un problema con uno de tus feeds de Instagram."
 
 #: admin/SBI_Admin_Notices.php:392 admin/SBI_Admin_Notices.php:466
-#: admin/SBI_Global_Settings.php:1173 admin/SBI_Global_Settings.php:1188
+#: admin/SBI_Global_Settings.php:1178 admin/SBI_Global_Settings.php:1193
 #: admin/SBI_Support.php:180 inc/Builder/SBI_Feed_Builder.php:637
 #: inc/Builder/SBI_Tooltip_Wizard.php:127 inc/email.php:90
 msgid "Learn More"
@@ -4277,7 +4301,7 @@ msgid "Get the Most out of Hashtags"
 msgstr "Aprovecha al máximo los hashtags"
 
 #: inc/admin/actions.php:236 inc/admin/actions.php:246
-#: inc/Builder/SBI_Source.php:169 inc/class-sb-instagram-posts-manager.php:361
+#: inc/Builder/SBI_Source.php:179 inc/class-sb-instagram-posts-manager.php:361
 #: inc/class-sb-instagram-posts-manager.php:396
 #: inc/class-sb-instagram-posts-manager.php:400
 #: inc/class-sb-instagram-posts-manager.php:404
@@ -4286,24 +4310,24 @@ msgstr "Aprovecha al máximo los hashtags"
 #: inc/class-sb-instagram-posts-manager.php:423
 #: inc/class-sb-instagram-posts-manager.php:431
 #: inc/class-sb-instagram-posts-manager.php:435
-#: inc/class-sb-instagram-posts-manager.php:1126
-#: inc/class-sb-instagram-posts-manager.php:1162
+#: inc/class-sb-instagram-posts-manager.php:1127
+#: inc/class-sb-instagram-posts-manager.php:1163
 msgid "Directions on how to resolve this issue"
 msgstr "Instrucciones sobre cómo resolver este problema"
 
-#: inc/if-functions.php:1790
+#: inc/if-functions.php:1814
 msgid "This is caused by an issue with your Instagram account connecting to the Instagram API. For information on the exact issue and directions on how to resolve it, please visit the %sInstagram Feed settings page%s on your website."
 msgstr "Esto está causado por un problema de conexión de tu cuenta de Instagram con la API de Instagram. Para más información sobre el problema exacto e indicaciones sobre cómo resolverlo, visita en tu web la página de %spágina de ajustes de Instagram Feed%s."
 
-#: inc/if-functions.php:1789
+#: inc/if-functions.php:1813
 msgid "An Instagram feed on your website is currently unable to connect to Instagram to retrieve new posts. Don't worry, your feed is still being displayed using a cached version, but is no longer able to display new posts."
 msgstr "En este momento, en tu web, un feed de Instagram no puede conectar con Instagram para obtener nuevas publicaciones. No te preocupes, tu feed sigue mostrándose usando una versión almacenada en la caché, pero ya no es capaz de mostrar nuevas publicaciones."
 
-#: inc/if-functions.php:1788
+#: inc/if-functions.php:1812
 msgid "There's an Issue with an Instagram Feed on Your Website"
 msgstr "Hay un problema con un feed de Instagram en tu sitio web"
 
-#: inc/if-functions.php:1777 inc/if-functions.php:1787
+#: inc/if-functions.php:1801 inc/if-functions.php:1811
 msgid "Instagram Feed Report for %s"
 msgstr "Informe de Instagram Feed para %s"
 
@@ -4361,7 +4385,7 @@ msgstr "Plugin instalado."
 msgid "Addon installed & activated."
 msgstr "Extensión instalada y activada."
 
-#: admin/SBI_Upgrader.php:325 admin/SBI_Upgrader.php:381
+#: admin/SBI_Upgrader.php:329 admin/SBI_Upgrader.php:383
 #: inc/admin/addon-functions.php:174
 msgid "Plugin installed & activated."
 msgstr "Plugin instalado y activado."
@@ -4390,8 +4414,8 @@ msgstr "Extensión desactivada."
 msgid "Plugin deactivated."
 msgstr "Plugin desactivado."
 
-#: inc/class-sb-instagram-posts-manager.php:1123
-#: inc/class-sb-instagram-posts-manager.php:1160
+#: inc/class-sb-instagram-posts-manager.php:1124
+#: inc/class-sb-instagram-posts-manager.php:1161
 msgid "View Feed and Retry"
 msgstr "Ver el feed y reintentar"
 
@@ -4460,7 +4484,7 @@ msgstr "No se ha podido instalar la extensión. Por favor, descárgala desde wpf
 msgid "Install Addon"
 msgstr "Instalar"
 
-#: admin/SBI_Global_Settings.php:1038 inc/admin/actions.php:182
+#: admin/SBI_Global_Settings.php:1043 inc/admin/actions.php:182
 msgid "Deactivate"
 msgstr "Desactivar"
 
@@ -4493,7 +4517,7 @@ msgid "Install Plugin"
 msgstr "Instalar el plugin"
 
 #: admin/builder/templates/onboarding/success-page.php:79
-#: admin/SBI_Global_Settings.php:1039 inc/admin/actions.php:179
+#: admin/SBI_Global_Settings.php:1044 inc/admin/actions.php:179
 #: inc/admin/actions.php:197 inc/Builder/SBI_Feed_Builder.php:132
 #: inc/Builder/SBI_Feed_Builder.php:736
 msgid "Activate"
@@ -4527,31 +4551,31 @@ msgstr "Historias de Instagram"
 msgid "Feed Type"
 msgstr "Tipo de feed"
 
-#: admin/SBI_Global_Settings.php:1257
+#: admin/SBI_Global_Settings.php:1262
 msgid "Sunday"
 msgstr "Domingo"
 
-#: admin/SBI_Global_Settings.php:1253
+#: admin/SBI_Global_Settings.php:1258
 msgid "Saturday"
 msgstr "Sábado"
 
-#: admin/SBI_Global_Settings.php:1249
+#: admin/SBI_Global_Settings.php:1254
 msgid "Friday"
 msgstr "Viernes"
 
-#: admin/SBI_Global_Settings.php:1245
+#: admin/SBI_Global_Settings.php:1250
 msgid "Thursday"
 msgstr "Jueves"
 
-#: admin/SBI_Global_Settings.php:1241
+#: admin/SBI_Global_Settings.php:1246
 msgid "Wednesday"
 msgstr "Miércoles"
 
-#: admin/SBI_Global_Settings.php:1237
+#: admin/SBI_Global_Settings.php:1242
 msgid "Tuesday"
 msgstr "Martes"
 
-#: admin/SBI_Global_Settings.php:1233
+#: admin/SBI_Global_Settings.php:1238
 msgid "Monday"
 msgstr "Lunes"
 
@@ -4571,7 +4595,7 @@ msgstr "Título:"
 msgid "Display your Instagram feed"
 msgstr "Muestra tu feed de Instagram"
 
-#: instagram-feed.php:356
+#: instagram-feed.php:365
 msgid "Weekly"
 msgstr "Semanal"
 
@@ -4579,7 +4603,7 @@ msgstr "Semanal"
 msgid "Use Custom Avatar"
 msgstr "Usar avatar personalizado"
 
-#: inc/Builder/SBI_Source.php:965
+#: inc/Builder/SBI_Source.php:1135
 msgid "The Instagram account you are logged into is already connected as a \"business\" account. Remove the business account if you'd like to connect as a basic account instead (not recommended)."
 msgstr "La cuenta Instagram en la que has iniciado sesión ya está conectada como una cuenta de «negocios». Elimina la cuenta de negocios si deseas conectarte como una cuenta básica en su lugar (no recomendado)."
 
@@ -4608,20 +4632,20 @@ msgstr "Medio (320x320)"
 msgid "Error: There is no connected account for the user %s."
 msgstr "Error: No hay una cuenta conectada para el usuario %s."
 
-#: inc/class-sb-instagram-post.php:275
+#: inc/class-sb-instagram-post.php:306
 msgid "No database ID."
 msgstr "Sin ID de base de datos."
 
-#: inc/class-sb-instagram-post.php:184 inc/class-sb-instagram-post.php:275
-#: inc/class-sb-instagram-post.php:285
+#: inc/class-sb-instagram-post.php:215 inc/class-sb-instagram-post.php:306
+#: inc/class-sb-instagram-post.php:316
 msgid "Error inserting post."
 msgstr "Error al insertar la publicación."
 
-#: inc/class-sb-instagram-post.php:590
+#: inc/class-sb-instagram-post.php:798
 msgid "Error updating post."
 msgstr "Error al actualizar la publicación."
 
-#: inc/admin/actions.php:240 inc/Builder/SBI_Source.php:161
+#: inc/admin/actions.php:240 inc/Builder/SBI_Source.php:171
 #: inc/class-sb-instagram-posts-manager.php:359
 msgid "Error connecting to %s."
 msgstr "Error al conectarse a %s."
@@ -4637,11 +4661,11 @@ msgstr "Error: Se ha alcanzado el límite de 30 hashtags únicos por semana."
 msgid "API error %s:"
 msgstr "Error de la API de %s:"
 
-#: admin/SBI_Global_Settings.php:1191
+#: admin/SBI_Global_Settings.php:1196
 msgid "Reset Error Log"
 msgstr "Restablecer registro de errores"
 
-#: admin/SBI_Global_Settings.php:1201 admin/SBI_Global_Settings.php:1217
+#: admin/SBI_Global_Settings.php:1206 admin/SBI_Global_Settings.php:1222
 msgid "Initial posts will be loaded using AJAX instead of added to the page directly. If you use page caching, this will allow the feed to update according to the \"Check for new posts every\" setting on the \"Configure\" tab."
 msgstr "Las publicaciones iniciales se cargarán usando AJAX en lugar de añadirse directamente a la página. Si utilizas el almacenamiento en caché de la página, esto permitirá que el feed se actualice de acuerdo con la configuración «Buscar nuevas publicaciones cada» de la pestaña «Configurar»."
 
@@ -4661,26 +4685,26 @@ msgstr "cada 12 horas"
 msgid "every 30 minutes"
 msgstr "cada 30 minutos"
 
-#: admin/SBI_Global_Settings.php:1121
+#: admin/SBI_Global_Settings.php:1126
 msgid "Every 24 hours"
 msgstr "Cada 24 horas"
 
-#: admin/SBI_Global_Settings.php:1120
+#: admin/SBI_Global_Settings.php:1125
 msgid "Every 12 hours"
 msgstr "Cada 12 horas"
 
-#: admin/SBI_Global_Settings.php:1119
+#: admin/SBI_Global_Settings.php:1124
 msgid "Every hour"
 msgstr "Cada hora"
 
-#: inc/class-sb-instagram-connected-account.php:359
-#: inc/class-sb-instagram-post.php:512
+#: inc/class-sb-instagram-connected-account.php:371
+#: inc/class-sb-instagram-post.php:558
 msgid "Error editing image."
 msgstr "Error al editar la imagen."
 
-#: inc/class-sb-instagram-connected-account.php:313
-#: inc/class-sb-instagram-connected-account.php:353
-#: inc/class-sb-instagram-post.php:506
+#: inc/class-sb-instagram-connected-account.php:315
+#: inc/class-sb-instagram-connected-account.php:357
+#: inc/class-sb-instagram-post.php:552
 msgid "Error saving edited image."
 msgstr "Error al guardar la imagen editada."
 
@@ -4701,21 +4725,21 @@ msgid "No posts found."
 msgstr "No se han encontrado publicaciones."
 
 #: inc/class-sb-instagram-feed.php:1637 inc/class-sb-instagram-feed.php:1638
-#: inc/class-sb-instagram-posts-manager.php:1141
+#: inc/class-sb-instagram-posts-manager.php:1142
 #: inc/class-sb-instagram-settings.php:1367
 msgid "Click here to troubleshoot"
 msgstr "Haz clic aquí para diagnosticar"
 
-#: instagram-feed.php:565 instagram-feed.php:592
+#: instagram-feed.php:583 instagram-feed.php:610
 msgid "There was an error when trying to create the database tables used for resizing images."
 msgstr "Se ha producido un error al intentar crear las tablas de la base de datos utilizadas para redimensionar las imágenes."
 
-#: inc/class-sb-instagram-posts-manager.php:732 instagram-feed.php:413
-#: instagram-feed.php:434
+#: inc/class-sb-instagram-posts-manager.php:733 instagram-feed.php:422
+#: instagram-feed.php:443
 msgid "There was an error creating the folder for storing resized images."
 msgstr "Se ha producido un error al crear la carpeta para almacenar las imágenes redimensionadas."
 
-#: admin/SBI_Global_Settings.php:1118 instagram-feed.php:352
+#: admin/SBI_Global_Settings.php:1123 instagram-feed.php:361
 msgid "Every 30 minutes"
 msgstr "Cada 30 minutos"
 
@@ -4789,12 +4813,12 @@ msgstr "Tamaño de la cabecera"
 msgid "Highlight"
 msgstr "Destacado"
 
-#: inc/Builder/SBI_Feed_Builder.php:1969
+#: inc/Builder/SBI_Feed_Builder.php:1975
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:125
 msgid "Masonry"
 msgstr "Mosaico"
 
-#: inc/Builder/SBI_Feed_Builder.php:1968
+#: inc/Builder/SBI_Feed_Builder.php:1974
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:113
 msgid "Grid"
 msgstr "Cuadrícula"
@@ -4820,7 +4844,7 @@ msgstr "El feed no se actualizará."
 msgid "Error: Access Token is not valid or has expired."
 msgstr "Error: El token de acceso no es válido o ha caducado."
 
-#: admin/SBI_Global_Settings.php:1143 inc/admin/class-sbi-new-user.php:276
+#: admin/SBI_Global_Settings.php:1148 inc/admin/class-sbi-new-user.php:276
 #: inc/admin/class-sbi-notifications.php:606
 msgid "No"
 msgstr "No"
@@ -4898,7 +4922,7 @@ msgstr "Mostrar paginación"
 msgid "Show Navigation Arrows"
 msgstr "Mostrar flechas de navegación"
 
-#: inc/Builder/SBI_Feed_Builder.php:1970
+#: inc/Builder/SBI_Feed_Builder.php:1976
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:119
 msgid "Carousel"
 msgstr "Carrusel"
@@ -4941,12 +4965,12 @@ msgstr "Autodetección (recomendado)"
 msgid "Random"
 msgstr "Al azar"
 
-#: admin/SBI_Global_Settings.php:1162
+#: admin/SBI_Global_Settings.php:1167
 msgid "Custom CSS"
 msgstr "CSS personalizado"
 
-#: inc/Builder/SBI_Feed_Builder.php:1414 inc/Builder/SBI_Feed_Builder.php:1597
-#: inc/Builder/SBI_Feed_Builder.php:1960
+#: inc/Builder/SBI_Feed_Builder.php:1414 inc/Builder/SBI_Feed_Builder.php:1603
+#: inc/Builder/SBI_Feed_Builder.php:1966
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:46
 #: inc/class-sb-instagram-feed-locator.php:462
 msgid "Header"
@@ -4957,7 +4981,7 @@ msgstr "Cabecera"
 msgid "Photos"
 msgstr "Fotos"
 
-#: inc/Builder/SBI_Feed_Builder.php:1966
+#: inc/Builder/SBI_Feed_Builder.php:1972
 #: inc/Builder/Tabs/SBI_Customize_Tab.php:107
 msgid "Layout"
 msgstr "Diseño"
@@ -4966,7 +4990,7 @@ msgstr "Diseño"
 msgid "General"
 msgstr "General"
 
-#: admin/SBI_Global_Settings.php:1142 inc/admin/class-sbi-new-user.php:270
+#: admin/SBI_Global_Settings.php:1147 inc/admin/class-sbi-new-user.php:270
 #: inc/admin/class-sbi-notifications.php:600
 msgid "Yes"
 msgstr "Sí"
@@ -4976,18 +5000,18 @@ msgstr "Sí"
 msgid "Support"
 msgstr "Soporte"
 
-#: inc/class-sb-instagram-settings.php:816 inc/if-functions.php:1901
+#: inc/class-sb-instagram-settings.php:816 inc/if-functions.php:1925
 msgid "Follow on Instagram"
 msgstr "Seguir en Instagram"
 
-#: inc/if-functions.php:1885
+#: inc/if-functions.php:1909
 msgid "Load More..."
 msgstr "Cargar más..."
 
 #: admin/SBI_Global_Settings.php:846 admin/views/settings/content.php:19
 #: inc/admin/actions.php:145 inc/Builder/SBI_Feed_Builder.php:599
 #: inc/Builder/SBI_Feed_Builder.php:612 inc/Builder/SBI_Feed_Builder.php:801
-#: inc/Builder/SBI_Feed_Builder.php:1955 inc/Builder/SBI_Feed_Builder.php:2035
+#: inc/Builder/SBI_Feed_Builder.php:1961 inc/Builder/SBI_Feed_Builder.php:2041
 #: inc/Builder/Tabs/SBI_Builder_Customizer_Tab.php:35
 msgid "Settings"
 msgstr "Ajustes"

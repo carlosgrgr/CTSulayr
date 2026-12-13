@@ -243,7 +243,7 @@ class Cookie_Law_Info_Cookie_Scaner extends Cookie_Law_Info_Cookieyes {
 			'edit.php?post_type=' . CLI_POST_TYPE,
 			__( 'Cookie Scanner', 'cookie-law-info' ),
 			__( 'Cookie Scanner', 'cookie-law-info' ),
-			'manage_options',
+			cky_manage_capability(),
 			'cookie-law-info-cookie-scaner',
 			array( $this, 'cookie_scaner_page' )
 		);
@@ -278,7 +278,7 @@ class Cookie_Law_Info_Cookie_Scaner extends Cookie_Law_Info_Cookieyes {
 	 */
 	public function cookie_scaner_page() {
 
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! cky_current_user_can_manage() ) {
 			wp_die( esc_html( __( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) ) );
 		}
 		if ( 'cookielawinfo_page_cookie-law-info-cookie-scaner' === get_current_screen()->id ) {

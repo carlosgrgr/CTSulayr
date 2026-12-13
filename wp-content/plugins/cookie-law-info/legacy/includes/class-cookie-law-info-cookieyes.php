@@ -122,7 +122,7 @@ if ( ! class_exists( 'Cookie_Law_Info_Cookieyes' ) ) {
 		 */
 		public function ajax_main_controller() {
 			check_ajax_referer( $this->module_id, '_wpnonce' );
-			if ( ! current_user_can( 'manage_options' ) ) {
+			if ( ! cky_current_user_can_manage() ) {
 				wp_die( esc_html__( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) );
 			}
 			if ( isset( $_POST['sub_action'] ) ) {
@@ -933,7 +933,7 @@ if ( ! class_exists( 'Cookie_Law_Info_Cookieyes' ) ) {
 		 */
 		public function ckyes_save_settings() {
 
-			if ( ! current_user_can( 'manage_options' ) ) {
+			if ( ! cky_current_user_can_manage() ) {
 				wp_die( esc_html__( 'You do not have sufficient permission to perform this operation', 'cookie-law-info' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 			check_admin_referer( 'cookielawinfo-update-' . CLI_SETTINGS_FIELD );
