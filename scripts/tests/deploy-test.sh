@@ -21,11 +21,20 @@ mkdir -p "$SITE" "$T/bin" "$T/tmp"
 cat > "$T/bin/wp" <<'STUB'
 #!/usr/bin/env bash
 echo "wp $* maintenance=$([ -f .maintenance ] && echo on || echo off)" >> "$WP_LOG"
-case "$1 $2" in
-  "db export") [ -z "${FAIL_BACKUP:-}" ] || exit 1; head -c 5000 /dev/zero | tr '\0' x ;;
-  "core update-db") [ -z "${FAIL_UPDATE:-}" ] || exit 1 ;;
-  "option get") echo http://test.invalid ;;
+case "$*" in
+  "db export"* | *--network*) echo "proc_open disabled" >&2; exit 1 ;;
+  "config get"*) echo "value of $3" ;;
+  "site list"*) printf 'http://one.invalid/\nhttp://two.invalid/\n' ;;
+  *"core update-db") [ -z "${FAIL_UPDATE:-}" ] || exit 1 ;;
+  "option get"*) echo http://test.invalid ;;
 esac
+STUB
+cat > "$T/bin/mysqldump" <<'STUB'
+#!/usr/bin/env bash
+[ "$MYSQL_PWD" = "value of DB_PASSWORD" ] && [ "${*: -1}" = "value of DB_NAME" ] || exit 1
+echo "-- data"
+[ -z "${FAIL_BACKUP:-}" ] || exit 0
+echo "-- Dump completed on today"
 STUB
 # Any network client is an error in this test.
 for c in ssh curl; do printf '#!/bin/sh\necho "%s called" >> "$WP_LOG"; exit 1\n' $c > "$T/bin/$c"; done
@@ -74,7 +83,10 @@ mkdir "$T/new"; git -C "$REPO" archive "$NEW" | tar -x -C "$T/new"
 for d in wp-admin wp-includes wp-content/plugins/woocommerce wp-content/themes/astra; do
   check "same as the branch: $d" diff -r "$T/new/$d" "$SITE/$d"
 done
-check "maintenance on during the database update" grep -q 'core update-db --network maintenance=on' "$WP_LOG"
+for u in one two; do
+  check "database updated under maintenance: $u" grep -q "url=http://$u.invalid/ core update-db maintenance=on" "$WP_LOG"
+done
+check "network database version saved" grep -qE 'wpmu_upgrade_site [0-9]+ maintenance=on' "$WP_LOG"
 check "maintenance off at the end" refute test -e "$SITE/.maintenance"
 check "backup is private" test "$(stat -c %a "$T/backups/$(last_backup)/database.sql.gz")" = 600
 run "" ; check "second run has nothing to deploy" grep -q 'Nothing to deploy' "$T/out"
