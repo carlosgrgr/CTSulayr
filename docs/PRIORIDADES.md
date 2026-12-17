@@ -1,6 +1,6 @@
 # Prioridades
 
-4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2, cerrada y desplegada en PROD el 11 de diciembre de 2026; las fases 3 y 4 (spec 24), cerradas y desplegadas en PROD el 11 de diciembre de 2026. El 11 de diciembre de 2026 se añadieron los puntos 8 a 11: el punto 8 (calendario de competiciones) está implementado y desplegado en PROD el 12 de diciembre de 2026, y los puntos 9 a 11 salen de él y están sin definir.
+4 de diciembre de 2026 · Estado: orden cerrado. Los puntos 1 a 3 están definidos, el punto 4 está valorado, el punto 5 está cerrado y desplegado en PROD, el punto 6 está en definición y el punto 7 (mejoras de la gestión de socios) está auditado y su fase 1 cerrada y desplegada en PROD el 4 de diciembre de 2026; la fase 2, cerrada y desplegada en PROD el 11 de diciembre de 2026; las fases 3 y 4 (spec 24), cerradas y desplegadas en PROD el 11 de diciembre de 2026. El 11 de diciembre de 2026 se añadieron los puntos 8 a 11: el punto 8 (calendario de competiciones) está implementado y desplegado en PROD el 12 de diciembre de 2026, y los puntos 9 a 11 salen de él y están sin definir. El 17 de diciembre de 2026 se añadió el punto 12 (redirecciones de acceso del socio), definido ese día a partir de la auditoría SEO.
 
 Este documento fija el orden de lo que falta por definir. No es una spec y no cambia requisitos ya escritos. Una fila de aquí no se implementa hasta que tenga su propio documento.
 
@@ -20,6 +20,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 9     | Primas con importe y monedero      | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 10    | Competiciones propias fuera de la FATRI | Sin definir            | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 11    | Valoración tras la competición     | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
+| 12    | Redirecciones de acceso del socio  | Definida                    | [SPEC-REDIRECCIONES-DE-ACCESO.md](club/SPEC-REDIRECCIONES-DE-ACCESO.md)             |
 
 
 El documento cercano no es la definición de la tarea. Hay que confirmar si vale o si la tarea es otra cosa.
@@ -86,3 +87,7 @@ Añadido el 11 de diciembre de 2026, al definir el punto 8 (K48). El deportista 
 ## 11. Valoración tras la competición
 
 Añadido el 11 de diciembre de 2026, al definir el punto 8 (K48). El deportista deja una nota o sus sensaciones sobre una competición hecha, que ven él y los gestores. Sin definir.
+
+## 12. Redirecciones de acceso del socio
+
+Añadido el 17 de diciembre de 2026, a partir de la auditoría SEO ([auditoria-seo.md](club/auditoria-seo.md), hallazgos #3 y #6). [SPEC-REDIRECCIONES-DE-ACCESO.md](club/SPEC-REDIRECCIONES-DE-ACCESO.md) (decisiones N1 a N6), definida ese día. Tres flujos del plugin del club siguen llevando a las páginas antiguas «Iniciar sesión» y «Perfil de deportista»: el enlace tras restablecer la contraseña, la entrada de un deportista en wp-admin y el cierre de sesión. Pasan a llevar a `/mi-cuenta/` (los dos primeros) y a la portada (el cierre de sesión, también el de Mi cuenta). Hasta que esté en PROD, esas dos páginas tienen que seguir publicadas (con `noindex`). Sin implementar.

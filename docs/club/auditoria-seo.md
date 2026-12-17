@@ -1,0 +1,202 @@
+# Auditoría SEO técnica — clubtriatlonsulayr.com
+
+- **Fecha:** 17 de diciembre de 2026
+- **Alcance:** blog 1 (club), con una revisión breve del blog 2 (`cnnazari.clubtriatlonsulayr.com`).
+- **Modo:** solo lectura. PROD no se ha tocado.
+- **Fuentes:**
+  - `curl` contra PROD para cabeceras, redirecciones, `robots.txt`, sitemaps, HTML renderizado y JSON-LD.
+  - Código local: tema hijo `ct-sulayr-theme`, plugins propios y `redsyspur`.
+  - Consultas `SELECT` a la base de datos local.
+  - Lectura del volcado `docs/db_prod/CTSulayr_prod_20261217.sql`, sin importarlo.
+- **Pila:**
+  - WordPress 7.2 multisite y Astra con el tema hijo.
+  - Yoast SEO 29.0 y WooCommerce 11.3.2.
+  - LiteSpeed en Hostinger, con PHP 8.5.13.
+
+## Discrepancias entre local y PROD (no son errores)
+
+| Ajuste | Local | PROD (volcado y `curl`) | Nota |
+|---|---|---|---|
+| `home` / `siteurl` | `http://clubtriatlonsulayr.local.com` | `https://clubtriatlonsulayr.com` | Propio del entorno. |
+| Contenido | Copia anterior | Actual | Algunas entradas de PROD no existen en local (por ejemplo, `/blog/ruta-bici-conchar-danielitos/` da 404 en local). Para auditar el contenido, la referencia es PROD. |
+
+## Reglas de reescritura (`wp rewrite list`)
+
+- 238 reglas. Las entradas resuelven con `blog/([^/]+)(?:/([0-9]+))?/?$` → `index.php?name=…`.
+- `use_verbose_page_rules` es `true` (la estructura lleva `%postname%`), así que la regla de páginas `(.?.+?)(?:/([0-9]+))?/?$` se comprueba antes que la de entradas. Es el comportamiento normal de WordPress y no causa conflictos mientras ninguna página se llame `blog`.
+- Existen las reglas de autor (`blog/author/([^/]+)/?$`) y de fechas (`blog/([0-9]{4})/([0-9]{1,2})/?$`). Las de autor confirman el hallazgo #9; las de fechas tienen `noindex` en Yoast.
+- No hay ninguna regla para `/blog/` como tal: confirma el 404 del hallazgo #7. Se resuelve asignando una página `blog` como página de entradas.
+
+## 1. Resumen ejecutivo
+
+1. **La indexación es correcta en lo esencial.**
+   - `blog_public` es 1 y `robots.txt` no bloquea nada.
+   - HTTPS y la versión sin `www` están bien unificadas.
+   - Hay `canonical` en las páginas indexables, el sitemap de Yoast es el único activo (`wp-sitemap.xml` y `sitemap.xml` redirigen con 301) y los 404 devuelven 404.
+2. **El sitemap y la indexación tienen ruido.** El sitemap incluye:
+   - páginas `noindex`: `/mi-cuenta/` y `/carrito/`;
+   - páginas que redirigen con 302: `/finalizar-compra/` y `/perfil-deportista/`;
+   - el archivo de autor, el login y atributos de talla de WooCommerce.
+
+   Para un sitio de unas 30 URLs útiles, eso es mucha señal débil.
+3. **Faltan metadatos básicos y parte de Yoast está en inglés.**
+   - 5 de 6 entradas y 10 de 11 páginas no tienen meta descripción.
+   - Los títulos de los archivos salen en inglés («Competición Archives», «Author at», «You searched for», «Page not found»), igual que la miga «Home» del schema.
+   - La entidad `Organization` no tiene `sameAs` (Instagram).
+4. **El rendimiento es el punto más débil.**
+   - El HTML no tiene caché de página: TTFB de 0,46 a 0,8 s y ninguna cabecera de caché.
+   - Se cargan 13 hojas CSS y 22 scripts en todas las páginas, entre ellos jQuery UI de Redsys, Bootstrap completo y los scripts de WooCommerce.
+   - Hay 178 KB de CSS en línea y el HTML de la portada pesa 338 KB.
+   - La imagen LCP pesa 824 KB en JPEG de 2560 px, sin `fetchpriority` y sin WebP, aunque Imagify está configurado para WebP.
+5. **La arquitectura del contenido es escasa.**
+   - `/blog/` da 404: no hay índice del blog.
+   - Los enlaces de la portada apuntan a anclas (`#unete`) y no a `/hazte-socio/` ni a `/tienda/`.
+   - El autor aparece con el nombre de usuario de acceso, «clubtriatlonsulayr», en el schema, en `meta author` y en la URL del autor.
+
+## 2. Tabla de hallazgos
+
+| # | Prioridad | Área | Evidencia exacta | Impacto SEO | Solución propuesta |
+|---|---|---|---|---|---|
+| 1 | **Alta** | Rendimiento / CWV | `curl -sI https://clubtriatlonsulayr.com/`: sin `cache-control` ni `x-litespeed-cache`. TTFB de 0,46 a 0,81 s en 4 peticiones. `server: LiteSpeed`. | El TTFB alto penaliza el LCP en móvil y el presupuesto de rastreo. | Instalar y configurar **LiteSpeed Cache**, nativo en Hostinger. Excluir `/mi-cuenta/`, `/carrito/`, `/finalizar-compra/`, `/iniciar-sesion/`, la cookie de sesión de WooCommerce y los endpoints de Redsys. Probarlo primero en staging, porque afecta a pagos y sesiones. |
+| 2 | **Alta** | Rendimiento / LCP | Portada: imagen de portada `img_9811-scaled.jpg`, 2560×1920, **824 KB**, `content-type: image/jpeg`. No lleva `fetchpriority` ni `preload`; el `fetchpriority="high"` lo recibe el logo. Tampoco hay `<picture>` ni `.webp` (`…-01.jpg.webp` da 404). En el volcado, `imagify_settings` no tiene `display_nextgen` y sí `lossless=1`. | LCP lento en móvil; es el principal riesgo de Core Web Vitals. | En Imagify: activar «Mostrar imágenes en formato nuevo» (`<picture>`), pasar a compresión inteligente o con pérdida y optimizar en bloque, generando los WebP. Volver a subir la portada a 1920 px como máximo. Añadir `fetchpriority="high"` a la imagen del Cover, con el filtro `wp_get_attachment_image_attributes` o `render_block_core/cover`, y quitárselo al logo. |
+| 3 | **Alta** | Indexación / sitemap | `page-sitemap.xml` contiene `/mi-cuenta/` y `/carrito/` (`noindex, follow`), además de `/finalizar-compra/` (302 a `/carrito/`) y `/perfil-deportista/` (302 a `/iniciar-sesion` y luego 301 a `/iniciar-sesion/`). | Search Console marca errores del tipo «Enviada pero marcada como noindex» o «con redirección». El sitemap pierde fiabilidad. | En Yoast, poner **noindex** en `/finalizar-compra/`, `/perfil-deportista/` e `/iniciar-sesion/`, o excluirlas con el filtro `wpseo_exclude_from_sitemap_by_post_ids`. Yoast quita las páginas `noindex` del sitemap: comprobar después que `/mi-cuenta/` y `/carrito/` desaparecen y, si no, excluirlas por ID. |
+| 4 | **Alta** | On-page | Sin `<meta name="description">` en `/iniciar-sesion/`, `/tienda/`, `/hazte-socio/`, las tres políticas y 5 de 6 entradas (`python3 chk.py …`). Solo tienen descripción la portada y `/blog/ruta-bici-conchar-danielitos/`. En el volcado, `wpseo_titles`: `metadesc-post`, `metadesc-page` y `metadesc-tax-*` vacíos. | Google genera el fragmento por su cuenta, con peor CTR en las búsquedas de marca y locales («club triatlón Granada»). | Escribir una meta descripción de 120 a 155 caracteres en `/hazte-socio/`, `/tienda/` y cada entrada. Como reserva, plantilla `%%excerpt%%` para entradas y `%%term_description%%` para categorías. |
+| 5 | **Alta** | On-page / idioma | En el volcado, `wpseo_titles`: `title-tax-category` y `title-tax-post_tag` = «%%term_title%% Archives…», `title-author-wpseo` = «%%name%%, Author at…», `title-search-wpseo` = «You searched for…», `title-404-wpseo` = «Page not found…», `breadcrumbs-home` = «Home», `breadcrumbs-archiveprefix` = «Archives for», `rssafter` = «The post %%POSTLINK%% appeared first on…». Lo confirma PROD: `<title>Competición Archives - Club Triatlón Sulayr</title>` y la miga «Home» en el JSON-LD. | Títulos en inglés en un sitio `es_ES`. Las SERP de categoría y etiqueta quedan pobres y las migas salen mezcladas. | Yoast → Ajustes → Apariencia en el buscador: traducir las plantillas. Por ejemplo: «%%term_title%% %%page%% %%sep%% %%sitename%%», «Resultados para %%searchphrase%%», «Página no encontrada», migas «Inicio» y «Archivo de», y el texto de RSS en español. |
+| 6 | **Media** | Rastreo / redirecciones | `http://www.clubtriatlonsulayr.com/` → 301 `https://www.…/` → 301 (`x-redirect-by: WordPress`) `https://clubtriatlonsulayr.com/`: **2 saltos**. `/perfil-deportista/` → 302 `/iniciar-sesion` → 301 `/iniciar-sesion/`. El origen es `wp-content/plugins/club-triatlon-sulayr/templates/page-user-profile.php:18`, con `site_url( CustomTemplates::TEMPLATE_LOGIN['url'] )`, y `src/Infrastructure/CustomTemplates.php:12` y `:17`, sin barra final. | Cadenas leves que restan un poco de autoridad y hacen perder rastreos. | Redirigir `www` directamente a `https://clubtriatlonsulayr.com` en el `.htaccess` de PROD o en hPanel. Añadir la barra final a las constantes de `CustomTemplates` o envolverlas con `trailingslashit()`, y usar `home_url()` en lugar de `site_url()`. La parte del plugin está en [SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md). |
+| 7 | **Media** | Arquitectura | `https://clubtriatlonsulayr.com/blog` y `/blog/` dan **404**, porque `page_for_posts = 0`. Las entradas cuelgan de `/blog/…`, pero no hay índice. La paginación de categorías (`/blog/category/competicion/page/2/`) da 404, lo cual es correcto con 6 entradas. | Falta una página central que reparta autoridad hacia las noticias. Una URL que el usuario intuye da error. | Crear la página «Noticias» o «Blog» con el slug `blog`, asignarla como página de entradas (Ajustes → Lectura) y enlazarla desde el menú y desde «Lo último del club». |
+| 8 | **Media** | Enlazado interno | Los enlaces de la portada a «Hazte socio» y «Contacto» son anclas `#unete`; no hay ningún enlace a `/hazte-socio/` ni a `/tienda/` desde la portada. El menú solo tiene anclas, Inicio, Mi cuenta y Perfil de deportista. | Las páginas de conversión (`/hazte-socio/`, `/tienda/`) quedan casi huérfanas y apenas reciben autoridad interna. | Enlazar `/hazte-socio/`, `/tienda/` y el índice del blog desde el menú principal y desde el CTA de la portada. Quitar «Perfil de deportista» del menú público: es privado y redirige. |
+| 9 | **Media** | Indexación / thin content | En PROD se indexan, con `index, follow`: `/blog/author/clubtriatlonsulayr/` (un solo autor, H1 «Nombre del autor:clubtriatlonsulayr»), las etiquetas `/blog/tag/{danielitos,navidad,valle-de-lecrin}/` (1 entrada cada una), los atributos `/talla-wabiks/{s,m,l}…/`, las etiquetas de producto (`/product-tag/deporte/`…) e `/iniciar-sesion/`. | Páginas casi vacías o duplicadas de otras taxonomías, que diluyen la calidad del sitio. | En Yoast: desactivar los archivos de autor (sitio de un solo autor) y poner `noindex` a las etiquetas de entrada, las etiquetas de producto y el atributo `pa_talla-wabiks`. Mantener indexadas las categorías y `product_cat`. |
+| 10 | **Media** | Schema / E-E-A-T | Article → `author.name = "clubtriatlonsulayr"`, `<meta name="author" content="clubtriatlonsulayr">` y la URL `/blog/author/clubtriatlonsulayr/`: el nombre visible es el **usuario de acceso**. | La autoría no aporta confianza. Además, publica el nombre de usuario para el login, lo que facilita ataques de fuerza bruta. | Cambiar el «Nombre público» del usuario a «Club Triatlón Sulayr» o a la persona que escribe, con un *nicename* distinto del login. Con los archivos de autor desactivados (#9), Yoast usa la organización. |
+| 11 | **Media** | Schema | Portada: `Organization` con `name` y `logo`, pero **sin `sameAs`**. En el volcado, `wpseo_social.instagram_url` está vacío, aunque la web enlaza `https://www.instagram.com/clubtriatlonsulayr/`. Tampoco hay `description`, `email` ni dirección. | Peor consolidación de la entidad y del panel de conocimiento. | En Yoast → Ajustes → Representación del sitio: añadir Instagram (y otros perfiles) en «Otros perfiles», más la descripción y el email de la organización. Valorar `SportsClub` y `SportsOrganization` con `address` (Granada) mediante el filtro `wpseo_schema_organization`. |
+| 12 | **Media** | Schema / WooCommerce | `/product/sudadera/` tiene **dos `BreadcrumbList`**: Yoast (`Home` > `Tienda` > producto) y WooCommerce (`Inicio` > `Equipación 2025-2026` > producto). El `Product` de WooCommerce no lleva `brand`, `hasMerchantReturnPolicy` ni `shippingDetails`. | Datos estructurados contradictorios, y avisos de «fichas de comerciante» en Search Console. | Quitar las migas JSON-LD de WooCommerce con `add_filter( 'woocommerce_structured_data_breadcrumblist', '__return_false' )`, o dejar las de Yoast con «Inicio» (#5). Añadir `brand` y la política de devoluciones con el filtro `woocommerce_structured_data_product`, enlazando `/politica-de-devoluciones/`. |
+| 13 | **Media** | Rendimiento | `wp-content/plugins/redsyspur/class-wc-redsys.php:73` y `:104-118` (`redsys_enqueue_assets`): carga en **todas** las páginas jQuery UI core, mouse, resizable, draggable, controlgroup, checkboxradio, button y dialog, más `jquery-ui.min.css`. | 8 JS y 1 CSS de más en cada página. Peores INP y LCP. | Código de terceros: no editarlo. Desencolarlo desde el plugin del club o el tema hijo en `wp_enqueue_scripts` con prioridad 100 si no es `is_checkout()` ni `is_account_page()` (`wp_dequeue_script( 'jquery-ui-dialog' )` y `wp_dequeue_style( 'jquery-ui-css' )`). Probar el pago en staging. |
+| 14 | **Media** | Rendimiento | `wp-content/plugins/club-triatlon-sulayr/src/App/App.php:228-232` (`load_public_assets`): Bootstrap 5 completo (CSS de 232 KB y JS de 80 KB) y `styles.css`, que depende de `woocommerce-general`, en todas las páginas públicas. A eso se suman los scripts de WooCommerce (`add-to-cart`, `woocommerce.min.js`, `sourcebuster`, `order-attribution`) en la portada y las entradas. | CSS que bloquea el renderizado y JS innecesario en las páginas de contenido. | Cargar Bootstrap y los estilos del club solo donde se usan: `is_account_page()`, plantillas de perfil y login, ranking. Desactivar la atribución de pedidos de WooCommerce si no se usa (WooCommerce → Ajustes → Avanzado → Funcionalidades). |
+| 15 | **Media** | Rendimiento | 178 KB de `<style>` en línea en la portada: `astra-theme-css-inline-css` (92 KB), `wp-block-cover` (20 KB), `global-styles` (16 KB), `woocommerce-general-inline-css` (16 KB, en la portada) y `wp-custom-css` (7 KB). El HTML pesa 338 KB sin comprimir. | Más bytes antes del primer pintado y sin caché entre páginas. | Con caché de página (#1) se mitiga. En Astra, desactivar los módulos que no se usen y activar «Cargar CSS dinámico desde archivo» (Personalizar → Rendimiento). Pasar `wp-custom-css` al `style.css` del tema hijo. |
+| 16 | **Media** | Rendimiento / fuentes | `wp-content/themes/ct-sulayr-theme/functions.php:61-72`: Google Fonts externo (Archivo con eje de anchura e itálica, Instrument Sans y **JetBrains Mono**) en el front, con `enqueue_block_assets`. No hay `preconnect`. | CSS de bloqueo desde un tercer dominio. Además, el uso de Google Fonts sin consentimiento es un riesgo RGPD conocido en la UE. | Alojar las fuentes en local (woff2 con subconjunto latino, `font-display: swap`) y precargar la de los titulares. Cargar JetBrains Mono solo donde haga falta. |
+| 17 | **Media** | Imágenes / accesibilidad | Imágenes sin `alt` dentro de `<main>`: `/blog/caye-al-podio…/` 14 de 14, `/blog/ruta-bici-conchar-danielitos/` 2 de 2, y la imagen destacada de las tres entradas de octubre. La imagen de la portada tiene `alt=""`. | Se pierde tráfico de Google Imágenes y hay un problema de accesibilidad. | Rellenar el texto alternativo en la Biblioteca de medios: el de la imagen destacada se aplica en todas partes. Revisar las galerías de crónicas. |
+| 18 | **Media** | Multisite | `https://cnnazari.clubtriatlonsulayr.com/robots.txt` dice `Sitemap: https://clubtriatlonsulayr.com/sitemap_index.xml`, el del dominio principal, aunque el subdominio tiene su propio `/sitemap_index.xml` (200). Además, la web de reservas es indexable (`index, follow`). | Señal de sitemap cruzada. Puede que no interese indexar una herramienta de reservas. | Decidir si el blog 2 debe indexarse. Si no, `blog_public = 0` en ese sitio. Si sí, que su `robots.txt` apunte a su propio sitemap. |
+| 19 | **Baja** | On-page | El `<title>` de la portada es solo «Club Triatlón Sulayr» (`title-home-wpseo` = `%%sitename%% %%page%% %%sep%% %%sitedesc%%`, pero en la página 2539 se ha puesto un título propio). Algunas entradas pasan de 100 caracteres (`/blog/ubeda-se-tine-…`, 118). | Se desaprovecha la palabra clave local («club de triatlón en Granada») y Google corta los títulos largos. | Portada: «Club Triatlón Sulayr · Club de triatlón en Granada». Títulos SEO de las entradas por debajo de unos 60 caracteres, como ya se hizo en la de Cónchar. |
+| 20 | **Baja** | Encabezados | Portada: H1, luego **H3** («Técnica y agua abierta», «Puertos de la sierra», «Series y tiradas largas») antes del primer H2. En el pie, H2 «Club» y «Socios» y H4 «Contacto». Archivo de autor con el H1 «Nombre del autor:clubtriatlonsulayr», sin espacio. | Menor. Hay salto de nivel, y el pie y los widgets llevan encabezados que no son contenido. | Pasar las tarjetas del hero a H2 o a párrafos destacados, y los títulos del pie a `<p>` con estilo. El H1 del autor desaparece con el #9. |
+| 21 | **Baja** | Duplicados | `/product/sudadera/` («Sudadera con cremallera») y `/product/sudadera-2/` («Sudadera») son dos fichas casi iguales. | Canibalización menor. | Unificarlas en un producto variable o diferenciar el contenido. Si se elimina una, redirigirla con 301. |
+| 22 | **Baja** | Higiene del `<head>` | En la portada: `meta generator` de WordPress 7.2 y WooCommerce 11.3.2, `xmlrpc.php?rsd`, `rel=shortlink`, feed de comentarios y emojis. En `wpseo`, todas las opciones `remove_*` del rastreo están a `false`. | Ruido de rastreo y exposición de versiones. | Yoast → Ajustes → Optimización del rastreo: quitar el *shortlink*, RSD/WLW, *generator*, los emojis, el feed de comentarios y los feeds de etiquetas y autores. |
+| 23 | **Baja** | Paginación | `https://clubtriatlonsulayr.com/page/2/` da 200 con la portada repetida y `canonical` a `/`. | Bajo, porque el `canonical` lo resuelve. | Opcional: devolver 404 en `/page/N/` de una portada estática. |
+| 24 | **Baja** | Verificación | En el volcado, `wpseo`: `googleverify` y `msverify` vacíos y `semrush_country_code = "us"`. | Solo afecta si Search Console no está verificado por DNS. | Confirmar la verificación de la propiedad de dominio en Search Console y Bing Webmaster Tools (importable desde GSC). Si se usa Semrush, poner el país `es`. |
+
+**Correcto (sin acción):**
+- `robots.txt` mínimo y con su sitemap.
+- `wp-sitemap.xml` y `sitemap.xml` redirigen con 301 al índice de Yoast.
+- Adjuntos redirigidos al archivo (`disable-attachment = true`, comprobado con `?attachment_id=2281` → 301).
+- Fechas y búsqueda con `noindex, follow`.
+- Feeds con `X-Robots-Tag: noindex, follow`.
+- `canonical` propio en todas las páginas indexables.
+- `lang="es"` y `og:locale es_ES`.
+- Brotli activo.
+- Estáticos con `cache-control: max-age=604800`, compatible con `App::asset_version()`.
+- Las imágenes de portada y entradas tienen `width` y `height` y no ponen `lazy` a la primera imagen.
+- Staging protegido (401).
+- Un solo idioma, así que `hreflang` no aplica.
+- Un único JSON-LD de Yoast por página, salvo en los productos (#12).
+
+## 3. Plan de acción por fases
+
+### Hoy (ajustes de Yoast e Imagify, sin código y reversibles) — hecha el 17 de diciembre de 2026, comprobada en PROD
+1. ✅ Plantillas de Yoast en español, migas incluidas (#5).
+2. ✅ `noindex` en `/carrito/`, `/mi-cuenta/`, `/finalizar-compra/`, `/perfil-deportista/` e `/iniciar-sesion/`. El sitemap de páginas queda con la portada, `/tienda/`, `/hazte-socio/` y las tres políticas (#3).
+3. ✅ Archivos de autor desactivados (301 a la portada). `noindex` en las etiquetas de entrada y de producto y en `pa_talla-wabiks` (#9).
+4. ✅ `Organization` con `alternateName` y `sameAs` (Facebook, Instagram, Strava y YouTube), y autor «Club Triatlón Sulayr» (#10, #11). La descripción de la organización es de Yoast Premium: queda para esta semana, por código.
+5. ⚠️ Imagify: compresión inteligente y WebP servido con reglas de reescritura (no `<picture>`, para no descolocar el bloque Cover). Solo 41 de 202 imágenes tienen WebP; falta generar el resto (cuota de Imagify). La imagen de la portada bajó de 824 a 543 KB, todavía en JPEG (#2).
+6. ✅ Optimización del rastreo de Yoast: sin *generator*, *shortlink*, RSD, oEmbed, emojis ni `X-Powered-By`; feeds de comentarios, etiquetas y búsqueda redirigidos. El feed del blog y los de categoría siguen activos (#22).
+
+### Esta semana (código propio y pruebas en staging)
+1. LiteSpeed Cache con las exclusiones de WooCommerce, Redsys y área de socios, probado en staging antes de PROD (#1).
+2. 🔧 Desencolar los recursos de Redsys y Bootstrap fuera de las páginas donde hacen falta (#13, #14). Hecho en local el 17 de diciembre de 2026; pendiente de commit, staging y PROD:
+   - Bootstrap completo, `styles.css` del plugin y `profile-bento.css` solo en Mi cuenta, en las plantillas del plugin y en las páginas con `[sulayr_solicitud_alta]` o `[sulayr_ranking]`.
+   - En el resto se cargan solo `bootstrap-reboot.min.css` (10 KB) y `public/css/site-base.css`, con la regla global `nav { margin: 2rem 0 }` de `styles.css`, de la que depende la altura de la cabecera. Así el aspecto no cambia: las capturas de portada, tienda, carrito, categoría y entrada salen idénticas píxel a píxel en escritorio y móvil.
+   - jQuery UI de Redsys desencolado fuera del pago y de Mi cuenta, desde el plugin del club.
+   - Unos 390 KB menos de CSS y JS sin comprimir en cada página pública.
+3. 🔧 `fetchpriority="high"` en la imagen del Cover de la portada (filtro `render_block_core/cover` en el tema hijo), y el logo pasa a `auto` solo en la portada. Hecho en local, pendiente de staging y PROD. Falta la versión de 1920 px de la portada, que depende de volver a subirla o de los WebP de Imagify (#2).
+4. ⏳ Redirección directa de `www` (#6). Solo `http://www.` da dos saltos (a `https://www.` y luego al dominio sin `www`); `https://www.` ya va en uno. Se arregla en el `.htaccess` de PROD, que el despliegue no toca, con las reglas de la sección 5, antes de `# BEGIN WordPress`. Las redirecciones del plugin a `/iniciar-sesion` y `/perfil-deportista` (restablecer contraseña, wp-admin y cierre de sesión) van en [SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md), prioridad 12. Hasta que esté en PROD, esas dos páginas siguen publicadas con `noindex`.
+5. 🔧 Schema (#11 y #12), en `src/Modules/Seo/StructuredData.php` del plugin del club, con tests. Hecho en local, pendiente de staging y PROD:
+   - Fuera las migas JSON-LD de WooCommerce: queda solo el `BreadcrumbList` de Yoast.
+   - `Product` con `brand` (el nombre del sitio) y `hasMerchantReturnPolicy` en cada oferta: sin devoluciones, porque todo se fabrica bajo pedido. Enlaza la página de WooCommerce → Ajustes → Avanzado → «Términos y condiciones», que hoy es `/politica-de-devoluciones/`. No se añade `shippingDetails`, porque la política no fija envíos.
+   - `Organization` pasa a `Organization` + `SportsOrganization`, con descripción, correo y dirección. El correo y la dirección salen de los ajustes de WooCommerce («Dirección del remitente» en Correos electrónicos y «Dirección de la tienda» en Generales); si están vacíos, no se publican. Para que salga la dirección hay que rellenar en PROD la dirección de la tienda (calle, ciudad y código postal).
+6. ⏳ Meta descripciones (#4) y textos alternativos (#17): redactados en la sección 5, falta pegarlos en wp-admin.
+
+### Más adelante
+1. Página «Blog» o «Noticias» en `/blog/` y enlaces del menú a `/hazte-socio/` y `/tienda/` (#7, #8).
+2. Fuentes alojadas en local (#16) y CSS dinámico de Astra en archivo (#15).
+3. Decidir la indexación de `cnnazari` (#18), unificar las sudaderas (#21) y la jerarquía de encabezados de la portada (#20).
+4. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
+5. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
+
+## 4. Comprobaciones pendientes (fuera de alcance desde aquí)
+
+| Comprobación | Herramienta | Por qué |
+|---|---|---|
+| Cobertura de indexación («Rastreada, no indexada», «Enviada con noindex», duplicados sin canonical seleccionado) | Search Console → Páginas | Confirmar el efecto de #3 y #9 y detectar URLs antiguas de la web anterior. |
+| Estado del sitemap enviado y fecha de la última lectura | Search Console → Sitemaps | Comprobar que se envió `sitemap_index.xml` y no `wp-sitemap.xml`. |
+| URLs antiguas con estructura de fecha o del sitio anterior que den 404 | Search Console → Páginas (404) y enlaces externos | Desde aquí solo se pudo probar una muestra. Los 404 con enlaces entrantes necesitan una 301. |
+| LCP, INP y CLS de usuarios reales | CrUX / PageSpeed Insights (campo), informe CWV de GSC | Con este tráfico es probable que no haya datos de campo; habrá que usar los de laboratorio. |
+| LCP en laboratorio y elemento LCP real en móvil | PageSpeed Insights / Lighthouse | Confirmar que el LCP es la imagen del Cover (#2) y medir el antes y el después de la caché (#1). |
+| Resultados enriquecidos (Product, Breadcrumb) | Prueba de resultados enriquecidos y GSC → Mejoras | Validar #12 tras el cambio. |
+| Rastreo completo: huérfanas, enlaces rotos, profundidad, títulos y descripciones duplicados | Screaming Frog / Sitebulb | Aquí solo se analizaron las 58 URLs de los sitemaps y una muestra de rutas. |
+| Verificación de la propiedad y del subdominio `cnnazari` | Search Console (propiedad de dominio) | Ver #18 y #24. |
+| Ficha de Google Business Profile coherente con `Organization` (nombre, web, Instagram) | Google Business Profile | Clave para las búsquedas locales en Granada. |
+| Reglas reales de `.htaccess` y servidor en PROD (redirección `www`) | SSH a Hostinger | El `.htaccess` del repositorio solo tiene el bloque de WordPress; la redirección de HTTP a HTTPS la hace el servidor o hPanel. |
+
+## 5. Textos y reglas para pegar en PROD
+
+### Meta descripciones (#4)
+
+En cada página o entrada: Yoast → «Meta descripción». Todas tienen entre 120 y 155 caracteres.
+
+| Página | Meta descripción |
+|---|---|
+| `/hazte-socio/` | Hazte socio del Club Triatlón Sulayr en Granada: plan de entrenamiento, sesiones en grupo de natación, ciclismo y carrera, y entrenador. Alta online. |
+| `/tienda/` | Equipación oficial del Club Triatlón Sulayr: triatlón, ciclismo, running y casual con el diseño del club. Tienda para socios, prendas bajo pedido. |
+| `/politica-de-privacidad/` | Cómo trata el Club Triatlón Sulayr tus datos personales: responsable, finalidades, plazos de conservación y cómo ejercer tus derechos según el RGPD. |
+| `/politica-de-cookies/` | Qué cookies usa la web del Club Triatlón Sulayr, para qué sirve cada una y cómo aceptarlas, rechazarlas o cambiar tu elección en cualquier momento. |
+| `/politica-de-devoluciones/` | Devoluciones de la equipación del Club Triatlón Sulayr: prendas fabricadas bajo pedido, garantía legal de 3 años y cómo comunicarnos un defecto. |
+| II Triatlón Valle de Lecrín | II Triatlón Valle de Lecrín «La Joya Escondida»: 111 triatletas en el embalse de Béznar, en una prueba sprint organizada por el Club Triatlón Sulayr. |
+| Hidratos, líquidos y cafeína | Cuántos hidratos tomar, cómo hidratarte y cuándo usar cafeína en competición, según el consenso del ACSM y la ISSN. Guía según lo que dure la prueba. |
+| ¿Polarizado o piramidal? | Entrenamiento polarizado o piramidal: qué dicen los estudios sobre cómo repartir la intensidad en triatlón y deportes de resistencia, sin exagerar. |
+| Úbeda se tiñe de Sulayr | Oro y plata para nuestras chicas en el I Duatlón por Relevos 3x Úbeda Nazarí: nueve equipos del Club Triatlón Sulayr en una prueba nueva. |
+| Caye, al podio en la Carrera Urbana | Caye sube al podio en la Carrera Urbana Universidad – Ciudad de Granada: 10 km por el centro de la ciudad con 17 corredores del Club Triatlón Sulayr. |
+
+### Textos alternativos (#17)
+
+En Medios → Biblioteca, buscando el archivo: el texto se aplica a todos los sitios donde se use la imagen. En las imágenes ya insertadas en una entrada (las de la crónica de la Carrera Urbana y la ruta a Cónchar), hay que rellenarlo también en el bloque de la entrada. La imagen de la portada es el fondo del bloque Cover y debe seguir con `alt=""`.
+
+| Archivo (en `uploads/`) | Texto alternativo |
+|---|---|
+| `2025/08/alm04embdebeznar1-1.jpg` | Embalse de Béznar en el Valle de Lecrín, rodeado de montes verdes |
+| `2026/10/55586631831_2c2df2269f_o-…jpg` | Grupo de ciclistas con maillot del club rodando por una carretera llana |
+| `2026/10/55585599737_d379f49630_o-…jpg` | Equipo del club cruzando el arco del VIII Triatlón Contrarreloj por Equipos |
+| `2026/11/WhatsApp-Image-2026-11-08-at-11.21.57-….jpeg` | Foto de grupo del club con camisetas salmón antes de la Carrera Urbana Universidad |
+| `2026/11/WhatsApp-Image-2026-11-08-at-11.22.01-….jpeg` | Socios del club posando junto a la valla de la Universidad de Granada antes de la salida |
+| `2026/11/55640804090_3e24f60014_o-….jpg` | Tres corredoras del club por una calle del centro de Granada |
+| `2026/11/55640537923_36f89b8dcc_o-….jpg` | Corredores del club en una calle estrecha del centro durante la carrera |
+| `2026/11/55640387781_5daa685e6e_o-….jpg` | Grupo de corredores del club en plena carrera por el casco urbano |
+| `2026/11/55639035692_057f8c3fff_o-….jpg` | Dos corredores y una corredora del club en el recorrido de 10 km |
+| `2026/11/55640006586_b3a4162fd2_o-….jpg` | Corredores del club con la camiseta de la carrera junto a las vallas |
+| `2026/11/55640226079_56b1e39d21_o-….jpg` | Socios del club corriendo con camiseta salmón en la Carrera Urbana Universidad |
+| `2026/11/55639023947_1df4fb190d_o-….jpg` | Tres corredores del club llegando a la zona de meta |
+| `2026/11/55640006671_c3565455a2_o-….jpg` | Corredores del club en la recta de meta de los Paseos Universitarios |
+| `2026/11/55639024147_e8ee1ed5b3_o-….jpg` | Corredora del club entrando en meta entre el público |
+| `2026/11/55639995111_9eb0fb8f80_o-….jpg` | Corredora y corredor del club en los últimos metros de la carrera |
+| `2026/11/WhatsApp-Image-2026-11-09-at-12.46.39-1.jpeg` | Podio de la Carrera Urbana Universidad – Ciudad de Granada |
+| `2026/12/WhatsApp-Image-2026-12-14-at-11.49.51.jpeg` | Ciclistas del club subiendo un puerto en la ruta a Cónchar |
+| `2026/12/WhatsApp-Image-2026-12-14-at-11.42.37-1.jpeg` | Socios del club desayunando danielitos en un bar de Cónchar |
+
+### Redirección de `www` (#6)
+
+En el `.htaccess` de la raíz de PROD (`public_html`), al principio, antes de `# BEGIN WordPress`. Solo afecta a `www.clubtriatlonsulayr.com`, no a `cnnazari` ni a staging:
+
+```apache
+# www -> sin www, en un solo salto
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.clubtriatlonsulayr\.com$ [NC]
+RewriteRule ^ https://clubtriatlonsulayr.com%{REQUEST_URI} [R=301,L]
+```
+
+Si `http://www.` sigue dando dos saltos, la redirección a HTTPS la hace el servidor antes del `.htaccess` y no se puede evitar desde aquí.
