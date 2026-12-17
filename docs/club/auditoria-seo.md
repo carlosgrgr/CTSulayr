@@ -108,18 +108,18 @@
 6. ✅ Optimización del rastreo de Yoast: sin *generator*, *shortlink*, RSD, oEmbed, emojis ni `X-Powered-By`; feeds de comentarios, etiquetas y búsqueda redirigidos. El feed del blog y los de categoría siguen activos (#22).
 
 ### Esta semana (código propio y pruebas en staging)
-1. LiteSpeed Cache con las exclusiones de WooCommerce, Redsys y área de socios, probado en staging antes de PROD (#1).
-2. 🔧 Desencolar los recursos de Redsys y Bootstrap fuera de las páginas donde hacen falta (#13, #14). Hecho en local el 17 de diciembre de 2026; pendiente de commit, staging y PROD:
+1. LiteSpeed Cache con las exclusiones de WooCommerce, Redsys y área de socios, probado en staging antes de PROD (#1). El plugin (7.9.5) ya está instalado en PROD, pero desactivado y fuera del repositorio.
+2. ✅ Desencolar los recursos de Redsys y Bootstrap fuera de las páginas donde hacen falta (#13, #14). En PROD desde el 17 de diciembre de 2026 (`6cd668a44`), comprobado:
    - Bootstrap completo, `styles.css` del plugin y `profile-bento.css` solo en Mi cuenta, en las plantillas del plugin y en las páginas con `[sulayr_solicitud_alta]` o `[sulayr_ranking]`.
    - En el resto se cargan solo `bootstrap-reboot.min.css` (10 KB) y `public/css/site-base.css`, con la regla global `nav { margin: 2rem 0 }` de `styles.css`, de la que depende la altura de la cabecera. Así el aspecto no cambia: las capturas de portada, tienda, carrito, categoría y entrada salen idénticas píxel a píxel en escritorio y móvil.
    - jQuery UI de Redsys desencolado fuera del pago y de Mi cuenta, desde el plugin del club.
    - Unos 390 KB menos de CSS y JS sin comprimir en cada página pública.
-3. 🔧 `fetchpriority="high"` en la imagen del Cover de la portada (filtro `render_block_core/cover` en el tema hijo), y el logo pasa a `auto` solo en la portada. Hecho en local, pendiente de staging y PROD. Falta la versión de 1920 px de la portada, que depende de volver a subirla o de los WebP de Imagify (#2).
+3. ⚠️ `fetchpriority="high"` en la imagen del Cover de la portada (filtro `render_block_core/cover` en el tema hijo), y el logo pasa a `auto` solo en la portada. En PROD desde el 17 de diciembre de 2026 (`6cd668a44`). Falta la versión de 1920 px de la portada, que depende de volver a subirla o de los WebP de Imagify (#2).
 4. ⏳ Redirección directa de `www` (#6). Solo `http://www.` da dos saltos (a `https://www.` y luego al dominio sin `www`); `https://www.` ya va en uno. Se arregla en el `.htaccess` de PROD, que el despliegue no toca, con las reglas de la sección 5, antes de `# BEGIN WordPress`. Las redirecciones del plugin a `/iniciar-sesion` y `/perfil-deportista` (restablecer contraseña, wp-admin y cierre de sesión) van en [SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md), prioridad 12. Hasta que esté en PROD, esas dos páginas siguen publicadas con `noindex`.
-5. 🔧 Schema (#11 y #12), en `src/Modules/Seo/StructuredData.php` del plugin del club, con tests. Hecho en local, pendiente de staging y PROD:
+5. ✅ Schema (#11 y #12), en `src/Modules/Seo/StructuredData.php` del plugin del club, con tests. En PROD desde el 17 de diciembre de 2026 (`ec991a239`), comprobado:
    - Fuera las migas JSON-LD de WooCommerce: queda solo el `BreadcrumbList` de Yoast.
    - `Product` con `brand` (el nombre del sitio) y `hasMerchantReturnPolicy` en cada oferta: sin devoluciones, porque todo se fabrica bajo pedido. Enlaza la página de WooCommerce → Ajustes → Avanzado → «Términos y condiciones», que hoy es `/politica-de-devoluciones/`. No se añade `shippingDetails`, porque la política no fija envíos.
-   - `Organization` pasa a `Organization` + `SportsOrganization`, con descripción, correo y dirección. El correo y la dirección salen de los ajustes de WooCommerce («Dirección del remitente» en Correos electrónicos y «Dirección de la tienda» en Generales); si están vacíos, no se publican. Para que salga la dirección hay que rellenar en PROD la dirección de la tienda (calle, ciudad y código postal).
+   - `Organization` pasa a `Organization` + `SportsOrganization`, con descripción, correo y dirección. El correo y la dirección salen de los ajustes de WooCommerce («Dirección del remitente» en Correos electrónicos y «Dirección de la tienda» en Generales); si están vacíos, no se publican.
 6. ⏳ Meta descripciones (#4) y textos alternativos (#17): redactados en la sección 5, falta pegarlos en wp-admin.
 
 ### Más adelante
