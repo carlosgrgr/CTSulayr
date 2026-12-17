@@ -5,6 +5,7 @@ use ClubTriatlonSulayr\Services\UserService;
 use ClubTriatlonSulayr\Services\HelperService;
 use ClubTriatlonSulayr\Modules\Roles\AthleteRole;
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
+use ClubTriatlonSulayr\Infrastructure\CustomTemplates;
 use ClubTriatlonSulayr\Modules\Templates\TemplatesManager;
 use ClubTriatlonSulayr\Modules\Fields\UserFields\UserFields;
 use ClubTriatlonSulayr\Modules\Fields\WalletFields\WalletFields;
@@ -50,6 +51,7 @@ use ClubTriatlonSulayr\Modules\Ranking\RankingService;
 use ClubTriatlonSulayr\Modules\Ranking\Admin\RankingMenu;
 use ClubTriatlonSulayr\Modules\Ranking\Front\RankingAccount;
 use ClubTriatlonSulayr\Modules\Ranking\Front\RankingShortcode;
+use ClubTriatlonSulayr\Modules\Seo\StructuredData;
 
 /**
  * App
@@ -86,6 +88,7 @@ class App {
         add_action( 'plugins_loaded', [ $this, 'load_classes' ] );
         add_action( 'plugins_loaded', [ $this, 'load_textdomain' ] );
         add_action( 'wp_enqueue_scripts', [ $this, 'load_public_assets' ] );
+        add_action( 'wp_enqueue_scripts', [ $this, 'dequeue_payment_dialog_assets' ], 100 );
         add_action( 'admin_enqueue_scripts', [ $this, 'load_admin_assets' ] );
     }
 
@@ -132,6 +135,7 @@ class App {
 
         $this->load_members();
         $this->load_ranking();
+        new StructuredData();
 
         if ( class_exists( 'WooCommerce' ) ) {
             new DocumentsAccountEndpoint( new DocumentService() );
@@ -225,11 +229,76 @@ class App {
      * @package	club-triatlon-sulayr
      */
     public function load_public_assets(): void {
+        if ( ! self::page_needs_front_assets() ) {
+            // El aspecto de la web se diseñó sobre la base de Bootstrap: se mantiene
+            // esa base (10 KB) y no el framework entero (230 KB).
+            wp_enqueue_style( 'bootstrap-reboot', SULAYR_PUBLIC_ASSETS . '/bootstrap/css/bootstrap-reboot.min.css', [], '5.3.8' );
+            wp_enqueue_style( 'club-triatlon-sulayr-site-base', SULAYR_PUBLIC_ASSETS . '/css/site-base.css', [ 'bootstrap-reboot', 'woocommerce-general' ], self::asset_version( 'public/css/site-base.css' ) );
+            return;
+        }
+
         wp_enqueue_style( 'bootstrap-css', SULAYR_PUBLIC_ASSETS . '/bootstrap/css/bootstrap.min.css', [], '5.3.8' );
         wp_enqueue_style( 'club-triatlon-sulayr-front', SULAYR_PUBLIC_ASSETS . '/css/styles.css', [ 'bootstrap-css', 'woocommerce-general' ], self::asset_version( 'public/css/styles.css' ) );
         
         wp_enqueue_script( 'bootstrap-js', SULAYR_PUBLIC_ASSETS . '/bootstrap/js/bootstrap.bundle.min.js', [], '5.3.8', true );
         wp_enqueue_script( 'club-triatlon-sulayr-front', SULAYR_PUBLIC_ASSETS . '/js/scripts.js', [], self::asset_version( 'public/js/scripts.js' ), true );
+    }
+
+    /**
+     * Bootstrap y los estilos del plugin solo hacen falta en Mi cuenta, en las
+     * plantillas del plugin y en las páginas con sus shortcodes. En el resto
+     * (portada, blog, tienda, carrito y pago) solo se carga la base de Bootstrap.
+     *
+     * @return 	bool
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function page_needs_front_assets(): bool {
+        $needs = ( function_exists( 'is_account_page' ) && is_account_page() )
+            || self::uses_plugin_template()
+            || self::has_plugin_shortcode();
+
+        return (bool) apply_filters( 'sulayr_load_front_assets', $needs );
+    }
+
+    private static function uses_plugin_template(): bool {
+        foreach ( CustomTemplates::ALL_TEMPLATES as $template ) {
+            if ( is_page_template( $template['path'] ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function has_plugin_shortcode(): bool {
+        if ( ! is_singular() ) {
+            return false;
+        }
+
+        $content = (string) get_post_field( 'post_content', get_queried_object_id() );
+
+        return has_shortcode( $content, RankingShortcode::SHORTCODE )
+            || has_shortcode( $content, PublicJoinForm::SHORTCODE );
+    }
+
+    /**
+     * El plugin de Redsys carga jQuery UI y su CSS en todas las páginas, pero
+     * solo lo usa en el pago. Se quita fuera del pago y de Mi cuenta sin tocar
+     * el plugin de terceros.
+     *
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function dequeue_payment_dialog_assets(): void {
+        if ( ! function_exists( 'is_checkout' ) || is_checkout() || is_account_page() ) {
+            return;
+        }
+
+        wp_dequeue_style( 'jquery-ui-css' );
+        wp_dequeue_script( 'jquery-ui-dialog' );
+        wp_dequeue_script( 'jquery-ui-core' );
     }
 
     /**

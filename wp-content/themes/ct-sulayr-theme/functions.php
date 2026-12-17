@@ -5,18 +5,16 @@ add_action(
 	function () {
 		wp_enqueue_style( 'parent-style', get_template_directory_uri() . '/style.css' );
 
-		$deps = array();
-		if ( wp_style_is( 'club-triatlon-sulayr-front', 'registered' ) ) {
-			$deps[] = 'club-triatlon-sulayr-front';
+		// Mi cuenta: solo donde el plugin del club carga sus estilos.
+		if ( wp_style_is( 'club-triatlon-sulayr-front', 'enqueued' ) ) {
+			$path = get_stylesheet_directory() . '/profile-bento.css';
+			wp_enqueue_style(
+				'ct-sulayr-profile-bento',
+				get_stylesheet_directory_uri() . '/profile-bento.css',
+				array( 'club-triatlon-sulayr-front' ),
+				is_readable( $path ) ? (string) filemtime( $path ) : '1.0.0'
+			);
 		}
-
-		$path = get_stylesheet_directory() . '/profile-bento.css';
-		wp_enqueue_style(
-			'ct-sulayr-profile-bento',
-			get_stylesheet_directory_uri() . '/profile-bento.css',
-			$deps,
-			is_readable( $path ) ? (string) filemtime( $path ) : '1.0.0'
-		);
 
 		$style = get_stylesheet_directory() . '/style.css';
 		wp_enqueue_style(
@@ -115,3 +113,29 @@ add_filter( 'astra_page_layout', function ( $layout ) {
 	}
 	return $layout;
 }, 20 );
+
+// La imagen de la portada es el LCP: que el navegador la pida la primera.
+// WordPress da esa prioridad al logo; en la portada se la quitamos.
+add_filter( 'get_custom_logo_image_attributes', function ( $attr ) {
+	if ( is_front_page() ) {
+		$attr['fetchpriority'] = 'auto';
+	}
+	return $attr;
+} );
+
+add_filter( 'render_block_core/cover', function ( $html ) {
+	static $done = false;
+	if ( $done || ! is_front_page() || is_admin() ) {
+		return $html;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $html );
+	if ( $tags->next_tag( array( 'tag_name' => 'img', 'class_name' => 'wp-block-cover__image-background' ) ) ) {
+		$done = true;
+		$tags->set_attribute( 'fetchpriority', 'high' );
+		$tags->remove_attribute( 'loading' );
+		return $tags->get_updated_html();
+	}
+
+	return $html;
+} );

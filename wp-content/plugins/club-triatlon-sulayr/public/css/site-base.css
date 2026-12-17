@@ -1,0 +1,9 @@
+/*
+ * Reglas de styles.css que hoy afectan a toda la web (cabecera y migas de pan).
+ * Se cargan en las páginas que no llevan Bootstrap ni styles.css para que el
+ * aspecto no cambie.
+ */
+nav {
+    margin: 2rem 0;
+    padding: 0;
+}
