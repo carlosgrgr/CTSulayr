@@ -51,6 +51,7 @@ use ClubTriatlonSulayr\Modules\Ranking\RankingService;
 use ClubTriatlonSulayr\Modules\Ranking\Admin\RankingMenu;
 use ClubTriatlonSulayr\Modules\Ranking\Front\RankingAccount;
 use ClubTriatlonSulayr\Modules\Ranking\Front\RankingShortcode;
+use ClubTriatlonSulayr\Modules\Seo\StructuredData;
 
 /**
  * App
@@ -134,6 +135,7 @@ class App {
 
         $this->load_members();
         $this->load_ranking();
+        new StructuredData();
 
         if ( class_exists( 'WooCommerce' ) ) {
             new DocumentsAccountEndpoint( new DocumentService() );
