@@ -108,7 +108,12 @@
 6. ✅ Optimización del rastreo de Yoast: sin *generator*, *shortlink*, RSD, oEmbed, emojis ni `X-Powered-By`; feeds de comentarios, etiquetas y búsqueda redirigidos. El feed del blog y los de categoría siguen activos (#22).
 
 ### Esta semana (código propio y pruebas en staging)
-1. LiteSpeed Cache con las exclusiones de WooCommerce, Redsys y área de socios, probado en staging antes de PROD (#1). El plugin (7.9.5) ya está instalado en PROD, pero desactivado y fuera del repositorio.
+1. ✅ LiteSpeed Cache 7.9.5 (#1), en el repositorio desde `4c0dba85f`. Activo en PROD desde el 22 de diciembre de 2026, solo en el sitio del club (en `cnnazari` sigue desactivado), con la configuración exportada de staging. Comprobado en staging y en PROD:
+   - Ajustes conservadores: caché pública de 12 horas, sin caché para usuarios con sesión ni para la API REST, y sin modo invitado, minificado, combinación o aplazado de CSS y JS, carga diferida ni WebP de LiteSpeed (los WebP son de Imagify). La caché se vacía al actualizar plugins. Los ajustes que trae de serie el plugin en Hostinger son mucho más agresivos: si se reinstala, hay que volver a importar la configuración.
+   - Exclusiones: `/mi-cuenta`, `/finalizar-compra`, `/carrito`, `/hazte-socio`, `/iniciar-sesion`, `/perfil-deportista` y `/redsys-notify`, y las URLs con `wc-api` o `add-to-cart`. Todas responden `no-cache`.
+   - La portada, la tienda, las políticas y los productos se sirven desde la caché (`x-litespeed-cache: hit`). TTFB en PROD: de 0,4–0,6 s a 0,15–0,28 s.
+   - Pruebas de navegador: el carrito de un visitante no se ve desde otro, con sesión iniciada no se sirve nada desde la caché y, al cerrarla, a los visitantes no les llega nada de ella. En staging, el pago llega a la pasarela de pruebas de Redsys.
+   - Falta una compra o un pago de cuota real en PROD.
 2. ✅ Desencolar los recursos de Redsys y Bootstrap fuera de las páginas donde hacen falta (#13, #14). En PROD desde el 17 de diciembre de 2026 (`6cd668a44`), comprobado:
    - Bootstrap completo, `styles.css` del plugin y `profile-bento.css` solo en Mi cuenta, en las plantillas del plugin y en las páginas con `[sulayr_solicitud_alta]` o `[sulayr_ranking]`.
    - En el resto se cargan solo `bootstrap-reboot.min.css` (10 KB) y `public/css/site-base.css`, con la regla global `nav { margin: 2rem 0 }` de `styles.css`, de la que depende la altura de la cabecera. Así el aspecto no cambia: las capturas de portada, tienda, carrito, categoría y entrada salen idénticas píxel a píxel en escritorio y móvil.
