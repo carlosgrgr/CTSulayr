@@ -52,6 +52,10 @@
     .sulayr-brand h1 { font-size: 24px; }
     .sulayr-brand-block, .sulayr-brand details { padding-left: 12px; padding-right: 12px; }
     .sulayr-brand select, .sulayr-brand input, .sulayr-brand textarea { box-sizing: border-box; max-width: 100%; }
+    /* WordPress hides the top tablenav actions on mobile, which leaves the list without the season and category filters. */
+    .post-type-sulayr_competition .tablenav.top .actions:not(.bulkactions) { align-items: center; clear: both; display: flex; flex-wrap: wrap; float: none; gap: 8px; margin: 0 0 8px; padding: 0; width: 100%; }
+    .post-type-sulayr_competition .tablenav.top .actions:not(.bulkactions) select { flex: 1 1 140px; margin: 0; max-width: none; }
+    .post-type-sulayr_competition .tablenav.top .actions:not(.bulkactions) .button { margin: 0; }
 }
 .sulayr-brand h1.wp-heading-inline { margin-right: 12px; }
 .sulayr-brand .wp-list-table .column-title { width: 22%; }
