@@ -130,7 +130,10 @@
    - Textos alternativos de las 18 imágenes de la biblioteca y de las imágenes insertadas en las entradas. En la crónica de la Carrera Urbana se ajustaron siete textos al ver las fotos; la tabla de la sección 5 recoge los publicados en la entrada, y la biblioteca conserva la primera versión de esos siete.
 
 ### Más adelante
-1. Página «Blog» o «Noticias» en `/blog/` y enlaces del menú a `/hazte-socio/` y `/tienda/` (#7, #8).
+1. ✅ Página «Blog» en `/blog/` y enlaces del menú (#7, #8). Comprobado en PROD el 22 de diciembre de 2026:
+   - `/blog/` (página 3011) es la página de entradas: indexable, con canonical propia, `CollectionPage` en el schema y en `post-sitemap.xml`. Meta descripción en la tabla de la sección 5.
+   - «Noticias» apunta a `/blog/` en el menú principal (escritorio y móvil) y en el menú «Club» del pie, que incluye también «Tienda» → `/tienda/`. En el menú «Socios» del pie, «Hazte socio» apunta a `/hazte-socio/`.
+   - Los botones de la portada «Quiero entrenar con vosotros» y «Únete al club» siguen yendo al ancla `#unete`, a propósito.
 2. Fuentes alojadas en local (#16) y CSS dinámico de Astra en archivo (#15).
 3. Decidir la indexación de `cnnazari` (#18), unificar las sudaderas (#21) y la jerarquía de encabezados de la portada (#20).
 4. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
@@ -160,6 +163,7 @@ En cada página o entrada: Yoast → «Meta descripción». Todas tienen entre 1
 | Página | Meta descripción |
 |---|---|
 | `/hazte-socio/` | Hazte socio del Club Triatlón Sulayr en Granada: plan de entrenamiento, sesiones en grupo de natación, ciclismo y carrera, y entrenador. Alta online. |
+| `/blog/` | Noticias y artículos del Club Triatlón Sulayr: crónicas de carreras, salidas en grupo y consejos de entrenamiento y nutrición para triatletas en Granada. |
 | `/tienda/` | Equipación oficial del Club Triatlón Sulayr: triatlón, ciclismo, running y casual con el diseño del club. Tienda para socios, prendas bajo pedido. |
 | `/politica-de-privacidad/` | Cómo trata el Club Triatlón Sulayr tus datos personales: responsable, finalidades, plazos de conservación y cómo ejercer tus derechos según el RGPD. |
 | `/politica-de-cookies/` | Qué cookies usa la web del Club Triatlón Sulayr, para qué sirve cada una y cómo aceptarlas, rechazarlas o cambiar tu elección en cualquier momento. |
