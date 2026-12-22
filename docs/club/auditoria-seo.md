@@ -125,7 +125,9 @@
    - Fuera las migas JSON-LD de WooCommerce: queda solo el `BreadcrumbList` de Yoast.
    - `Product` con `brand` (el nombre del sitio) y `hasMerchantReturnPolicy` en cada oferta: sin devoluciones, porque todo se fabrica bajo pedido. Enlaza la página de WooCommerce → Ajustes → Avanzado → «Términos y condiciones», que hoy es `/politica-de-devoluciones/`. No se añade `shippingDetails`, porque la política no fija envíos.
    - `Organization` pasa a `Organization` + `SportsOrganization`, con descripción, correo y dirección. El correo y la dirección salen de los ajustes de WooCommerce («Dirección del remitente» en Correos electrónicos y «Dirección de la tienda» en Generales); si están vacíos, no se publican.
-6. ⏳ Meta descripciones (#4) y textos alternativos (#17): redactados en la sección 5, falta pegarlos en wp-admin.
+6. ✅ Meta descripciones (#4) y textos alternativos (#17), pegados en wp-admin el 22 de diciembre de 2026 y comprobados en PROD:
+   - Las 11 meta descripciones de la sección 5 (también la de la ruta a Cónchar, publicada después de la auditoría), de 137 a 149 caracteres.
+   - Textos alternativos de las 18 imágenes de la biblioteca y de las imágenes insertadas en las entradas. En la crónica de la Carrera Urbana se ajustaron siete textos al ver las fotos; la tabla de la sección 5 recoge los publicados en la entrada, y la biblioteca conserva la primera versión de esos siete.
 
 ### Más adelante
 1. Página «Blog» o «Noticias» en `/blog/` y enlaces del menú a `/hazte-socio/` y `/tienda/` (#7, #8).
@@ -167,6 +169,7 @@ En cada página o entrada: Yoast → «Meta descripción». Todas tienen entre 1
 | ¿Polarizado o piramidal? | Entrenamiento polarizado o piramidal: qué dicen los estudios sobre cómo repartir la intensidad en triatlón y deportes de resistencia, sin exagerar. |
 | Úbeda se tiñe de Sulayr | Oro y plata para nuestras chicas en el I Duatlón por Relevos 3x Úbeda Nazarí: nueve equipos del Club Triatlón Sulayr en una prueba nueva. |
 | Caye, al podio en la Carrera Urbana | Caye sube al podio en la Carrera Urbana Universidad – Ciudad de Granada: 10 km por el centro de la ciudad con 17 corredores del Club Triatlón Sulayr. |
+| Ruta en bici a Cónchar | Ruta en bici del Club Triatlón Sulayr a Cónchar por Navidad: subida en grupo, danielitos en el bar del pueblo y kilómetros para despedir el año. |
 
 ### Textos alternativos (#17)
 
@@ -182,13 +185,13 @@ En Medios → Biblioteca, buscando el archivo: el texto se aplica a todos los si
 | `2026/11/55640804090_3e24f60014_o-….jpg` | Tres corredoras del club por una calle del centro de Granada |
 | `2026/11/55640537923_36f89b8dcc_o-….jpg` | Corredores del club en una calle estrecha del centro durante la carrera |
 | `2026/11/55640387781_5daa685e6e_o-….jpg` | Grupo de corredores del club en plena carrera por el casco urbano |
-| `2026/11/55639035692_057f8c3fff_o-….jpg` | Dos corredores y una corredora del club en el recorrido de 10 km |
-| `2026/11/55640006586_b3a4162fd2_o-….jpg` | Corredores del club con la camiseta de la carrera junto a las vallas |
-| `2026/11/55640226079_56b1e39d21_o-….jpg` | Socios del club corriendo con camiseta salmón en la Carrera Urbana Universidad |
-| `2026/11/55639023947_1df4fb190d_o-….jpg` | Tres corredores del club llegando a la zona de meta |
-| `2026/11/55640006671_c3565455a2_o-….jpg` | Corredores del club en la recta de meta de los Paseos Universitarios |
-| `2026/11/55639024147_e8ee1ed5b3_o-….jpg` | Corredora del club entrando en meta entre el público |
-| `2026/11/55639995111_9eb0fb8f80_o-….jpg` | Corredora y corredor del club en los últimos metros de la carrera |
+| `2026/11/55639035692_057f8c3fff_o-….jpg` | Dos corredores del club en el recorrido de 10 km |
+| `2026/11/55640006586_b3a4162fd2_o-….jpg` | Socios del club corriendo con camiseta salmón en la Carrera Urbana Universidad |
+| `2026/11/55640226079_56b1e39d21_o-….jpg` | Dos corredores del club llegando a la zona de meta |
+| `2026/11/55639023947_1df4fb190d_o-….jpg` | Corredores del club en la recta de meta de los Paseos Universitarios |
+| `2026/11/55640006671_c3565455a2_o-….jpg` | Corredor del club entrando en meta entre el público |
+| `2026/11/55639024147_e8ee1ed5b3_o-….jpg` | Corredor del club en los últimos metros de la carrera |
+| `2026/11/55639995111_9eb0fb8f80_o-….jpg` | Corredora del club en los últimos metros de la carrera |
 | `2026/11/WhatsApp-Image-2026-11-09-at-12.46.39-1.jpeg` | Podio de la Carrera Urbana Universidad – Ciudad de Granada |
 | `2026/12/WhatsApp-Image-2026-12-14-at-11.49.51.jpeg` | Ciclistas del club subiendo un puerto en la ruta a Cónchar |
 | `2026/12/WhatsApp-Image-2026-12-14-at-11.42.37-1.jpeg` | Socios del club desayunando danielitos en un bar de Cónchar |
