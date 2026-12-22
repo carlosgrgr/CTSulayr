@@ -14,7 +14,7 @@ FORMATO
     "race_date": "AAAA-MM-DD",
     "location": "Localidad",
     "modality": "triatlon | triatlon_cros | duatlon | duatlon_cros | acuatlon | acuabike",
-    "distance": "supersprint | sprint | estandar | media | larga",
+    "distance": "supersprint | sprint | estandar | tri77 | media | larga",
     "format": "individual | relevos"
   },
   "classifications": [
@@ -42,6 +42,6 @@ DETALLES
 - "pos": la columna «Pos» de la fila (posición del deportista en esa clasificación). "pos_cat": la columna «Pos Cat».
 - "time": la columna de tiempo final (en negrita), no los parciales. Formato h:mm:ss, p. ej. 0:20:58 o 1:05:12.
 - Si un deportista no termina, "status" es dnf, dsq, dns o nc (corte), y "pos", "pos_cat" y "time" van a null.
-- "modality" y "distance": elige el valor de la lista que corresponde a la cabecera (Duatlón → duatlon; Supersprint → supersprint; Olímpico o estándar → estandar).
+- "modality" y "distance": elige el valor de la lista que corresponde a la cabecera (Duatlón → duatlon; Supersprint → supersprint; Olímpico o estándar → estandar; TRI77 → tri77).
 - "format": relevos si la prueba es por relevos; individual en el resto.
 - Si un dato no está en el PDF, pon null. Nunca lo deduzcas.

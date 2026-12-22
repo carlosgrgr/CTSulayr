@@ -19,8 +19,8 @@ class Baremo {
 
     /** Coeficientes del baremo (R8, R36). Lo que no está vale 1,0. */
     private const COEFFICIENTS = [
-        'triatlon' => [ 'sprint' => 1.1, 'estandar' => 1.2, 'media' => 1.4, 'larga' => 1.6 ],
-        'triatlon_cros' => [ 'sprint' => 1.1, 'estandar' => 1.2, 'media' => 1.4, 'larga' => 1.6 ],
+        'triatlon' => [ 'sprint' => 1.1, 'estandar' => 1.2, 'tri77' => 1.3, 'media' => 1.4, 'larga' => 1.6 ],
+        'triatlon_cros' => [ 'sprint' => 1.1, 'estandar' => 1.2, 'tri77' => 1.3, 'media' => 1.4, 'larga' => 1.6 ],
         'duatlon' => [ 'estandar' => 1.2, 'media' => 1.4, 'larga' => 1.6 ],
         'duatlon_cros' => [ 'estandar' => 1.2, 'media' => 1.4, 'larga' => 1.6 ],
     ];

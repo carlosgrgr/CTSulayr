@@ -17,7 +17,7 @@ import unicodedata
 
 SCHEMA = 'sulayr-ranking-import/1'
 MODALITIES = ['triatlon', 'triatlon_cros', 'duatlon', 'duatlon_cros', 'acuatlon', 'acuabike']
-DISTANCES = ['supersprint', 'sprint', 'estandar', 'media', 'larga']
+DISTANCES = ['supersprint', 'sprint', 'estandar', 'tri77', 'media', 'larga']
 STATUSES = ['finalizado', 'dnf', 'dsq', 'dns', 'nc']
 TEAM_CATEGORIES = ['m', 'f', 'mixto']
 CLUB_KEYWORD = 'sulayr'

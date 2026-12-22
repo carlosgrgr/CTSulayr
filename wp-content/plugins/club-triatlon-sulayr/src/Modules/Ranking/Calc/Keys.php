@@ -10,7 +10,7 @@ namespace ClubTriatlonSulayr\Modules\Ranking\Calc;
 class Keys {
 
     public const MODALITIES = [ 'triatlon', 'triatlon_cros', 'duatlon', 'duatlon_cros', 'acuatlon', 'acuabike' ];
-    public const DISTANCES = [ 'supersprint', 'sprint', 'estandar', 'media', 'larga' ];
+    public const DISTANCES = [ 'supersprint', 'sprint', 'estandar', 'tri77', 'media', 'larga' ];
 
     public const FORMAT_INDIVIDUAL = 'individual';
     public const FORMAT_RELAY = 'relevos';

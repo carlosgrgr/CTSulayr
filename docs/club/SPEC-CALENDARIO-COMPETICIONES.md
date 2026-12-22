@@ -255,7 +255,7 @@ nombre;fecha;lugar;categorias;modalidad;distancia;fecha_limite_inscripcion;url_f
 | `lugar` | texto | No |
 | `categorias` | nombres separados por `\|`; las que no existen se crean | No |
 | `modalidad` | clave o nombre de `Keys::MODALITIES` (`triatlon`, `triatlon_cros`, `duatlon`, `duatlon_cros`, `acuatlon`, `acuabike`) | No |
-| `distancia` | clave o nombre de `Keys::DISTANCES` (`supersprint`, `sprint`, `estandar`, `media`, `larga`) | No |
+| `distancia` | clave o nombre de `Keys::DISTANCES` (`supersprint`, `sprint`, `estandar`, `tri77`, `media`, `larga`) | No |
 | `fecha_limite_inscripcion` | `DD/MM/AAAA`, no posterior a `fecha` | No |
 | `url_fatri` | URL | No |
 
