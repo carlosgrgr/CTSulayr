@@ -40,6 +40,7 @@ class Labels {
             'supersprint' => _x( 'Supersprint', 'distancia', SULAYR_TEXTDOMAIN ),
             'sprint' => _x( 'Sprint', 'distancia', SULAYR_TEXTDOMAIN ),
             'estandar' => _x( 'Estándar / olímpico', 'distancia', SULAYR_TEXTDOMAIN ),
+            'tri77' => _x( 'TRI77', 'distancia', SULAYR_TEXTDOMAIN ),
             'media' => _x( 'Media', 'distancia', SULAYR_TEXTDOMAIN ),
             'larga' => _x( 'Larga', 'distancia', SULAYR_TEXTDOMAIN ),
         ];

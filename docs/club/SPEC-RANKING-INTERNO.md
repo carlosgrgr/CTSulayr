@@ -81,7 +81,7 @@ Comprobado en local el 16 de noviembre de 2026 sobre `main` (`1c03c2634`).
 | R33 | Relevos y contrarreloj por equipos llevan el coeficiente de la modalidad y distancia de la competición, como una prueba individual. (Antes P2 c.) |
 | R34 | Un socio que se da de baja y vuelve recupera sus resultados anteriores, también en la misma temporada: la baja no los borra, solo los oculta. (Antes P3.) |
 | R35 | Cambiar los ajustes del baremo solo recalcula la temporada en curso. Cada temporada guarda su baremo, y las anteriores se quedan con el que tenían (sección 2.6). (Antes P4.) |
-| R36 | Coeficientes por defecto de la sección 3.1: media ×1,4 y larga ×1,6 en triatlón y duatlón; acuatlón, acuabike y supersprint, ×1,0. Son provisionales: los cambia desde wp-admin («Ranking → Ajustes») un administrador o un gestor de ranking. (Antes P6.) |
+| R36 | Coeficientes por defecto de la sección 3.1: media ×1,4 y larga ×1,6 en triatlón y duatlón; TRI77 ×1,3 en triatlón (desde el 22 de diciembre de 2026); acuatlón, acuabike y supersprint, ×1,0. Son provisionales: los cambia desde wp-admin («Ranking → Ajustes») un administrador o un gestor de ranking. (Antes P6.) |
 | R37 | El ranking solo lo ven los socios activos y congelados. Ningún otro usuario lo ve en el front, aunque sea entrenador. (Antes P7.) |
 | R38 | Si un socio terminó y la clasificación no trae su tiempo, el club se lo pide al deportista y el gestor lo mete en la tabla (pasa las mismas validaciones). Si no lo da, sus puntos se calculan por posición; entonces los finalizados de su categoría son obligatorios. (Antes P5.) |
 | R39 | Decidida por el club el 16 de noviembre de 2026. Para el ranking interno no se distingue la clasificación de la federación en la que sale un deportista (por ejemplo, **federado** y **open** en relevos): se unifican todas las de la misma categoría de equipo y el mismo sexo. El tiempo de referencia del ganador es el más rápido de todas ellas; el primero de cada categoría, el más rápido de esa categoría en todas ellas; los finalizados, la suma. «Pos» y «Pos Cat» se recalculan por tiempo dentro del conjunto unificado (empate, misma posición). Por eso la categoría de equipo se llama «Masculina», «Femenina» o «Mixta», sin «open». |
@@ -176,7 +176,7 @@ Tiempos en segundos enteros. Puntos en `decimal(8,2)`. Fechas en `Y-m-d`.
 | `season` | `smallint(4) unsigned` | Año de `race_date`. Se guarda para el índice. |
 | `location` | `varchar(190)` | Puede estar vacío. |
 | `modality` | `varchar(20)` | `triatlon`, `triatlon_cros`, `duatlon`, `duatlon_cros`, `acuatlon` o `acuabike`. |
-| `distance` | `varchar(20)` | `supersprint`, `sprint`, `estandar`, `media` o `larga`. |
+| `distance` | `varchar(20)` | `supersprint`, `sprint`, `estandar`, `tri77`, `media` o `larga`. |
 | `format` | `varchar(20)` | `individual`, `relevos` o `equipos` (contrarreloj por equipos). |
 | `status` | `varchar(20)` | `borrador` o `publicada`. |
 | `notes` | `varchar(255)` | Nota interna. |
@@ -258,7 +258,7 @@ No se reutiliza `sulayr_member_log`: exige un socio por entrada y su `record()` 
 
 Para que un cambio de ajustes no altere temporadas pasadas (R35), cada temporada guarda una copia de su baremo:
 
-- Opción `sulayr_ranking_baremo_<año>` (sin autoload), con puntos base, bonus, N, los treinta coeficientes y los grupos de edad.
+- Opción `sulayr_ranking_baremo_<año>` (sin autoload), con puntos base, bonus, N, los treinta y seis coeficientes y los grupos de edad.
 - `RankingSettings::for_season( int $year, bool $create = false ): array` devuelve esa copia. Si no existe, devuelve los ajustes actuales sin guardar nada; solo crea la copia cuando `$create` es `true`, que es lo que hacen las escrituras.
 - Los ajustes de «Ranking → Ajustes» son siempre los de la temporada en curso. Guardarlos sobrescribe la copia de esa temporada y no toca las demás.
 - El cálculo, la clasificación (N) y los grupos de edad de una temporada leen siempre `for_season()`, nunca los ajustes directamente.
@@ -284,14 +284,14 @@ Todo se lee con `RankingSettings::get()`, que devuelve el valor por defecto si e
 
 Coeficientes por defecto. En negrita, los que da el baremo; el resto es 1,0 (R8). «Media» y «larga» se aplican a triatlón y duatlón; acuatlón y acuabike van siempre a ×1,0 (R36). Las modalidades cros llevan por defecto los mismos valores que en carretera. Todos se cambian en «Ranking → Ajustes».
 
-| Modalidad | Supersprint | Sprint | Estándar / olímpico | Media | Larga |
-|---|---|---|---|---|---|
-| Triatlón | 1,0 | **1,1** | **1,2** | **1,4** | **1,6** |
-| Triatlón cros | 1,0 | 1,1 | 1,2 | 1,4 | 1,6 |
-| Duatlón | 1,0 | **1,0** | **1,2** | **1,4** | **1,6** |
-| Duatlón cros | 1,0 | 1,0 | 1,2 | 1,4 | 1,6 |
-| Acuatlón | **1,0** | **1,0** | **1,0** | **1,0** | **1,0** |
-| Acuabike | **1,0** | **1,0** | **1,0** | **1,0** | **1,0** |
+| Modalidad | Supersprint | Sprint | Estándar / olímpico | TRI77 | Media | Larga |
+|---|---|---|---|---|---|---|
+| Triatlón | 1,0 | **1,1** | **1,2** | **1,3** | **1,4** | **1,6** |
+| Triatlón cros | 1,0 | 1,1 | 1,2 | 1,3 | 1,4 | 1,6 |
+| Duatlón | 1,0 | **1,0** | **1,2** | 1,0 | **1,4** | **1,6** |
+| Duatlón cros | 1,0 | 1,0 | 1,2 | 1,0 | 1,4 | 1,6 |
+| Acuatlón | **1,0** | **1,0** | **1,0** | **1,0** | **1,0** | **1,0** |
+| Acuabike | **1,0** | **1,0** | **1,0** | **1,0** | **1,0** | **1,0** |
 
 ### 3.2. Grupo de edad
 
@@ -504,7 +504,7 @@ Lista paginada (50 por página), de la más reciente a la más antigua, con filt
 Página de opciones ACF (`post_id` `sulayr_ranking`, opciones `sulayr_ranking_<campo>`), igual que `MemberSettings`. Pestañas:
 
 - **Baremo:** puntos base, bonus y N.
-- **Coeficientes:** treinta campos numéricos (seis modalidades × cinco distancias), mínimo 0,1, con paso 0,05.
+- **Coeficientes:** treinta y seis campos numéricos (seis modalidades × seis distancias), mínimo 0,1, con paso 0,05.
 - **Grupos de edad:** repetidor con clave, nombre, edad mínima, edad máxima y código de la federación. Se validan las claves únicas y que los tramos no se solapen.
 - **Mi cuenta:** nombre de la pestaña.
 

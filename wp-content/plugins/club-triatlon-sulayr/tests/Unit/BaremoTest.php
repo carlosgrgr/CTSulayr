@@ -56,4 +56,14 @@ class BaremoTest extends TestCase {
         // Cambiar el salto también puede dejar valores fuera.
         $this->assertSame( [ 'Acuatlón de Almuñécar (+100)' ], Baremo::interest_conflicts( Baremo::interest_values( [ 'interest_step' => 75, 'interest_max' => 300 ] ), $competitions ) );
     }
+
+    public function test_tri77_coeficiente(): void {
+        $this->assertSame( 1.3, Baremo::coefficient( Baremo::defaults(), 'triatlon', 'tri77' ) );
+        $this->assertSame( 1.3, Baremo::coefficient( Baremo::defaults(), 'triatlon_cros', 'tri77' ) );
+        $this->assertSame( 1.0, Baremo::coefficient( Baremo::defaults(), 'duatlon', 'tri77' ) );
+        // Baremo de una temporada guardado antes de TRI77: toma el valor por defecto.
+        $old = Baremo::defaults();
+        unset( $old['coefficients']['triatlon']['tri77'] );
+        $this->assertSame( 1.3, Baremo::normalize( $old )['coefficients']['triatlon']['tri77'] );
+    }
 }
