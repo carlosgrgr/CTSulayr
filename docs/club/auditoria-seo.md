@@ -113,7 +113,7 @@
    - Exclusiones: `/mi-cuenta`, `/finalizar-compra`, `/carrito`, `/hazte-socio`, `/iniciar-sesion`, `/perfil-deportista` y `/redsys-notify`, y las URLs con `wc-api` o `add-to-cart`. Todas responden `no-cache`.
    - La portada, la tienda, las políticas y los productos se sirven desde la caché (`x-litespeed-cache: hit`). TTFB en PROD: de 0,4–0,6 s a 0,15–0,28 s.
    - Pruebas de navegador: el carrito de un visitante no se ve desde otro, con sesión iniciada no se sirve nada desde la caché y, al cerrarla, a los visitantes no les llega nada de ella. En staging, el pago llega a la pasarela de pruebas de Redsys.
-   - Falta una compra o un pago de cuota real en PROD.
+   - Pago real en PROD hecho y correcto (22 de diciembre de 2026): la caché no interfiere con la compra ni con la pasarela de Redsys.
 2. ✅ Desencolar los recursos de Redsys y Bootstrap fuera de las páginas donde hacen falta (#13, #14). En PROD desde el 17 de diciembre de 2026 (`6cd668a44`), comprobado:
    - Bootstrap completo, `styles.css` del plugin y `profile-bento.css` solo en Mi cuenta, en las plantillas del plugin y en las páginas con `[sulayr_solicitud_alta]` o `[sulayr_ranking]`.
    - En el resto se cargan solo `bootstrap-reboot.min.css` (10 KB) y `public/css/site-base.css`, con la regla global `nav { margin: 2rem 0 }` de `styles.css`, de la que depende la altura de la cabecera. Así el aspecto no cambia: las capturas de portada, tienda, carrito, categoría y entrada salen idénticas píxel a píxel en escritorio y móvil.
