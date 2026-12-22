@@ -99,7 +99,7 @@ Si falta algo, la web no publica y marca en rojo lo que falta. Si hay errores, n
 - Por tiempo: `1000 × (tiempo del ganador / tiempo del socio) × coeficiente + 50`.
 - Si no hay tiempo: `1000 × (1 − (posición − 1) / finalizados) × coeficiente + 50`.
 - DNF, DSQ, DNS o NC: 0 puntos.
-- Coeficientes por defecto: sprint de triatlón ×1,1; estándar ×1,2; media ×1,4; larga ×1,6; acuatlón, acuabike, supersprint y duatlón sprint ×1,0. Cros, igual que carretera.
+- Coeficientes por defecto: sprint de triatlón ×1,1; estándar ×1,2; TRI77 ×1,3; media ×1,4; larga ×1,6; acuatlón, acuabike, supersprint, duatlón sprint y duatlón TRI77 ×1,0. Cros, igual que carretera.
 - En la clasificación suman las 6 mejores. Con los mismos puntos, va delante quien terminó más pruebas y después quien tiene el mejor resultado. Si siguen iguales, comparten puesto.
 
 En la ficha de cada socio, pasando por los puntos (o tocándolos en el móvil), se ve el cálculo.
