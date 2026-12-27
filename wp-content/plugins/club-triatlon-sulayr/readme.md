@@ -87,6 +87,7 @@ Para que otro plugin se enganche sin que este lo conozca. Añadidos el 12 de dic
 | Filtro `sulayr_admin_access_caps` (`$caps`) | Capacidades que dejan entrar en wp-admin a pesar de WooCommerce (`MemberRoles::can_use_admin()`). |
 | Filtro `sulayr_manager_roles` (`$roles`) | Casillas de «Roles adicionales del club» en la ficha de usuario: rol => nombre. |
 | Filtro `sulayr_manager_admin_url` (`$url`) | Destino de «Gestión del club» para quien no gestiona socios, ranking ni tienda. |
+| Filtro `sulayr_member_page_links` (`$links`, `$user_id`) | Enlaces a otras pantallas en el índice de la ficha del socio: lista de `label` y `url`. Se abren en otra pestaña, con un icono. Comprueba tú los permisos. Añadido el 27 de diciembre de 2026. |
 | Acción `sulayr_ranking_competition_form` (`$competition`) | Dentro del formulario de la competición del ranking, antes del botón de guardar. |
 | Acción `sulayr_ranking_competition_saved` (`$id`, `$data`) | Competición del ranking guardada, después del `COMMIT`. `$data` viene del formulario: valida lo tuyo. |
 | Acción `sulayr_ranking_results_saved` (`$competition_id`) | Justo después de la anterior. No se lanza al recalcular ni si el guardado falla. |

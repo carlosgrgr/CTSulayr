@@ -2,6 +2,7 @@
 namespace SulayrCompetition\Admin;
 
 use SulayrCompetition\Calc\Dates;
+use SulayrCompetition\CategoryStyles;
 use SulayrCompetition\Clock;
 use SulayrCompetition\Competition;
 use SulayrCompetition\CompetitionChanges;
@@ -83,7 +84,6 @@ class CompetitionAdmin {
         }
         $values = [
             'sulayr_date' => Labels::date( $c->date ),
-            'sulayr_categories' => implode( ', ', $c->categories ) ?: '—',
             'sulayr_modality' => Labels::modalities()[ $c->modality ] ?? '—',
             'sulayr_distance' => Labels::distances()[ $c->distance ] ?? '—',
             'sulayr_deadline' => Labels::date( $c->deadline ),
@@ -93,6 +93,10 @@ class CompetitionAdmin {
         if ( 'sulayr_marks' === $column ) {
             $count = $this->mark_counts()[ $c->id ] ?? [ 'club' => 0, 'total' => 0 ];
             echo esc_html( $count['club'] . ' / ' . $count['total'] );
+            return;
+        }
+        if ( 'sulayr_categories' === $column ) {
+            echo CategoryStyles::tags( $c, 'sulayr-cat' ) ?: '—'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
             return;
         }
         echo esc_html( $values[ $column ] ?? '' );
