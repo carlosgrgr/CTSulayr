@@ -108,22 +108,32 @@
 6. ✅ Optimización del rastreo de Yoast: sin *generator*, *shortlink*, RSD, oEmbed, emojis ni `X-Powered-By`; feeds de comentarios, etiquetas y búsqueda redirigidos. El feed del blog y los de categoría siguen activos (#22).
 
 ### Esta semana (código propio y pruebas en staging)
-1. LiteSpeed Cache con las exclusiones de WooCommerce, Redsys y área de socios, probado en staging antes de PROD (#1). El plugin (7.9.5) ya está instalado en PROD, pero desactivado y fuera del repositorio.
+1. ✅ LiteSpeed Cache 7.9.5 (#1), en el repositorio desde `4c0dba85f`. Activo en PROD desde el 22 de diciembre de 2026, solo en el sitio del club (en `cnnazari` sigue desactivado), con la configuración exportada de staging. Comprobado en staging y en PROD:
+   - Ajustes conservadores: caché pública de 12 horas, sin caché para usuarios con sesión ni para la API REST, y sin modo invitado, minificado, combinación o aplazado de CSS y JS, carga diferida ni WebP de LiteSpeed (los WebP son de Imagify). La caché se vacía al actualizar plugins. Los ajustes que trae de serie el plugin en Hostinger son mucho más agresivos: si se reinstala, hay que volver a importar la configuración.
+   - Exclusiones: `/mi-cuenta`, `/finalizar-compra`, `/carrito`, `/hazte-socio`, `/iniciar-sesion`, `/perfil-deportista` y `/redsys-notify`, y las URLs con `wc-api` o `add-to-cart`. Todas responden `no-cache`.
+   - La portada, la tienda, las políticas y los productos se sirven desde la caché (`x-litespeed-cache: hit`). TTFB en PROD: de 0,4–0,6 s a 0,15–0,28 s.
+   - Pruebas de navegador: el carrito de un visitante no se ve desde otro, con sesión iniciada no se sirve nada desde la caché y, al cerrarla, a los visitantes no les llega nada de ella. En staging, el pago llega a la pasarela de pruebas de Redsys.
+   - Pago real en PROD hecho y correcto (22 de diciembre de 2026): la caché no interfiere con la compra ni con la pasarela de Redsys.
 2. ✅ Desencolar los recursos de Redsys y Bootstrap fuera de las páginas donde hacen falta (#13, #14). En PROD desde el 17 de diciembre de 2026 (`6cd668a44`), comprobado:
    - Bootstrap completo, `styles.css` del plugin y `profile-bento.css` solo en Mi cuenta, en las plantillas del plugin y en las páginas con `[sulayr_solicitud_alta]` o `[sulayr_ranking]`.
    - En el resto se cargan solo `bootstrap-reboot.min.css` (10 KB) y `public/css/site-base.css`, con la regla global `nav { margin: 2rem 0 }` de `styles.css`, de la que depende la altura de la cabecera. Así el aspecto no cambia: las capturas de portada, tienda, carrito, categoría y entrada salen idénticas píxel a píxel en escritorio y móvil.
    - jQuery UI de Redsys desencolado fuera del pago y de Mi cuenta, desde el plugin del club.
    - Unos 390 KB menos de CSS y JS sin comprimir en cada página pública.
 3. ⚠️ `fetchpriority="high"` en la imagen del Cover de la portada (filtro `render_block_core/cover` en el tema hijo), y el logo pasa a `auto` solo en la portada. En PROD desde el 17 de diciembre de 2026 (`6cd668a44`). Falta la versión de 1920 px de la portada, que depende de volver a subirla o de los WebP de Imagify (#2).
-4. ⏳ Redirección directa de `www` (#6). Solo `http://www.` da dos saltos (a `https://www.` y luego al dominio sin `www`); `https://www.` ya va en uno. Se arregla en el `.htaccess` de PROD, que el despliegue no toca, con las reglas de la sección 5, antes de `# BEGIN WordPress`. Las redirecciones del plugin a `/iniciar-sesion` y `/perfil-deportista` (restablecer contraseña, wp-admin y cierre de sesión) van en [SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md), prioridad 12. Hasta que esté en PROD, esas dos páginas siguen publicadas con `noindex`.
+4. ✅ Redirección directa de `www` (#6). Reglas de la sección 5 en el `.htaccess` de PROD desde el 22 de diciembre de 2026, al principio del archivo; copia previa en `public_html/.htaccess.bak-20261222`. Comprobado: `https://www.` va en un solo 301 a la misma ruta sin `www` (lo hace el `.htaccess`, ya no WordPress) y la web, `cnnazari` y Mi cuenta responden bien. `http://www.` sigue dando dos saltos porque el primero (a `https://www.`) lo hace el «Forzar HTTPS» de Hostinger antes de leer el `.htaccess`; se deja así, porque los dos son 301 y no afecta al SEO. Las redirecciones del plugin a `/iniciar-sesion` y `/perfil-deportista` (restablecer contraseña, wp-admin y cierre de sesión) van en [SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md), prioridad 12. Hasta que esté en PROD, esas dos páginas siguen publicadas con `noindex`.
 5. ✅ Schema (#11 y #12), en `src/Modules/Seo/StructuredData.php` del plugin del club, con tests. En PROD desde el 17 de diciembre de 2026 (`ec991a239`), comprobado:
    - Fuera las migas JSON-LD de WooCommerce: queda solo el `BreadcrumbList` de Yoast.
    - `Product` con `brand` (el nombre del sitio) y `hasMerchantReturnPolicy` en cada oferta: sin devoluciones, porque todo se fabrica bajo pedido. Enlaza la página de WooCommerce → Ajustes → Avanzado → «Términos y condiciones», que hoy es `/politica-de-devoluciones/`. No se añade `shippingDetails`, porque la política no fija envíos.
    - `Organization` pasa a `Organization` + `SportsOrganization`, con descripción, correo y dirección. El correo y la dirección salen de los ajustes de WooCommerce («Dirección del remitente» en Correos electrónicos y «Dirección de la tienda» en Generales); si están vacíos, no se publican.
-6. ⏳ Meta descripciones (#4) y textos alternativos (#17): redactados en la sección 5, falta pegarlos en wp-admin.
+6. ✅ Meta descripciones (#4) y textos alternativos (#17), pegados en wp-admin el 22 de diciembre de 2026 y comprobados en PROD:
+   - Las 11 meta descripciones de la sección 5 (también la de la ruta a Cónchar, publicada después de la auditoría), de 137 a 149 caracteres.
+   - Textos alternativos de las 18 imágenes de la biblioteca y de las imágenes insertadas en las entradas. En la crónica de la Carrera Urbana se ajustaron siete textos al ver las fotos; la tabla de la sección 5 recoge los publicados en la entrada, y la biblioteca conserva la primera versión de esos siete.
 
 ### Más adelante
-1. Página «Blog» o «Noticias» en `/blog/` y enlaces del menú a `/hazte-socio/` y `/tienda/` (#7, #8).
+1. ✅ Página «Blog» en `/blog/` y enlaces del menú (#7, #8). Comprobado en PROD el 22 de diciembre de 2026:
+   - `/blog/` (página 3011) es la página de entradas: indexable, con canonical propia, `CollectionPage` en el schema y en `post-sitemap.xml`. Meta descripción en la tabla de la sección 5.
+   - «Noticias» apunta a `/blog/` en el menú principal (escritorio y móvil) y en el menú «Club» del pie, que incluye también «Tienda» → `/tienda/`. En el menú «Socios» del pie, «Hazte socio» apunta a `/hazte-socio/`.
+   - Los botones de la portada «Quiero entrenar con vosotros» y «Únete al club» siguen yendo al ancla `#unete`, a propósito.
 2. Fuentes alojadas en local (#16) y CSS dinámico de Astra en archivo (#15).
 3. Decidir la indexación de `cnnazari` (#18), unificar las sudaderas (#21) y la jerarquía de encabezados de la portada (#20).
 4. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
@@ -153,6 +163,7 @@ En cada página o entrada: Yoast → «Meta descripción». Todas tienen entre 1
 | Página | Meta descripción |
 |---|---|
 | `/hazte-socio/` | Hazte socio del Club Triatlón Sulayr en Granada: plan de entrenamiento, sesiones en grupo de natación, ciclismo y carrera, y entrenador. Alta online. |
+| `/blog/` | Noticias y artículos del Club Triatlón Sulayr: crónicas de carreras, salidas en grupo y consejos de entrenamiento y nutrición para triatletas en Granada. |
 | `/tienda/` | Equipación oficial del Club Triatlón Sulayr: triatlón, ciclismo, running y casual con el diseño del club. Tienda para socios, prendas bajo pedido. |
 | `/politica-de-privacidad/` | Cómo trata el Club Triatlón Sulayr tus datos personales: responsable, finalidades, plazos de conservación y cómo ejercer tus derechos según el RGPD. |
 | `/politica-de-cookies/` | Qué cookies usa la web del Club Triatlón Sulayr, para qué sirve cada una y cómo aceptarlas, rechazarlas o cambiar tu elección en cualquier momento. |
@@ -162,6 +173,7 @@ En cada página o entrada: Yoast → «Meta descripción». Todas tienen entre 1
 | ¿Polarizado o piramidal? | Entrenamiento polarizado o piramidal: qué dicen los estudios sobre cómo repartir la intensidad en triatlón y deportes de resistencia, sin exagerar. |
 | Úbeda se tiñe de Sulayr | Oro y plata para nuestras chicas en el I Duatlón por Relevos 3x Úbeda Nazarí: nueve equipos del Club Triatlón Sulayr en una prueba nueva. |
 | Caye, al podio en la Carrera Urbana | Caye sube al podio en la Carrera Urbana Universidad – Ciudad de Granada: 10 km por el centro de la ciudad con 17 corredores del Club Triatlón Sulayr. |
+| Ruta en bici a Cónchar | Ruta en bici del Club Triatlón Sulayr a Cónchar por Navidad: subida en grupo, danielitos en el bar del pueblo y kilómetros para despedir el año. |
 
 ### Textos alternativos (#17)
 
@@ -177,13 +189,13 @@ En Medios → Biblioteca, buscando el archivo: el texto se aplica a todos los si
 | `2026/11/55640804090_3e24f60014_o-….jpg` | Tres corredoras del club por una calle del centro de Granada |
 | `2026/11/55640537923_36f89b8dcc_o-….jpg` | Corredores del club en una calle estrecha del centro durante la carrera |
 | `2026/11/55640387781_5daa685e6e_o-….jpg` | Grupo de corredores del club en plena carrera por el casco urbano |
-| `2026/11/55639035692_057f8c3fff_o-….jpg` | Dos corredores y una corredora del club en el recorrido de 10 km |
-| `2026/11/55640006586_b3a4162fd2_o-….jpg` | Corredores del club con la camiseta de la carrera junto a las vallas |
-| `2026/11/55640226079_56b1e39d21_o-….jpg` | Socios del club corriendo con camiseta salmón en la Carrera Urbana Universidad |
-| `2026/11/55639023947_1df4fb190d_o-….jpg` | Tres corredores del club llegando a la zona de meta |
-| `2026/11/55640006671_c3565455a2_o-….jpg` | Corredores del club en la recta de meta de los Paseos Universitarios |
-| `2026/11/55639024147_e8ee1ed5b3_o-….jpg` | Corredora del club entrando en meta entre el público |
-| `2026/11/55639995111_9eb0fb8f80_o-….jpg` | Corredora y corredor del club en los últimos metros de la carrera |
+| `2026/11/55639035692_057f8c3fff_o-….jpg` | Dos corredores del club en el recorrido de 10 km |
+| `2026/11/55640006586_b3a4162fd2_o-….jpg` | Socios del club corriendo con camiseta salmón en la Carrera Urbana Universidad |
+| `2026/11/55640226079_56b1e39d21_o-….jpg` | Dos corredores del club llegando a la zona de meta |
+| `2026/11/55639023947_1df4fb190d_o-….jpg` | Corredores del club en la recta de meta de los Paseos Universitarios |
+| `2026/11/55640006671_c3565455a2_o-….jpg` | Corredor del club entrando en meta entre el público |
+| `2026/11/55639024147_e8ee1ed5b3_o-….jpg` | Corredor del club en los últimos metros de la carrera |
+| `2026/11/55639995111_9eb0fb8f80_o-….jpg` | Corredora del club en los últimos metros de la carrera |
 | `2026/11/WhatsApp-Image-2026-11-09-at-12.46.39-1.jpeg` | Podio de la Carrera Urbana Universidad – Ciudad de Granada |
 | `2026/12/WhatsApp-Image-2026-12-14-at-11.49.51.jpeg` | Ciclistas del club subiendo un puerto en la ruta a Cónchar |
 | `2026/12/WhatsApp-Image-2026-12-14-at-11.42.37-1.jpeg` | Socios del club desayunando danielitos en un bar de Cónchar |

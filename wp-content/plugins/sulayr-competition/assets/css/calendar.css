@@ -38,12 +38,8 @@
 .sulayr-cal-filters select,
 .sulayr-cal-filters input[type="text"] { max-width: 100%; width: 100%; }
 
-/* Competition card: the side colour is the state */
-.sulayr-cal-mark { background: #fff; border: 1px solid var(--cal-linea); border-left: 6px solid var(--cal-cielo); border-radius: 6px; display: flex; gap: 1rem; margin: 0 0 .75rem; padding: .9rem 1rem; }
-.sulayr-cal-mark.is-ok { border-left-color: var(--cal-menta); }
-.sulayr-cal-mark.is-bad { border-left-color: var(--cal-sol); }
-.sulayr-cal-mark.is-cancelled { border-left-color: var(--cal-linea); }
-.sulayr-cal-mark.is-plain { border-left-color: var(--cal-linea); }
+/* The colour is the category: --cat and --cat-tint come in the style attribute (CategoryStyles). The state has an icon and no colour. */
+.sulayr-cal-mark { background: #fff; border: 1px solid var(--cal-linea); border-left: 6px solid var(--cat, var(--cal-linea)); border-radius: 6px; display: flex; gap: 1rem; margin: 0 0 .75rem; padding: .9rem 1rem; }
 .sulayr-cal-mark.is-cancelled h3 { text-decoration: line-through; }
 .sulayr-cal-date { flex: 0 0 2.8rem; text-align: center; }
 .sulayr-cal-date b { display: block; font-family: var(--cal-display); font-size: 1.6rem; font-weight: 900; line-height: 1; }
@@ -57,9 +53,12 @@
 .sulayr-cal-tag.is-club { background: var(--cal-noche); border-color: var(--cal-noche); color: var(--cal-menta); }
 .sulayr-cal-tag.is-priority { border-color: var(--cal-noche); font-weight: 600; }
 .sulayr-cal-state { font-weight: 600; }
-.is-ok .sulayr-cal-state { background: var(--cal-menta); border-color: var(--cal-menta); }
-.is-bad .sulayr-cal-state { background: var(--cal-sol); border-color: var(--cal-sol); }
-.is-neutral .sulayr-cal-state { background: var(--cal-nieve); }
+.sulayr-cal-state.is-ok { background: var(--cal-noche); border-color: var(--cal-noche); color: #fff; }
+.sulayr-cal-state.is-bad { border-color: var(--cal-noche); }
+.sulayr-cal-state.is-neutral { background: var(--cal-nieve); }
+.sulayr-cat-dot { background: var(--cat, var(--cal-linea)); border-radius: 50%; display: inline-block; height: .7em; margin-right: .4em; width: .7em; }
+.sulayr-cal ul.sulayr-cal-legend { display: flex; flex-wrap: wrap; font-size: .9rem; gap: .35rem 1.1rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+.sulayr-cal-legend li { margin: 0; }
 .sulayr-cal-club-note { background: var(--cal-nieve); border-radius: 4px; overflow-wrap: anywhere; padding: .4rem .7rem; }
 .sulayr-cal .sulayr-cal-result { font-family: var(--cal-mono); font-weight: 600; }
 .sulayr-cal-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
@@ -109,11 +108,9 @@
 .sulayr-cal-grid td.is-out { background: var(--cal-nieve); }
 .sulayr-cal-grid td.is-today { box-shadow: inset 0 0 0 2px var(--cal-cielo); }
 .sulayr-cal-day { color: var(--cal-texto2); display: block; font-family: var(--cal-mono); font-size: 12px; }
-.sulayr-cal .sulayr-cal-chip { background: var(--cal-nieve); border-left: 4px solid var(--cal-cielo); border-radius: 3px; color: var(--cal-noche); display: flex; font-size: 12px; gap: .25rem; line-height: 1.25; margin-top: .25rem; padding: .25rem .3rem; text-decoration: none; }
+.sulayr-cal a.sulayr-cal-chip { background: var(--cat-tint, var(--cal-nieve)); border-left: 4px solid var(--cat, var(--cal-linea)); border-radius: 3px; color: var(--cal-noche); display: flex; font-size: 12px; gap: .25rem; line-height: 1.25; margin-top: .25rem; padding: .25rem .3rem; text-decoration: none; }
 .sulayr-cal .sulayr-cal-chip span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
-.sulayr-cal .sulayr-cal-chip.is-ok { background: var(--cal-menta); border-left-color: var(--cal-menta); }
-.sulayr-cal .sulayr-cal-chip.is-bad { background: var(--cal-sol); border-left-color: var(--cal-sol); }
-.sulayr-cal .sulayr-cal-chip.is-cancelled { border-left-color: var(--cal-linea); text-decoration: line-through; }
+.sulayr-cal a.sulayr-cal-chip.is-cancelled { text-decoration: line-through; }
 .sulayr-cal-month-list { display: none; }
 
 /* One competition */
@@ -130,13 +127,8 @@
     .sulayr-cal-month.is-secondary { display: none; }
     .sulayr-cal-mark { gap: .7rem; padding: .8rem .75rem; }
     .sulayr-cal-grid td { height: 3.4rem; padding: .15rem; }
-    .sulayr-cal .sulayr-cal-chip { border-left: 0; justify-content: center; min-height: 1.4rem; padding: .1rem; }
-    .sulayr-cal .sulayr-cal-chip.is-neutral { background: var(--cal-cielo); }
-    .sulayr-cal .sulayr-cal-chip.is-cancelled { background: var(--cal-linea); }
+    .sulayr-cal a.sulayr-cal-chip { border-left: 0; border-top: 4px solid var(--cat, var(--cal-linea)); justify-content: center; min-height: 1.4rem; padding: .1rem; }
     .sulayr-cal .sulayr-cal-chip span { display: none; }
     .sulayr-cal ul.sulayr-cal-month-list { display: block; list-style: none; margin: 1rem 0 0; padding: 0; }
-    .sulayr-cal-month-list li { border-left: 5px solid var(--cal-cielo); margin: 0 0 .5rem; padding: .2rem 0 .2rem .6rem; }
-    .sulayr-cal-month-list li.is-ok { border-left-color: var(--cal-menta); }
-    .sulayr-cal-month-list li.is-bad { border-left-color: var(--cal-sol); }
-    .sulayr-cal-month-list li.is-cancelled { border-left-color: var(--cal-linea); }
+    .sulayr-cal-month-list li { border-left: 5px solid var(--cat, var(--cal-linea)); margin: 0 0 .5rem; padding: .2rem 0 .2rem .6rem; }
 }

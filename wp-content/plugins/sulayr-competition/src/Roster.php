@@ -24,6 +24,24 @@ class Roster {
         return RankingRoster::members();
     }
 
+    /**
+     * The same members by first name, as they are read on the screen.
+     *
+     * @param array<int, mixed> $members Anything by user id.
+     * @return array<int, mixed>
+     */
+    public static function by_name( array $members ): array {
+        $names = [];
+        foreach ( array_keys( $members ) as $user_id ) {
+            $names[ $user_id ] = strtolower( remove_accents( self::name( $user_id ) ) );
+        }
+        uksort( $members, function ( $a, $b ) use ( $names ) {
+            return strcmp( $names[ $a ], $names[ $b ] );
+        } );
+
+        return $members;
+    }
+
     public static function name( int $user_id ): string {
         return $user_id > 0 ? RankingRoster::info( $user_id )['name'] : __( 'Sistema', 'sulayr-competition' );
     }

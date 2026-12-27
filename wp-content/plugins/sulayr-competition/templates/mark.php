@@ -8,6 +8,7 @@
  */
 
 use SulayrCompetition\Calc\MarkState;
+use SulayrCompetition\CategoryStyles;
 use SulayrCompetition\Clock;
 use SulayrCompetition\Front\CalendarAccount;
 use SulayrCompetition\Front\Template;
@@ -23,13 +24,13 @@ $mark_id = (int) $mark->id;
 $is_club = Marks::ORIGIN_CLUB === $mark->origin;
 $confirmed_by = Labels::confirmed_by( $row );
 ?>
-<article class="sulayr-cal-mark is-<?php echo esc_attr( $row['tone'] ); ?>">
+<article class="sulayr-cal-mark is-<?php echo esc_attr( $row['tone'] ); ?>" style="<?php echo esc_attr( CategoryStyles::css( $competition ) ); ?>">
     <div class="sulayr-cal-date"><b><?php echo (int) substr( $competition->date, 8, 2 ); ?></b><span><?php echo esc_html( date_i18n( 'M', strtotime( $competition->date ) ) ); ?></span></div>
     <div class="sulayr-cal-body">
         <h3><a href="<?php echo esc_url( CalendarAccount::url( [ 'competicion' => $competition->id ] ) ); ?>"><?php echo esc_html( $competition->name ); ?></a></h3>
         <p class="sulayr-cal-note"><?php echo esc_html( implode( ' · ', array_filter( [ $competition->location, Labels::type( $competition ) ] ) ) ); ?></p>
         <p class="sulayr-cal-tags">
-            <span class="sulayr-cal-state"><?php echo esc_html( Labels::state( $row ) ); ?></span>
+            <?php echo Labels::state_badge( $row, 'sulayr-cal-state' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
             <span class="sulayr-cal-tag<?php echo $is_club ? ' is-club' : ''; ?>"><?php echo esc_html( Labels::badge( $mark ) ); ?></span>
             <?php if ( '' !== $mark->priority ) : ?>
                 <span class="sulayr-cal-tag is-priority"><?php echo esc_html( sprintf( __( 'Prioridad %s', 'sulayr-competition' ), $mark->priority ) ); ?></span>
@@ -37,9 +38,7 @@ $confirmed_by = Labels::confirmed_by( $row );
             <?php if ( 1 === (int) $mark->registered ) : ?>
                 <span class="sulayr-cal-tag is-priority"><?php esc_html_e( 'Inscrito', 'sulayr-competition' ); ?></span>
             <?php endif; ?>
-            <?php foreach ( $competition->categories as $category ) : ?>
-                <span class="sulayr-cal-tag"><?php echo esc_html( $category ); ?></span>
-            <?php endforeach; ?>
+            <?php echo CategoryStyles::tags( $competition, 'sulayr-cal-tag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
         </p>
         <?php if ( $row['has_result'] && MarkState::DONE === $row['state'] ) : ?>
             <p class="sulayr-cal-result"><?php echo esc_html( Labels::result( $row ) ); ?></p>

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         <dt><?php esc_html_e( 'Competiciones', 'sulayr-competition' ); ?></dt>
         <dd>
             <b><?php echo (int) $totals['ok']; ?></b> <?php echo esc_html( _n( 'hecha', 'hechas', $totals['ok'], 'sulayr-competition' ) ); ?>
-            <span><?php echo esc_html( sprintf( __( '%1$d en rojo · %2$d pendientes', 'sulayr-competition' ), $totals['bad'], $totals['pending'] ) ); ?></span>
+            <span><?php echo esc_html( sprintf( __( '%1$d sin hacer o confirmar · %2$d pendientes', 'sulayr-competition' ), $totals['bad'], $totals['pending'] ) ); ?></span>
         </dd>
     </div>
     <?php if ( $club['total'] > 0 ) : ?>

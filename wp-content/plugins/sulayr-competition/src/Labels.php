@@ -73,6 +73,31 @@ class Labels {
     }
 
     /**
+     * Icon of a state: the colours belong to the categories (K51).
+     */
+    public static function state_icon( string $state ): string {
+        switch ( $state ) {
+            case MarkState::DONE:
+                return '✓';
+            case MarkState::PENDING:
+                return '○';
+            case MarkState::UNCONFIRMED:
+                return '?';
+            case MarkState::CANCELLED:
+                return '–';
+            default:
+                return '✕';
+        }
+    }
+
+    /**
+     * State of a row with its icon. Escaped HTML.
+     */
+    public static function state_badge( array $row, string $class ): string {
+        return sprintf( '<span class="%s is-%s"><span aria-hidden="true">%s</span> %s</span>', esc_attr( $class ), esc_attr( $row['tone'] ), esc_html( self::state_icon( $row['state'] ) ), esc_html( self::state( $row ) ) );
+    }
+
+    /**
      * Who confirmed it, when it does not come from the ranking.
      */
     public static function confirmed_by( array $row ): string {

@@ -52,6 +52,19 @@ class Competitions {
     }
 
     /**
+     * Season of the next competition: at the end of the year, when the current one is over, it is already the next one.
+     */
+    public static function next_season(): int {
+        $next = self::query( [
+            'meta_query' => [ 'date' => [ 'key' => self::META_DATE, 'value' => Clock::today(), 'compare' => '>=' ] ],
+            'orderby' => [ 'date' => 'ASC' ],
+            'posts_per_page' => 1,
+        ] );
+
+        return empty( $next ) ? Clock::season() : reset( $next )->season();
+    }
+
+    /**
      * @param int[] $ids
      * @return array<int, Competition> Published ones, by id and ordered by date.
      */

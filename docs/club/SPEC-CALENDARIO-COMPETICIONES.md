@@ -1,10 +1,10 @@
 # SPEC — Calendario de competiciones y objetivos de temporada
 
 **Proyecto:** Club Triatlón Sulayr / plugin nuevo `sulayr-competition`, que depende de `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. **Implementadas las fases 1 a 5** el 12 de diciembre de 2026 y probadas en local (sección 17). **En `main`, staging y PROD desde ese día.** Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
+**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. **Implementadas las fases 1 a 5** el 12 de diciembre de 2026 y probadas en local (sección 17). **En `main`, staging y PROD desde ese día.** Ampliada el 27 de diciembre de 2026 con el calendario de todos los deportistas y los colores de las categorías (K50 a K55, sección 18), hechos y probados en local el 27 de diciembre de 2026 en la rama `calendario-panel-y-colores`; pendientes de staging, `main` y PROD. Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
 **Fecha:** 11 de diciembre de 2026
 
-El club carga cada temporada las competiciones del calendario de la Federación Andaluza de Triatlón (FATRI). Cada deportista marca en su perfil las competiciones que quiere hacer, y el club le marca las que son objetivo o las que se han pactado con él (bonificaciones, primas). Todo aparece en la pestaña «Calendario» de Mi cuenta, en lista y en cuadrícula mensual. Cuando la competición pasa, se pone en verde si se hizo (con su resultado del ranking interno, si lo hay) o en rojo si no se confirmó o no se terminó (con las siglas de la FATRI). Es la hoja de ruta del deportista, de la sección de competición o no.
+El club carga cada temporada las competiciones del calendario de la Federación Andaluza de Triatlón (FATRI). Cada deportista marca en su perfil las competiciones que quiere hacer, y el club le marca las que son objetivo o las que se han pactado con él (bonificaciones, primas). Todo aparece en la pestaña «Calendario» de Mi cuenta, en lista y en cuadrícula mensual. Cuando la competición pasa, se marca si se hizo (con su resultado del ranking interno, si lo hay), si no se confirmó o si no se terminó (con las siglas de la FATRI). Es la hoja de ruta del deportista, de la sección de competición o no.
 
 Esta spec no modifica [SPEC-RESERVAS.md](../reservas/SPEC-RESERVAS.md) ni el plugin `sulayr-reservas`. Añade al plugin del club unos pocos puntos de extensión genéricos (sección 9.3), pero no cambia ninguna decisión de [SPEC-RANKING-INTERNO.md](SPEC-RANKING-INTERNO.md) ni de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md).
 
@@ -57,7 +57,7 @@ Comprobado el 11 de diciembre de 2026 sobre la rama `claude/happy-knuth-z8s0ss` 
 
 | # | Decisión |
 |---|---|
-| K17 | Estados de una marca: **Pendiente** (neutro), **Hecha** (verde), **Sin confirmar** (rojo), **No la hice** (rojo, «No presentado»), **DNF / DSQ / DNS / NC** (rojo, con las siglas) y **Cancelada** (tachada). Cómo se calcula: sección 4. |
+| K17 | Estados de una marca: **Pendiente** (neutro), **Hecha**, **Sin confirmar**, **No la hice** («No presentado»), **DNF / DSQ / DNS / NC** (con las siglas) y **Cancelada** (tachada). Desde K51 el estado se ve con un icono y su texto, sin color; donde esta spec dice «roja», son las no hechas o sin confirmar. Cómo se calcula: sección 4. |
 | K18 | «La hice» y «No la hice» solo se pueden marcar desde el día de la competición. «Sin confirmar» empieza el día siguiente. Las de una temporada se pueden confirmar hasta el 30 de enero de la siguiente, para no perder las de final de diciembre. |
 | K19 | Las siglas de la FATRI solo llegan desde los resultados del ranking. El resultado del ranking (de una competición del ranking enlazada y **publicada**) siempre manda sobre lo marcado a mano. |
 | K20 | Si la competición del ranking enlazada está publicada pero el deportista no tiene resultado, su marca se queda como esté (a mano o «Sin confirmar»). No se deduce «No presentado» porque falte en el PDF. |
@@ -135,6 +135,8 @@ Comprobado el 11 de diciembre de 2026 sobre la rama `claude/happy-knuth-z8s0ss` 
 | `sulayr_competition_cancelled` | `'1'` / vacío | K22, K43. |
 | `sulayr_competition_ranking_id` | entero | Competición del ranking enlazada (K28). Única entre competiciones del calendario. |
 
+Metadatos de cada categoría (`sulayr_competition_category`): `sulayr_category_color` (clave de la paleta, K51) y `sulayr_category_order` (1 a 998, K52). Vacíos si no tiene.
+
 Los metadatos se guardan con meta boxes propias (sin ACF, para no depender de él) y se registran con `register_post_meta` para que las consultas por fecha usen `meta_key`/`meta_value`.
 
 ### 3.2. Tabla `sulayr_competition_marks`
@@ -192,7 +194,7 @@ El cálculo es PHP puro (`SulayrCompetition\Calc\MarkState`) para poder probarlo
 |---|---|
 | Ver la pestaña Calendario, «quién va», marcar y desmarcar las propias, prioridad de las propias, «Ya estoy inscrito», «La hice / No la hice», iCal | Socio `athlete` activo o congelado (K10). |
 | «Importar resultados» (K31) | `sulayr_manage_ranking`. |
-| Crear, editar, cancelar, borrar e importar competiciones desde CSV; asignar; Objetivos de temporada; registro; marcar el resultado por un deportista | `sulayr_manage_calendar`. |
+| Crear, editar, cancelar, borrar e importar competiciones desde CSV; asignar; Objetivos de temporada; registro; calendario de todos los deportistas; color y orden de las categorías; marcar el resultado por un deportista | `sulayr_manage_calendar`. |
 | Ajustes del plugin, «Ejecutar ahora» (aclarado con el club el 12 de diciembre de 2026) y casilla del rol «Gestor deportivo» en la ficha de usuario | Administradores (`manage_options`). |
 
 El rol y la capacidad se crean y se sincronizan cuando cambia una versión (como `MemberRoles`). Para que WooCommerce no eche de wp-admin al gestor deportivo, el club acepta capacidades extra (sección 9.3).
@@ -204,7 +206,7 @@ El rol y la capacidad se crean y se sincronizan cuando cambia una versión (como
 ### 6.1. Lista y cuadrícula
 
 - **Selector de temporada** (por defecto la actual; también la siguiente y las pasadas que tengan marcas). Las temporadas pasadas se ven en solo lectura, salvo «La hice / No la hice» de la anterior hasta el 30 de enero (K18).
-- **Mis competiciones**: lista ordenada por fecha con nombre, fecha, lugar, categorías, insignia de origen («Club · Objetivo», «Club · Pactada» o «Mía»), prioridad, «Inscrito», estado con su color y resultado, enlace FATRI y «Quién va (N)». Acciones según K15 y K18.
+- **Mis competiciones**: lista ordenada por fecha con nombre, fecha, lugar, categorías, insignia de origen («Club · Objetivo», «Club · Pactada» o «Mía»), prioridad, «Inscrito», estado con su icono y resultado, y el borde del color de su categoría (K51), enlace FATRI y «Quién va (N)». Acciones según K15 y K18.
 - **Cuadrícula mensual**: los mismos datos en un mes, con flechas para cambiar de mes. En el móvil se muestra la lista por defecto. Se pinta en el servidor, sin librerías de calendario en JS. Estilos con las variables `--sulayr-*` del tema.
 - **Añadir competiciones**: listado de las competiciones del calendario de la temporada (no canceladas), con filtros por categoría, modalidad, distancia y mes, y un buscador. Botón «Añadir a mi calendario» con prioridad opcional. Las que ya tiene se marcan como añadidas.
 - **Ficha de una competición** (dentro de la pestaña): datos, enlace FATRI, «Quién va» con nombres y fotos (K26) y su marca.
@@ -230,6 +232,8 @@ Los formularios envían a la misma página con nonce y comprueban la capacidad o
 ## 7. Gestor deportivo (wp-admin → Competiciones)
 
 - **Competiciones**: listado del CPT con columnas fecha, categorías, modalidad, distancia, cierre de inscripción, número de marcas (del club / totales), enlazada con el ranking y cancelada. Filtro por temporada (por defecto la actual) y por categoría.
+- **Calendario** (K50): las competiciones de todos los deportistas, por mes o en lista (sección 18).
+- **Categorías**: con su color y su orden (K51, K52).
 - **Editar competición**: campos de 3.1 y «Cancelar competición». Al guardar un cambio de fecha o una cancelación se envían los emails de K37 b a quienes la tienen marcada. Desde aquí se abren «Asignar deportistas» (K39), la ficha con las marcas (K42) e «Importar resultados» (K31, solo con `sulayr_manage_ranking`).
 - **Asignar deportistas** (K39): al guardar, se aplica K14 a cada socio marcado y se envía K37 a.
 - **Objetivos de temporada** (K40, K41): el nombre de la pantalla puede ajustarse en la implementación sin cambiar la decisión.
@@ -308,6 +312,7 @@ Son genéricos y no nombran el calendario:
 | Filtro `sulayr_admin_access_caps` (lista de capacidades) en `MemberRoles::can_use_admin()`, para que el gestor deportivo entre en wp-admin. | `Members\MemberRoles` |
 | Filtro `sulayr_manager_roles` (o equivalente) en `Admin\ManagerAccess` para que el plugin añada la casilla «Gestor deportivo» en la ficha de usuario. | `Members\Admin\ManagerAccess` |
 | Filtro `sulayr_manager_admin_url` sobre la URL de «Gestión del club» en Mi cuenta cuando el usuario no gestiona socios, ranking ni tienda (hoy va al escritorio), para que el gestor deportivo llegue a Competiciones. | `ManagerAccess::admin_menu_item_url()` |
+| Filtro `sulayr_member_page_links` (enlaces y `$user_id`) en el índice de la ficha del socio (K55, 27 de diciembre de 2026). | `Members\Admin\MembersMenu` |
 
 El gancho `sulayr_member_anonymize` es de la spec de protección de datos (P1). Este plugin se engancha a él desde el principio (borra las marcas del socio y vacía su token iCal) y funcionará cuando P1 lo lance. El tratamiento «calendario de competiciones» se añade al registro de actividades (P4).
 
@@ -417,3 +422,18 @@ Detalles que la spec no fijaba:
 - **Email de resultado.** No sale si la competición del calendario está cancelada, ni si la marca es posterior a la última publicación, aunque se enlace más tarde.
 - **iCal.** El token se crea la primera vez que el socio abre su calendario. Un token desconocido da 404. Al anonimizar se borra y queda su SHA-256, para responder con un calendario vacío.
 - **Shortcode.** Máximo 50 competiciones.
+
+---
+
+## 18. Calendario de todos los deportistas y colores (27 de diciembre de 2026)
+
+Decidido con el club el 27 de diciembre de 2026.
+
+| # | Decisión |
+|---|---|
+| K50 | **Competiciones → Calendario** (wp-admin, `sulayr_manage_calendar`, solo consulta): las competiciones de la temporada que tiene marcadas algún socio activo o congelado, sean del club o suyas. En **Mes**, cada competición sale una vez con cuántos van; al pulsarla se abre su ficha (K42). En **Lista**, la temporada entera con los nombres y el estado de cada uno. Filtros por temporada, deportista, categoría y estado, y casillas «Solo la sección de competición» y «Mostrar también las que no tiene nadie» (esta no se aplica si se filtra por deportista o estado). |
+| K51 | Cada categoría puede tener un **color** de una paleta cerrada de 11. El color de una competición es siempre el de su categoría; el **estado se ve con un icono** (✓ hecha, ○ pendiente, ? sin confirmar, ✕ no presentado, DNF, DSQ, DNS o NC, – cancelada) y su texto. Los colores salen en el calendario del panel, el del socio (con leyenda), «Añadir competiciones», el listado de Competiciones y el bloque público. |
+| K52 | Cada categoría tiene un **orden**. Si una competición tiene varias, se ve con el color de la que tenga el número más bajo entre las que tienen color. Sin número, va la última. Sin ningún color, sale en gris. |
+| K53 | **Colores iniciales**, una sola vez y sin pisar los elegidos: nacionales en rojo (Campeonato de España, Copa de España y Nacional, orden 10), CTO de Andalucía en verde (20), Circuito andaluz en azul (30) y Circuito provincial y Provincial en naranja (40). El resto se queda sin color hasta que un gestor lo elija. |
+| K54 | **Asignar deportistas** ordena a los socios por nombre, no por apellido, sin contar los acentos. También el filtro de deportista de Competiciones → Calendario. |
+| K55 | El índice de la **ficha del socio** (wp-admin → Socios) lleva «Objetivos de temporada», con un icono de enlace externo, a la pantalla de K41 en otra pestaña. Solo lo ve quien tiene `sulayr_manage_calendar`. Abre la temporada de la próxima competición del calendario; si no queda ninguna, la actual. El club solo ofrece el filtro genérico `sulayr_member_page_links`. |
