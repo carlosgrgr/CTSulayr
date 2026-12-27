@@ -11,6 +11,12 @@ Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARI
 
 - **Con el calendario real (12 de diciembre de 2026):** importado en local el [calendario provisional 2027 de la FATRI](calendario-fatri-2027-provisional.csv) (PDF del 9 de diciembre de 2026): las 107 filas del calendario completo y, después, las 68 del archivo actual, sin menores: todas nuevas, 0 errores y, al repetir, todas «Sin cambios». Después, 55 comprobaciones en el navegador con deportistas ficticios y fechas simuladas: objetivos, avisos, resultados del ranking, cambio de fecha, cancelación, iCal y bloque público. Las capturas están en [presentacion-sulayr-competition.html](presentacion-sulayr-competition.html), el resumen no técnico para la junta. Los datos de ejemplo se borraron al terminar.
 
+### Calendario de todos los deportistas y colores (27 de diciembre de 2026, solo en local)
+
+- **PHPUnit:** 43 pruebas. **Con WordPress:** fases 1 a 5 sin regresiones y `check-phase-6.php`, 38 comprobaciones. Plugin del club: 140 pruebas PHPUnit y `check-gestion-socios-fase3.php`, sin fallos.
+- **Navegador:** Chromium sin interfaz, a 1440 y a 390 px, con usuarios de prueba: mes y lista del panel, categorías (cambiar color y orden), listado de competiciones, calendario del socio, orden de «Asignar deportistas» y enlace de la ficha del socio. El bloque público, solo con el script.
+- **Pendiente:** staging y PROD.
+
 ### El CSV de la FATRI
 
 - El PDF tiene 100 pruebas con fecha. El archivo lleva 61, en 68 filas: 7 ofrecen dos distancias y van en dos filas (K49).
@@ -61,7 +67,7 @@ Hacen falta un administrador, un gestor deportivo, un gestor de ranking y dos so
 2. En una del club no puede cambiar el tipo, la prioridad ni la nota, ni quitarla.
 3. Cambia entre **Lista** y **Mes**, y de temporada.
 4. En una competición con cierre en los próximos 5 días sale la franja y el globo. Pulsa **Ya estoy inscrito**: desaparecen.
-5. En una ya pasada, **La hice** la pone en verde y **No la hice**, en rojo.
+5. En una ya pasada, **La hice** la marca con ✓ y **No la hice**, con ✕.
 6. **Quién va**: nombres y fotos, sin más datos.
 7. Nada obliga a desplazar la pantalla en horizontal, salvo la cuadrícula si hiciera falta.
 

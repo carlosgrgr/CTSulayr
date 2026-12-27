@@ -15,6 +15,10 @@ Puedes subir el mismo archivo varias veces. Una celda vacía no borra nada, y la
 
 Si un evento tiene varias pruebas, crea una por prueba, con un nombre que la distinga: «Triatlón de X (relevos)».
 
+### Colores de las categorías
+
+En **Categorías** eliges el **Color** y el **Orden** de cada una. Las competiciones se ven con ese color en todos los calendarios. Si una competición tiene varias categorías, se ve con el color de la que tenga el número de orden más bajo. Sin color, sale en gris.
+
 ## 3. Cambios y cancelaciones
 
 - **Cambiar la fecha** avisa por email a quienes la tienen en su calendario. Si la fecha nueva es futura, los «La hice» y «No la hice» puestos a mano se borran.
@@ -23,7 +27,8 @@ Si un evento tiene varias pruebas, crea una por prueba, con un nombre que la dis
 ## 4. Marcar objetivos
 
 - **Asignar deportistas**, desde una competición: marca a varios a la vez. Salen los de la sección de competición; con **Ver todos los socios**, el resto.
-- **Objetivos de temporada**: una fila por deportista. Entra en uno para añadir, cambiar o quitar marcas y para poner si la hizo.
+- **Calendario**: las competiciones de todos los deportistas, por **Mes** o en **Lista**, con filtros por deportista, categoría y estado. El número de cada competición es cuántos van; púlsala para ver quiénes. Es solo para consultar.
+- **Objetivos de temporada**: una fila por deportista. Entra en uno para añadir, cambiar o quitar marcas y para poner si la hizo. También se llega desde la ficha del socio, con **Objetivos de temporada** en el menú de secciones.
 
 **Objetivo** es una meta del club; **Pactada**, una competición con bonificación o prima. La nota la ven el deportista y los gestores. El deportista no puede quitar una marca del club y recibe un email con cada cambio de tipo o prioridad.
 
@@ -31,14 +36,16 @@ Si ya la tenía en su calendario, pasa a ser del club. Si luego quitas la marca,
 
 ## 5. Estados
 
+El estado se ve con un icono y su nombre. El color es el de la categoría.
+
 | Estado | Qué quiere decir |
 |---|---|
-| Pendiente | Aún no se ha celebrado |
-| Hecha | Tiene resultado en el ranking o se marcó a mano |
-| Sin confirmar | Ya pasó y nadie ha dicho si la hizo |
-| No presentado | Se marcó «No la hice» |
-| DNF, DSQ, DNS, NC | Vienen del ranking |
-| Cancelada | No cuenta en el resumen |
+| ○ Pendiente | Aún no se ha celebrado |
+| ✓ Hecha | Tiene resultado en el ranking o se marcó a mano |
+| ? Sin confirmar | Ya pasó y nadie ha dicho si la hizo |
+| ✕ No presentado | Se marcó «No la hice» |
+| ✕ DNF, DSQ, DNS, NC | Vienen del ranking |
+| – Cancelada | No cuenta en el resumen |
 
 Las competiciones de un año se pueden confirmar hasta el 30 de enero del siguiente.
 

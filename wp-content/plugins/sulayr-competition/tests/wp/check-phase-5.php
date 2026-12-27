@@ -107,7 +107,7 @@ require __DIR__ . '/lib.php';
         preg_match( '#<dl class="sulayr-cal-summary">.*?</dl>#s', $html, $m );
         return trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $m[0] ?? '' ) ) );
     };
-    $t->check( 'Resumen: hechas, en rojo y pendientes, sin la cancelada', false !== strpos( $text(), '1 hecha 1 en rojo · 1 pendientes' ), $text() );
+    $t->check( 'Resumen: hechas, en rojo y pendientes, sin la cancelada', false !== strpos( $text(), '1 hecha 1 sin hacer o confirmar · 1 pendientes' ), $text() );
     $t->check( 'Resumen: objetivos del club', false !== strpos( $text(), '0 de 1 cumplidos' ) );
     $t->check( 'Resumen: sin clasificación no hay ranking', false === strpos( $text(), 'Ranking' ) );
     Clock::use_today( '2041-04-20' );

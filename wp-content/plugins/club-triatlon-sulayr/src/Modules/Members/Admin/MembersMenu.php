@@ -1109,6 +1109,20 @@ class MembersMenu {
         foreach ( $sections as $anchor => $label ) {
             printf( '<a href="#%s">%s</a>', esc_attr( $anchor ), esc_html( $label ) );
         }
+        /**
+         * Enlaces de otros plugins en el índice de la ficha. Salen de la página: se abren en otra pestaña y llevan un icono.
+         *
+         * @param array<int, array{label: string, url: string}> $links   Enlaces.
+         * @param int                                           $user_id Socio.
+         */
+        foreach ( (array) apply_filters( 'sulayr_member_page_links', [], $user_id ) as $link ) {
+            printf(
+                '<a class="sulayr-member-index-external" href="%s" target="_blank" rel="noopener">%s<span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"> %s</span></a>',
+                esc_url( $link['url'] ),
+                esc_html( $link['label'] ),
+                esc_html__( '(se abre en otra pestaña)', SULAYR_TEXTDOMAIN )
+            );
+        }
         echo '</nav>';
 
         $birth = $meta( CustomFields::USER_PROFILE_BIRTH );

@@ -22,6 +22,7 @@ class Plugin {
         new Schema();
         new Roles();
         new CompetitionPostType();
+        new CategoryStyles();
         new Privacy();
         new DailyTask();
         new RankingLink();
@@ -32,6 +33,8 @@ class Plugin {
         if ( is_admin() ) {
             new Admin\Menu();
             new Admin\CompetitionAdmin();
+            new Admin\CategoryFields();
+            new Admin\CalendarPage();
             new Admin\ImportPage();
             new Admin\AssignPage();
             new Admin\MarksPage();
@@ -67,6 +70,7 @@ class Plugin {
      */
     public static function activate(): void {
         delete_option( CompetitionPostType::SEEDED_OPTION );
+        delete_option( CategoryStyles::SEEDED_OPTION );
         delete_option( Front\CalendarAccount::ENDPOINT_VERSION_OPTION );
     }
 

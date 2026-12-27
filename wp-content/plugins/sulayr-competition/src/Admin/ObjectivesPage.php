@@ -28,6 +28,24 @@ class ObjectivesPage {
     public function __construct() {
         add_action( 'admin_menu', [ $this, 'register' ], 10 );
         add_action( 'admin_post_' . self::ACTION_SAVE, [ $this, 'handle_save' ] );
+        add_filter( 'sulayr_member_page_links', [ $this, 'member_page_link' ], 10, 2 );
+    }
+
+    /**
+     * Link from the page of a member of the club plugin (K55).
+     *
+     * @param array $links   Links: label and url.
+     * @param int   $user_id Member.
+     */
+    public function member_page_link( $links, $user_id ): array {
+        if ( current_user_can( Roles::MANAGE ) && user_can( (int) $user_id, 'athlete' ) ) {
+            $links[] = [
+                'label' => __( 'Objetivos de temporada', 'sulayr-competition' ),
+                'url' => self::url( [ 'deportista' => (int) $user_id, 'temporada' => Competitions::next_season() ] ),
+            ];
+        }
+
+        return (array) $links;
     }
 
     /**
@@ -108,7 +126,7 @@ class ObjectivesPage {
         }
 
         Menu::search_box( 'sulayr-calendar-objectives', __( 'Buscar deportista', 'sulayr-competition' ) );
-        $labels = [ __( 'Deportista', 'sulayr-competition' ), __( 'Del club', 'sulayr-competition' ), __( 'Hechas', 'sulayr-competition' ), __( 'En rojo', 'sulayr-competition' ), __( 'Pendientes', 'sulayr-competition' ), __( 'Inscritas', 'sulayr-competition' ) ];
+        $labels = [ __( 'Deportista', 'sulayr-competition' ), __( 'Del club', 'sulayr-competition' ), __( 'Hechas', 'sulayr-competition' ), __( 'No hechas o sin confirmar', 'sulayr-competition' ), __( 'Pendientes', 'sulayr-competition' ), __( 'Inscritas', 'sulayr-competition' ) ];
         $base = array_filter( [ 'post_type' => CompetitionPostType::POST_TYPE, 'page' => self::SLUG, 'temporada' => $season, 'todos' => $all ? '1' : '' ] );
         echo '<div class="sulayr-table-scroll"><table class="widefat striped"><thead><tr>';
         foreach ( self::COLUMNS as $i => $key ) {
@@ -136,8 +154,8 @@ class ObjectivesPage {
         printf( '<input type="hidden" name="post_type" value="%s"><input type="hidden" name="page" value="%s"><input type="hidden" name="deportista" value="%d">', esc_attr( CompetitionPostType::POST_TYPE ), esc_attr( self::SLUG ), (int) $user_id );
         $this->render_season_select( $season );
         printf( '<button class="button">%s</button></form>', esc_html__( 'Ver', 'sulayr-competition' ) );
-        /* translators: 1: total, 2: done, 3: red, 4: pending. */
-        echo '<p>' . esc_html( sprintf( __( 'Marcas del club: %1$d · hechas %2$d · en rojo %3$d · pendientes %4$d', 'sulayr-competition' ), $totals['total'], $totals['ok'], $totals['bad'], $totals['pending'] ) ) . '</p>';
+        /* translators: 1: total, 2: done, 3: not done or not confirmed, 4: pending. */
+        echo '<p>' . esc_html( sprintf( __( 'Marcas del club: %1$d · hechas %2$d · no hechas o sin confirmar %3$d · pendientes %4$d', 'sulayr-competition' ), $totals['total'], $totals['ok'], $totals['bad'], $totals['pending'] ) ) . '</p>';
 
         Menu::form( self::ACTION_SAVE, [ 'deportista' => $user_id, 'temporada' => $season ] );
         if ( empty( $rows ) ) {

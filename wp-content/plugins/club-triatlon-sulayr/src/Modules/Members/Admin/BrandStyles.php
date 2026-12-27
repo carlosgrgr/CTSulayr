@@ -198,6 +198,7 @@ class BrandStyles {
             .sulayr-request-block{background:#fff;border:1px solid var(--s-linea);border-radius:6px;padding:8px 16px 12px;margin:0 0 16px;max-width:1100px;box-sizing:border-box}
             .sulayr-member-index{position:sticky;top:32px;z-index:5;display:flex;flex-wrap:wrap;gap:4px 16px;background:var(--s-nieve);border:1px solid var(--s-linea);border-radius:6px;padding:8px 14px;margin:0 0 16px;max-width:1100px;box-sizing:border-box}
             .sulayr-member-index a{font-weight:600;text-decoration:none}
+            .sulayr-member-index-external .dashicons{font-size:15px;height:15px;width:15px;margin-left:4px;vertical-align:-2px}
             .sulayr-member-section{scroll-margin-top:90px;border-top:2px solid var(--s-linea);padding-top:4px;margin-top:24px}
             .sulayr-member-section h3,.sulayr-member-section [id]{scroll-margin-top:90px}
             .sulayr-section-title{display:flex;align-items:baseline;gap:12px;font-family:var(--s-display);font-weight:900;font-size:22px}

@@ -5,9 +5,11 @@ use ClubTriatlonSulayr\Modules\Ranking\Labels as RankingLabels;
 use ClubTriatlonSulayr\Modules\Ranking\RankingRoster;
 use ClubTriatlonSulayr\Modules\Ranking\RankingService;
 use ClubTriatlonSulayr\Modules\Ranking\RankingSettings;
+use SulayrCompetition\Calc\MonthGrid;
 use SulayrCompetition\Calc\Text;
 use SulayrCompetition\Alerts;
 use SulayrCompetition\CalendarData;
+use SulayrCompetition\CategoryStyles;
 use SulayrCompetition\Clock;
 use SulayrCompetition\Competition;
 use SulayrCompetition\Competitions;
@@ -80,6 +82,7 @@ class CalendarView {
             'read_only' => $season < Clock::season(),
             'rows' => $rows,
             'going' => array_map( 'count', Marks::going( self::ids( $rows ) ) ),
+            'legend' => CategoryStyles::legend( array_column( $rows, 'competition' ) ),
             'month' => $this->month( $rows, $season, $seasons, $view ),
         ] );
     }
@@ -108,48 +111,45 @@ class CalendarView {
     }
 
     /**
-     * Month grid: weeks of days with the rows of each one.
+     * Data of templates/month.php.
      */
     private function month( array $rows, int $season, array $seasons, string $view ): array {
-        $month = $this->param( 'mes' );
-        if ( 1 !== preg_match( '/^(\d{4})-(0[1-9]|1[0-2])$/', $month, $m ) || (int) $m[1] !== $season ) {
-            $next = array_values( array_filter( $rows, function ( $row ) {
-                return $row['competition']->date >= Clock::today();
-            } ) );
-            $first = $next[0] ?? $rows[0] ?? null;
-            $month = Clock::season() === $season ? substr( Clock::today(), 0, 7 ) : ( null !== $first ? substr( $first['competition']->date, 0, 7 ) : $season . '-01' );
-        }
+        $dates = array_map( function ( $row ) {
+            return $row['competition']->date;
+        }, $rows );
+        $month = MonthGrid::pick( $this->param( 'mes' ), $season, Clock::today(), $dates );
 
-        $by_day = [];
+        $by_date = [];
+        $shown = [];
         foreach ( $rows as $row ) {
-            $by_day[ $row['competition']->date ][] = $row;
+            $item = [
+                'competition' => $row['competition'],
+                'url' => CalendarAccount::url( [ 'competicion' => $row['competition']->id ] ),
+                'lead' => trim( Labels::state_icon( $row['state'] ) . ' ' . $row['mark']->priority ),
+                'state' => Labels::state( $row ),
+            ];
+            $by_date[ $row['competition']->date ][] = $item;
+            if ( 0 === strpos( $row['competition']->date, $month ) ) {
+                $shown[] = $item;
+            }
         }
 
-        $start = new \DateTimeImmutable( $month . '-01' );
-        $days = array_fill( 0, (int) $start->format( 'N' ) - 1, null );
-        for ( $day = 1; $day <= (int) $start->format( 't' ); $day++ ) {
-            $date = sprintf( '%s-%02d', $month, $day );
-            $days[] = [ 'number' => $day, 'date' => $date, 'rows' => $by_day[ $date ] ?? [] ];
-        }
-        $days = array_pad( $days, (int) ceil( count( $days ) / 7 ) * 7, null );
+        $link = function ( int $step ) use ( $month, $seasons, $view ): string {
+            $target = MonthGrid::shift( $month, $step );
+            $year = substr( $target, 0, 4 );
 
-        $link = function ( string $modify ) use ( $start, $seasons, $view ): string {
-            $target = $start->modify( $modify );
-
-            return in_array( (int) $target->format( 'Y' ), $seasons, true )
-                ? CalendarAccount::url( array_filter( [ 'temporada' => $target->format( 'Y' ), 'mes' => $target->format( 'Y-m' ), 'vista' => $view ] ) ) . '#sulayr-cal-month'
+            return in_array( (int) $year, $seasons, true )
+                ? CalendarAccount::url( array_filter( [ 'temporada' => $year, 'mes' => $target, 'vista' => $view ] ) ) . '#sulayr-cal-month'
                 : '';
         };
 
         return [
-            'title' => date_i18n( 'F Y', $start->getTimestamp() ),
-            'weeks' => array_chunk( $days, 7 ),
-            'previous' => $link( '-1 month' ),
-            'next' => $link( '+1 month' ),
+            'title' => date_i18n( 'F Y', strtotime( $month . '-01' ) ),
+            'weeks' => MonthGrid::weeks( $month, $by_date ),
+            'previous' => $link( -1 ),
+            'next' => $link( 1 ),
             'today' => Clock::today(),
-            'rows' => array_values( array_filter( $rows, function ( $row ) use ( $month ) {
-                return 0 === strpos( $row['competition']->date, $month );
-            } ) ),
+            'items' => $shown,
         ];
     }
 

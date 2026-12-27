@@ -8,7 +8,8 @@
  * @var bool   $read_only Past season.
  * @var array  $rows      Rows of CalendarData.
  * @var array  $going     Competition => number of athletes.
- * @var array  $month     Month grid.
+ * @var array  $month     Month grid, for templates/month.php.
+ * @var array  $legend    Colours of the categories.
  * @var string $summary   HTML of the season summary.
  * @var string $ics_url   iCal subscription of the athlete.
  * @var array  $alerts    Rows of the strip: deadlines and unconfirmed.
@@ -44,6 +45,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     <?php endif; ?>
 </div>
 
+<?php echo Template::render( 'legend', [ 'legend' => $legend ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template. ?>
+
 <?php if ( 'mes' !== $view ) : ?>
     <section class="sulayr-cal-list">
         <h2 class="sulayr-cal-title"><?php echo esc_html( sprintf( __( 'Mis competiciones %d', 'sulayr-competition' ), $season ) ); ?></h2>
@@ -63,51 +66,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <?php if ( 'lista' !== $view ) : ?>
     <section id="sulayr-cal-month" class="sulayr-cal-month<?php echo '' === $view ? ' is-secondary' : ''; ?>">
-        <div class="sulayr-cal-month-head">
-            <?php if ( '' !== $month['previous'] ) : ?>
-                <a href="<?php echo esc_url( $month['previous'] ); ?>" aria-label="<?php esc_attr_e( 'Mes anterior', 'sulayr-competition' ); ?>">←</a>
-            <?php endif; ?>
-            <h2 class="sulayr-cal-title"><?php echo esc_html( ucfirst( $month['title'] ) ); ?></h2>
-            <?php if ( '' !== $month['next'] ) : ?>
-                <a href="<?php echo esc_url( $month['next'] ); ?>" aria-label="<?php esc_attr_e( 'Mes siguiente', 'sulayr-competition' ); ?>">→</a>
-            <?php endif; ?>
-        </div>
-        <table class="sulayr-cal-grid">
-            <thead><tr>
-                <?php foreach ( [ 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo' ] as $weekday ) : ?>
-                    <th scope="col"><abbr title="<?php echo esc_attr( $weekday ); ?>"><?php echo esc_html( 'miércoles' === $weekday ? 'X' : strtoupper( $weekday[0] ) ); ?></abbr></th>
-                <?php endforeach; ?>
-            </tr></thead>
-            <tbody>
-                <?php foreach ( $month['weeks'] as $week ) : ?>
-                    <tr>
-                        <?php foreach ( $week as $day ) : ?>
-                            <?php if ( null === $day ) : ?>
-                                <td class="is-out"></td>
-                            <?php else : ?>
-                                <td class="<?php echo $day['date'] === $month['today'] ? 'is-today' : ''; ?>">
-                                    <span class="sulayr-cal-day"><?php echo (int) $day['number']; ?></span>
-                                    <?php foreach ( $day['rows'] as $row ) : ?>
-                                        <a class="sulayr-cal-chip is-<?php echo esc_attr( $row['tone'] ); ?>" href="<?php echo esc_url( CalendarAccount::url( [ 'competicion' => $row['competition']->id ] ) ); ?>" title="<?php echo esc_attr( $row['competition']->name . ' · ' . \SulayrCompetition\Labels::state( $row ) ); ?>">
-                                            <?php if ( '' !== $row['mark']->priority ) : ?><b><?php echo esc_html( $row['mark']->priority ); ?></b><?php endif; ?>
-                                            <span><?php echo esc_html( $row['competition']->name ); ?></span>
-                                        </a>
-                                    <?php endforeach; ?>
-                                </td>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-        <ul class="sulayr-cal-month-list">
-            <?php foreach ( $month['rows'] as $row ) : ?>
-                <li class="is-<?php echo esc_attr( $row['tone'] ); ?>">
-                    <a href="<?php echo esc_url( CalendarAccount::url( [ 'competicion' => $row['competition']->id ] ) ); ?>"><?php echo esc_html( \SulayrCompetition\Labels::long_date( $row['competition']->date ) . ' · ' . $row['competition']->name ); ?></a>
-                    · <?php echo esc_html( \SulayrCompetition\Labels::state( $row ) ); ?>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+        <?php echo Template::render( 'month', [ 'month' => $month ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template. ?>
     </section>
 <?php endif; ?>
 

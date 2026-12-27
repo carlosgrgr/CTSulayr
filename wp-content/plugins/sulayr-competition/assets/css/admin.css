@@ -41,8 +41,9 @@
 .sulayr-calendar-check { display: inline-block; margin: 0 16px 6px 0; }
 .sulayr-calendar-filters { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
 .sulayr-calendar-state { border: 1px solid var(--s-linea); border-radius: 4px; display: inline-block; font-family: var(--s-mono); font-size: 11px; padding: 1px 7px; }
-.sulayr-calendar-state.is-ok { background: var(--s-menta); border-color: var(--s-menta); }
-.sulayr-calendar-state.is-bad { background: var(--s-sol); border-color: var(--s-sol); }
+/* The colours belong to the categories: the state only has an icon. */
+.sulayr-calendar-state.is-ok { background: var(--s-noche); border-color: var(--s-noche); color: #fff; }
+.sulayr-calendar-state.is-bad { border-color: var(--s-noche); font-weight: 600; }
 .sulayr-calendar-state.is-cancelled { color: var(--s-texto2); text-decoration: line-through; }
 
 /* WordPress screens of the post type: what does not apply to a competition */
@@ -68,3 +69,21 @@
 .sulayr-brand input.sulayr-calendar-note { max-width: 100%; width: 24em; }
 .sulayr-brand .sulayr-sort-arrow { font-size: 9px; margin-left: 4px; opacity: .5; }
 .sulayr-brand .sulayr-sorted .sulayr-sort-arrow { opacity: 1; }
+
+/* Categories: --cat comes in the style attribute (CategoryStyles) */
+.sulayr-brand .sulayr-cat-dot { background: var(--cat, var(--s-linea)); border-radius: 50%; display: inline-block; height: 11px; margin-right: 6px; width: 11px; }
+.sulayr-cat { display: block; margin-bottom: 2px; }
+.sulayr-cat-palette { display: flex; flex-wrap: wrap; gap: 6px 16px; max-width: 560px; }
+.sulayr-brand .sulayr-cat-palette label { display: inline-flex; align-items: center; margin: 0; }
+.sulayr-brand .sulayr-cat-palette input { margin: 0 6px 0 0; width: auto; }
+.sulayr-brand input#sulayr-category-order { width: 80px; }
+
+/* Calendario of every athlete: the grid is the one of calendar.css */
+.sulayr-brand .sulayr-cal { max-width: 1300px; }
+.sulayr-brand .sulayr-cal-grid td:not(.is-out) { background: #fff; }
+.sulayr-brand .sulayr-calendar-filters select { max-width: 260px; }
+.sulayr-calendar-season tbody td:first-child { border-left: 6px solid var(--cat, var(--s-linea)); }
+.sulayr-calendar-season .is-cancelled strong { text-decoration: line-through; }
+.sulayr-brand .sulayr-calendar-season details { background: none; border: 0; margin: 0; padding: 0; }
+.sulayr-brand .sulayr-calendar-season summary { font-family: var(--s-texto); font-size: 13px; padding: 0; }
+.sulayr-calendar-season details ul { margin: 6px 0 0; }
