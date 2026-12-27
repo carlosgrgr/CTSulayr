@@ -68,7 +68,7 @@ class AssignPage {
             }
         }
         $club = Roster::by_name( $club );
-        $members = Roster::by_name( array_diff_key( $all ? Roster::members() : Roster::section(), $club ) );
+        $members = array_diff_key( $all ? Roster::members() : Roster::section(), $club );
 
         Menu::open( __( 'Asignar deportistas', 'sulayr-competition' ), $competition->name . ' · ' . Labels::date( $competition->date ) );
         Menu::competition_links( $competition, self::SLUG );

@@ -173,7 +173,7 @@ class CalendarPage {
 
     private function render_filters(): void {
         $athletes = [ '' => __( 'Todos los deportistas', 'sulayr-competition' ) ];
-        foreach ( Roster::by_name( Roster::members() ) as $user_id => $info ) {
+        foreach ( Roster::members() as $user_id => $info ) {
             $athletes[ $user_id ] = $info['name'];
         }
         $categories = [ '' => __( 'Todas las categorías', 'sulayr-competition' ) ] + array_map( function ( $category ) {

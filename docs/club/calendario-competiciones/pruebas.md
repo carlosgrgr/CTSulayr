@@ -11,11 +11,12 @@ Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARI
 
 - **Con el calendario real (12 de diciembre de 2026):** importado en local el [calendario provisional 2027 de la FATRI](calendario-fatri-2027-provisional.csv) (PDF del 9 de diciembre de 2026): las 107 filas del calendario completo y, después, las 68 del archivo actual, sin menores: todas nuevas, 0 errores y, al repetir, todas «Sin cambios». Después, 55 comprobaciones en el navegador con deportistas ficticios y fechas simuladas: objetivos, avisos, resultados del ranking, cambio de fecha, cancelación, iCal y bloque público. Las capturas están en [presentacion-sulayr-competition.html](presentacion-sulayr-competition.html), el resumen no técnico para la junta. Los datos de ejemplo se borraron al terminar.
 
-### Calendario de todos los deportistas y colores (27 de diciembre de 2026, solo en local)
+### Calendario de todos los deportistas y colores (27 de diciembre de 2026)
 
-- **PHPUnit:** 43 pruebas. **Con WordPress:** fases 1 a 5 sin regresiones y `check-phase-6.php`, 38 comprobaciones. Plugin del club: 140 pruebas PHPUnit y `check-gestion-socios-fase3.php`, sin fallos.
+- **PHPUnit:** 43 pruebas. **Con WordPress:** fases 1 a 5 sin regresiones y `check-phase-6.php`, 41 comprobaciones (3 del orden por nombre). Plugin del club: 140 pruebas PHPUnit y `check-gestion-socios-fase3.php`, sin fallos.
 - **Navegador:** Chromium sin interfaz, a 1440 y a 390 px, con usuarios de prueba: mes y lista del panel, categorías (cambiar color y orden), listado de competiciones, calendario del socio, orden de «Asignar deportistas» y enlace de la ficha del socio. El bloque público, solo con el script.
-- **Pendiente:** staging y PROD.
+- **Orden por nombre en todos los listados:** solo en local, en la rama `orden-por-nombre`. Además de lo anterior, `check-ranking.php` y los tres `check-gestion-socios*.php` del club, sin fallos.
+- **Staging y PROD (sin ese último cambio):** desplegado el 27 de diciembre de 2026 (copias `20261227-195747` y `20261227-195951`). Comprobado en los dos servidores con WP-CLI, sin escribir datos: calendario en mes y lista, colores iniciales, orden por nombre y enlace de la ficha. Falta que el club lo revise en el navegador.
 
 ### El CSV de la FATRI
 

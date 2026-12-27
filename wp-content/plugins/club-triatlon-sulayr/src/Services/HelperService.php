@@ -453,4 +453,18 @@ class HelperService {
     public static function get_user_photo_url( int $user_id, string $default_url = '', string $size = 'medium' ): string {
         return self::get_instance()->get_user_photo_url_instance( $user_id, $default_url, $size );
     }
+
+    /**
+     * Orden de las personas en los listados: por nombre y después por apellidos,
+     * tal como se leen, sin distinguir tildes ni mayúsculas.
+     *
+     * @param   string $a Nombre completo.
+     * @param   string $b Nombre completo.
+     * @return 	int
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function compare_names( string $a, string $b ): int {
+        return strcasecmp( remove_accents( $a ), remove_accents( $b ) );
+    }
 }
