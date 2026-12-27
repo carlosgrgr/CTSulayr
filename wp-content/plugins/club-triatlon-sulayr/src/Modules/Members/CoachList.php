@@ -68,7 +68,7 @@ class CoachList {
         }
 
         uasort( $out, function ( $a, $b ) {
-            return strcmp( $a['group'], $b['group'] ) ?: strcasecmp( $a['name'], $b['name'] );
+            return strcmp( $a['group'], $b['group'] ) ?: HelperService::compare_names( $a['name'], $b['name'] );
         } );
 
         return $out;

@@ -34,6 +34,8 @@ En **Categorías** eliges el **Color** y el **Orden** de cada una. Las competici
 
 Si ya la tenía en su calendario, pasa a ser del club. Si luego quitas la marca, vuelve a ser suya, con la prioridad que tenía.
 
+Los deportistas salen siempre ordenados por nombre, no por apellidos.
+
 ## 5. Estados
 
 El estado se ve con un icono y su nombre. El color es el de la categoría.

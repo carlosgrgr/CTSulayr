@@ -523,7 +523,7 @@ class UserService {
             
             if ( $pos_a === $pos_b ) {
                 // Si tienen la misma tarifa, ordenar por nombre
-                return strcmp( $a['name'], $b['name'] );
+                return HelperService::compare_names( $a['name'], $b['name'] );
             }
             
             return $pos_a <=> $pos_b;
@@ -555,7 +555,7 @@ class UserService {
         }
 
         usort( $result, function ( $a, $b ) {
-            return strcmp( $a['name'], $b['name'] );
+            return HelperService::compare_names( $a['name'], $b['name'] );
         } );
 
         return $result;
@@ -604,6 +604,10 @@ class UserService {
             ];
         }
 
+        usort( $result, function ( $a, $b ) {
+            return HelperService::compare_names( $a['name'], $b['name'] );
+        } );
+
         return $result;
     }
 
@@ -648,7 +652,7 @@ class UserService {
         // Ordenar alfabéticamente cada grupo por nombre
         foreach ( $grouped as $key => $group ) {
             usort( $group, function( $a, $b ) {
-                return strcmp( $a['name'], $b['name'] );
+                return HelperService::compare_names( $a['name'], $b['name'] );
             } );
             $grouped[ $key ] = $group;
         }

@@ -120,7 +120,8 @@ class RankingRoster {
             'name' => '' !== $name ? $name : sprintf( __( 'Usuario %d', SULAYR_TEXTDOMAIN ), $user_id ),
             'first' => trim( $first ),
             'last' => trim( $last ),
-            'sort' => strtolower( remove_accents( trim( $last . ' ' . $first ) ?: $name ) ),
+            // Por nombre, como en todos los listados.
+            'sort' => strtolower( remove_accents( trim( $first . ' ' . $last ) ?: $name ) ),
             'sex' => in_array( $sex, [ CustomFields::SEX_MALE, CustomFields::SEX_FEMALE ], true ) ? $sex : '',
             'birth' => MemberDates::acf_to_iso( (string) get_user_meta( $user_id, CustomFields::USER_PROFILE_BIRTH, true ) ),
             'status' => (string) get_user_meta( $user_id, CustomFields::USER_PROFILE_ATHLETE_STATUS, true ) ?: CustomFields::STATUS_ACTIVE,

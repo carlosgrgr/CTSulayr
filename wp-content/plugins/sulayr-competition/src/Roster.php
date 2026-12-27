@@ -18,14 +18,14 @@ class Roster {
     }
 
     /**
-     * @return array<int, array> User id => data of RankingRoster::info(), by surname.
+     * @return array<int, array> User id => data of RankingRoster::info(), by first name.
      */
     public static function members(): array {
         return RankingRoster::members();
     }
 
     /**
-     * The same members by first name, as they are read on the screen.
+     * Orders by first name something that does not come from members() or section().
      *
      * @param array<int, mixed> $members Anything by user id.
      * @return array<int, mixed>
@@ -33,7 +33,7 @@ class Roster {
     public static function by_name( array $members ): array {
         $names = [];
         foreach ( array_keys( $members ) as $user_id ) {
-            $names[ $user_id ] = strtolower( remove_accents( self::name( $user_id ) ) );
+            $names[ $user_id ] = RankingRoster::info( $user_id )['sort'];
         }
         uksort( $members, function ( $a, $b ) use ( $names ) {
             return strcmp( $names[ $a ], $names[ $b ] );
