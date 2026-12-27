@@ -2,7 +2,7 @@
 
 Plugin del calendario de competiciones y los objetivos de temporada. Implementa `docs/club/SPEC-CALENDARIO-COMPETICIONES.md`, que manda sobre este documento.
 
-**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local. En `main`, staging y PROD desde ese día. Calendario de todos los deportistas y colores de las categorías (K50 a K55): hechos y probados en local el 27 de diciembre de 2026 en la rama `calendario-panel-y-colores`; pendientes de staging, `main` y PROD.
+**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local. En `main`, staging y PROD desde ese día. Calendario de todos los deportistas y colores de las categorías (K50 a K55): hechos el 27 de diciembre de 2026 (rama `calendario-panel-y-colores`); en `main` (`93b116df8`), staging y PROD desde ese día.
 
 ## Dependencia del club
 
