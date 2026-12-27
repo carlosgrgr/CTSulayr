@@ -145,6 +145,15 @@ require __DIR__ . '/lib.php';
     $_REQUEST = [];
     $t->check( 'Asignar: por nombre, sin contar los acentos', false !== strpos( $order, 'Zoe Aaa Panel' ) && strpos( $order, 'Álvaro Panel Uno' ) < strpos( $order, 'Berta Panel Dos' ) && strpos( $order, 'Berta Panel Dos' ) < strpos( $order, 'Zoe Aaa Panel' ) );
 
+    $order = $t->output( function () { ( new ObjectivesPage() )->render(); }, [ 'todos' => '1', 'temporada' => '2042' ] );
+    $t->check( 'Objetivos de temporada: por nombre', false !== strpos( $order, 'Zoe Aaa Panel' ) && strpos( $order, 'Álvaro Panel Uno' ) < strpos( $order, 'Berta Panel Dos' ) && strpos( $order, 'Berta Panel Dos' ) < strpos( $order, 'Zoe Aaa Panel' ) );
+    $order = $t->output( function () { ( new ObjectivesPage() )->render(); }, [ 'todos' => '1', 'orden' => 'deportista', 'dir' => 'desc' ] );
+    $t->check( 'Objetivos de temporada: la cabecera invierte el orden', strpos( $order, 'Zoe Aaa Panel' ) < strpos( $order, 'Berta Panel Dos' ) );
+    $names = array_column( ( new ClubTriatlonSulayr\Services\UserService() )->get_athletes_by_status()['active'], 'name' );
+    $sorted = $names;
+    usort( $sorted, [ ClubTriatlonSulayr\Services\HelperService::class, 'compare_names' ] );
+    $t->check( 'Club, por estado: por nombre, con las tildes en su sitio', $sorted === $names && array_search( 'Álvaro Panel Uno', $names, true ) < array_search( 'Zoe Aaa Panel', $names, true ) );
+
     // --- Link in the page of the member (K55) ---
     $links = function ( int $user_id ) {
         return apply_filters( 'sulayr_member_page_links', [], $user_id );

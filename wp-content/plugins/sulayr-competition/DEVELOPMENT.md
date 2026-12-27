@@ -48,6 +48,7 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
 - **La fecha sale de `Clock`.** `Clock::use_today()` la simula en las pruebas.
 - **El estado no se guarda.** Lo calcula `MarkState` cada vez, y el resultado del ranking se lee, no se copia.
 - **El color es de la categoría, nunca del estado** (K51). Llega al CSS en el atributo `style`, como `--cat` y `--cat-tint` (`CategoryStyles::css()`). El estado se pinta con `Labels::state_badge()`: icono y texto. Guarda el color con `CategoryStyles::save()`, que vacía la caché de la petición.
+- **Los deportistas van por nombre** (K54). `Roster::members()` y `section()` ya vienen ordenados; para otra lista, `Roster::by_name()`.
 - **Los emails salen una vez.** Cada aviso marca su columna solo si `wp_mail()` devuelve `true`; si falla, lo repite la tarea diaria. La tarea corre con `GET_LOCK`.
 - **El email de resultado** no sale si la marca se creó después de la última publicación, aunque se enlace más tarde. El registro (`result_email`) evita repetirlo al quitar y volver a poner la marca.
 - **El token iCal** se guarda tal cual (`sulayr_calendar_ics_token`) y solo lo ve su dueño. No lo pongas en el registro ni en wp-admin. Se compara con `hash_equals()`, porque MySQL no distingue mayúsculas. Al anonimizar se borra y queda su SHA-256, para que el calendario salga vacío y no con error.
@@ -67,7 +68,7 @@ Los scripts de WordPress son solo para local. Crean y borran sus datos e interce
 
 Las fases van una detrás de otra: usan los mismos usuarios de prueba.
 
-El 27 de diciembre de 2026: 43 pruebas PHPUnit y 289 comprobaciones con WordPress (95, 49, 35, 43, 29 y 38), en verde.
+El 27 de diciembre de 2026: 43 pruebas PHPUnit y 292 comprobaciones con WordPress (95, 49, 35, 43, 29 y 41), en verde.
 
 El 12 de diciembre de 2026: 38 pruebas PHPUnit y 251 comprobaciones con WordPress (95, 49, 35, 43 y 29), en verde. Se ejecutaron con PHP 8.5, el mínimo del plugin y la versión de local, staging y PROD desde ese día. El código de las fases 1 a 5 se escribió para PHP 7.4 y no hace falta reescribirlo.
 

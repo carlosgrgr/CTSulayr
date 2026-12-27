@@ -379,7 +379,7 @@ por cada socio:
 
 orden de la clasificación:
     total desc, terminadas desc, mejor desc
-    mismos tres valores → mismo puesto (1, 2, 2, 4) y orden alfabético por apellidos solo para pintar
+    mismos tres valores → mismo puesto (1, 2, 2, 4) y orden alfabético por nombre solo para pintar
 
 salen los socios con al menos un resultado en la temporada (también si todos son DNF: total 0)
 ```
@@ -833,7 +833,7 @@ Hecha el 16 de noviembre de 2026 en la rama `ranking-interno`, que sale de `main
 - **El listado de competiciones** está en `Admin\RankingMenu`, no en una clase `CompetitionsPage` aparte.
 - **El registro** tiene una columna `note` (sección 2.3) para el motivo de los recálculos.
 - **Cambios de sexo o fecha de nacimiento:** se recalculan al final de la petición (`shutdown`), una vez por socio, aunque se cambien varios campos.
-- **Desempate por nombre:** se ordena por apellidos sin tildes (`remove_accents()`), porque la comparación de textos no entiende de acentos.
+- **Desempate por nombre:** se ordena por nombre y apellidos sin tildes (`remove_accents()`), porque la comparación de textos no entiende de acentos. Hasta el 27 de diciembre de 2026 era por apellidos; desde entonces, todos los listados del club van por nombre (`AGENTS.md`, Convenciones).
 - **Edición de una competición publicada:** si al guardarla faltan referencias o se quedan sin resultados, vuelve a borrador con un aviso, para que no cuente a medias.
 - **Tests:** PHPUnit está en `tests/` con su propio `composer.json` y `vendor/` ignorado por git. No se sube a PROD.
 - **Correcciones tras la revisión contra esta spec:** formato bloqueado si ya hay resultados (§4.2); socio sin sexo con resultados fuera del cálculo y con aviso hasta rellenar el sexo (§2.1); lectura de baremos sin crear copias (§2.6); cada escritura del formulario comprueba su resultado y, si falla, hace ROLLBACK y no guarda nada (§4.2); 5 filas vacías, resumen de errores por fila y socios ya usados fuera de los desplegables (§4.2); orden DNF, DSQ, DNS y NC al final (§4.2).

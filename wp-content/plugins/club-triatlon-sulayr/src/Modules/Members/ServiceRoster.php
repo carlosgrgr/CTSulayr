@@ -66,7 +66,7 @@ class ServiceRoster {
         }
 
         uasort( $out, function ( $a, $b ) {
-            return strcasecmp( remove_accents( $a['name'] ), remove_accents( $b['name'] ) );
+            return HelperService::compare_names( $a['name'], $b['name'] );
         } );
 
         return $out;

@@ -67,7 +67,7 @@ class WalletBalancePage {
             if ( $orderby === 'balance' ) {
                 $cmp = $a['balance'] <=> $b['balance'];
             } else {
-                $cmp = strcasecmp( $a['name'], $b['name'] );
+                $cmp = \ClubTriatlonSulayr\Services\HelperService::compare_names( $a['name'], $b['name'] );
             }
             return $order === 'asc' ? $cmp : -$cmp;
         } );

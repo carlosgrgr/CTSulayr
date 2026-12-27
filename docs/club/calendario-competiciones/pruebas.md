@@ -13,9 +13,10 @@ Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARI
 
 ### Calendario de todos los deportistas y colores (27 de diciembre de 2026)
 
-- **PHPUnit:** 43 pruebas. **Con WordPress:** fases 1 a 5 sin regresiones y `check-phase-6.php`, 38 comprobaciones. Plugin del club: 140 pruebas PHPUnit y `check-gestion-socios-fase3.php`, sin fallos.
+- **PHPUnit:** 43 pruebas. **Con WordPress:** fases 1 a 5 sin regresiones y `check-phase-6.php`, 41 comprobaciones (3 del orden por nombre). Plugin del club: 140 pruebas PHPUnit y `check-gestion-socios-fase3.php`, sin fallos.
 - **Navegador:** Chromium sin interfaz, a 1440 y a 390 px, con usuarios de prueba: mes y lista del panel, categorías (cambiar color y orden), listado de competiciones, calendario del socio, orden de «Asignar deportistas» y enlace de la ficha del socio. El bloque público, solo con el script.
-- **Staging y PROD:** desplegado el 27 de diciembre de 2026 (copias `20261227-195747` y `20261227-195951`). Comprobado en los dos servidores con WP-CLI, sin escribir datos: calendario en mes y lista, colores iniciales, orden por nombre y enlace de la ficha. Falta que el club lo revise en el navegador.
+- **Orden por nombre en todos los listados:** solo en local, en la rama `orden-por-nombre`. Además de lo anterior, `check-ranking.php` y los tres `check-gestion-socios*.php` del club, sin fallos.
+- **Staging y PROD (sin ese último cambio):** desplegado el 27 de diciembre de 2026 (copias `20261227-195747` y `20261227-195951`). Comprobado en los dos servidores con WP-CLI, sin escribir datos: calendario en mes y lista, colores iniciales, orden por nombre y enlace de la ficha. Falta que el club lo revise en el navegador.
 
 ### El CSV de la FATRI
 
