@@ -47,7 +47,7 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
 - **Permisos con la capacidad**, nunca con el rol: `sulayr_manage_calendar`. «Ajustes» y «Ejecutar ahora» piden `manage_options`; «Importar resultados», `sulayr_manage_ranking`.
 - **La fecha sale de `Clock`.** `Clock::use_today()` la simula en las pruebas.
 - **El estado no se guarda.** Lo calcula `MarkState` cada vez, y el resultado del ranking se lee, no se copia.
-- **El color es de la categoría, nunca del estado** (K51). Llega al CSS en el atributo `style`, como `--cat` y `--cat-tint` (`CategoryStyles::css()`). El estado se pinta con `Labels::state_badge()`: icono y texto. Guarda el color con `CategoryStyles::save()`, que vacía la caché de la petición.
+- **El color es de la categoría, nunca del estado** (K51). Llega al CSS en el atributo `style`, como `--cat` y `--cat-tint` (`CategoryStyles::css()`). El estado se pinta con `Labels::state_badge()`: icono y texto. Guarda el color con `CategoryStyles::save()`, que vacía la caché de la petición. Un color nuevo se añade en `CategoryPalette::COLORS` y en `CategoryStyles::color_names()`; no quites ni renombres una clave, porque está guardada en las categorías.
 - **Los deportistas van por nombre** (K54). `Roster::members()` y `section()` ya vienen ordenados; para otra lista, `Roster::by_name()`.
 - **Los emails salen una vez.** Cada aviso marca su columna solo si `wp_mail()` devuelve `true`; si falla, lo repite la tarea diaria. La tarea corre con `GET_LOCK`.
 - **El email de resultado** no sale si la marca se creó después de la última publicación, aunque se enlace más tarde. El registro (`result_email`) evita repetirlo al quitar y volver a poner la marca.
@@ -67,6 +67,8 @@ for n in 1 2 3 4 5 6; do wp eval-file wp-content/plugins/sulayr-competition/test
 Los scripts de WordPress son solo para local. Crean y borran sus datos e interceptan los emails. `tests/` no se sube a PROD.
 
 Las fases van una detrás de otra: usan los mismos usuarios de prueba.
+
+El 28 de diciembre de 2026, con la paleta de 15 colores: las mismas pruebas, en verde.
 
 El 27 de diciembre de 2026: 43 pruebas PHPUnit y 292 comprobaciones con WordPress (95, 49, 35, 43, 29 y 41), en verde.
 
