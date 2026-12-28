@@ -37,6 +37,7 @@ use ClubTriatlonSulayr\Modules\Members\Catalog\ServicePostType;
 use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceFields;
 use ClubTriatlonSulayr\Modules\Wallet\WalletAdminList;
 use ClubTriatlonSulayr\Modules\Wallet\WalletBalancePage;
+use ClubTriatlonSulayr\Modules\Wallet\WalletNotices;
 use ClubTriatlonSulayr\Modules\PostTypes\DocumentPostType;
 use ClubTriatlonSulayr\Modules\Documents\DocumentCapabilities;
 use ClubTriatlonSulayr\Modules\Documents\DocumentStorage;
@@ -115,6 +116,7 @@ class App {
         $user_fields = new UserFields();
         new WalletPostType( [] );
         $wallet_fields = new WalletFields();
+        new WalletNotices();
         new DocumentPostType();
         new DocumentCategoryTaxonomy();
         new DocumentCapabilities();

@@ -422,6 +422,8 @@ Ver D55. Desde la ficha del socio: «Registrar entrega» con casillas de artícu
 
 Se mantiene el CPT `sulayr_wallet`. Sus capacidades pasan a ser propias y solo las tienen el administrador y el gestor de socios. Nuevos conceptos automáticos: retribución de la junta y pago de recibo.
 
+**Aviso por email (28 de diciembre de 2026).** Cada movimiento nuevo, a mano o automático, envía un email al socio (y a su tutor, si tiene) con el tipo (ingreso o cargo), el concepto, el importe con su signo, la fecha y el saldo. Sale una sola vez, al publicar el movimiento: no al editarlo, borrarlo ni restaurarlo. El texto está en Socios → Ajustes → Emails y el envío queda en el registro del socio. Código: `Wallet\WalletNotices`.
+
 ---
 
 ## 10. Roles y permisos
@@ -554,7 +556,7 @@ Implementada el 11 de noviembre de 2026 en la rama `altas-socio-parte-a`. Códig
 | Ajustes (§4.4) | `MemberSettings` | Página de opciones ACF «Socios → Ajustes», opciones `sulayr_members_*`. Todo tiene valor por defecto si se deja vacío. |
 | Ficha en wp-admin | `MemberFields`, `Admin\MembersMenu` | Grupo ACF «Ficha del socio» solo en `user-edit` (no sale en Mi cuenta). Menú Socios con listado y ficha de solo lectura (servicios, estados y registro), porque el gestor no tiene `edit_users` en multisite. |
 | Roles (§10) | `MemberRoles`, `Admin\ManagerAccess` | Roles `sulayr_member_manager` y `sulayr_shop_manager`, sincronizados con versión en `sulayr_member_roles_version`. Casillas en la ficha de usuario solo para administradores; se guardan en `profile_update`, después del desplegable de rol de WordPress, que borraría los roles añadidos. `UserService` ya no saca de wp-admin al deportista que es gestor. |
-| Monedero (§9.4) | `WalletPostType`, `WalletBalancePage` | `capability_type` `sulayr_wallet`: solo administrador y gestor de socios. Ahora cuelga de Socios. |
+| Monedero (§9.4) | `WalletPostType`, `WalletBalancePage`, `WalletNotices` | `capability_type` `sulayr_wallet`: solo administrador y gestor de socios. Ahora cuelga de Socios. |
 | Migración (§11) | `Migration\LegacyMigrator`, `SheetCsvReader`, `CatalogSeeder`, `MembersCommand`, `Admin\MigrationPage` | `wp sulayr socios migrar` o **Socios → Migración**. Eliminadas tras la migración en PROD (16.6); están en el commit `fab85c343`. |
 | Puente transitorio | `Migration\LegacyFieldsSync`, `LegacyMapping` | Hasta la parte C: si un administrador cambia tarifa, modalidad, natación, directiva o estado en la ficha de usuario, se aplica al histórico con fecha de hoy. Solo actúa tras la migración. Desde la parte B solo toca lo que cambió en ese guardado (18.3). |
 | Limpieza de Stripe (§12) | `Migration\StripeCleanup` | `wp sulayr socios limpiar-stripe`. Eliminada tras usarla en PROD (16.6). |
