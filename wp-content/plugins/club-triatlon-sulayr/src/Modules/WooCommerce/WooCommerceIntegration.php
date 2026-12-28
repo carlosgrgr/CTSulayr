@@ -199,6 +199,13 @@ class WooCommerceIntegration {
     }
 
     /**
+     * URL of Mi cuenta → Mi monedero.
+     */
+    public static function wallet_url(): string {
+        return function_exists( 'wc_get_endpoint_url' ) ? wc_get_endpoint_url( self::ENDPOINT_MONEDERO, '', wc_get_page_permalink( 'myaccount' ) ) : home_url( '/' );
+    }
+
+    /**
      * Contenido del endpoint Mi monedero: movimientos del deportista y saldo.
      */
     public function output_monedero_endpoint(): void {
