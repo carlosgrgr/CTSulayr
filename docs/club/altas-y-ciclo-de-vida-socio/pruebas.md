@@ -243,3 +243,12 @@ Desplegado en staging y PROD el 11 de diciembre de 2026. En staging y PROD, desp
 - [x] La tabla de notas existe (Socios → Inicio carga; añadir y borrar una nota de prueba en una ficha). (11/12/2026)
 - [x] El menú tiene 8 entradas e Inicio da números razonables. (11/12/2026)
 - [x] «Exportar CSV» descarga y se abre en Excel con tildes. (11/12/2026)
+
+### 15. Email de los movimientos del monedero (spec 9.4)
+
+Probado en local el 28 de diciembre de 2026 en la rama `aviso-monedero-y-colores`. `tests/wp/check-wallet-notices.php`, 15 comprobaciones: ingreso y cargo, socio y tutor, texto y saldo, a mano y automático, y que no avisa al editar, borrar, restaurar ni con importe cero.
+
+En local, en el navegador:
+
+- [x] Un movimiento creado en Monedero → Añadir movimiento envía un email con el concepto, el importe, la fecha y el saldo.
+- [x] Volver a guardarlo, o guardar uno anterior a este cambio, no envía nada.

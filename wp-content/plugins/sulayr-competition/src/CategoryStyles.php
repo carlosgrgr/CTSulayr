@@ -161,15 +161,19 @@ class CategoryStyles {
      */
     public static function color_names(): array {
         return [
+            'navy' => __( 'Azul marino', 'sulayr-competition' ),
             'blue' => __( 'Azul', 'sulayr-competition' ),
             'sky' => __( 'Celeste', 'sulayr-competition' ),
+            'turquoise' => __( 'Turquesa', 'sulayr-competition' ),
             'teal' => __( 'Verde azulado', 'sulayr-competition' ),
             'green' => __( 'Verde', 'sulayr-competition' ),
             'lime' => __( 'Lima', 'sulayr-competition' ),
             'yellow' => __( 'Amarillo', 'sulayr-competition' ),
             'orange' => __( 'Naranja', 'sulayr-competition' ),
             'red' => __( 'Rojo', 'sulayr-competition' ),
+            'burgundy' => __( 'Granate', 'sulayr-competition' ),
             'pink' => __( 'Rosa', 'sulayr-competition' ),
+            'lavender' => __( 'Lavanda', 'sulayr-competition' ),
             'purple' => __( 'Morado', 'sulayr-competition' ),
             'brown' => __( 'Marrón', 'sulayr-competition' ),
         ];

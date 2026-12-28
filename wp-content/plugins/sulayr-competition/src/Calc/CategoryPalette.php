@@ -10,15 +10,19 @@ class CategoryPalette {
 
     /** Key stored in the database => colour of the border and the dots. */
     public const COLORS = [
+        'navy' => '#1B2A6B',
         'blue' => '#1F5FD0',
         'sky' => '#38A9E8',
+        'turquoise' => '#2CCFC0',
         'teal' => '#0B8378',
         'green' => '#2E9E3F',
         'lime' => '#9BBF12',
         'yellow' => '#EFC100',
         'orange' => '#EE7D0C',
         'red' => '#D01F2E',
+        'burgundy' => '#8C1C45',
         'pink' => '#E455A4',
+        'lavender' => '#B79AE8',
         'purple' => '#7A3DB8',
         'brown' => '#8A5A33',
     ];

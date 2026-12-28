@@ -106,6 +106,8 @@ class MemberSettings {
         'email_coach_body' => "<p>Listado actualizado de deportistas con plan de entrenamiento:</p>\n{listado}",
         'email_receipt_subject' => 'Tu recibo de {mes} del Club Triatlón Sulayr',
         'email_receipt_body' => "<p>Hola {nombre}:</p>\n<p>Ya tienes tu recibo {numero} de {mes}: {total}.</p>\n<p>Tienes el detalle y el PDF en Mi cuenta → Mis recibos.</p>\n<p>{enlace_mis_recibos}</p>",
+        'email_wallet_movement_subject' => 'Nuevo movimiento en tu monedero: {importe}',
+        'email_wallet_movement_body' => "<p>Hola {nombre}:</p>\n<p>Hemos apuntado un {tipo} en tu monedero del club:</p>\n<p><strong>Concepto:</strong> {concepto}<br><strong>Importe:</strong> {importe}<br><strong>Fecha:</strong> {fecha}</p>\n<p>Tu saldo actual es de <strong>{saldo}</strong>.</p>\n<p>Puedes ver todos tus movimientos en Mi cuenta → Mi monedero.</p>\n<p>{enlace_mi_monedero}</p>\n<p>Si algo no te cuadra, responde a este email.</p>",
         'consent_privacy_text' => 'He leído y acepto la política de privacidad del Club Triatlón Sulayr.',
         'consent_privacy_version' => '1',
         'consent_rules_text' => 'He leído y acepto las normas y condiciones del club para la temporada.',
@@ -224,6 +226,7 @@ class MemberSettings {
             'service_change_cancelled' => __( 'Cambio de servicio anulado por un gestor', SULAYR_TEXTDOMAIN ),
             'coach' => __( 'Listado del entrenador', SULAYR_TEXTDOMAIN ),
             'receipt' => __( 'Recibo mensual (si está activado el aviso)', SULAYR_TEXTDOMAIN ),
+            'wallet_movement' => __( 'Nuevo movimiento del monedero', SULAYR_TEXTDOMAIN ),
             'tpv_notice' => __( 'Tarjeta: aviso previo del cargo', SULAYR_TEXTDOMAIN ),
             'tpv_charged' => __( 'Tarjeta: cobro realizado', SULAYR_TEXTDOMAIN ),
             'tpv_failed' => __( 'Tarjeta: cobro fallido', SULAYR_TEXTDOMAIN ),
@@ -462,7 +465,7 @@ class MemberSettings {
                 'label' => __( 'Marcadores', SULAYR_TEXTDOMAIN ),
                 'name' => '',
                 'type' => 'message',
-                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Aviso al club de una solicitud: también {resumen} (qué cambia y la diferencia de cuota) y {enlace} (botón a la solicitud). Resultado de la solicitud: también {servicios} (los servicios con los que queda) y {cuota} (su cuota mensual). Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}. Cambio de email: {nombre}, {email_nuevo}, {enlace}, {caduca}', SULAYR_TEXTDOMAIN ),
+                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Aviso al club de una solicitud: también {resumen} (qué cambia y la diferencia de cuota) y {enlace} (botón a la solicitud). Resultado de la solicitud: también {servicios} (los servicios con los que queda) y {cuota} (su cuota mensual). Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Movimiento del monedero: {nombre}, {nombre_completo}, {tipo} («ingreso» o «cargo»), {concepto}, {importe} (con su signo), {fecha}, {saldo}, {enlace_mi_monedero}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}. Cambio de email: {nombre}, {email_nuevo}, {enlace}, {caduca}', SULAYR_TEXTDOMAIN ),
             ],
         ];
 
