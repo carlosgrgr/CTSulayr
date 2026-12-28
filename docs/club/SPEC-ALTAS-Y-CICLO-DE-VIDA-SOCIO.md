@@ -422,7 +422,7 @@ Ver D55. Desde la ficha del socio: «Registrar entrega» con casillas de artícu
 
 Se mantiene el CPT `sulayr_wallet`. Sus capacidades pasan a ser propias y solo las tienen el administrador y el gestor de socios. Nuevos conceptos automáticos: retribución de la junta y pago de recibo.
 
-**Aviso por email (28 de diciembre de 2026).** Cada movimiento nuevo, a mano o automático, envía un email al socio (y a su tutor, si tiene) con el tipo (ingreso o cargo), el concepto, el importe con su signo, la fecha y el saldo. Sale una sola vez, al publicar el movimiento: no al editarlo, borrarlo ni restaurarlo. El texto está en Socios → Ajustes → Emails y el envío queda en el registro del socio. Código: `Wallet\WalletNotices`.
+**Aviso por email (28 de diciembre de 2026).** Cada movimiento nuevo, a mano o automático, envía un email al socio (y a su tutor, si tiene) con el tipo (ingreso o cargo), el concepto, el importe con su signo, la fecha y el saldo. Sale una sola vez, al publicar el movimiento: no al editarlo, borrarlo ni restaurarlo. El texto está en Socios → Ajustes → Emails y el envío queda en el registro del socio. Código: `Wallet\WalletNotices`, en `main` (`2d872ce32`), staging y PROD desde el 28 de diciembre de 2026.
 
 ---
 
