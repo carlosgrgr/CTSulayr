@@ -104,7 +104,7 @@
 2. ✅ `noindex` en `/carrito/`, `/mi-cuenta/`, `/finalizar-compra/`, `/perfil-deportista/` e `/iniciar-sesion/`. El sitemap de páginas queda con la portada, `/tienda/`, `/hazte-socio/` y las tres políticas (#3).
 3. ✅ Archivos de autor desactivados (301 a la portada). `noindex` en las etiquetas de entrada y de producto y en `pa_talla-wabiks` (#9).
 4. ✅ `Organization` con `alternateName` y `sameAs` (Facebook, Instagram, Strava y YouTube), y autor «Club Triatlón Sulayr» (#10, #11). La descripción de la organización es de Yoast Premium: queda para esta semana, por código.
-5. ⚠️ Imagify: compresión inteligente y WebP servido con reglas de reescritura (no `<picture>`, para no descolocar el bloque Cover). Solo 41 de 202 imágenes tienen WebP; falta generar el resto. La cuota de Imagify está agotada, así que los creará en el servidor el plugin propio `sulayr-webp` ([DEVELOPMENT.md](../../wp-content/plugins/sulayr-webp/DEVELOPMENT.md)), en staging desde el 29 de diciembre de 2026 y pendiente de PROD. La imagen de la portada bajó de 824 a 543 KB, todavía en JPEG (#2).
+5. ✅ Imagify: compresión inteligente y WebP servido con reglas de reescritura (no `<picture>`, para no descolocar el bloque Cover). Imagify solo generó una parte de los WebP antes de agotar su cuota. El resto los crea en el servidor el plugin propio `sulayr-webp` ([DEVELOPMENT.md](../../wp-content/plugins/sulayr-webp/DEVELOPMENT.md)), en PROD desde el 29 de diciembre de 2026: 878 WebP, de 122,4 a 36,9 MB. La imagen de la portada bajó de 824 a 543 KB, todavía en JPEG (#2).
 6. ✅ Optimización del rastreo de Yoast: sin *generator*, *shortlink*, RSD, oEmbed, emojis ni `X-Powered-By`; feeds de comentarios, etiquetas y búsqueda redirigidos. El feed del blog y los de categoría siguen activos (#22).
 
 ### Esta semana (código propio y pruebas en staging)
@@ -119,7 +119,7 @@
    - En el resto se cargan solo `bootstrap-reboot.min.css` (10 KB) y `public/css/site-base.css`, con la regla global `nav { margin: 2rem 0 }` de `styles.css`, de la que depende la altura de la cabecera. Así el aspecto no cambia: las capturas de portada, tienda, carrito, categoría y entrada salen idénticas píxel a píxel en escritorio y móvil.
    - jQuery UI de Redsys desencolado fuera del pago y de Mi cuenta, desde el plugin del club.
    - Unos 390 KB menos de CSS y JS sin comprimir en cada página pública.
-3. ⚠️ `fetchpriority="high"` en la imagen del Cover de la portada (filtro `render_block_core/cover` en el tema hijo), y el logo pasa a `auto` solo en la portada. En PROD desde el 17 de diciembre de 2026 (`6cd668a44`). Falta el WebP de la portada, que creará `sulayr-webp` (#2): de 543 a unos 292 KB. La imagen mide ya 2048 px y no se vuelve a subir: bajar a 1920 px solo ahorraría unos 40 KB más.
+3. ✅ `fetchpriority="high"` en la imagen del Cover de la portada (filtro `render_block_core/cover` en el tema hijo), y el logo pasa a `auto` solo en la portada. En PROD desde el 17 de diciembre de 2026 (`6cd668a44`). La portada se sirve en WebP desde el 29 de diciembre de 2026 gracias a `sulayr-webp` (#2): de 531 a 292 KB en su tamaño mayor. La imagen mide ya 2048 px y no se vuelve a subir: bajar a 1920 px solo ahorraría unos 40 KB más.
 4. ✅ Redirección directa de `www` (#6). Reglas de la sección 5 en el `.htaccess` de PROD desde el 22 de diciembre de 2026, al principio del archivo; copia previa en `public_html/.htaccess.bak-20261222`. Comprobado: `https://www.` va en un solo 301 a la misma ruta sin `www` (lo hace el `.htaccess`, ya no WordPress) y la web, `cnnazari` y Mi cuenta responden bien. `http://www.` sigue dando dos saltos porque el primero (a `https://www.`) lo hace el «Forzar HTTPS» de Hostinger antes de leer el `.htaccess`; se deja así, porque los dos son 301 y no afecta al SEO. Las redirecciones del plugin a `/iniciar-sesion` y `/perfil-deportista` (restablecer contraseña, wp-admin y cierre de sesión) van en [SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md), prioridad 12. Hasta que esté en PROD, esas dos páginas siguen publicadas con `noindex`.
 5. ✅ Schema (#11 y #12), en `src/Modules/Seo/StructuredData.php` del plugin del club, con tests. En PROD desde el 17 de diciembre de 2026 (`ec991a239`), comprobado:
    - Fuera las migas JSON-LD de WooCommerce: queda solo el `BreadcrumbList` de Yoast.
@@ -134,10 +134,16 @@
    - `/blog/` (página 3011) es la página de entradas: indexable, con canonical propia, `CollectionPage` en el schema y en `post-sitemap.xml`. Meta descripción en la tabla de la sección 5.
    - «Noticias» apunta a `/blog/` en el menú principal (escritorio y móvil) y en el menú «Club» del pie, que incluye también «Tienda» → `/tienda/`. En el menú «Socios» del pie, «Hazte socio» apunta a `/hazte-socio/`.
    - Los botones de la portada «Quiero entrenar con vosotros» y «Únete al club» siguen yendo al ancla `#unete`, a propósito.
-2. Fuentes alojadas en local (#16) y CSS dinámico de Astra en archivo (#15).
-3. Decidir la indexación de `cnnazari` (#18), unificar las sudaderas (#21) y la jerarquía de encabezados de la portada (#20).
-4. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
-5. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
+2. Fuentes alojadas en local (#16). Hecho y probado en local el 29 de diciembre de 2026, en la rama `seo-fuentes-encabezados`; sin desplegar:
+   - Los woff2 (latín y latín extendido) están en `assets/fonts/` del tema hijo y se declaran en `assets/css/fonts.css`, con `font-display: swap`. Son los mismos archivos, byte a byte, que servía Google Fonts, con los mismos ejes y pesos. El navegador solo descarga los que usa cada página.
+   - Se precarga `archivo-italic-latin.woff2`, la de los titulares. La web y el editor de bloques ya no piden nada a Google Fonts.
+   - Siguen cargando Google Fonts, y se dejan así porque no afectan al SEO (decidido el 29 de diciembre de 2026): las pantallas de Socios (`BrandStyles.php` del plugin del club), las del calendario en wp-admin (`Admin/Menu.php` de `sulayr-competition`) y la plantilla de los emails a socios (`MemberMailer.php`).
+3. CSS dinámico de Astra en archivo (#15).
+4. Encabezados de la portada y del pie (#20), en la misma rama; sin desplegar. El código convierte en `<p>` los títulos «Club» y «Socios» del pie y añade la clase `sulayr-card-title`. Falta cambiar el contenido en PROD, después de desplegar (sección 5).
+5. Títulos SEO de la portada y de cinco entradas (#19): propuestos en la sección 5, sin pegar en PROD.
+6. Decidir la indexación de `cnnazari` (#18) y unificar las sudaderas (#21).
+7. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
+8. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
 
 ## 4. Comprobaciones pendientes (fuera de alcance desde aquí)
 
@@ -174,6 +180,27 @@ En cada página o entrada: Yoast → «Meta descripción». Todas tienen entre 1
 | Úbeda se tiñe de Sulayr | Oro y plata para nuestras chicas en el I Duatlón por Relevos 3x Úbeda Nazarí: nueve equipos del Club Triatlón Sulayr en una prueba nueva. |
 | Caye, al podio en la Carrera Urbana | Caye sube al podio en la Carrera Urbana Universidad – Ciudad de Granada: 10 km por el centro de la ciudad con 17 corredores del Club Triatlón Sulayr. |
 | Ruta en bici a Cónchar | Ruta en bici del Club Triatlón Sulayr a Cónchar por Navidad: subida en grupo, danielitos en el bar del pueblo y kilómetros para despedir el año. |
+
+### Títulos SEO (#19)
+
+En cada página o entrada: Yoast → «Título SEO». Se borra lo que haya y se pega el texto completo.
+
+| Página | Título SEO | Caracteres |
+|---|---|---|
+| Portada | Club Triatlón Sulayr · Club de triatlón en Granada | 50 |
+| II Triatlón Valle de Lecrín | II Triatlón Valle de Lecrín «La Joya Escondida» \| CT Sulayr | 59 |
+| Hidratos, líquidos y cafeína | Hidratos, líquidos y cafeína en competición \| CT Sulayr | 55 |
+| ¿Polarizado o piramidal? | ¿Entrenamiento polarizado o piramidal? \| CT Sulayr | 50 |
+| Úbeda se tiñe de Sulayr | Duatlón por Relevos 3x Úbeda Nazarí: oro y plata \| CT Sulayr | 60 |
+| Caye, al podio en la Carrera Urbana | Caye, al podio en la Carrera Urbana de Granada \| CT Sulayr | 58 |
+
+### Encabezados de la portada y del pie (#20)
+
+Solo después de desplegar el tema: sin la clase `sulayr-card-title`, las tarjetas cambiarían de aspecto.
+
+1. Páginas → portada → Editar. En cada uno de los títulos «Técnica y agua abierta», «Puertos de la sierra» y «Series y tiradas largas»: cambiar el nivel de H3 a H2 y, en Avanzado → «Clase(s) CSS adicional(es)», escribir `sulayr-card-title`. Guardar.
+2. Apariencia → Personalizar → Constructor del pie de página → HTML 2, pestaña de código: cambiar `<h4 class="sulayr-foot-h">Contacto</h4>` por `<p class="sulayr-foot-h">Contacto</p>`. Publicar.
+3. Vaciar la caché de LiteSpeed.
 
 ### Textos alternativos (#17)
 

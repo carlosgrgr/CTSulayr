@@ -55,18 +55,40 @@ add_filter(
 	}
 );
 
-// Tipografías de marca (front y editor de bloques)
+// Brand fonts, self-hosted (front end and block editor).
 add_action( 'enqueue_block_assets', function () {
+	$fonts = get_stylesheet_directory() . '/assets/css/fonts.css';
 	wp_enqueue_style(
 		'sulayr-fonts',
-		'https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap',
+		get_stylesheet_directory_uri() . '/assets/css/fonts.css',
 		array(),
-		null
+		is_readable( $fonts ) ? (string) filemtime( $fonts ) : '1.0.0'
 	);
 	// Que el editor muestre también los estilos del tema hijo
 	if ( is_admin() ) {
-		wp_enqueue_style( 'sulayr-editor', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );
+		$style = get_stylesheet_directory() . '/style.css';
+		wp_enqueue_style( 'sulayr-editor', get_stylesheet_uri(), array(), is_readable( $style ) ? (string) filemtime( $style ) : '1.0.0' );
 	}
+} );
+
+// Preload the headings font. The URL must be the one fonts.css resolves to, without a version.
+add_filter( 'wp_preload_resources', function ( $resources ) {
+	$resources[] = array(
+		'href'        => get_stylesheet_directory_uri() . '/assets/fonts/archivo-italic-latin.woff2',
+		'as'          => 'font',
+		'type'        => 'font/woff2',
+		'crossorigin' => 'anonymous',
+	);
+	return $resources;
+} );
+
+// Footer widget titles are not content headings: print them as paragraphs.
+add_filter( 'dynamic_sidebar_params', function ( $params ) {
+	if ( ! is_admin() && str_starts_with( $params[0]['id'] ?? '', 'footer-widget-' ) ) {
+		$params[0]['before_title'] = '<p class="widget-title">';
+		$params[0]['after_title']  = '</p>';
+	}
+	return $params;
 } );
 
 // Estilos de bloque de la marca
