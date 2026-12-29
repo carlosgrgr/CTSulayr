@@ -1,7 +1,7 @@
 # SPEC — Redirecciones de acceso del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada el 29 de diciembre de 2026; en `main` (`df3df9df2`), staging y PROD desde ese día. Cerrada: probada en PROD por el usuario, con los pasos de la sección 6 hechos. Las dos páginas están en borrador en PROD desde el 29 de diciembre de 2026: dan 404 y nada las enlaza. Las plantillas antiguas (N6) se quitaron del plugin el 29 de diciembre de 2026, en `main`; sin desplegar todavía en staging ni en PROD.
+**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada el 29 de diciembre de 2026; en `main` (`df3df9df2`), staging y PROD desde ese día. Cerrada: probada en PROD por el usuario, con los pasos de la sección 6 hechos. Las dos páginas están en borrador en PROD desde el 29 de diciembre de 2026: dan 404 y nada las enlaza. Las plantillas antiguas (N6) se quitaron del plugin el 29 de diciembre de 2026; en `main` (`4e28d7e2d`), staging y PROD desde ese día.
 **Origen:** hallazgos #3 y #6 de [auditoria-seo.md](auditoria-seo.md).
 
 ## 1. Problema
@@ -72,4 +72,4 @@ Mientras eso no cambie, las dos páginas no se pueden pasar a borrador: el 17 de
 3. Páginas → Todas las páginas: en «Iniciar sesión» y en «Perfil de deportista», Edición rápida → Estado: Borrador → Actualizar. No borrarlas (N6).
 4. Purgar todo otra vez y comprobar que `/iniciar-sesion/` y `/perfil-deportista/` dan 404 y que `/mi-cuenta/` y `/mi-cuenta/perfil-deportista/` siguen funcionando.
 
-Pasos hechos el 29 de diciembre de 2026. Con la limpieza de N6 desplegada, volver a publicar las dos páginas ya no sirve de marcha atrás: hay que restaurar también el código con `scripts/deploy.sh prod --rollback ID`.
+Pasos hechos el 29 de diciembre de 2026. Con la limpieza de N6 en PROD, volver a publicar las dos páginas ya no sirve de marcha atrás: hay que restaurar también el código con `scripts/deploy.sh prod --rollback ID`.
