@@ -138,12 +138,19 @@
    - Los woff2 (latín y latín extendido) están en `assets/fonts/` del tema hijo y se declaran en `assets/css/fonts.css`, con `font-display: swap`. Son los mismos archivos, byte a byte, que servía Google Fonts, con los mismos ejes y pesos. El navegador solo descarga los que usa cada página.
    - Se precarga `archivo-italic-latin.woff2`, la de los titulares. La web y el editor de bloques ya no piden nada a Google Fonts.
    - Siguen cargando Google Fonts, y se dejan así porque no afectan al SEO (decidido el 29 de diciembre de 2026): las pantallas de Socios (`BrandStyles.php` del plugin del club), las del calendario en wp-admin (`Admin/Menu.php` de `sulayr-competition`) y la plantilla de los emails a socios (`MemberMailer.php`).
-3. CSS dinámico de Astra en archivo (#15).
+3. ✅ CSS en línea (#15): cerrado sin cambios el 29 de diciembre de 2026, porque no compensa.
+   - Astra gratuito 4.14.5 no trae la opción «Cargar CSS dinámico desde archivo»: solo escribe el CSS en archivo si existe la clase `Astra_Cache`, que no está ni en el tema ni en los plugins. Habría que hacerlo con código propio y vaciar esos archivos en cada cambio del Personalizador.
+   - Los 92 KB de Astra de la portada quedan en unos 11–16 KB con Brotli. Además, el CSS cambia según el tipo de página (portada, tienda, blog y producto tienen cada uno el suyo), así que la caché del navegador casi no se aprovecha entre páginas.
+   - Medido en un laboratorio local con copias de las páginas de PROD (HTTP/2, Brotli, móvil simulado, 1,6 Mbps, 150 ms), CSS en línea frente a CSS de Astra en archivo y CSS adicional en el `style.css` del tema hijo. Mediana del primer pintado (FCP), con dos niveles de compresión: portada, de 1268 a 1264 ms y de 1968 a 1944 ms; primera ficha de producto, de 656 a 772 ms y de 612 a 624 ms (peor); segunda ficha, con el archivo ya en caché, de 648 a 604 ms y de 556 a 492 ms. El LCP de la portada no mejoró.
+   - El aspecto no cambiaría: capturas idénticas de portada, tienda, blog y las dos sudaderas, en escritorio y móvil.
 4. ✅ Encabezados de la portada y del pie (#20). En PROD desde el 29 de diciembre de 2026, comprobado: de H1 se pasa a H2, sin saltos, y el pie no tiene encabezados. El código convierte en `<p>` los títulos «Club» y «Socios» del pie y añade la clase `sulayr-card-title`, con la que las tarjetas son H2 sin cambiar de aspecto. El resto era contenido y se cambió en wp-admin (sección 5).
 5. ✅ Títulos SEO de la portada y de cinco entradas (#19). Pegados en Yoast y comprobados en PROD el 29 de diciembre de 2026: son los de la sección 5, de 50 a 60 caracteres.
-6. Decidir la indexación de `cnnazari` (#18) y unificar las sudaderas (#21).
-7. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
-8. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
+6. ✅ Web de reservas sin indexar (#18). En PROD desde el 29 de diciembre de 2026, comprobado ese día:
+   - `cnnazari` tiene marcada «Disuadir a los motores de búsqueda» (Ajustes → Lectura) y responde `noindex, nofollow`. Su única página solo muestra a un visitante «Entra con tu cuenta para ver las reservas». El sitio del club sigue indexable.
+   - El `robots.txt` físico de `public_html`, que compartían los dos sitios, se renombró a `robots.txt.bak`. Ahora WordPress genera el de cada sitio al vuelo, sin crear ningún archivo, y cada uno apunta a su propio sitemap. No hay que volver a crear el archivo físico ni bloquear `cnnazari` en `robots.txt`: Google no vería el `noindex`.
+7. Sudaderas (#21): aparcado el 29 de diciembre de 2026. Cuando se retome, la decisión es diferenciarlas en wp-admin (pasos en la sección 5). Son dos prendas distintas, sin ningún pedido: `/product/sudadera/` (2700) con cremallera, a 53,50 €, y `/product/sudadera-2/` (2886) cerrada, a 46,50 €.
+8. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
+9. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
 
 ## 4. Comprobaciones pendientes (fuera de alcance desde aquí)
 
@@ -203,6 +210,18 @@ El tema con la clase `sulayr-card-title` ya está en PROD. Si se pasa un título
 1. Páginas → portada → Editar. En cada uno de los títulos «Técnica y agua abierta», «Puertos de la sierra» y «Series y tiradas largas»: cambiar el nivel de H3 a H2 y, en Avanzado → «Clase(s) CSS adicional(es)», escribir `sulayr-card-title`. Guardar.
 2. Apariencia → Personalizar → Constructor del pie de página → HTML 2, pestaña de código: cambiar `<h4 class="sulayr-foot-h">Contacto</h4>` por `<p class="sulayr-foot-h">Contacto</p>`. Publicar.
 3. Vaciar la caché de LiteSpeed.
+
+### Sudaderas (#21)
+
+En Productos → Editar → «Datos del producto»:
+
+- **2700, «Sudadera con cremallera»** (hoy, producto simple): cambiar a «Producto variable»; en Atributos, quitar «Cremallera», dejar «Talla» con «Usado para variaciones» y guardar los atributos; en Variaciones, «Generar variaciones» y «Establecer precios normales» a 53,50 €. Slug `sudadera-con-cremallera`.
+- **2886, «Sudadera»** (ya es variable): desactivar las cinco variaciones «Con cremallera», sin borrarlas, y elegir «Sin cremallera» como valor por defecto. Nombre «Sudadera sin cremallera» y slug `sudadera-sin-cremallera`.
+
+En las dos, quitar «Con o sin cremallera» de la descripción corta y «Disponible con cremallera integral o sin cremallera» de la larga. Meta descripciones:
+
+- 2700: Sudadera con cremallera y capucha del Club Triatlón Sulayr: interior perchado, bolsillos delanteros y diseño del club. Unisex, tallas XS a XL.
+- 2886: Sudadera cerrada con capucha del Club Triatlón Sulayr: interior perchado, bolsillo delantero y diseño del club. Unisex, tallas XS a XL.
 
 ### Textos alternativos (#17)
 
