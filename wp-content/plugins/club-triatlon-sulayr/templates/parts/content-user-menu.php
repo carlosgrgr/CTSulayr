@@ -1,6 +1,7 @@
 <?php
 
 use ClubTriatlonSulayr\Infrastructure\CustomTemplates;
+use ClubTriatlonSulayr\Services\UserService;
 /**
  * Template part user profile menu
  */
@@ -25,7 +26,7 @@ if ( $is_wc_active ) {
 <nav class="user-profile-panel mb-4">
     <ul class="nav flex-column shadow-sm rounded bg-white py-2 px-0">
         <li class="nav-item">
-            <a href="<?php echo esc_url( site_url( $my_profile['url'] ) ); ?>"
+            <a href="<?php echo esc_url( UserService::account_url() ); ?>"
                class="nav-link d-flex align-items-center px-4 py-3 <?php echo is_page( 'perfil-deportista' ) ? 'active' : ''; ?>">
                <i class="bi bi-person-circle me-2"></i>
                <?php echo $my_profile['name']; ?>
@@ -59,7 +60,7 @@ if ( $is_wc_active ) {
         </li>
         <?php endif; ?>
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center px-4 py-3" href="<?php echo esc_url( wp_logout_url( site_url( CustomTemplates::TEMPLATE_LOGIN['url'] ) ) ); ?>">
+            <a class="nav-link d-flex align-items-center px-4 py-3" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
                 <i class="bi bi-box-arrow-right me-2"></i>    
                 <?php _e( 'Cerrar sesión', SULAYR_TEXTDOMAIN ); ?>
             </a>
