@@ -1,7 +1,7 @@
 # SPEC — Redirecciones de acceso del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada el 29 de diciembre de 2026; en `main` (`df3df9df2`), staging y PROD desde ese día. Cerrada: probada en PROD por el usuario, con los pasos de la sección 6 hechos. Las dos páginas están en borrador en PROD desde el 29 de diciembre de 2026: dan 404 y nada las enlaza. La limpieza de las plantillas (N6) queda aparte, sin decidir.
+**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada el 29 de diciembre de 2026; en `main` (`df3df9df2`), staging y PROD desde ese día. Cerrada: probada en PROD por el usuario, con los pasos de la sección 6 hechos. Las dos páginas están en borrador en PROD desde el 29 de diciembre de 2026: dan 404 y nada las enlaza. Las plantillas antiguas (N6) se quitaron del plugin el 29 de diciembre de 2026, en `main`; sin desplegar todavía en staging ni en PROD.
 **Origen:** hallazgos #3 y #6 de [auditoria-seo.md](auditoria-seo.md).
 
 ## 1. Problema
@@ -63,6 +63,7 @@ Mientras eso no cambie, las dos páginas no se pueden pasar a borrador: el 17 de
 - **Pruebas.** `tests/wp/check-access-redirects.php` (N1 a N4). En el navegador, los seis criterios con un socio y con un gestor, con las dos páginas publicadas y en borrador. El cierre de sesión de reservas se comparó con el código anterior: mismo destino, tanto si se entra directamente como desde el club.
 - **Aspecto del acceso (pedido el 29 de diciembre de 2026, aparte de N1 a N6).** Sin sesión, Mi cuenta muestra el acceso y las pantallas de contraseña perdida en una tarjeta centrada de 400 px, parecida a la de la página antigua y con la marca Sulayr. Solo CSS, al final de `profile-bento.css` del tema hijo `ct-sulayr-theme`; con la sesión iniciada no cambia nada.
 - **Comprobado en staging y PROD el 29 de diciembre de 2026.** Los destinos de N1 a N3 en los dos servidores, sin escribir datos: los 80 deportistas sin rol de gestor van a Mi cuenta y los 3 gestores entran en wp-admin. En staging, además, acceso, wp-admin y cierre de sesión con una cuenta de gestor, también desde reservas.
+- **Limpieza de N6 (29 de diciembre de 2026, pedida por el usuario).** Se borraron `page-user-login.php`, `page-user-profile.php`, `parts/content-user-menu.php`, `CustomTemplates` y `TemplatesManager`, los estilos `.user-login-page` y la redirección `redirect_old_athlete_pages_to_wc()`, que solo servía a esas páginas. Las notas anteriores sobre esos archivos describen el código de antes de la limpieza. Las dos páginas siguen en borrador; si se volvieran a publicar, saldrían vacías, sin formulario. Probado en local: PHPUnit, las pruebas con WordPress del plugin y, en el navegador, el acceso y todas las secciones de Mi cuenta.
 
 ## 6. Pasos tras el despliegue en PROD
 
@@ -71,4 +72,4 @@ Mientras eso no cambie, las dos páginas no se pueden pasar a borrador: el 17 de
 3. Páginas → Todas las páginas: en «Iniciar sesión» y en «Perfil de deportista», Edición rápida → Estado: Borrador → Actualizar. No borrarlas (N6).
 4. Purgar todo otra vez y comprobar que `/iniciar-sesion/` y `/perfil-deportista/` dan 404 y que `/mi-cuenta/` y `/mi-cuenta/perfil-deportista/` siguen funcionando.
 
-Si algo falla, basta con volver a publicar las dos páginas.
+Pasos hechos el 29 de diciembre de 2026. Con la limpieza de N6 desplegada, volver a publicar las dos páginas ya no sirve de marcha atrás: hay que restaurar también el código con `scripts/deploy.sh prod --rollback ID`.
