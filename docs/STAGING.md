@@ -35,7 +35,7 @@ Staging contiene datos reales de socios: DNI, teléfonos, recibos y documentos p
 | Que Google indexe staging | El script pone `blog_public = 0`. El mu-plugin lo fuerza y envía `X-Robots-Tag: noindex`. La contraseña de acceso también lo impide. |
 | Datos personales visibles en internet (RGPD) | Contraseña de acceso a todo staging (paso 5). |
 | Licencia de ACF PRO | Al abrir staging, ACF activa la licencia para la nueva URL. Hay que revisar en la cuenta de ACF que PROD sigue activa y que staging no ocupa una activación que haga falta. |
-| Cuotas de servicios externos (Imagify, Instagram Feed, Akismet) | Desactivar Imagify en staging, o no optimizar imágenes allí. Instagram y Akismet pueden quedarse como están. |
+| Cuotas de servicios externos (Imagify, Instagram Feed, Akismet) | Desactivar Imagify en staging, o no optimizar imágenes allí. Instagram y Akismet pueden quedarse como están. El `.htaccess` de staging lleva desde el 29 de diciembre de 2026 las reglas WebP de Imagify copiadas de PROD, para servir los WebP de `sulayr-webp`; la copia previa es `.htaccess.bak-20261229`. |
 | Confundir staging con PROD | Barra de administración con el aviso «STAGING» (mu-plugin). Salts nuevas, así que una sesión de PROD no sirve en staging. |
 
 ## Preparación única en Hostinger
