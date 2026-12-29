@@ -5,8 +5,6 @@ use ClubTriatlonSulayr\Services\UserService;
 use ClubTriatlonSulayr\Services\HelperService;
 use ClubTriatlonSulayr\Modules\Roles\AthleteRole;
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
-use ClubTriatlonSulayr\Infrastructure\CustomTemplates;
-use ClubTriatlonSulayr\Modules\Templates\TemplatesManager;
 use ClubTriatlonSulayr\Modules\Fields\UserFields\UserFields;
 use ClubTriatlonSulayr\Modules\Fields\WalletFields\WalletFields;
 use ClubTriatlonSulayr\Modules\SettingsPages\SulayrSettingsPage;
@@ -123,7 +121,6 @@ class App {
         new DocumentFields();
         new DocumentStorage();
         $userService = new UserService();
-        $userTemplate = new TemplatesManager();
         $athlete_role = new AthleteRole();
         $sulayr_settings = new SulayrSettingsPage( $userService );
         $user_admin_list = new UserAdminList( $helpers );
@@ -247,9 +244,9 @@ class App {
     }
 
     /**
-     * Bootstrap y los estilos del plugin solo hacen falta en Mi cuenta, en las
-     * plantillas del plugin y en las páginas con sus shortcodes. En el resto
-     * (portada, blog, tienda, carrito y pago) solo se carga la base de Bootstrap.
+     * Bootstrap y los estilos del plugin solo hacen falta en Mi cuenta y en las
+     * páginas con sus shortcodes. En el resto (portada, blog,
+     * tienda, carrito y pago) solo se carga la base de Bootstrap.
      *
      * @return 	bool
      * @access 	public
@@ -257,20 +254,9 @@ class App {
      */
     public static function page_needs_front_assets(): bool {
         $needs = ( function_exists( 'is_account_page' ) && is_account_page() )
-            || self::uses_plugin_template()
             || self::has_plugin_shortcode();
 
         return (bool) apply_filters( 'sulayr_load_front_assets', $needs );
-    }
-
-    private static function uses_plugin_template(): bool {
-        foreach ( CustomTemplates::ALL_TEMPLATES as $template ) {
-            if ( is_page_template( $template['path'] ) ) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static function has_plugin_shortcode(): bool {
