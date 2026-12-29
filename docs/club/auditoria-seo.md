@@ -139,8 +139,8 @@
    - Se precarga `archivo-italic-latin.woff2`, la de los titulares. La web y el editor de bloques ya no piden nada a Google Fonts.
    - Siguen cargando Google Fonts, y se dejan así porque no afectan al SEO (decidido el 29 de diciembre de 2026): las pantallas de Socios (`BrandStyles.php` del plugin del club), las del calendario en wp-admin (`Admin/Menu.php` de `sulayr-competition`) y la plantilla de los emails a socios (`MemberMailer.php`).
 3. CSS dinámico de Astra en archivo (#15).
-4. Encabezados de la portada y del pie (#20). Código en PROD desde el 29 de diciembre de 2026: convierte en `<p>` los títulos «Club» y «Socios» del pie y añade la clase `sulayr-card-title`. Falta cambiar el contenido en wp-admin de PROD (sección 5).
-5. Títulos SEO de la portada y de cinco entradas (#19): propuestos en la sección 5, sin pegar en PROD.
+4. ✅ Encabezados de la portada y del pie (#20). En PROD desde el 29 de diciembre de 2026, comprobado: de H1 se pasa a H2, sin saltos, y el pie no tiene encabezados. El código convierte en `<p>` los títulos «Club» y «Socios» del pie y añade la clase `sulayr-card-title`, con la que las tarjetas son H2 sin cambiar de aspecto. El resto era contenido y se cambió en wp-admin (sección 5).
+5. ✅ Títulos SEO de la portada y de cinco entradas (#19). Pegados en Yoast y comprobados en PROD el 29 de diciembre de 2026: son los de la sección 5, de 50 a 60 caracteres.
 6. Decidir la indexación de `cnnazari` (#18) y unificar las sudaderas (#21).
 7. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
 8. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
@@ -195,6 +195,8 @@ En cada página o entrada: Yoast → «Título SEO». Se borra lo que haya y se 
 | Caye, al podio en la Carrera Urbana | Caye, al podio en la Carrera Urbana de Granada \| CT Sulayr | 58 |
 
 ### Encabezados de la portada y del pie (#20)
+
+Hecho en PROD el 29 de diciembre de 2026. Se conserva por si hay que rehacer la portada o el pie.
 
 El tema con la clase `sulayr-card-title` ya está en PROD. Si se pasa un título a H2 sin ponerle la clase, la tarjeta cambia de aspecto.
 
