@@ -98,6 +98,9 @@ h3, h4 { font-weight: 700; font-stretch: 108%; }
 	font-family: var(--sulayr-mono); font-size: 11px; font-weight: 600; font-style: normal;
 	letter-spacing: 0.14em; text-transform: uppercase; color: var(--sulayr-cielo); margin: 0 0 10px;
 }
+/* Same line height whether the title is a heading or a paragraph */
+.site-footer .widget-title { line-height: 1.5; }
+.site-footer .sulayr-foot-h { line-height: 1.2; }
 .site-footer .widget_nav_menu ul { list-style: none; margin: 0; padding: 0; }
 .site-footer .widget_nav_menu li { margin: 0 0 6px; }
 
@@ -115,6 +118,8 @@ a:hover, a:focus { color: var(--sulayr-noche); }
 /* ===== SECCIONES HOME SULAYR ===== */
 .sulayr-cifra { font-family: var(--sulayr-display); font-weight: 900; font-style: italic; font-stretch: 118%;
 	font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; margin: 0; color: var(--sulayr-noche); }
+/* Card title: an H2 in the outline that keeps the look of an H3 */
+h2.sulayr-card-title { font-stretch: 108%; line-height: 1.3; letter-spacing: normal; text-wrap: wrap; margin-bottom: 0; }
 /* Datos de ejemplo: resaltados para sustituirlos antes de publicar */
 .sulayr-ejemplo { background: #FFF4CC; color: #3B2F00; outline: 1px dashed #E5C766; padding: 0 4px; border-radius: 3px; }
 .sulayr-ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
