@@ -134,12 +134,12 @@
    - `/blog/` (página 3011) es la página de entradas: indexable, con canonical propia, `CollectionPage` en el schema y en `post-sitemap.xml`. Meta descripción en la tabla de la sección 5.
    - «Noticias» apunta a `/blog/` en el menú principal (escritorio y móvil) y en el menú «Club» del pie, que incluye también «Tienda» → `/tienda/`. En el menú «Socios» del pie, «Hazte socio» apunta a `/hazte-socio/`.
    - Los botones de la portada «Quiero entrenar con vosotros» y «Únete al club» siguen yendo al ancla `#unete`, a propósito.
-2. Fuentes alojadas en local (#16). Hecho y probado en local el 29 de diciembre de 2026, en la rama `seo-fuentes-encabezados`; sin desplegar:
+2. ✅ Fuentes alojadas en local (#16). En `main` (`2478fc9e6`), staging y PROD desde el 29 de diciembre de 2026, comprobado en las dos webs:
    - Los woff2 (latín y latín extendido) están en `assets/fonts/` del tema hijo y se declaran en `assets/css/fonts.css`, con `font-display: swap`. Son los mismos archivos, byte a byte, que servía Google Fonts, con los mismos ejes y pesos. El navegador solo descarga los que usa cada página.
    - Se precarga `archivo-italic-latin.woff2`, la de los titulares. La web y el editor de bloques ya no piden nada a Google Fonts.
    - Siguen cargando Google Fonts, y se dejan así porque no afectan al SEO (decidido el 29 de diciembre de 2026): las pantallas de Socios (`BrandStyles.php` del plugin del club), las del calendario en wp-admin (`Admin/Menu.php` de `sulayr-competition`) y la plantilla de los emails a socios (`MemberMailer.php`).
 3. CSS dinámico de Astra en archivo (#15).
-4. Encabezados de la portada y del pie (#20), en la misma rama; sin desplegar. El código convierte en `<p>` los títulos «Club» y «Socios» del pie y añade la clase `sulayr-card-title`. Falta cambiar el contenido en PROD, después de desplegar (sección 5).
+4. Encabezados de la portada y del pie (#20). Código en PROD desde el 29 de diciembre de 2026: convierte en `<p>` los títulos «Club» y «Socios» del pie y añade la clase `sulayr-card-title`. Falta cambiar el contenido en wp-admin de PROD (sección 5).
 5. Títulos SEO de la portada y de cinco entradas (#19): propuestos en la sección 5, sin pegar en PROD.
 6. Decidir la indexación de `cnnazari` (#18) y unificar las sudaderas (#21).
 7. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
@@ -196,7 +196,7 @@ En cada página o entrada: Yoast → «Título SEO». Se borra lo que haya y se 
 
 ### Encabezados de la portada y del pie (#20)
 
-Solo después de desplegar el tema: sin la clase `sulayr-card-title`, las tarjetas cambiarían de aspecto.
+El tema con la clase `sulayr-card-title` ya está en PROD. Si se pasa un título a H2 sin ponerle la clase, la tarjeta cambia de aspecto.
 
 1. Páginas → portada → Editar. En cada uno de los títulos «Técnica y agua abierta», «Puertos de la sierra» y «Series y tiradas largas»: cambiar el nivel de H3 a H2 y, en Avanzado → «Clase(s) CSS adicional(es)», escribir `sulayr-card-title`. Guardar.
 2. Apariencia → Personalizar → Constructor del pie de página → HTML 2, pestaña de código: cambiar `<h4 class="sulayr-foot-h">Contacto</h4>` por `<p class="sulayr-foot-h">Contacto</p>`. Publicar.
