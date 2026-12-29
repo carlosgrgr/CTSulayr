@@ -106,7 +106,7 @@ $member = function ( string $name, string $method, string $ref = '', string $exp
 };
 $receipt = function ( int $user_id, float $total, string $month = '2001-03' ) use ( $wpdb, &$receipt_ids ) {
     $wpdb->insert( Receipts::table(), [
-        'number' => 'PRUEBA-C-' . $user_id . '-' . $month,
+        'number' => 'PC-' . $user_id . '-' . $month,
         'user_id' => $user_id,
         'period' => $month,
         'total' => $total,
@@ -250,7 +250,7 @@ try {
     $mails = [];
     $r = $day( '2001-03-11' );
     $check( 'Criterio 12: el día 11 se reintenta B (intento 3)', 1 === $r['retried'] && 3 === count( $charges( $rb ) ) && 3 === (int) TpvTransactions::latest_charge( $rb )->attempt );
-    $check( 'Criterio 12: tras el último, B sabe que no hay más intentos y el club recibe el aviso con B', false !== strpos( (string) $to( $b )[0]['message'], 'No haremos más intentos' ) && 1 === $subjects( 'sin cobrar tras los reintentos' ) && false !== strpos( implode( '', array_column( $mails, 'message' ) ), 'PRUEBA-C-' . $b ) );
+    $check( 'Criterio 12: tras el último, B sabe que no hay más intentos y el club recibe el aviso con B', false !== strpos( (string) $to( $b )[0]['message'], 'No haremos más intentos' ) && 1 === $subjects( 'sin cobrar tras los reintentos' ) && false !== strpos( implode( '', array_column( $mails, 'message' ) ), 'PC-' . $b ) );
     $mails = [];
     $r = $day( '2001-03-12' );
     $check( 'Día 12: nada más', 0 === $r['retried'] && 0 === count( $mails ) && 3 === count( $charges( $rb ) ) );

@@ -39,6 +39,7 @@ EXCLUDES=(
   --exclude=/wp-content/plugins/club-triatlon-sulayr/tests/
   --exclude=/wp-content/plugins/sulayr-competition/tests/
   --exclude=/wp-content/plugins/sulayr-reservas/tests/
+  --exclude=/wp-content/plugins/sulayr-webp/tests/
   # dompdf writes absolute server paths in this file.
   --exclude=/wp-content/plugins/club-triatlon-sulayr/vendor/dompdf/dompdf/lib/fonts/installed-fonts.json
 )

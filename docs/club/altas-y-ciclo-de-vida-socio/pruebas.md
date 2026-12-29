@@ -252,3 +252,9 @@ En local, en el navegador:
 
 - [x] Un movimiento creado en Monedero → Añadir movimiento envía un email con el concepto, el importe, la fecha y el saldo.
 - [x] Volver a guardarlo, o guardar uno anterior a este cambio, no envía nada.
+
+Desplegado en staging y PROD el 28 de diciembre de 2026 (copias `20261228-115727` y `20261228-115859`):
+
+- [x] Staging: un movimiento de prueba genera un solo email, con todos los marcadores rellenos (correo interceptado, datos borrados).
+- [x] PROD: texto por defecto, enlace a Mi monedero y ganchos cargados, sin crear datos.
+- [ ] PROD: el primer movimiento real llega por email al socio.
