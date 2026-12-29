@@ -801,3 +801,76 @@ body .woocommerce-MyAccount-navigation-link--reservas-piscina a {
 		transition: background-color 0.15s ease, color 0.15s ease;
 	}
 }
+
+/* ===== Logged out: login and lost password as a narrow card ===== */
+.woocommerce-account:not(.logged-in) .entry-content > .woocommerce {
+	max-width: 400px;
+	margin: 0 auto;
+	padding: 2rem 2.5rem;
+	background: #fff;
+	border-radius: 10px;
+	box-shadow: 0 5px 15px rgba(11, 22, 56, 0.12);
+}
+.woocommerce-account:not(.logged-in) .entry-header { text-align: center; }
+/* The card already has its own title: the page title stays for screen readers only. */
+.woocommerce-account:not(.logged-in) .entry-header:has(+ .entry-content form.login) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.woocommerce-account:not(.logged-in) .entry-content > .woocommerce > h2 {
+	margin: 0 0 1.5rem;
+	text-align: center;
+}
+.woocommerce-account:not(.logged-in) .woocommerce form.login,
+.woocommerce-account:not(.logged-in) .woocommerce form.lost_reset_password {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.woocommerce-account:not(.logged-in) .woocommerce form .form-row {
+	float: none;
+	width: 100%;
+	margin: 0 0 1.2rem;
+	padding: 0;
+}
+.woocommerce-account:not(.logged-in) .woocommerce form .input-text {
+	border: 1px solid #8a93a8;
+	border-radius: 5px;
+}
+.woocommerce-account:not(.logged-in) .woocommerce form .input-text:focus {
+	border-color: var(--sulayr-acento);
+	outline: 2px solid var(--sulayr-acento);
+	outline-offset: 1px;
+}
+.woocommerce-account:not(.logged-in) .woocommerce form .woocommerce-form-login__rememberme {
+	display: block;
+	margin: 0 0 1.2rem;
+}
+.woocommerce-account:not(.logged-in) .woocommerce form button[type="submit"] {
+	float: none;
+	width: 100%;
+	margin: 0;
+	background: var(--sulayr-menta);
+	color: var(--sulayr-noche);
+	font-weight: 700;
+}
+.woocommerce-account:not(.logged-in) .woocommerce form button[type="submit"]:hover,
+.woocommerce-account:not(.logged-in) .woocommerce form button[type="submit"]:focus-visible {
+	background: var(--sulayr-noche);
+	color: var(--sulayr-nieve);
+}
+.woocommerce-account:not(.logged-in) .woocommerce .lost_password {
+	margin: 0;
+	text-align: center;
+}
+@media (max-width: 480px) {
+	.woocommerce-account:not(.logged-in) .entry-content > .woocommerce {
+		margin: 2rem auto;
+		padding: 1.5rem;
+	}
+}

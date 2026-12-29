@@ -75,7 +75,7 @@ Menú actual para un deportista: Escritorio, Perfil de deportista, Mi monedero, 
 
 - `athlete` solo tiene `read`. Se crea con `add_role()` en `init` (`Role::add_new_role`).
 - No existe un rol de gestor en el club. Toda la administración propia (Configuración Sulayr, Saldo del monedero, importación CSV) exige `manage_options`, es decir, administrador.
-- `UserService::redirect_athlete_to_profile` saca a cualquier `athlete` de `wp-admin` en `admin_init`, salvo AJAX. Consecuencia: **un deportista no puede usar** `admin-post.php`. Cualquier descarga o acción del front tiene que ir por una URL pública controlada por el plugin.
+- `UserService::redirect_athlete_to_profile` saca a cualquier `athlete` que no sea gestor de `wp-admin` en `admin_init`, salvo AJAX, y lo lleva a Mi cuenta (al perfil antiguo hasta la [SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md)). Consecuencia: **un deportista no puede usar** `admin-post.php`. Cualquier descarga o acción del front tiene que ir por una URL pública controlada por el plugin.
 - El acceso a las secciones de Mi cuenta se decide con `in_array( 'athlete', $user->roles )`. No hay capacidades propias.
 - El estado del deportista (`active`, `standby`, `baja`, `moroso`) **no limita** hoy el acceso a ninguna sección del perfil.
 

@@ -5,7 +5,6 @@
  * Con WooCommerce activo, los athletes son redirigidos a Mi cuenta; esta página queda para compatibilidad.
  */
 
-use ClubTriatlonSulayr\Infrastructure\CustomTemplates;
 use ClubTriatlonSulayr\Services\UserService;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 acf_form_head();
 
 if ( ! is_user_logged_in() ) {
-    wp_redirect( site_url( CustomTemplates::TEMPLATE_LOGIN['url'] ) );
+    wp_safe_redirect( UserService::account_url() );
     exit;
 }
 
