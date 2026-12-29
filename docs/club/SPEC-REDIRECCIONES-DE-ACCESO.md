@@ -1,7 +1,7 @@
 # SPEC — Redirecciones de acceso del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada el 29 de diciembre de 2026; en `main` (`df3df9df2`), staging y PROD desde ese día. Pendiente, a mano en wp-admin de PROD: vaciar la caché de LiteSpeed y pasar las dos páginas a borrador (sección 6).
+**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada el 29 de diciembre de 2026; en `main` (`df3df9df2`), staging y PROD desde ese día. Cerrada: probada en PROD por el usuario, con los pasos de la sección 6 hechos. Las dos páginas están en borrador en PROD desde el 29 de diciembre de 2026: dan 404 y nada las enlaza. La limpieza de las plantillas (N6) queda aparte, sin decidir.
 **Origen:** hallazgos #3 y #6 de [auditoria-seo.md](auditoria-seo.md).
 
 ## 1. Problema
