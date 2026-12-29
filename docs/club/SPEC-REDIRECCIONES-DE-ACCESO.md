@@ -1,7 +1,7 @@
 # SPEC — Redirecciones de acceso del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada y probada en local el 29 de diciembre de 2026, en la rama `redirecciones-acceso`. Sin mergear a `main` y sin desplegar en PROD. Pendiente tras el despliegue: vaciar la caché de LiteSpeed y pasar las dos páginas a borrador (sección 6).
+**Estado:** Definida el 17 de diciembre de 2026 (decisiones N1 a N6). Implementada el 29 de diciembre de 2026; en `main` (`df3df9df2`), staging y PROD desde ese día. Pendiente, a mano en wp-admin de PROD: vaciar la caché de LiteSpeed y pasar las dos páginas a borrador (sección 6).
 **Origen:** hallazgos #3 y #6 de [auditoria-seo.md](auditoria-seo.md).
 
 ## 1. Problema
@@ -62,6 +62,7 @@ Mientras eso no cambie, las dos páginas no se pueden pasar a borrador: el 17 de
 - **Rutas antiguas.** `CustomTemplates` ya no guarda URLs, solo el archivo y el nombre de cada plantilla. En `content-user-menu.php`, el enlace al perfil también lleva a Mi cuenta.
 - **Pruebas.** `tests/wp/check-access-redirects.php` (N1 a N4). En el navegador, los seis criterios con un socio y con un gestor, con las dos páginas publicadas y en borrador. El cierre de sesión de reservas se comparó con el código anterior: mismo destino, tanto si se entra directamente como desde el club.
 - **Aspecto del acceso (pedido el 29 de diciembre de 2026, aparte de N1 a N6).** Sin sesión, Mi cuenta muestra el acceso y las pantallas de contraseña perdida en una tarjeta centrada de 400 px, parecida a la de la página antigua y con la marca Sulayr. Solo CSS, al final de `profile-bento.css` del tema hijo `ct-sulayr-theme`; con la sesión iniciada no cambia nada.
+- **Comprobado en staging y PROD el 29 de diciembre de 2026.** Los destinos de N1 a N3 en los dos servidores, sin escribir datos: los 80 deportistas sin rol de gestor van a Mi cuenta y los 3 gestores entran en wp-admin. En staging, además, acceso, wp-admin y cierre de sesión con una cuenta de gestor, también desde reservas.
 
 ## 6. Pasos tras el despliegue en PROD
 
