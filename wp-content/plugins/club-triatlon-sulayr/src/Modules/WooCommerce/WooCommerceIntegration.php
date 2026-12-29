@@ -38,7 +38,6 @@ class WooCommerceIntegration {
         add_action( 'woocommerce_account_' . self::ENDPOINT_MONEDERO . '_endpoint', [ $this, 'output_monedero_endpoint' ] );
 
         add_action( 'template_redirect', [ $this, 'acf_form_head_on_perfil_deportista' ], 5 );
-        add_action( 'template_redirect', [ $this, 'redirect_old_athlete_pages_to_wc' ], 15 );
 
         add_filter( 'woocommerce_endpoint_' . self::ENDPOINT_PERFIL_DEPORTISTA . '_title', [ $this, 'endpoint_title_perfil_deportista' ], 10, 3 );
         add_filter( 'woocommerce_endpoint_' . self::ENDPOINT_MONEDERO . '_title', [ $this, 'endpoint_title_monedero' ], 10, 3 );
@@ -171,22 +170,6 @@ class WooCommerceIntegration {
         $profile_part = SULAYR_TEMPLATE_DIR . '/parts/content-athlete-profile.php';
         if ( file_exists( $profile_part ) ) {
             include $profile_part;
-        }
-    }
-
-    /**
-     * Redirige athletes que visiten la página standalone de perfil al panel WC (/mi-cuenta/perfil-deportista/).
-     */
-    public function redirect_old_athlete_pages_to_wc(): void {
-        if ( ! $this->is_athlete() || ! function_exists( 'wc_get_page_permalink' ) ) {
-            return;
-        }
-
-        $target_url = wc_get_endpoint_url( self::ENDPOINT_PERFIL_DEPORTISTA, '', wc_get_page_permalink( 'myaccount' ) );
-
-        if ( is_page( 'perfil-deportista' ) || is_page( 'mi-perfil' ) ) {
-            wp_safe_redirect( $target_url );
-            exit;
         }
     }
 

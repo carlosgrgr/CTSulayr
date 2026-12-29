@@ -72,7 +72,7 @@ try {
     $old = [];
     foreach ( [ 'src', 'templates' ] as $dir ) {
         foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( SULAYR_DIR . $dir, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
-            if ( 'php' === $file->getExtension() && 1 === preg_match( '#/iniciar-sesion|(home|site)_url\([^;]*(/perfil-deportista|TEMPLATE_LOGIN|TEMPLATE_MY_PROFILE)#', (string) file_get_contents( $file->getPathname() ) ) ) {
+            if ( 'php' === $file->getExtension() && 1 === preg_match( '#/iniciar-sesion|(home|site)_url\([^;]*/perfil-deportista#', (string) file_get_contents( $file->getPathname() ) ) ) {
                 $old[] = $file->getFilename();
             }
         }

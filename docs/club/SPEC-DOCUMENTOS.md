@@ -24,9 +24,9 @@ Este documento analiza el código actual, compara arquitecturas y propone una so
 | Arranque y dependencias  | `club-triatlon-sulayr.php`, `src/App/App.php`, `src/App/WpDependencies.php`                                                                                                                            |
 | Clases base              | `Modules/PostTypes/PostType.php`, `Modules/Taxonomies/Taxonomy.php`, `Modules/Fields/Fields.php`, `Modules/Roles/Role.php`, `Modules/Endpoints/Endpoint.php`, `Modules/SettingsPages/SettingsPage.php` |
 | Entidades existentes     | `WalletPostType`, `WalletFields`, `WalletAdminList`, `WalletBalancePage`, `SubscriptionChangesPostType`, `SubscriptionChangesFields`                                                                   |
-| Perfil del deportista    | `Modules/WooCommerce/WooCommerceIntegration.php`, `templates/page-user-profile.php`, `templates/parts/*.php`                                                                                           |
+| Perfil del deportista    | `Modules/WooCommerce/WooCommerceIntegration.php`, `templates/parts/*.php`                                                                                                                                |
 | Usuarios y permisos      | `Services/UserService.php`, `Modules/Roles/AthleteRole.php`, `Modules/Users/*`, `Modules/Fields/UserFields/UserFields.php`                                                                             |
-| Nombres centralizados    | `Infrastructure/CustomFields.php`, `Infrastructure/CustomTemplates.php`                                                                                                                                |
+| Nombres centralizados    | `Infrastructure/CustomFields.php`                                                                                                                                                                       |
 | Plantillas y assets      | `Services/TemplateService.php`, `public/css/styles.css`, `themes/ct-sulayr-theme/functions.php`, `themes/ct-sulayr-theme/profile-bento.css`                                                            |
 | Integración con reservas | `plugins/sulayr-reservas/src/Access/CrossSite.php` (enlace en el menú de Mi cuenta)                                                                                                                    |
 | Entorno                  | `wp-config.php`, `.htaccess`, vhost de Apache, `wp-content/uploads/`, opciones y roles leídos con WP-CLI                                                                                               |
@@ -69,7 +69,7 @@ El patrón de cada sección es siempre el mismo:
 
 Menú actual para un deportista: Escritorio, Perfil de deportista, Mi monedero, Mis pagos, Pedidos, Direcciones, Detalles de cuenta, Cerrar sesión. `sulayr-reservas` añade además «Reservas de piscina» detrás de «Perfil de deportista» (prioridad 20).
 
-`templates/page-user-profile.php` y `templates/parts/content-user-menu.php` son la versión antigua del perfil. Los deportistas que entran en `/perfil-deportista` se redirigen a Mi cuenta (`redirect_old_athlete_pages_to_wc`). La nueva sección no debe tocar esa plantilla.
+La versión antigua del perfil (`templates/page-user-profile.php` y `templates/parts/content-user-menu.php`) se quitó el 29 de diciembre de 2026 ([SPEC-REDIRECCIONES-DE-ACCESO.md](SPEC-REDIRECCIONES-DE-ACCESO.md), N6). El perfil está solo en Mi cuenta.
 
 ### 1.4. Permisos y roles
 
