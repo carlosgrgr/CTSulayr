@@ -1,7 +1,6 @@
 <?php
 namespace ClubTriatlonSulayr\Services;
 
-use ClubTriatlonSulayr\Infrastructure\CustomTemplates;
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
 use ClubTriatlonSulayr\Services\HelperService;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
@@ -50,6 +49,7 @@ class UserService {
         }
         add_action( 'login_footer', [$this, 'reset_page_login_link'] );
         add_action( 'admin_init', [$this, 'redirect_athlete_to_profile'] );
+        add_filter( 'woocommerce_logout_default_redirect_url', [$this, 'logout_redirect_url'] );
         add_filter( 'login_display_language_dropdown', '__return_false' );
 
     }
@@ -76,7 +76,7 @@ class UserService {
     }
 
     /**
-     * Redirigir usuarios "athlete" a su perfil tras login
+     * Redirigir usuarios "athlete" a Mi cuenta tras login
      *
      * @param string $redirect_to URL de redirección por defecto
      * @param string $requested_redirect_to URL de redirección solicitada
@@ -89,12 +89,27 @@ class UserService {
         }
 
         if ( isset( $user->roles ) && in_array( 'athlete', $user->roles, true ) ) {
-            if ( class_exists( 'WooCommerce' ) && function_exists( 'wc_get_page_permalink' ) ) {
-                return wc_get_page_permalink( 'myaccount' );
-            }
-            return home_url( CustomTemplates::TEMPLATE_MY_PROFILE['url'] );
+            return self::account_url();
         }
         return $redirect_to;
+    }
+
+    /**
+     * URL of Mi cuenta, where members log in and see their data (SPEC-REDIRECCIONES-DE-ACCESO, N1 to N5).
+     *
+     * @return string
+     */
+    public static function account_url(): string {
+        return function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/mi-cuenta/' );
+    }
+
+    /**
+     * Logging out of the club site leads to the front page (N3).
+     *
+     * @return string
+     */
+    public function logout_redirect_url(): string {
+        return home_url( '/' );
     }
 
     /**
@@ -883,8 +898,7 @@ class UserService {
     {
          // Solo en la pantalla de reset completado
         if ( isset( $_GET['action'] ) && $_GET['action'] === 'resetpass' ) :
-            $path = CustomTemplates::TEMPLATE_LOGIN['url'];
-            $url = home_url( $path ); ?>
+            $url = self::account_url(); ?>
 
             <script>
                 (function() {
@@ -898,7 +912,7 @@ class UserService {
     }
 
     /**
-     * Redirigir a la página de perfil de los deportistas
+     * Redirigir a Mi cuenta a los deportistas que entran en wp-admin
      *
      * @return void
      */
@@ -924,9 +938,9 @@ class UserService {
             return;
         }
     
-        // Cualquier intento de entrar en /wp-admin/ → perfil de deportista
+        // Cualquier intento de entrar en /wp-admin/ → Mi cuenta
         if ( is_admin() ) {
-            wp_redirect( home_url( CustomTemplates::TEMPLATE_MY_PROFILE['url'] ) );
+            wp_safe_redirect( self::account_url() );
             exit;
         }
     }
