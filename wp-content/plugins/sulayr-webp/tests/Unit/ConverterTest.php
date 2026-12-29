@@ -84,7 +84,7 @@ class ConverterTest extends TestCase {
     /**
      * @dataProvider png_kinds
      */
-    public function test_png_keeps_its_exact_pixels_and_transparency( bool $palette ): void {
+    public function test_flat_png_is_lossless_and_keeps_its_transparency( bool $palette ): void {
         $source = $this->dir . '/logo.png';
         $image  = $palette ? imagecreate( 200, 100 ) : imagecreatetruecolor( 200, 100 );
         imagealphablending( $image, false );
@@ -98,6 +98,30 @@ class ConverterTest extends TestCase {
         $webp = imagecreatefromwebp( $source . '.webp' );
         $this->assertSame( 127, imagecolorsforindex( $webp, imagecolorat( $webp, 0, 0 ) )['alpha'] );
         $this->assertSame( [ 'red' => 240, 'green' => 90, 'blue' => 40, 'alpha' => 0 ], imagecolorsforindex( $webp, imagecolorat( $webp, 100, 50 ) ) );
+    }
+
+    public function test_png_with_a_photo_is_lossy_and_keeps_its_transparency(): void {
+        $source = $this->dir . '/poster.png';
+        $image  = imagecreatetruecolor( 300, 200 );
+        imagealphablending( $image, false );
+        imagesavealpha( $image, true );
+        mt_srand( 1 );
+        for ( $x = 0; $x < 300; $x++ ) {
+            for ( $y = 0; $y < 200; $y++ ) {
+                $level = 100 + intdiv( $x, 3 ) + mt_rand( -6, 6 );
+                imagesetpixel( $image, $x, $y, imagecolorallocatealpha( $image, $level, $level, $level, $y < 50 ? 127 : 0 ) );
+            }
+        }
+        imagepng( $image, $source );
+
+        $this->assertSame( Result::Created, $this->convert( $source ) );
+        // The first chunk with pixels: "VP8 " is lossy and "VP8L", lossless.
+        $this->assertStringContainsString( 'VP8 ', file_get_contents( $source . '.webp' ) );
+        $this->assertLessThan( filesize( $source ) / 2, filesize( $source . '.webp' ) );
+        $webp = imagecreatefromwebp( $source . '.webp' );
+        $this->assertSame( 127, imagecolorsforindex( $webp, imagecolorat( $webp, 150, 10 ) )['alpha'] );
+        $this->assertSame( 0, imagecolorsforindex( $webp, imagecolorat( $webp, 150, 150 ) )['alpha'] );
+        $this->assertEqualsWithDelta( 150, imagecolorsforindex( $webp, imagecolorat( $webp, 150, 150 ) )['red'], 15 );
     }
 
     public static function png_kinds(): array {

@@ -9,7 +9,7 @@ Crea en el servidor, con GD, la versión WebP de las imágenes de la biblioteca 
 - El WebP de `foto.jpg` es `foto.jpg.webp`, en la misma carpeta. Es el nombre que buscan las reglas de Imagify del `.htaccess`, que son las que lo sirven: **Imagify tiene que seguir activo**, o hay que poner esas reglas por separado.
 - Las imágenes nuevas se convierten al subirlas (`wp_generate_attachment_metadata`). Un fallo nunca interrumpe la subida.
 - Se convierten el archivo principal y sus tamaños. No el original intacto de las fotos grandes (`original_image`), que no se muestra.
-- JPEG: WebP con pérdida, calidad 75. PNG: WebP sin pérdida, porque son logos y gráficos.
+- JPEG: WebP con pérdida, calidad 75. PNG: calidad 90, para cuidar textos y bordes, o sin pérdida si así pesa menos (gráficos planos). La transparencia se conserva.
 - Si el WebP no pesa menos que el original, se descarta.
 - El perfil de color de los JPEG se conserva (muchas fotos de iPhone son Display P3) y la orientación EXIF se aplica a los píxeles. El WebP no lleva los demás datos EXIF, tampoco la ubicación.
 - No se convierten: CMYK, perfiles que no son RGB, PNG animados o con perfil de color, ni `sulayr-documentos/`.
@@ -39,4 +39,6 @@ La primera vez, `scripts/deploy.sh <destino> --apply --add plugins/sulayr-webp`.
 
 El 29 de diciembre de 2026, en la biblioteca local: 359 WebP creados y 2 descartados, de 24,2 a 11,8 MB en 22 segundos.
 
-Ese día, en staging: 860 WebP creados en un minuto, de 105,3 a 53,5 MB; 2 descartados, 3 PNG no compatibles (llevan perfil de color o animación) y los 104 archivos con WebP de Imagify, intactos. Las 77 imágenes de la portada, la tienda, «Hazte socio» y un producto se sirven en WebP, y un navegador sin WebP recibe el JPEG.
+Ese día, en staging: 860 WebP creados en un minuto, de 105,3 a 53,5 MB; 2 descartados, 3 PNG no compatibles (llevan perfil de color o animación) y los 104 archivos con WebP de Imagify, intactos.
+
+**Cómo comprobar lo que se sirve:** staging pasa por la CDN de Hostinger (`server: hcdn`), que convierte y recomprime las imágenes por su cuenta, también las que no tienen WebP. Una prueba normal en staging no dice nada del plugin: hay que pedir la imagen al servidor de origen (`curl --resolve`, respuesta con `server: LiteSpeed`). PROD no pasa por la CDN (29 de diciembre de 2026).

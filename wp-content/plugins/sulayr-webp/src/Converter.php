@@ -6,12 +6,13 @@ use GdImage;
 /**
  * Converts one JPEG or PNG file. Plain PHP with GD, without WordPress.
  *
- * JPEG goes to lossy WebP. PNG goes to lossless WebP: here they are logos and graphics, where lossy
- * compression leaves visible marks around the edges.
+ * PNG files are logos, screenshots and posters with text: they get more quality than photos, or
+ * lossless compression when it takes less space, as in flat graphics.
  */
 class Converter {
 
-    public const QUALITY = 75;
+    public const JPEG_QUALITY = 75;
+    public const PNG_QUALITY  = 90;
 
     // Limit of the WebP format.
     private const MAX_SIDE = 16383;
@@ -48,7 +49,13 @@ class Converter {
         if ( IMAGETYPE_JPEG === $type ) {
             $image = self::apply_orientation( $image, $source );
         }
-        $webp = self::encode( $image, IMAGETYPE_PNG === $type );
+        $webp = self::encode( $image, IMAGETYPE_PNG === $type ? self::PNG_QUALITY : self::JPEG_QUALITY );
+        if ( IMAGETYPE_PNG === $type ) {
+            $lossless = self::encode( $image, IMG_WEBP_LOSSLESS );
+            if ( null !== $lossless && ( null === $webp || strlen( $lossless ) <= strlen( $webp ) ) ) {
+                $webp = $lossless;
+            }
+        }
         if ( null !== $webp && '' !== $profile ) {
             $webp = IccProfile::embed( $webp, $profile, imagesx( $image ), imagesy( $image ) );
         }
@@ -61,12 +68,12 @@ class Converter {
         return self::write( $target, $webp ) ? Result::Created : Result::Failed;
     }
 
-    private static function encode( GdImage $image, bool $lossless ): ?string {
+    private static function encode( GdImage $image, int $quality ): ?string {
         imagepalettetotruecolor( $image );
         imagealphablending( $image, false );
         imagesavealpha( $image, true );
         ob_start();
-        $done = imagewebp( $image, null, $lossless ? IMG_WEBP_LOSSLESS : self::QUALITY );
+        $done = imagewebp( $image, null, $quality );
         $webp = (string) ob_get_clean();
         return $done && '' !== $webp ? $webp : null;
     }
