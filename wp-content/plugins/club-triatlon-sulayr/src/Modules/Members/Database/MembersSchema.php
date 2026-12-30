@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class MembersSchema {
 
-    public const VERSION = 7;
+    public const VERSION = 8;
     public const VERSION_OPTION = 'sulayr_members_db_version';
 
     public const SERVICES = 'sulayr_member_services';
@@ -45,6 +45,7 @@ class MembersSchema {
     public const PAYMENT_CARDS = 'sulayr_payment_cards';
     public const TPV_TRANSACTIONS = 'sulayr_tpv_transactions';
     public const NOTES = 'sulayr_member_notes';
+    public const MEMBER_DOCUMENTS = 'sulayr_member_documents';
 
     /**
      * __construct()
@@ -99,7 +100,7 @@ class MembersSchema {
 
         $charset = $wpdb->get_charset_collate();
         $n = [];
-        foreach ( [ 'SERVICES', 'STATUS_PERIODS', 'REQUESTS', 'SUBSIDIES', 'CONSENTS', 'TASKS', 'WELCOME_DELIVERIES', 'RECEIPTS', 'RECEIPT_LINES', 'RECEIPT_PAYMENTS', 'LOG', 'MEMBER_TYPES', 'PAYMENT_CARDS', 'TPV_TRANSACTIONS', 'NOTES' ] as $const ) {
+        foreach ( [ 'SERVICES', 'STATUS_PERIODS', 'REQUESTS', 'SUBSIDIES', 'CONSENTS', 'TASKS', 'WELCOME_DELIVERIES', 'RECEIPTS', 'RECEIPT_LINES', 'RECEIPT_PAYMENTS', 'LOG', 'MEMBER_TYPES', 'PAYMENT_CARDS', 'TPV_TRANSACTIONS', 'NOTES', 'MEMBER_DOCUMENTS' ] as $const ) {
             $n[ $const ] = self::table( constant( self::class . '::' . $const ) );
         }
 
@@ -336,6 +337,21 @@ class MembersSchema {
   PRIMARY KEY  (id),
   UNIQUE KEY ds_order (ds_order),
   KEY receipt_status (receipt_id,status),
+  KEY user_id (user_id)
+) $charset;";
+
+        // Documents uploaded by the member (SPEC-DOCUMENTOS §14.2). The file lives in a private folder.
+        $sql[] = "CREATE TABLE {$n['MEMBER_DOCUMENTS']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id bigint(20) unsigned NOT NULL,
+  title varchar(190) NOT NULL DEFAULT '',
+  file varchar(64) NOT NULL DEFAULT '',
+  ext varchar(5) NOT NULL DEFAULT '',
+  size bigint(20) unsigned NOT NULL DEFAULT 0,
+  consent_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  created_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  PRIMARY KEY  (id),
   KEY user_id (user_id)
 ) $charset;";
         foreach ( $sql as $statement ) {

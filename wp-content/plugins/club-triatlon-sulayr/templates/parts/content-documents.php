@@ -49,7 +49,7 @@ $sulayr_render_document = function ( array $doc ) {
 ?>
 <div class="sulayr-documents">
     <?php if ( 0 === $total ) : ?>
-        <p class="sulayr-documents-empty"><?php esc_html_e( 'Todavía no hay documentos disponibles.', SULAYR_TEXTDOMAIN ); ?></p>
+        <p class="sulayr-documents-empty"><?php esc_html_e( 'El club todavía no ha publicado documentos para ti.', SULAYR_TEXTDOMAIN ); ?></p>
     <?php else : ?>
         <?php if ( ! empty( $personal ) ) : ?>
             <section class="sulayr-documents-group sulayr-documents-group--personal" aria-labelledby="sulayr-documents-personal">
@@ -65,14 +65,14 @@ $sulayr_render_document = function ( array $doc ) {
         <?php foreach ( $groups as $index => $group ) : ?>
             <?php
             $has_title = '' !== $group['title'];
-            // Grupo sin título (ningún general tiene categoría): lista plana, salvo que
-            // haya «Para ti»; entonces se titula «Documentos del club» para separarlos.
+            // Grupo sin título (ningún general tiene categoría): «Documentos del club», para
+            // separarlo de «Para ti» y de «Mis documentos».
             $heading_id = 'sulayr-documents-group-' . (int) $index;
             ?>
             <section class="sulayr-documents-group"<?php echo $has_title ? ' aria-labelledby="' . esc_attr( $heading_id ) . '"' : ''; ?>>
                 <?php if ( $has_title ) : ?>
                     <h3 class="sulayr-documents-group-title" id="<?php echo esc_attr( $heading_id ); ?>"><?php echo esc_html( $group['title'] ); ?></h3>
-                <?php elseif ( ! empty( $personal ) ) : ?>
+                <?php else : ?>
                     <h3 class="sulayr-documents-group-title"><?php esc_html_e( 'Documentos del club', SULAYR_TEXTDOMAIN ); ?></h3>
                 <?php endif; ?>
                 <ul class="sulayr-documents-list">

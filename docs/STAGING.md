@@ -51,6 +51,7 @@ Hay que comprobar antes que el plan permite otra base de datos y dos subdominios
    - Descomprime lo copiado en `public_html/staging`.
    - Si falta espacio, puedes copiar solo los últimos meses de `uploads`. Las imágenes que falten saldrán rotas en staging, pero no afecta a la lógica.
    - Comprueba que `wp-content/uploads/sulayr-documentos/.htaccess` ha llegado.
+   - **No copies** `wp-content/uploads/sulayr-documentos-socios/`: son documentos personales de los socios, algunos con datos de salud. En staging sus filas quedarán sin archivo.
 5. **Contraseña de acceso.** En hPanel → Avanzado → Proteger directorios con contraseña, protege `public_html/staging`. Así se pide usuario y contraseña antes de llegar a WordPress, en los dos subdominios.
 6. **wp-config.php.** Edita el `wp-config.php` copiado siguiendo [`staging/wp-config-staging-sample.php`](staging/wp-config-staging-sample.php): BD de staging, salts nuevas, dominio de la red, `COOKIE_DOMAIN`, `WP_ENVIRONMENT_TYPE`, `DISABLE_WP_CRON` y correo.
 7. **mu-plugin.** Crea `public_html/staging/wp-content/mu-plugins/` y sube allí [`staging/sulayr-staging.php`](staging/sulayr-staging.php). Este archivo no se sube a PROD.

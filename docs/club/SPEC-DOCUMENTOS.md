@@ -1,7 +1,7 @@
 # SPEC — Documentos en el perfil del deportista
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8).
+**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8). Documentos que sube el propio socio (sección 14): hechos el 30 de diciembre de 2026 en la rama `feature/member-documents` y en staging desde ese día; sin desplegar en PROD, a la espera de publicar la política de privacidad v3 (aprobada ese día).
 **Fecha:** octubre 2026
 
 > Nota del 11 de noviembre de 2026: la parte A de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) quita «Mis pagos» (Stripe) de Mi cuenta, así que «Documentos» va detrás de «Mi monedero». Los estados pasan a ser `active`, `pendiente`, `congelado` y `baja` (`standby` → `congelado`; `moroso` deja de existir). La regla D2 no cambia: solo `active` (o vacío) ve los documentos. El resto de este documento describe la situación de octubre de 2026.
@@ -1020,3 +1020,65 @@ Se han visto durante el análisis. No forman parte de esta funcionalidad y no se
 - Las plantillas usan iconos `bi bi-*`, pero la fuente de Bootstrap Icons no se encola.
 - `PostType::add_custom_post_type()` vacía las reglas de reescritura en cada petición si alguna subclase no lo sobrescribe.
 
+---
+
+## 14. Documentos que sube el propio socio
+
+Definida con el club el 30 de diciembre de 2026. Hasta aquí, la spec trata de los documentos que publica el club. Esta sección añade los que aporta cada socio, por ejemplo el resultado de una prueba médico-deportiva. Rama `feature/member-documents`.
+
+### 14.1. Decisiones
+
+| # | Decisión |
+|---|---|
+| D9 | El socio sube sus documentos en Mi cuenta → Documentos, bloque «Mis documentos». Solo los ven él y los gestores del club. |
+| D10 | «Gestores» son quienes pueden abrir la ficha del socio (`sulayr_manage_members`): administradores y «Gestor de socios». Los gestores de tienda, de ranking y deportivo no los ven. |
+| D11 | Se admiten datos de salud: el club quiere saber si el socio es apto para competir. Por eso la casilla incluye el consentimiento explícito. El formulario pide solo el certificado de apto, no el informe completo (minimización). |
+| D12 | Casilla obligatoria y sin marcar en cada subida. Se guarda en `sulayr_member_consents` (tipo `documentos`) con su versión. Texto y versión en Socios → Ajustes → Consentimientos. |
+| D13 | Si el socio tiene tutor, se elige quién acepta. Si tiene menos de 14 años, solo puede aceptar el tutor (art. 7 LOPDGDD); sin tutor en su ficha no puede subir nada. |
+| D14 | El socio puede borrar lo que subió, y el gestor también. Se borra el archivo de verdad, sin papelera. |
+| D15 | Cada subida avisa por email al «Email del club para avisos» con el nombre del socio y el enlace a su ficha. Sin adjunto ni título. |
+| D16 | Un socio congelado, pendiente o de baja no entra en la sección (D2). Los gestores siguen viendo sus documentos. Si quiere retirarlos, lo pide por email. |
+| D17 | Al año de la baja se borran solos en la tarea diaria. El plazo se cambia en Socios → Ajustes → Conservación de datos. |
+| D18 | PDF, JPG o PNG de 10 MB como máximo y 20 documentos por socio. |
+
+### 14.2. Datos y archivos
+
+- Tabla propia `sulayr_member_documents` (esquema de socios 8): socio, título, archivo, extensión, tamaño, consentimiento con el que se subió, autor y fecha. No usa el CPT `sulayr_document`: un error en «Visible para» no puede publicar un documento de un socio.
+- Archivos en `uploads/sulayr-documentos-socios/`, bloqueado por `.htaccess`, con nombre aleatorio. No son adjuntos: la biblioteca de medios la ven también editores y gestores de tienda.
+- El registro del socio (área `documentos`) guarda que se subió o se borró y el número del documento, nunca el título.
+
+### 14.3. Mi cuenta
+
+Debajo de los documentos del club: lista con «Abrir» y «Borrar», y formulario con título, archivo, aviso de quién lo ve («Solo podréis ver los documentos que subas tú y los gestores del club. Ningún otro socio tendrá acceso.»), casilla, quién acepta (D13) e información de protección de datos. `/mi-cuenta/documentos/propio-{ID}/` abre el archivo. Un documento ajeno responde igual que uno inexistente.
+
+### 14.4. Ficha del socio
+
+Sección «Documentos del socio» entre «Recibos y pagos» y «Seguimiento»: título, fecha, tipo y tamaño, «Abrir» y «Borrar» con confirmación.
+
+Quien abre ese enlace sin permiso ve «Documento privado» con el motivo: sin sesión, un enlace para iniciarla (un gestor vuelve después al documento); con otra cuenta, un enlace a Mi cuenta. El aviso es el mismo exista o no el documento.
+
+### 14.5. Código
+
+`src/Modules/Members/Documents/`: `MemberDocuments` (datos, archivos y reglas), `MemberDocumentsAccount` (Mi cuenta) y `MemberDocumentsBlock` (ficha). Plantilla `templates/parts/content-member-documents.php`. Pruebas: `tests/wp/check-member-documents.php`.
+
+### 14.6. Política de privacidad
+
+La v2, publicada en PROD, dice que el club «no solicita ni trata datos de salud». Con D11 deja de ser cierto, así que hace falta la versión 3: [politica-privacidad-v3.html](documentos-del-socio/politica-privacidad-v3.html). **Aprobada el 30 de diciembre de 2026**, igual que los textos del formulario; se publica antes de activar esto en PROD. Quita también SportEasy, que el club ya no usa. Sale del texto publicado en PROD, donde el club ya había quitado TrainingPeaks. También hay que:
+
+- añadir los datos de salud a la ficha «Documentos del socio» del registro de actividades: hecho el 30 de diciembre de 2026 en la versión del registro de esa fecha (Drive), pendiente de la firma de la junta;
+- decidir con el asesor si hace falta una evaluación de impacto (art. 35 RGPD).
+
+### 14.7. Estado
+
+Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/member-documents`; revisada por el club en local ese día. En `staging` (`d0332f877`) y desplegada en staging ese día (copia `20261230-125438`); sin merge en `main` y sin desplegar en PROD. Comprobado:
+
+- `tests/wp/check-member-documents.php` (26 comprobaciones): validación, consentimiento, edad y tutor, URL directa con 403, email y registro sin el título, límite, borrado y plazo tras la baja.
+- En el navegador (Playwright, 20 comprobaciones): subir, abrir y borrar como socio y como gestor; otro socio, el gestor de tienda, un socio congelado y alguien sin sesión no abren el archivo; menor de 14 años; móvil sin desbordamiento.
+- En staging, con un socio temporal ya borrado: subida y descarga de un PDF de casi 10 MB, URL directa con 403 y aviso sin sesión.
+- Sin regresiones en las demás pruebas del plugin.
+
+Pendiente antes de PROD:
+
+- Publicar la política v3 (aprobada; la publica el club) y subir su versión a 3 en Socios → Ajustes.
+- Comprobar en PROD que el servidor admite subidas de 10 MB. El formulario enseña el límite real si es menor.
+- Comprobar en PROD que la URL directa de `uploads/sulayr-documentos-socios/` da 403.
