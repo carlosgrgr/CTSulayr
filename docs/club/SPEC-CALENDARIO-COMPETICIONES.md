@@ -469,6 +469,7 @@ El grupo «Competición» en el listado por tarifa de «Sulayr Info», pedido a 
 - **Dirección:** `/calendario-entrenador/<clave>/`, con una clave de 32 caracteres aleatorios. Una clave que no vale, o el enlace desactivado, da 404.
 - **Sin el tema ni `wp_head()` / `wp_footer()`:** plantilla propia con la marca Sulayr. Así no se cargan Analytics ni otros códigos de seguimiento, que registrarían la clave porque va en la dirección.
 - **Cabeceras:** sin caché (tampoco la de página de LiteSpeed), `X-Robots-Tag: noindex, nofollow` y `Referrer-Policy: no-referrer`, para que los enlaces a la FATRI no manden la clave. No se añade a `robots.txt` ni al sitemap.
+- **Previsualización al compartir el enlace** (añadida el 30 de diciembre de 2026): etiquetas Open Graph con el título «Calendario Sulayr · Sección de competición», una descripción general y el logo del club (`assets/img/coach-share.png`). No llevan nombres ni la clave, y un enlace no válido no las tiene.
 - **Sin JavaScript** se ve la temporada entera en lista, con quién va. El JavaScript añade el detalle y los filtros, sin más peticiones al servidor. Cambiar de temporada recarga la página (`?temporada=`).
 - **Accesible con teclado**, y el estado y la categoría nunca se distinguen solo por el color.
 

@@ -2,7 +2,7 @@
 /**
  * Page of the coach: a whole document, without the theme (spec 19.2).
  *
- * @var array      $assets css, js and logo (URLs).
+ * @var array      $assets css, js, logo and share (URLs).
  * @var array|null $data   CoachCalendar::data(), or null if the link is not valid.
  */
 
@@ -25,6 +25,20 @@ $title = null === $data
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title><?php echo esc_html( $title . ' · Club Triatlón Sulayr' ); ?></title>
+    <?php if ( null !== $data ) : ?>
+        <?php // Preview in messaging apps and social networks. Nothing about the athletes, and no og:url: it would carry the key. ?>
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="es_ES">
+        <meta property="og:site_name" content="Club Triatlón Sulayr">
+        <meta property="og:title" content="<?php esc_attr_e( 'Calendario Sulayr · Sección de competición', 'sulayr-competition' ); ?>">
+        <meta property="og:description" content="<?php esc_attr_e( 'La temporada completa de la sección, mes a mes.', 'sulayr-competition' ); ?>">
+        <meta property="og:image" content="<?php echo esc_url( $assets['share'] ); ?>">
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="<?php esc_attr_e( 'Logo del Club Triatlón Sulayr', 'sulayr-competition' ); ?>">
+        <meta name="twitter:card" content="summary_large_image">
+    <?php endif; ?>
     <?php foreach ( $assets['css'] as $url ) : ?>
         <link rel="stylesheet" href="<?php echo esc_url( $url ); ?>">
     <?php endforeach; ?>
