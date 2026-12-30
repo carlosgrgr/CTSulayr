@@ -32,7 +32,7 @@ class Log {
     }
 
     /**
-     * @param string $entity         COMPETITION or MARK.
+     * @param string $entity         COMPETITION, MARK or CoachLink::LOG_FIELD.
      * @param int    $entity_id      Row or post.
      * @param int    $competition_id Competition.
      * @param int    $user_id        Athlete (0 if it does not apply).

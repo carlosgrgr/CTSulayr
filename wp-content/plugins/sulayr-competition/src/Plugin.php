@@ -29,6 +29,7 @@ class Plugin {
         new ResultNotices();
         new IcsFeed();
         new Front\UpcomingShortcode();
+        new Front\CoachCalendar();
 
         if ( is_admin() ) {
             new Admin\Menu();
@@ -72,6 +73,7 @@ class Plugin {
         delete_option( CompetitionPostType::SEEDED_OPTION );
         delete_option( CategoryStyles::SEEDED_OPTION );
         delete_option( Front\CalendarAccount::ENDPOINT_VERSION_OPTION );
+        delete_option( Front\CoachCalendar::RULES_VERSION_OPTION );
     }
 
     public static function deactivate(): void {

@@ -36,6 +36,7 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
 | `CalendarData` | Filas listas para pintar: marca, competición, resultado y estado, leídos en bloque |
 | `Ranking`, `RankingLink`, `ResultNotices` | Lectura del ranking, desplegable y email de resultado |
 | `DailyTask` | Avisos de inscripción y resultados pendientes, a las 09:10 |
+| `CoachLink`, `Front\CoachCalendar`, `Calc\CoachView` | Calendario del entrenador (spec §19): clave del enlace, página y reglas puras (temporadas y campos que se pueden ver). Plantillas `coach*.php`, `coach.css` y `coach.js` |
 | `IcsFeed`, `Front\UpcomingShortcode` | iCal y `[sulayr_proximas_pruebas]` |
 | `Roles`, `Roster` | Capacidad y rol; quién sale en el calendario |
 | `Settings`, `Mailer`, `Log`, `Privacy`, `Schema`, `Labels`, `Clock` | Ajustes, envío, registro, anonimización, tablas, textos y fecha |
@@ -52,6 +53,12 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
 - **Los emails salen una vez.** Cada aviso marca su columna solo si `wp_mail()` devuelve `true`; si falla, lo repite la tarea diaria. La tarea corre con `GET_LOCK`.
 - **El email de resultado** no sale si la marca se creó después de la última publicación, aunque se enlace más tarde. El registro (`result_email`) evita repetirlo al quitar y volver a poner la marca.
 - **El token iCal** se guarda tal cual (`sulayr_calendar_ics_token`) y solo lo ve su dueño. No lo pongas en el registro ni en wp-admin. Se compara con `hash_equals()`, porque MySQL no distingue mayúsculas. Al anonimizar se borra y queda su SHA-256, para que el calendario salga vacío y no con error.
+- **Calendario del entrenador (K56 a K66).** La página es pública para quien tenga el enlace, y nada de K62 puede llegar a ella:
+  - Las plantillas `coach*.php` solo reciben `CoachCalendar::data()`. Un campo nuevo de la marca pasa por `CoachView::mark()`; nunca les pases marcas, resultados ni usuarios. No uses ahí `Labels::badge()`, `result()` ni `short_result()`.
+  - Quién sale lo decide `Roster::for_season()`, que sin el servicio de la sección no devuelve a nadie. `section()` devuelve a todos: no la uses ahí.
+  - No llames a `wp_head()`, `wp_footer()` ni al tema: los códigos de seguimiento registrarían la clave, que va en la dirección.
+  - La clave (`sulayr_competition_coach_token`) no va nunca al registro. `serve()` responde en `parse_request`, también el 404, antes del tema y de las redirecciones de WordPress a direcciones parecidas.
+  - La regla de reescritura se refresca sola al subir `CoachCalendar::RULES_VERSION`.
 - **Formularios del deportista:** a la misma página, con nonce. No usan `admin-post.php`, porque los deportistas no entran en wp-admin.
 - **Esquema:** `Schema`, con `dbDelta` y la opción `sulayr_competition_db_version`.
 - **CSS y JS** con `Plugin::asset_version()`: PROD los guarda en caché siete días.
@@ -61,12 +68,14 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
 ```bash
 cd wp-content/plugins/sulayr-competition/tests && composer install && vendor/bin/phpunit
 cd /var/www/html/CTSulayr
-for n in 1 2 3 4 5 6; do wp eval-file wp-content/plugins/sulayr-competition/tests/wp/check-phase-$n.php; done
+for n in 1 2 3 4 5 6 7; do wp eval-file wp-content/plugins/sulayr-competition/tests/wp/check-phase-$n.php; done
 ```
 
 Los scripts de WordPress son solo para local. Crean y borran sus datos e interceptan los emails. `tests/` no se sube a PROD.
 
-Las fases van una detrás de otra: usan los mismos usuarios de prueba.
+Las fases van una detrás de otra: usan los mismos usuarios de prueba. La 7 también abre la página del entrenador por HTTP en la web local.
+
+El 30 de diciembre de 2026, con el calendario del entrenador: 50 pruebas PHPUnit y 345 comprobaciones con WordPress (95, 49, 35, 43, 29, 41 y 53), en verde.
 
 El 28 de diciembre de 2026, con la paleta de 15 colores: las mismas pruebas, en verde.
 
@@ -79,4 +88,4 @@ El 12 de diciembre de 2026: 38 pruebas PHPUnit y 251 comprobaciones con WordPres
 - `MemberLog` enseña la clave del email (`calendar_assigned`…) y no un nombre en español: la lista de nombres del club no admite añadidos.
 - El gancho `sulayr_member_anonymize` no se lanza hasta P1 de la spec de protección de datos.
 - El manual del gestor no tiene capturas.
-- Calendario anual para el entrenador (K56 a K66, spec §19): definido el 30 de diciembre de 2026, sin implementar.
+- Calendario anual para el entrenador (K56 a K66, spec §19): hecho y probado en local el 30 de diciembre de 2026 (rama `feature/public-comp-calendar`). Falta la revisión del club y desplegarlo. En staging hay que comprobar las cabeceras y que LiteSpeed no guarda la página, porque en local no está activo.
