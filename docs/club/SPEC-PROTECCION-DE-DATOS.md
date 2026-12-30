@@ -40,7 +40,7 @@ Decidido con el club el 17 de noviembre de 2026 (L2):
 
 - El sitio de reservas de CN Nazarí (página de privacidad, banner y responsable). Sí se anonimizan allí los datos de los socios del club (L15). El registro de actividades lo nombra como tratamiento (sección 8).
 - Exportación y borrado a petición del interesado desde las herramientas de WordPress. Mientras tanto, los derechos se atienden a mano por email (sección 8.4). La anonimización de esta spec (sección 5) sirve también para atender una petición de supresión.
-- Datos de salud: el club no los pide (D8 de la spec de altas).
+- Datos de salud: el club no los pide en el alta (D8 de la spec de altas). Desde el 30 de diciembre de 2026 se admiten en los documentos que sube el propio socio, con consentimiento explícito ([SPEC-DOCUMENTOS.md](SPEC-DOCUMENTOS.md) §14, sin desplegar). Exige la política de privacidad v3: [borrador](documentos-del-socio/politica-privacidad-v3.html), pendiente de la junta.
 
 ---
 
@@ -175,6 +175,7 @@ En una sola operación por socio y dentro de una transacción de base de datos d
 | Servicios, periodos, subvenciones, tipos, tareas y welcome pack | No se tocan, salvo los campos `reason` y `label` libres, que se vacían. |
 | Monedero (`WalletPostType`) | Se vacían los conceptos o notas libres de sus movimientos. Se quedan los importes. |
 | Documentos personales (`DocumentPostType`) | Los documentos cuyo único destinatario es el socio se borran con su archivo. En los demás, el socio se quita de la lista de destinatarios. |
+| Documentos que subió el socio (`sulayr_member_documents`) | Se borran con su archivo (`MemberDocuments` ya está enganchado a `sulayr_member_anonymize`). Lo normal es que ya no queden: se borran al año de la baja. |
 | Tarjetas (`sulayr_payment_cards`) | Se vacían la tarjeta enmascarada y la caducidad. La referencia ya estaba vacía (L18). |
 | Transacciones del TPV | Se vacía la respuesta (JSON) si quedaba algo. |
 | Ranking (`sulayr_ranking_results`, `_log`) | Los resultados se quedan con su `user_id`. En wp-admin salen como «Socio n.º N (anonimizado)». En el front ya no salen (R4). Los valores de nombre del registro del ranking, si los hay, se sustituyen. |
@@ -245,6 +246,8 @@ P2:
 Se preparan con la plantilla Word de Sulayr (Drive: Junta Directiva → IDENTIDAD CORPORATIVA → PLANTILLAS) y se guardan en la carpeta de la junta. La spec no los contiene.
 
 ### 8.1. Registro de actividades de tratamiento (art. 30 RGPD)
+
+**Pendiente de añadir (30 de diciembre de 2026):** datos de salud en la ficha «documentos del socio», por los documentos que sube el propio socio (SPEC-DOCUMENTOS §14.6).
 
 **Borrador v2 del 1 de diciembre de 2026**, en Drive (carpeta de la junta), con la plantilla Word V3 y referencia `CTS-2026-001` (primer documento con esa numeración). Diez tratamientos: socios y cuotas; cobro de cuotas con tarjeta; tienda; reservas de natación; ranking interno; documentos del socio; licencias y seguro; imagen y redes; comunicaciones; web, consultas y cookies. Incluye las medidas de seguridad comunes, el anexo de encargados y los pendientes. No hay ficha de entrenamientos: el servicio de entrenamientos está externalizado y el club no tiene acceso a las cuentas de TrainingPeaks de los deportistas (club, 1 de diciembre de 2026). Pendiente de valorar: el listado del entrenador (D54 de la spec de altas) manda al entrenador externo nombre, email y modalidad, y debería figurar en la ficha de socios como destinatario o encargado; y la política v2 sigue nombrando a TrainingPeaks como proveedor del club.
 

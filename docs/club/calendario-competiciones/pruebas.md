@@ -29,6 +29,7 @@ Criterios de la sección 19.5 de la spec, en local:
 - **Sin comprobar:** móvil real, Safari y Firefox.
 - **Staging y PROD:** desplegado el 30 de diciembre de 2026 (copias `20261230-111805` y `20261230-111952`), tras probarlo el club en local. Con WP-CLI, sin escribir datos: regla de la dirección, 404 sin enlace y nadie sin el servicio de la sección; en staging, además, con un servicio elegido solo en memoria, 48 deportistas y nada de K62. Por HTTP en PROD, con LiteSpeed activo y una clave no válida: 404, las cabeceras de 19.2, sin caché y sin códigos de seguimiento. Después, con el servicio elegido y el enlace real: 200 en dos lecturas seguidas, ninguna servida desde la caché de LiteSpeed, con las mismas cabeceras. Aceptado por el club en PROD ese día.
 - **Cuadrícula también en el móvil (K63, 30 de diciembre de 2026):** a 360 px, los 12 meses, uno por fila, sin salirse de la pantalla, y el detalle al pulsar un día; `check-phase-7.php` sin fallos. En staging y PROD desde ese día (`main` `9a5ecf399`, copias `20261230-114542` y `20261230-114642`), comprobado en PROD con el enlace real.
+- **Previsualización al compartir (30 de diciembre de 2026):** `check-phase-7.php`, 56 comprobaciones. En staging y PROD desde ese día (`main` `b01383692`, copias `20261230-115214` y `20261230-115303`). En PROD, con el enlace real, las etiquetas y la imagen responden y no llevan la clave. Sin ver en WhatsApp.
 
 ### El CSV de la FATRI
 

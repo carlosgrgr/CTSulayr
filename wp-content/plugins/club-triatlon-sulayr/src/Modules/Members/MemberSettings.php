@@ -66,6 +66,7 @@ class MemberSettings {
         'retention_pending_days' => 60,
         'retention_former_years' => 6,
         'retention_tpv_response_months' => 18,
+        'retention_documents_months' => 12,
         'welcome_items' => [
             [ 'label' => 'Camiseta' ],
             [ 'label' => 'Pantalón' ],
@@ -91,6 +92,12 @@ class MemberSettings {
         'email_rejected_body' => "<p>Hola {nombre}:</p>\n<p>No hemos podido aprobar tu solicitud de alta. Motivo: {motivo}</p>\n<p>Si tienes dudas, responde a este email.</p>",
         'email_request_club_subject' => 'Nueva solicitud: {tipo} de {nombre_completo}',
         'email_request_club_body' => "<p>Hay una nueva solicitud de {tipo} de {nombre_completo}.</p>\n<p>{resumen}</p>\n<p>{enlace}</p>",
+        // Documents uploaded by the member (SPEC-DOCUMENTOS §14).
+        'email_member_document_subject' => '{nombre_completo} ha subido un documento',
+        'email_member_document_body' => "<p>{nombre_completo} ha subido un documento a su área de socio.</p>\n<p>Puedes verlo en su ficha, en «Documentos del socio».</p>\n<p>{enlace}</p>",
+        'consent_documentos_text' => 'He leído quién puede ver este documento y acepto que el club lo guarde y lo consulte para gestionar mi relación como socio. Si contiene datos de salud, doy mi consentimiento explícito para que el club los trate con el fin de comprobar mi aptitud para competir.',
+        'consent_documentos_version' => '1',
+        'documents_privacy_notice' => '<p><strong>Protección de datos.</strong> Responsable: Club Triatlón Sulayr. Guardamos el documento para gestionar tu relación con el club y, si contiene datos de salud, para saber si eres apto o apta para competir. Se borra cuando tú lo borras o, como máximo, un año después de tu baja. Puedes retirar tu consentimiento borrando el documento, y ejercer tus derechos en clubtriatlonsulayr@gmail.com. Más información en la <a href="{url_privacidad}">política de privacidad</a>.</p>',
         'email_change_result_subject' => 'Tu solicitud en el Club Triatlón Sulayr',
         'email_change_result_body' => "<p>Hola {nombre}:</p>\n<p>Tu solicitud de {tipo} ha sido {resultado}. {detalle}</p>\n<p>Tus servicios: {servicios}. Cuota mensual: {cuota}.</p>",
         'email_leave_subject' => 'Confirmación de baja en el Club Triatlón Sulayr',
@@ -219,6 +226,7 @@ class MemberSettings {
             'welcome' => __( 'Bienvenida', SULAYR_TEXTDOMAIN ),
             'rejected' => __( 'Solicitud de alta rechazada', SULAYR_TEXTDOMAIN ),
             'request_club' => __( 'Aviso al club de nueva solicitud', SULAYR_TEXTDOMAIN ),
+            'member_document' => __( 'Aviso al club de un documento subido por un socio', SULAYR_TEXTDOMAIN ),
             'change_result' => __( 'Resultado de solicitud de cambio o baja', SULAYR_TEXTDOMAIN ),
             'leave' => __( 'Confirmación de baja', SULAYR_TEXTDOMAIN ),
             'service_assigned' => __( 'Servicio asignado por un gestor', SULAYR_TEXTDOMAIN ),
@@ -465,7 +473,7 @@ class MemberSettings {
                 'label' => __( 'Marcadores', SULAYR_TEXTDOMAIN ),
                 'name' => '',
                 'type' => 'message',
-                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Aviso al club de una solicitud: también {resumen} (qué cambia y la diferencia de cuota) y {enlace} (botón a la solicitud). Resultado de la solicitud: también {servicios} (los servicios con los que queda) y {cuota} (su cuota mensual). Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Movimiento del monedero: {nombre}, {nombre_completo}, {tipo} («ingreso» o «cargo»), {concepto}, {importe} (con su signo), {fecha}, {saldo}, {enlace_mi_monedero}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}. Cambio de email: {nombre}, {email_nuevo}, {enlace}, {caduca}', SULAYR_TEXTDOMAIN ),
+                'message' => __( '{nombre}, {nombre_completo}, {numero_socio}, {fecha_alta}, {fecha_efectiva}, {enlace_contrasena}, {enlace_whatsapp}, {bloques_servicios}, {tipo}, {resultado}, {detalle}, {motivo}, {listado}. Aviso al club de una solicitud: también {resumen} (qué cambia y la diferencia de cuota) y {enlace} (botón a la solicitud). Resultado de la solicitud: también {servicios} (los servicios con los que queda) y {cuota} (su cuota mensual). Servicios que solo asigna un gestor: {nombre}, {nombre_completo}, {servicio}, {precio}, {fecha_efectiva}, {cambio} («el alta» o «la baja», solo al anular). Recibo mensual: {nombre}, {mes}, {numero}, {total}, {enlace_mis_recibos}, {enlace_mis_cuotas}. Movimiento del monedero: {nombre}, {nombre_completo}, {tipo} («ingreso» o «cargo»), {concepto}, {importe} (con su signo), {fecha}, {saldo}, {enlace_mi_monedero}. Pago con tarjeta: {nombre}, {mes}, {numero}, {importe}, {tarjeta}, {dia_cargo}, {desglose}, {siguiente_intento}, {fecha_caducidad}, {enlace_mis_recibos}. Cambio de email: {nombre}, {email_nuevo}, {enlace}, {caduca}. Documento subido por un socio: {nombre}, {nombre_completo}, {enlace}', SULAYR_TEXTDOMAIN ),
             ],
         ];
 
@@ -497,6 +505,7 @@ class MemberSettings {
             'rules' => __( 'Normas y condiciones del club (obligatoria)', SULAYR_TEXTDOMAIN ),
             'image' => __( 'Uso de imagen (opcional)', SULAYR_TEXTDOMAIN ),
             'cargos_recurrentes' => __( 'Autorización de cargos recurrentes (al guardar la tarjeta; marcador {dia_cobro})', SULAYR_TEXTDOMAIN ),
+            'documentos' => __( 'Subida de un documento propio (casilla obligatoria en Mi cuenta → Documentos)', SULAYR_TEXTDOMAIN ),
         ];
         foreach ( $consents as $key => $label ) {
             $fields[] = [
@@ -514,6 +523,8 @@ class MemberSettings {
                 $fields[] = $this->text( 'consent_cargos_recurrentes_short', 'consent_cargos_recurrentes_short', __( 'Autorización de cargos recurrentes: texto de la casilla (el completo se despliega con «Ver condiciones»)', SULAYR_TEXTDOMAIN ), $d['consent_cargos_recurrentes_short'] );
             }
         }
+
+        $fields[] = $this->wysiwyg( 'documents_privacy_notice', __( 'Información de protección de datos junto al formulario de subida de documentos (marcador {url_privacidad})', SULAYR_TEXTDOMAIN ), $d['documents_privacy_notice'] );
 
         $fields[] = $this->tab( 'tpv', __( 'Pago con tarjeta', SULAYR_TEXTDOMAIN ) );
         $fields[] = [
@@ -536,6 +547,7 @@ class MemberSettings {
         $fields[] = $this->number( 'retention_pending_days', __( 'Borrar solicitudes pendientes sin tocar a los (días)', SULAYR_TEXTDOMAIN ), $d['retention_pending_days'] );
         $fields[] = $this->number( 'retention_former_years', __( 'Avisar de antiguos socios con más de (años) de baja', SULAYR_TEXTDOMAIN ), $d['retention_former_years'] );
         $fields[] = $this->number( 'retention_tpv_response_months', __( 'Vaciar la respuesta de Redsys de las operaciones con tarjeta a los (meses)', SULAYR_TEXTDOMAIN ), $d['retention_tpv_response_months'], __( 'Plazo máximo de reclamación de un cargo con tarjeta. La operación se queda con su importe, número de pedido y resultado.', SULAYR_TEXTDOMAIN ), 1, '', 1, 120 );
+        $fields[] = $this->number( 'retention_documents_months', __( 'Borrar los documentos que subió el socio a los (meses) de su baja', SULAYR_TEXTDOMAIN ), $d['retention_documents_months'], __( 'Se borran solos, con su archivo. Si cambias el plazo, cambia también la política de privacidad y el texto junto al formulario.', SULAYR_TEXTDOMAIN ), 1, '', 1, 120 );
 
         acf_add_local_field_group( [
             'key' => 'group_sulayr_members_settings',

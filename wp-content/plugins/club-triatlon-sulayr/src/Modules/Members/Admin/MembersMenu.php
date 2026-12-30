@@ -9,6 +9,7 @@ use ClubTriatlonSulayr\Modules\Wallet\WalletBalancePage;
 use ClubTriatlonSulayr\Modules\Members\Join\JoinRequests;
 use ClubTriatlonSulayr\Modules\Members\Lifecycle\MembersDailyTask;
 use ClubTriatlonSulayr\Modules\Members\MemberSummary;
+use ClubTriatlonSulayr\Modules\Members\Documents\MemberDocumentsBlock;
 use ClubTriatlonSulayr\Modules\Members\MemberConsents;
 use ClubTriatlonSulayr\Modules\Members\MemberFields;
 use ClubTriatlonSulayr\Modules\Members\MemberLog;
@@ -54,6 +55,7 @@ class MembersMenu {
     private ReceiptsPage $receipts;
     private ListsPage $lists;
     private MemberNotesBlock $notes;
+    private MemberDocumentsBlock $documents;
 
     /**
      * __construct()
@@ -84,6 +86,7 @@ class MembersMenu {
         $this->receipts = new ReceiptsPage();
         $this->lists = new ListsPage();
         $this->notes = new MemberNotesBlock();
+        $this->documents = new MemberDocumentsBlock();
     }
 
     /**
@@ -172,8 +175,8 @@ class MembersMenu {
 
         $r = MembersDailyTask::run();
         RequestsPage::set_notice( 'success', sprintf(
-            /* translators: 1: cambios aplicados, 2: vueltas de congelación, 3: altas activadas, 4: solicitudes caducadas, 5: retribuciones de la junta, 6: recibos generados, 7: cobros con tarjeta, 8: cobros fallidos. */
-            __( 'Tarea diaria ejecutada: %1$d cambios aplicados, %2$d vueltas de congelación, %3$d altas activadas, %4$d solicitudes caducadas, %5$d retribuciones de la junta apuntadas, %6$d recibos generados y %7$d cobros con tarjeta (%8$d fallidos).', SULAYR_TEXTDOMAIN ),
+            /* translators: 1: cambios aplicados, 2: vueltas de congelación, 3: altas activadas, 4: solicitudes caducadas, 5: retribuciones de la junta, 6: recibos generados, 7: cobros con tarjeta, 8: cobros fallidos, 9: documentos borrados. */
+            __( 'Tarea diaria ejecutada: %1$d cambios aplicados, %2$d vueltas de congelación, %3$d altas activadas, %4$d solicitudes caducadas, %5$d retribuciones de la junta apuntadas, %6$d recibos generados, %7$d cobros con tarjeta (%8$d fallidos) y %9$d documentos de antiguos socios borrados.', SULAYR_TEXTDOMAIN ),
             $r['applied'],
             $r['returned'],
             $r['updated'],
@@ -181,7 +184,8 @@ class MembersMenu {
             $r['board'],
             $r['receipts'],
             $r['tpv']['charged'],
-            $r['tpv']['failed']
+            $r['tpv']['failed'],
+            $r['documents']
         ) );
         wp_safe_redirect( HomePage::url() );
         exit;
@@ -1189,6 +1193,10 @@ class MembersMenu {
         $this->receipts->render_member_block( $user_id );
         echo '</section>';
 
+        self::open_section( 's-documentos', $sections['s-documentos'] );
+        $this->documents->render( $user_id );
+        echo '</section>';
+
         self::open_section( 's-seguimiento', $sections['s-seguimiento'] );
         $this->render_tasks( $user_id );
         $this->lists->render_member_block( $user_id );
@@ -1214,6 +1222,7 @@ class MembersMenu {
             's-datos' => __( 'Datos', SULAYR_TEXTDOMAIN ),
             's-servicios' => __( 'Servicios y estado', SULAYR_TEXTDOMAIN ),
             's-recibos' => __( 'Recibos y pagos', SULAYR_TEXTDOMAIN ),
+            's-documentos' => __( 'Documentos del socio', SULAYR_TEXTDOMAIN ),
             's-seguimiento' => __( 'Seguimiento', SULAYR_TEXTDOMAIN ),
             's-registro' => __( 'Registro', SULAYR_TEXTDOMAIN ),
         ];

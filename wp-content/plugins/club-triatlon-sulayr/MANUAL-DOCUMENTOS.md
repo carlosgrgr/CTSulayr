@@ -146,3 +146,16 @@ Comprobado en producción el 22/10/2026, desde fuera y sin sesión:
 - Puntos 1 y 2: la carpeta devuelve 403 incluso para archivos que no existen, y el resto de `uploads` responde con normalidad.
 - Punto 4: `/mi-cuenta/documentos/` responde (una ruta inventada de Mi cuenta da 404), y una descarga sin sesión lleva a Mi cuenta.
 - Punto 3: queda por revisar desde el escritorio.
+
+## 14. Documentos que suben los socios
+
+Cada socio en activo puede subir sus propios documentos en **Mi cuenta → Documentos → Mis documentos**, por ejemplo el resultado de una prueba médico-deportiva. No se mezclan con los que publica el club.
+
+- **Quién los ve**: el propio socio, los administradores y los gestores de socios. Nadie más.
+- **Dónde**: **Socios → la ficha del socio → Documentos del socio**, con **Abrir** y **Borrar**. Al borrar, el archivo desaparece también para el socio y no se puede recuperar.
+- **Aviso**: cada subida manda un email al «Email del club para avisos», con el nombre del socio y el enlace a su ficha. No lleva el documento ni su título.
+- **Límites**: PDF, JPG o PNG, 10 MB por archivo y 20 documentos por socio.
+- **Consentimiento**: el socio lo acepta en cada subida y queda en su ficha, en **Consentimientos**. Si tiene menos de 14 años, solo puede aceptarlo su tutor. El texto se cambia en **Socios → Ajustes → Consentimientos**; si lo cambias, sube también su versión.
+- **Baja**: un socio congelado o de baja no entra en la sección. Si pide que borres algo, hazlo desde su ficha. Al año de la baja se borran solos.
+
+Pueden contener datos de salud: no los descargues ni los reenvíes si no hace falta.

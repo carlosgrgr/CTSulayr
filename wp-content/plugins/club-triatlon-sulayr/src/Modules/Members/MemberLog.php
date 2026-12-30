@@ -29,6 +29,8 @@ class MemberLog {
     public const AREA_MAIL = 'comunicaciones';
     /** Notas internas: solo la traza, nunca el texto (spec 24, I7). */
     public const AREA_NOTES = 'notas';
+    /** Documents uploaded by the member: only the trace, never the title (SPEC-DOCUMENTOS §14.2). */
+    public const AREA_DOCUMENTS = 'documentos';
     /** Prefijo del campo de un email: «email:<plantilla>». */
     public const MAIL_FIELD_PREFIX = 'email:';
 

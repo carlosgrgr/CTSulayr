@@ -149,6 +149,13 @@ class DocumentsAccountEndpoint {
         if ( file_exists( $part ) ) {
             include $part;
         }
+
+        /**
+         * Below the documents of the club.
+         *
+         * @param int $user_id Current user.
+         */
+        do_action( 'sulayr_documents_account_bottom', $user_id );
     }
 
     /**
@@ -242,7 +249,7 @@ class DocumentsAccountEndpoint {
          */
         do_action( 'sulayr_document_downloaded', $document_id, $user_id );
 
-        $this->send_file( $file, $this->documents->download_filename( $document_id, $file['ext'] ) );
+        self::send_file( $file, $this->documents->download_filename( $document_id, $file['ext'] ) );
         exit;
     }
 
@@ -275,13 +282,13 @@ class DocumentsAccountEndpoint {
     /**
      * Envía el archivo al navegador para abrirlo en línea.
      *
-     * @param   array  $file     Resultado de DocumentService::get_file().
+     * @param   array  $file     path, mime y size (DocumentService::get_file()).
      * @param   string $filename Nombre que verá el usuario.
      * @return 	void
-     * @access 	private
+     * @access 	public
      * @package	club-triatlon-sulayr
      */
-    private function send_file( array $file, string $filename ): void {
+    public static function send_file( array $file, string $filename ): void {
         if ( function_exists( 'set_time_limit' ) ) {
             set_time_limit( 0 );
         }

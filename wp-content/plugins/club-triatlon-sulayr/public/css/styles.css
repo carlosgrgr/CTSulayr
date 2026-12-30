@@ -1648,3 +1648,48 @@ nav.woocommerce-MyAccount-navigation {
 .sulayr-fees .sulayr-card-privacy p {
     margin: 0;
 }
+
+/* «Mis documentos» in Mi cuenta → Documentos (SPEC-DOCUMENTOS §14.3). */
+.sulayr-my-documents {
+    margin-top: 2.5rem;
+}
+.sulayr-my-documents .sulayr-my-document-delete {
+    flex: 0 0 auto;
+    margin: 0;
+}
+.sulayr-my-documents .sulayr-my-documents-visibility {
+    background: var(--sulayr-nieve, #f4f6fb);
+    border-left: 4px solid var(--sulayr-acento, #2c3e50);
+    padding: .75rem 1rem;
+}
+.sulayr-my-documents-form label {
+    font-weight: 600;
+}
+.sulayr-my-documents-form .form-check {
+    margin-bottom: 1rem;
+}
+.woocommerce-account .woocommerce-MyAccount-content .sulayr-my-documents-form .form-check .form-check-label {
+    font-size: .9rem;
+    font-weight: 400;
+}
+.sulayr-my-documents-form .sulayr-my-documents-help {
+    display: block;
+    font-size: .85rem;
+    margin-top: .35rem;
+}
+.sulayr-my-documents-form .sulayr-my-documents-privacy {
+    font-size: .8rem;
+    line-height: 1.45;
+    margin-bottom: 1rem;
+}
+.sulayr-my-documents-form .sulayr-my-documents-privacy p {
+    margin: 0;
+}
+@media (max-width: 575.98px) {
+    .sulayr-my-documents .sulayr-my-document-delete {
+        flex-basis: 100%;
+    }
+    .sulayr-my-documents .sulayr-my-document-delete .sulayr-document-action.button {
+        width: 100%;
+    }
+}

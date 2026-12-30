@@ -7,5 +7,7 @@ wp-config.php
 wp-content/uploads/sulayr-documentos/*
 !wp-content/uploads/sulayr-documentos/.htaccess
 !wp-content/uploads/sulayr-documentos/index.html
+# Documents uploaded by the members: nothing is versioned (the plugin creates the protection).
+wp-content/uploads/sulayr-documentos-socios/
 docs/credenciales_local.md
 docs/credenciales_staging.md

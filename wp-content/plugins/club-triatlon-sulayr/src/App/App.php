@@ -138,6 +138,7 @@ class App {
 
         if ( class_exists( 'WooCommerce' ) ) {
             new DocumentsAccountEndpoint( new DocumentService() );
+            new \ClubTriatlonSulayr\Modules\Members\Documents\MemberDocumentsAccount( new DocumentService() );
             new WooCommerceIntegration();
             new PrintNameField();
             if ( is_admin() ) {
@@ -165,6 +166,7 @@ class App {
         new LegacyFieldsHidden();
         new ManagerAccess();
         new MembersDailyTask();
+        new \ClubTriatlonSulayr\Modules\Members\Documents\MemberDocuments();
         new FeesAccount();
         new ReceiptsAccount();
         new MemberTypes();
