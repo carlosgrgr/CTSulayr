@@ -187,6 +187,7 @@ class Labels {
             'registered' => __( 'Inscrito', 'sulayr-competition' ),
             'outcome' => __( 'Hecha o no hecha', 'sulayr-competition' ),
             'result_email' => __( 'Email de resultado', 'sulayr-competition' ),
+            CoachLink::LOG_FIELD => __( 'Enlace para el entrenador', 'sulayr-competition' ),
         ];
     }
 

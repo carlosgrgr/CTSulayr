@@ -59,6 +59,23 @@ Si la competición tiene fecha de cierre, cada deportista que la tiene marcada r
 
 Los mete el gestor de ranking. Al guardar la competición del ranking, elige la del calendario en **Competición del calendario**. Al publicarla, los deportistas ven su posición y sus puntos en el calendario y reciben un email.
 
-## 8. Bloque para la web
+## 8. Calendario para el entrenador
+
+El entrenador de la sección no tiene usuario: entra en una página de solo lectura con un enlace privado. En **Calendario**, abajo, está el bloque **Enlace para el entrenador**.
+
+- **Crear enlace** lo crea. Hay uno para todo el club y hasta entonces no existe.
+- **Copiar enlace** lo copia para que se lo mandes tú: la web no lo envía. Cualquiera que tenga el enlace ve la página.
+- **Regenerar** crea otro y el anterior deja de funcionar. Úsalo si el enlace llega a quien no debe o si cambia el entrenador.
+- **Desactivar** lo quita.
+
+**Qué ve:** los 12 meses de la temporada, con las competiciones de la sección. Al pulsar una sale su detalle y quién va, con la prioridad, si es objetivo del club, si está inscrito, el estado y el puesto. Puede filtrar por deportista y por categoría y cambiar de temporada.
+
+**Qué no ve:** que una competición es **Pactada** (sale como «Objetivo del club»), las notas, los puntos, el ranking ni los datos de contacto.
+
+**Quién sale** depende de la temporada: en las pasadas, quienes estuvieron en la sección ese año, aunque ya no estén en el club; en la actual, los activos que están hoy; en la siguiente, los que estarán el 1 de enero, con los cambios ya programados. Los congelados no salen en la actual, ni en la siguiente si ese día siguen congelados.
+
+Si en **Ajustes** no está elegido el servicio de la sección, la página no enseña a nadie y el bloque te avisa.
+
+## 9. Bloque para la web
 
 `[sulayr_proximas_pruebas limite="5" categoria="circuito-andaluz"]` muestra las próximas competiciones con alguien del club y cuántos van, sin nombres. Los dos atributos son opcionales.

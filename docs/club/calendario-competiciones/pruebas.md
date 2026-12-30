@@ -19,6 +19,15 @@ Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARI
 - **Orden por nombre en todos los listados:** en staging y PROD desde el 27 de diciembre de 2026 (copias `20261227-201524` y `20261227-201640`), con el orden de cuatro listados comprobado en los dos servidores con WP-CLI. En local, además de lo anterior, `check-ranking.php` y los tres `check-gestion-socios*.php` del club, sin fallos.
 - **Staging y PROD (calendario y colores):** desplegado el 27 de diciembre de 2026 (copias `20261227-195747` y `20261227-195951`). Comprobado en los dos servidores con WP-CLI, sin escribir datos: calendario en mes y lista, colores iniciales, orden por nombre y enlace de la ficha. Revisado y aceptado por el club en PROD el 28 de diciembre de 2026, igual que el orden por nombre.
 
+### Calendario para el entrenador (30 de diciembre de 2026)
+
+Criterios de la sección 19.5 de la spec, solo en local:
+
+- **PHPUnit:** 50 pruebas. **Con WordPress:** fases 1 a 6 sin regresiones y `check-phase-7.php`, 53 comprobaciones.
+- **Criterios 1 a 7, 9, 10 y 12:** con el script, que también abre la página por HTTP sin sesión. El 2, además, en el navegador.
+- **Criterios 8 y 11:** en Chromium sin interfaz, a 1366 y a 360 px, con y sin JavaScript. También el detalle con el teclado y «Crear», «Copiar», «Regenerar» y «Desactivar» con un gestor deportivo.
+- **Sin comprobar:** móvil real, Safari y Firefox. LiteSpeed no está activo en local: el criterio 9 con la caché del servidor y las cabeceras del 10 hay que repetirlos en staging.
+
 ### El CSV de la FATRI
 
 - El PDF tiene 100 pruebas con fecha. El archivo lleva 61, en 68 filas: 7 ofrecen dos distancias y van en dos filas (K49).

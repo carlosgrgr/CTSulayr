@@ -87,3 +87,7 @@
 .sulayr-brand .sulayr-calendar-season details { background: none; border: 0; margin: 0; padding: 0; }
 .sulayr-brand .sulayr-calendar-season summary { font-family: var(--s-texto); font-size: 13px; padding: 0; }
 .sulayr-calendar-season details ul { margin: 6px 0 0; }
+
+/* Link of the coach */
+.sulayr-coach-link { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+.sulayr-brand .sulayr-coach-link input[type=text] { flex: 1 1 320px; font-family: var(--s-mono); font-size: 12px; min-width: 0; }

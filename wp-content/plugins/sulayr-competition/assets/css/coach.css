@@ -1,0 +1,88 @@
+/* Calendar of the coach (spec 19). Its own page: neither the theme nor calendar.css are loaded. */
+:root { --noche: #0B1638; --cielo: #4FE6F2; --menta: #1EE8A3; --sol: #F46F5C; --nieve: #F3F7FA; --texto2: #566079; --acento: #0A7C8A; --linea: #D6DCE5;
+    --display: "Archivo", "Arial Narrow", Arial, sans-serif; --texto: "Instrument Sans", system-ui, "Segoe UI", Arial, sans-serif; --mono: "JetBrains Mono", Consolas, monospace; }
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--nieve); color: var(--noche); font: 16px/1.5 var(--texto); margin: 0; }
+[hidden] { display: none !important; }
+a { color: var(--acento); }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.cc-wrap { margin: 0 auto; max-width: 1440px; padding: 0 1rem; }
+
+.cc-header { background: var(--noche); border-bottom: 5px solid; border-image: linear-gradient(90deg, var(--cielo) 0 33.33%, var(--menta) 33.33% 66.66%, var(--sol) 66.66% 100%) 1; color: var(--nieve); }
+.cc-header .cc-wrap { align-items: center; display: flex; gap: 1rem; padding-bottom: 1rem; padding-top: 1rem; }
+.cc-header img { height: 64px; width: auto; }
+.cc-eyebrow { color: var(--cielo); font: 12px/1.4 var(--mono); letter-spacing: .12em; margin: 0; text-transform: uppercase; }
+h1 { font: italic 900 clamp(1.6rem, 5vw, 2.4rem)/1.05 var(--display); font-stretch: 118%; margin: .2rem 0 0; }
+main { padding-bottom: 3rem !important; }
+
+.cc-seasons { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.25rem 0; }
+.cc-seasons a { background: #fff; border: 1px solid var(--linea); border-radius: 4px; color: var(--noche); font: 15px/1.4 var(--mono); padding: .55rem .9rem; text-decoration: none; }
+.cc-seasons a[aria-current] { background: var(--noche); border-color: var(--noche); color: var(--nieve); }
+.cc-message { background: #fff; border-left: 5px solid var(--sol); border-radius: 4px; margin: 1.5rem 0; padding: 1rem; }
+.cc-filters { align-items: end; display: flex; flex-wrap: wrap; gap: .75rem; }
+.cc-filters label { flex: 0 1 280px; min-width: 0; }
+.cc-filters label span { color: var(--texto2); display: block; font: 12px/1.6 var(--mono); }
+.cc-filters select { background: #fff; border: 1px solid var(--texto2); border-radius: 4px; color: var(--noche); font: inherit; min-height: 44px; padding: .4rem .6rem; width: 100%; }
+.cc-filters button, .cc-dialog-head button { background: #fff; border: 1px solid var(--noche); border-radius: 4px; color: var(--noche); cursor: pointer; font: inherit; min-height: 44px; padding: .4rem .9rem; }
+.cc-total { font-weight: 600; margin: 1rem 0 .5rem; }
+.cc-legend { display: flex; flex-wrap: wrap; font-size: .9rem; gap: .3rem 1.1rem; list-style: none; margin: 0 0 1.25rem; padding: 0; }
+.sulayr-cat-dot { background: var(--cat, #A9B2C2); border-radius: 50%; display: inline-block; height: .7em; margin-right: .4em; width: .7em; }
+
+/* Year */
+.cc-year { align-items: start; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.cc-month { background: #fff; border: 1px solid var(--linea); border-radius: 6px; min-width: 0; padding: .9rem; }
+.cc-month h2 { font: 800 1.2rem/1.2 var(--display); margin: 0 0 .6rem; }
+.cc-month table { border-collapse: collapse; margin: 0 0 .75rem; table-layout: fixed; width: 100%; }
+.cc-month th { color: var(--texto2); font: 12px/1.6 var(--mono); padding: 0; }
+.cc-month abbr { text-decoration: none; }
+.cc-month td { border: 1px solid var(--linea); height: 2.9rem; padding: 2px; text-align: center; vertical-align: top; }
+.cc-month td.is-out { background: var(--nieve); }
+.cc-month td.is-today { box-shadow: inset 0 0 0 2px var(--acento); }
+.cc-day { color: var(--texto2); display: block; font: 11px/1.4 var(--mono); }
+.cc-chip { background: var(--cat-tint, var(--nieve)); border: 2px solid var(--cat, #A9B2C2); border-radius: 4px; color: var(--noche); display: block; font: 600 13px/1.5 var(--mono); margin-bottom: 2px; text-decoration: none; }
+.cc-chip:hover { border-color: var(--noche); }
+.cc-chip.is-cancelled, .is-cancelled .cc-name, .cc-dialog.is-cancelled h2 { text-decoration: line-through; }
+
+/* Competitions of a month */
+.cc-item { border-left: 5px solid var(--cat, #A9B2C2); margin-top: .5rem; overflow-wrap: anywhere; padding: .3rem 0 .3rem .7rem; position: relative; }
+.cc-item h3 { font: 600 1rem/1.3 var(--texto); margin: 0; }
+.cc-date { color: var(--texto2); font: 12px/1.3 var(--mono); margin-right: .3rem; white-space: nowrap; }
+.cc-meta { color: var(--texto2); display: flex; flex-wrap: wrap; font-size: .85rem; gap: 0 .8rem; margin: .1rem 0 0; }
+button.cc-name { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0; text-align: left; }
+/* The whole card opens the detail. */
+button.cc-name::after { content: ""; inset: 0; position: absolute; }
+button.cc-name:focus-visible { outline: 0; }
+button.cc-name:focus-visible::after { outline: 3px solid var(--acento); }
+.has-js .cc-item:hover { background: var(--nieve); }
+.has-js .cc-item .cc-detail { display: none; }
+.cc-item:target { background: var(--nieve); }
+
+/* Detail, in the page or in the dialog */
+.cc-detail dl { display: grid; gap: .5rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); margin: .75rem 0; }
+.cc-detail dt { color: var(--texto2); font: 12px/1.5 var(--mono); }
+.cc-detail dd { margin: 0; }
+.cc-detail h4 { font: 800 1rem/1.3 var(--display); margin: 1rem 0 .3rem; }
+.cc-detail ul { list-style: none; margin: 0; padding: 0; }
+.cc-detail li { align-items: center; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; gap: .3rem .4rem; padding: .5rem 0; }
+.cc-detail li strong { flex: 1 1 100%; }
+.cc-tag { border: 1px solid var(--linea); border-radius: 4px; font: 12px/1.5 var(--mono); padding: .05rem .5rem; }
+.cc-tag.is-state { border-color: var(--noche); font-weight: 600; }
+.cc-tag.is-club { background: var(--noche); border-color: var(--noche); color: var(--menta); }
+.cc-dialog { border: 0; border-radius: 8px; border-top: 8px solid var(--cat, #A9B2C2); color: var(--noche); max-height: calc(100dvh - 2rem); max-width: 640px; overflow-wrap: anywhere; overflow-y: auto; padding: 0; width: calc(100% - 2rem); }
+.cc-dialog::backdrop { background: rgb(11 22 56 / .6); }
+.cc-dialog-box { padding: 1.25rem; }
+.cc-dialog-head { align-items: start; display: flex; gap: 1rem; justify-content: space-between; }
+.cc-dialog-head button { flex: none; }
+.cc-dialog h2 { font: 800 1.35rem/1.2 var(--display); margin: .4rem 0; }
+
+@media (max-width: 700px) {
+    /* A phone shows a list by months. */
+    .cc-month table, .cc-month.is-empty { display: none; }
+    .cc-year { grid-template-columns: minmax(0, 1fr); }
+    .cc-item { padding-bottom: .6rem; padding-top: .6rem; }
+    .cc-filters label { flex: 1 1 100%; }
+}
+@media print {
+    .cc-seasons, .cc-filters { display: none !important; }
+    .cc-month { break-inside: avoid; }
+}
