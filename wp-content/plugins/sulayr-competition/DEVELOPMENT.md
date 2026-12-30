@@ -79,3 +79,4 @@ El 12 de diciembre de 2026: 38 pruebas PHPUnit y 251 comprobaciones con WordPres
 - `MemberLog` enseña la clave del email (`calendar_assigned`…) y no un nombre en español: la lista de nombres del club no admite añadidos.
 - El gancho `sulayr_member_anonymize` no se lanza hasta P1 de la spec de protección de datos.
 - El manual del gestor no tiene capturas.
+- Calendario anual para el entrenador (K56 a K66, spec §19): definido el 30 de diciembre de 2026, sin implementar.

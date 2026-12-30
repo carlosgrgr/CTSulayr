@@ -258,3 +258,12 @@ Desplegado en staging y PROD el 28 de diciembre de 2026 (copias `20261228-115727
 - [x] Staging: un movimiento de prueba genera un solo email, con todos los marcadores rellenos (correo interceptado, datos borrados).
 - [x] PROD: texto por defecto, enlace a Mi monedero y ganchos cargados, sin crear datos.
 - [ ] PROD: el primer movimiento real llega por email al socio.
+
+### 16. Grupo propio en «Sulayr Info» por tarifa (spec 21.6)
+
+Comprobado en local el 30 de diciembre de 2026 en la rama `feature/public-comp-calendar` con `tests/wp/check-plan-groups.php`, 20 comprobaciones (S-j a S-m). Sin desplegar.
+
+En el navegador:
+
+- [ ] Sulayr Info → Listar deportistas por tarifa: Competición tiene su grupo entre Entrenamientos y «Otros», con cuántos son, en «Mes actual» y «Mes siguiente».
+- [ ] El total del título es el mismo que antes del cambio.
