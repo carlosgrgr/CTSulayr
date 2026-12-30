@@ -21,7 +21,19 @@ class StructuredDataTest extends TestCase {
         $this->assertSame( [ 'Organization', 'SportsOrganization' ], $org['@type'] );
         $this->assertSame( StructuredData::DESCRIPTION, $org['description'] );
         $this->assertSame( 'club@example.com', $org['email'] );
-        $this->assertSame( [ '@type' => 'PostalAddress' ] + self::ADDRESS, $org['address'] );
+        $this->assertSame(
+            [ '@type' => 'PostalAddress', 'addressLocality' => 'Huétor Vega', 'addressRegion' => 'Granada', 'addressCountry' => 'ES' ],
+            $org['address']
+        );
+    }
+
+    public function test_organization_never_publishes_street_or_postcode(): void {
+        $org = StructuredData::complete_organization( [], '', self::ADDRESS );
+        $this->assertArrayNotHasKey( 'streetAddress', $org['address'] );
+        $this->assertArrayNotHasKey( 'postalCode', $org['address'] );
+
+        $org = StructuredData::complete_organization( [], '', [ 'streetAddress' => 'Calle Francia, 1', 'postalCode' => '18198' ] );
+        $this->assertArrayNotHasKey( 'address', $org );
     }
 
     public function test_organization_skips_empty_settings(): void {

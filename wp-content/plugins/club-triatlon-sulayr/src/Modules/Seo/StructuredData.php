@@ -8,7 +8,8 @@ namespace ClubTriatlonSulayr\Modules\Seo;
  *   gratuito no se pueden poner desde sus ajustes. Correo y dirección salen
  *   de los ajustes de WooCommerce:
  *     · correo: Ajustes → Correos electrónicos → Dirección del remitente;
- *     · dirección: Ajustes → Generales → Dirección de la tienda.
+ *     · dirección: Ajustes → Generales → Dirección de la tienda. Solo
+ *       localidad, provincia y país: la calle es un domicilio particular.
  *   Si un dato está vacío, no se publica.
  * - Producto de WooCommerce: marca (nombre del sitio) y política de
  *   devoluciones, enlazada a la página de Ajustes → Avanzado → Términos y
@@ -67,7 +68,7 @@ class StructuredData {
     }
 
     /**
-     * @return array<string,string> PostalAddress sin @type; vacío si no hay calle ni localidad.
+     * @return array<string,string> PostalAddress sin @type; vacío sin WooCommerce.
      */
     private static function store_address(): array {
         if ( ! function_exists( 'WC' ) ) {
@@ -80,8 +81,6 @@ class StructuredData {
         $states    = $country ? (array) $countries->get_states( $country ) : [];
 
         return [
-            'streetAddress'   => trim( $countries->get_base_address() . ' ' . $countries->get_base_address_2() ),
-            'postalCode'      => (string) $countries->get_base_postcode(),
             'addressLocality' => (string) $countries->get_base_city(),
             'addressRegion'   => html_entity_decode( (string) ( $states[ $state ] ?? $state ) ),
             'addressCountry'  => $country,
@@ -99,7 +98,7 @@ class StructuredData {
 
     /**
      * Añade lo que falte; lo que ya venga de Yoast se respeta. Los datos
-     * vacíos no se publican.
+     * vacíos no se publican, y la calle y el código postal tampoco.
      *
      * @param array<string,string> $address PostalAddress sin @type.
      */
@@ -110,8 +109,10 @@ class StructuredData {
             $extra['email'] = $email;
         }
 
+        // The club is based at a private home: never publish the street or the postcode.
+        unset( $address['streetAddress'], $address['postalCode'] );
         $address = array_filter( $address, static fn( $value ) => '' !== (string) $value );
-        if ( ! empty( $address['streetAddress'] ) || ! empty( $address['addressLocality'] ) ) {
+        if ( ! empty( $address['addressLocality'] ) ) {
             $extra['address'] = [ '@type' => 'PostalAddress' ] + $address;
         }
 
