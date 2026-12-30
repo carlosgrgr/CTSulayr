@@ -1,7 +1,7 @@
 # SPEC — Documentos en el perfil del deportista
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8). Documentos que sube el propio socio (sección 14): hechos el 30 de diciembre de 2026 en la rama `feature/member-documents` y en staging desde ese día; sin desplegar en PROD, a la espera de la política de privacidad v3.
+**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8). Documentos que sube el propio socio (sección 14): hechos el 30 de diciembre de 2026 en la rama `feature/member-documents` y en staging desde ese día; sin desplegar en PROD, a la espera de publicar la política de privacidad v3 (aprobada ese día).
 **Fecha:** octubre 2026
 
 > Nota del 11 de noviembre de 2026: la parte A de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) quita «Mis pagos» (Stripe) de Mi cuenta, así que «Documentos» va detrás de «Mi monedero». Los estados pasan a ser `active`, `pendiente`, `congelado` y `baja` (`standby` → `congelado`; `moroso` deja de existir). La regla D2 no cambia: solo `active` (o vacío) ve los documentos. El resto de este documento describe la situación de octubre de 2026.
@@ -1049,7 +1049,7 @@ Definida con el club el 30 de diciembre de 2026. Hasta aquí, la spec trata de l
 
 ### 14.3. Mi cuenta
 
-Debajo de los documentos del club: lista con «Abrir» y «Borrar», y formulario con título, archivo, aviso de quién lo ve, casilla, quién acepta (D13) e información de protección de datos. `/mi-cuenta/documentos/propio-{ID}/` abre el archivo. Un documento ajeno responde igual que uno inexistente.
+Debajo de los documentos del club: lista con «Abrir» y «Borrar», y formulario con título, archivo, aviso de quién lo ve («Solo podréis ver los documentos que subas tú y los gestores del club. Ningún otro socio tendrá acceso.»), casilla, quién acepta (D13) e información de protección de datos. `/mi-cuenta/documentos/propio-{ID}/` abre el archivo. Un documento ajeno responde igual que uno inexistente.
 
 ### 14.4. Ficha del socio
 
@@ -1063,11 +1063,10 @@ Quien abre ese enlace sin permiso ve «Documento privado» con el motivo: sin se
 
 ### 14.6. Política de privacidad
 
-La v2, publicada en PROD, dice que el club «no solicita ni trata datos de salud». Con D11 deja de ser cierto, así que hace falta la versión 3: [politica-privacidad-v3.html](documentos-del-socio/politica-privacidad-v3.html). **Borrador, pendiente de la junta.** Se publica antes de activar esto en PROD, y conviene que la revise un asesor. También hay que:
+La v2, publicada en PROD, dice que el club «no solicita ni trata datos de salud». Con D11 deja de ser cierto, así que hace falta la versión 3: [politica-privacidad-v3.html](documentos-del-socio/politica-privacidad-v3.html). **Aprobada el 30 de diciembre de 2026**, igual que los textos del formulario; se publica antes de activar esto en PROD. Quita también SportEasy, que el club ya no usa. Sale del texto publicado en PROD, donde el club ya había quitado TrainingPeaks. También hay que:
 
 - añadir los datos de salud a la ficha «documentos del socio» del registro de actividades (Drive);
-- decidir con el asesor si hace falta una evaluación de impacto (art. 35 RGPD);
-- confirmar si SportEasy sigue siendo proveedor: la v2 aún lo nombra.
+- decidir con el asesor si hace falta una evaluación de impacto (art. 35 RGPD).
 
 ### 14.7. Estado
 
@@ -1080,6 +1079,6 @@ Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/m
 
 Pendiente antes de PROD:
 
-- Aprobación de la junta de la política v3 y de los textos de la casilla y del aviso; publicar la política y subir su versión a 3 en Socios → Ajustes.
+- Publicar la política v3 (aprobada) y subir su versión a 3 en Socios → Ajustes.
 - Comprobar en PROD que el servidor admite subidas de 10 MB. El formulario enseña el límite real si es menor.
 - Comprobar en PROD que la URL directa de `uploads/sulayr-documentos-socios/` da 403.

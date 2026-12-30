@@ -21,7 +21,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 10    | Competiciones propias fuera de la FATRI | Sin definir            | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 11    | Valoración tras la competición     | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 12    | Redirecciones de acceso del socio  | Hecha, en PROD              | [SPEC-REDIRECCIONES-DE-ACCESO.md](club/SPEC-REDIRECCIONES-DE-ACCESO.md)             |
-| 13    | Documentos que sube el socio      | En staging; falta la política de privacidad v3 | [SPEC-DOCUMENTOS.md](club/SPEC-DOCUMENTOS.md) §14 |
+| 13    | Documentos que sube el socio      | En staging; falta publicar la política de privacidad v3 | [SPEC-DOCUMENTOS.md](club/SPEC-DOCUMENTOS.md) §14 |
 
 
 El documento cercano no es la definición de la tarea. Hay que confirmar si vale o si la tarea es otra cosa.

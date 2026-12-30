@@ -57,7 +57,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 <?php wp_nonce_field( MemberDocumentsAccount::UPLOAD_ACTION ); ?>
                 <input type="hidden" name="<?php echo esc_attr( MemberDocumentsAccount::UPLOAD_ACTION ); ?>" value="1">
 
-                <p class="sulayr-my-documents-visibility"><strong><?php esc_html_e( 'Solo podréis ver este documento tú y los gestores del club.', SULAYR_TEXTDOMAIN ); ?></strong> <?php esc_html_e( 'Ningún otro socio tendrá acceso.', SULAYR_TEXTDOMAIN ); ?></p>
+                <p class="sulayr-my-documents-visibility"><strong><?php esc_html_e( 'Solo podréis ver los documentos que subas tú y los gestores del club.', SULAYR_TEXTDOMAIN ); ?></strong> <?php esc_html_e( 'Ningún otro socio tendrá acceso.', SULAYR_TEXTDOMAIN ); ?></p>
 
                 <p>
                     <label for="sulayr-document-title"><?php esc_html_e( 'Título', SULAYR_TEXTDOMAIN ); ?></label>
