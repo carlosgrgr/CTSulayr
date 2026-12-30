@@ -88,6 +88,10 @@ h3, h4 { font-weight: 700; font-stretch: 108%; }
 }
 .main-header-menu .menu-item.current-menu-item > a.menu-link[href*="#"] { color: inherit; }
 .main-header-menu .menu-link { font-weight: 600; }
+/* Six links in one line just above the mobile menu (921 px). */
+@media (min-width: 922px) and (max-width: 1023px) {
+	#ast-hf-menu-1 > .menu-item > .menu-link { padding-left: 8px; padding-right: 8px; }
+}
 
 .site-footer .sulayr-lema {
 	font-family: var(--sulayr-display); font-weight: 900; font-style: italic;
