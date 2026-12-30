@@ -45,6 +45,17 @@ class Text {
         return (float) $percent;
     }
 
+    /**
+     * Whether a text contains some whole words, in the same order: «Granada» is in «Guadix (Granada)».
+     */
+    public static function has_words( string $text, string $words ): bool {
+        $plain = function ( string $value ): string {
+            return ' ' . trim( (string) preg_replace( '/[^a-z0-9]+/', ' ', self::normalize( $value ) ) ) . ' ';
+        };
+
+        return '' !== trim( $plain( $words ) ) && false !== strpos( $plain( $text ), $plain( $words ) );
+    }
+
     private static function sorted_words( string $text ): string {
         $words = preg_split( '/[^a-z0-9]+/', self::normalize( $text ), -1, PREG_SPLIT_NO_EMPTY );
         $words = array_diff( (array) $words, [ 'de', 'del', 'la', 'el', 'los', 'las', 'y' ] );
