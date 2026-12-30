@@ -484,6 +484,7 @@ class UserService {
             'join_date_formatted' => HelperService::format_join_date( $join_date ?: '' ),
             'plan' => implode( ', ', $summary['services'] ),
             'plan_value' => $summary['has_training'] ? 'premium' : 'basic',
+            'service_ids' => array_map( 'intval', array_column( $summary['items'], 'service_id' ) ),
             'member_type' => $types[ $summary['type'] ] ?? $summary['type'],
             'training_type' => $summary['training_option_label'],
             'training_type_value' => $summary['training_option_key'],
