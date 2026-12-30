@@ -163,7 +163,7 @@
 9. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
 10. ✅ Search Console y Bing (#24), revisados el 29 de diciembre de 2026. Resultados en la sección 4.
 11. ✅ Redirección 301 de las entradas con fecha en la URL (`/blog/AAAA/MM/DD/entrada/` → `/blog/entrada/`), que daban 404. En el `.htaccess` de PROD desde el 29 de diciembre de 2026 (regla en la sección 5), comprobada con las seis entradas: un solo salto y 200.
-12. ✅ CLS de la tienda en móvil (#25). En PROD desde el 30 de diciembre de 2026, en el tema hijo. El panel «Categorías» se pintaba desplegado y se plegaba después (0,209), y la rejilla cambiaba cuando WooCommerce pone `woocommerce-js` en el `<body>` (0,031). Ahora las dos clases del `<body>` se ponen antes del primer pintado (`wp_body_open`) y el panel se pliega por CSS. Medido con Playwright (412 px, 4G lenta, CPU ×4) en `/tienda/` y una categoría: de 0,256 a 0,015; el resto es el aviso de cookies. Falta repetir la medida en PageSpeed.
+12. ✅ CLS de la tienda en móvil (#25). En PROD desde el 30 de diciembre de 2026, en el tema hijo. El panel «Categorías» se pintaba desplegado y se plegaba después (0,209), y la rejilla cambiaba cuando WooCommerce pone `woocommerce-js` en el `<body>` (0,031). Ahora las dos clases del `<body>` se ponen antes del primer pintado (`wp_body_open`) y el panel se pliega por CSS. Medido con Playwright (412 px, 4G lenta, CPU ×4) en `/tienda/` y una categoría: de 0,256 a 0,015; el resto es el aviso de cookies. PageSpeed en móvil, el mismo día: CLS 0 (antes 0,208) y rendimiento 79 (antes 68); FCP 3,0 s, LCP 4,5 s y TBT 30 ms.
 
 ## 4. Search Console, Bing y comprobaciones pendientes
 
