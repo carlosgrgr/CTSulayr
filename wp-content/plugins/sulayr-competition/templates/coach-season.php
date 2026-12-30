@@ -64,7 +64,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <div class="cc-year">
     <?php foreach ( $data['months'] as $month ) : ?>
-        <section class="cc-month<?php echo empty( $month['items'] ) ? ' is-empty' : ''; ?>" aria-labelledby="cc-<?php echo esc_attr( $month['id'] ); ?>">
+        <section class="cc-month" aria-labelledby="cc-<?php echo esc_attr( $month['id'] ); ?>">
             <h2 id="cc-<?php echo esc_attr( $month['id'] ); ?>"><?php echo esc_html( $month['title'] ); ?></h2>
             <table>
                 <thead><tr>
