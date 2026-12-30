@@ -1,7 +1,7 @@
 # SPEC — Calendario de competiciones y objetivos de temporada
 
 **Proyecto:** Club Triatlón Sulayr / plugin nuevo `sulayr-competition`, que depende de `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. **Implementadas las fases 1 a 5** el 12 de diciembre de 2026 y probadas en local (sección 17). **En `main`, staging y PROD desde ese día.** Ampliada el 27 de diciembre de 2026 con el calendario de todos los deportistas y los colores de las categorías (K50 a K55, sección 18), hechos el 27 de diciembre de 2026 (rama `calendario-panel-y-colores`); en `main` (`93b116df8`), staging y PROD desde ese día. Orden por nombre en todos los listados (K54, ampliada): hecho el 27 de diciembre de 2026 (rama `orden-por-nombre`); en `main` (`6578e5258`), staging y PROD desde ese día. Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
+**Estado:** Definida el 11 de diciembre de 2026. Decisiones K1 a K48 tomadas con el club ese día (sección 2). Revisada el 12 de diciembre de 2026 contra el código del plugin del club: se añade K49 y se corrigen el enlace iCal, el email de resultado, la reimportación del CSV, los cambios de fecha, el cierre de temporada, los permisos de «Importar resultados» y el reparto de las fases 1 y 2. No quedan preguntas abiertas. **Implementadas las fases 1 a 5** el 12 de diciembre de 2026 y probadas en local (sección 17). **En `main`, staging y PROD desde ese día.** Ampliada el 27 de diciembre de 2026 con el calendario de todos los deportistas y los colores de las categorías (K50 a K55, sección 18), hechos el 27 de diciembre de 2026 (rama `calendario-panel-y-colores`); en `main` (`93b116df8`), staging y PROD desde ese día. Orden por nombre en todos los listados (K54, ampliada): hecho el 27 de diciembre de 2026 (rama `orden-por-nombre`); en `main` (`6578e5258`), staging y PROD desde ese día. Calendario anual para el entrenador (K56 a K66, sección 19): definido el 30 de diciembre de 2026, sin implementar. Prioridad 8 de [PRIORIDADES.md](../PRIORIDADES.md).
 **Fecha:** 11 de diciembre de 2026
 
 El club carga cada temporada las competiciones del calendario de la Federación Andaluza de Triatlón (FATRI). Cada deportista marca en su perfil las competiciones que quiere hacer, y el club le marca las que son objetivo o las que se han pactado con él (bonificaciones, primas). Todo aparece en la pestaña «Calendario» de Mi cuenta, en lista y en cuadrícula mensual. Cuando la competición pasa, se marca si se hizo (con su resultado del ranking interno, si lo hay), si no se confirmó o si no se terminó (con las siglas de la FATRI). Es la hoja de ruta del deportista, de la sección de competición o no.
@@ -437,3 +437,78 @@ Decidido con el club el 27 de diciembre de 2026.
 | K53 | **Colores iniciales**, una sola vez y sin pisar los elegidos: nacionales en rojo (Campeonato de España, Copa de España y Nacional, orden 10), CTO de Andalucía en verde (20), Circuito andaluz en azul (30) y Circuito provincial y Provincial en naranja (40). El resto se queda sin color hasta que un gestor lo elija. |
 | K54 | **Todos los listados de deportistas van por nombre**, no por apellidos, sin contar las tildes: Asignar deportistas, Objetivos de temporada, Calendario, la ficha de la competición y «Quién va». Es la regla general del club (`AGENTS.md`, Convenciones). |
 | K55 | El índice de la **ficha del socio** (wp-admin → Socios) lleva «Objetivos de temporada», con un icono de enlace externo, a la pantalla de K41 en otra pestaña. Solo lo ve quien tiene `sulayr_manage_calendar`. Abre la temporada de la próxima competición del calendario; si no queda ninguna, la actual. El club solo ofrece el filtro genérico `sulayr_member_page_links`. |
+
+---
+
+## 19. Calendario anual para el entrenador (30 de diciembre de 2026)
+
+**Estado:** definido con el club el 30 de diciembre de 2026. Sin implementar.
+
+El entrenador de la sección de competición es de un servicio externo y no tiene usuario en la web. Necesita ver la temporada completa de sus deportistas para planificar. «Competiciones → Calendario» (K50) ya la enseña, pero pide entrar en wp-admin. Esta sección añade una página de solo lectura, fuera de wp-admin, a la que se entra con un enlace privado.
+
+El grupo «Competición» en el listado por tarifa de «Sulayr Info», pedido a la vez, es del plugin del club: [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md), sección 21.6.
+
+### 19.1. Decisiones
+
+| # | Decisión |
+|---|---|
+| K56 | **Acceso con un enlace privado**, sin usuario ni contraseña. Hay un solo enlace para todo el club. Quien lo tenga ve la página, también si se lo reenvían. |
+| K57 | El enlace no existe hasta que un gestor lo crea. En Competiciones → Calendario, quien tenga `sulayr_manage_calendar` ve el bloque «Enlace para el entrenador», con «Crear enlace», «Copiar enlace», «Regenerar» y «Desactivar». Al regenerar o desactivar, el enlace anterior deja de funcionar al momento. La web no lo envía: lo manda el gestor. |
+| K58 | **Quién sale:** los deportistas **activos** que hoy tienen el servicio de la sección de competición (K38). Los congelados no salen, como en el listado del entrenador (D54). Vale para todas las temporadas: quien deja la sección desaparece también de las pasadas. |
+| K59 | Si el servicio de la sección no está configurado o ya no existe, **no sale nadie** y la página lo dice. El resto de pantallas enseña en ese caso a todos los socios (`Roster::section()`); aquí no puede pasar. El bloque de K57 avisa al gestor. |
+| K60 | **Qué competiciones salen:** todas las que tenga marcadas alguno de esos deportistas, las suyas y las del club. |
+| K61 | **Qué se ve de cada deportista:** nombre, prioridad, «Objetivo del club» si la marca es del club, si está inscrito, el estado (K17) y, si lo hay, el puesto en su sexo o las siglas (DNF, DSQ, DNS, NC). |
+| K62 | **Qué no se ve nunca**, ni en la página ni en su código fuente: que una marca es «Pactada» (sale como «Objetivo del club»), la nota del gestor, email, teléfono, foto, los puntos y la clasificación del ranking interno (R37 del ranking: no lo ve nadie de fuera, tampoco el entrenador). |
+| K63 | **Vista anual:** los 12 meses de la temporada a la vez. Cada día con competición lleva el color de su categoría (K51) y cuántos deportistas van. Las canceladas salen tachadas. En el móvil, una lista por meses. |
+| K64 | **Interacción:** al pulsar una competición se abre su detalle (fecha, lugar, categorías, modalidad, distancia, cierre de inscripción, enlace FATRI y quién va, por nombre, K54). Filtros por deportista y por categoría; con un deportista elegido solo queda su temporada, con el estado en lugar del número. Selector de temporada, que se abre en la de la próxima competición, como K55. |
+| K65 | **Solo lectura.** El entrenador no cambia nada. La página lee los datos al abrirse, sin copia guardada. |
+| K66 | No hay suscripción iCal para el entrenador ni emails de cambios. |
+
+### 19.2. Página
+
+- **Dirección:** `/calendario-entrenador/<clave>/`, con una clave de 32 caracteres aleatorios. Una clave que no vale, o el enlace desactivado, da 404.
+- **Sin el tema ni `wp_head()` / `wp_footer()`:** plantilla propia con la marca Sulayr. Así no se cargan Analytics ni otros códigos de seguimiento, que registrarían la clave porque va en la dirección.
+- **Cabeceras:** sin caché (tampoco la de página de LiteSpeed), `X-Robots-Tag: noindex, nofollow` y `Referrer-Policy: no-referrer`, para que los enlaces a la FATRI no manden la clave. No se añade a `robots.txt` ni al sitemap.
+- **Sin JavaScript** se ve la temporada entera en lista, con quién va. El JavaScript añade el detalle y los filtros, sin más peticiones al servidor. Cambiar de temporada recarga la página (`?temporada=`).
+- **Accesible con teclado**, y el estado y la categoría nunca se distinguen solo por el color.
+
+### 19.3. Dónde tocar
+
+Referencias del 30 de diciembre de 2026, en `wp-content/plugins/sulayr-competition/`.
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Clave | Clase nueva `CoachLink` | Opción `sulayr_competition_coach_token`, sin autocarga y tal cual, para que «Copiar enlace» funcione siempre. Comparar con `hash_equals()`. El registro apunta quién la crea, regenera o desactiva, **nunca la clave**. |
+| Página | Clase nueva `Front\CoachCalendar` y su plantilla | Regla de reescritura; al desplegarla hay que refrescar las reglas, como hace `CalendarAccount` con `sulayr_wc_flush_rewrite_rules`. |
+| Deportistas | `Roster` | Método nuevo con K58 y K59. No cambiar `section()`: la usan otras pantallas. |
+| Datos | `CalendarData::rows()`, `Marks::for_competitions()`, `Competitions::for_season()` | Lectura en bloque, sin consultas por deportista. Las filas traen la nota, el tipo y los puntos: pasar a la plantilla y al JavaScript solo los campos de K61. No usar `Labels::badge()`, `Labels::result()` ni `Labels::short_result()`, que enseñan el tipo o los puntos. |
+| Cuadrícula | `Calc\MonthGrid` | Reutilizable para cada mes. |
+| Bloque del gestor | `Admin\CalendarPage` | Formularios con nonce y capacidad. |
+| Colores y leyenda | `CategoryStyles` | Sin cambios. |
+
+El plugin del club no cambia.
+
+### 19.4. Antes de subirlo a PROD
+
+El entrenador es una persona externa que verá datos de socios, y puede haber menores. No se crea el enlace en PROD hasta tener esto, que se define en [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md):
+
+- el acceso del entrenador en el registro de actividades, dentro del tratamiento «calendario de competiciones»;
+- si el entrenador es encargado o destinatario, y el acuerdo que haga falta;
+- la política de privacidad revisada, para que los deportistas sepan que el entrenador ve su calendario.
+
+El código sí puede subirse antes: sin enlace creado, la página no existe (K57).
+
+### 19.5. Criterios de aceptación
+
+1. Sin enlace creado, cualquier dirección `/calendario-entrenador/…` da 404. Creado, se abre sin sesión en una ventana privada.
+2. Tras «Regenerar», el enlace anterior da 404 y el nuevo funciona. Tras «Desactivar», ninguno funciona.
+3. Salen los deportistas activos con el servicio de la sección. No salen los congelados, los de baja ni los socios sin el servicio.
+4. Sin servicio de la sección configurado, la página no enseña a nadie.
+5. Salen las marcas del deportista y las del club. Una «Pactada» se ve igual que un «Objetivo».
+6. El código fuente de la página no contiene «Pactada», notas, emails, teléfonos, fotos ni puntos.
+7. Una competición con resultado publicado enseña el puesto o las siglas.
+8. Al elegir un deportista quedan solo sus competiciones; al quitar el filtro vuelven todas. El filtro de categoría se combina con él.
+9. Una marca nueva se ve al recargar la página, también con la caché del servidor activa.
+10. La página no carga Analytics ni GTM, y lleva las cabeceras de 19.2.
+11. A 360 px no se sale de la pantalla. Sin JavaScript se ve la lista completa.
+12. Un usuario sin `sulayr_manage_calendar` no ve el bloque del enlace ni puede cambiarlo. La clave no sale en el registro.

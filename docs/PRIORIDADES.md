@@ -16,7 +16,7 @@ El orden es el de la lista. Definir una tarea no adelanta las siguientes.
 | 5     | Servicio de Competición            | Cerrada, desplegada en PROD | [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)     |
 | 6     | Consentimiento legal (RGPD y LOPD) | En definición               | [SPEC-PROTECCION-DE-DATOS.md](club/SPEC-PROTECCION-DE-DATOS.md)                     |
 | 7     | Mejoras de la gestión de socios    | Auditada; fase 1 en PROD (spec 22); fase 2 en PROD (spec 23); fases 3 y 4 en PROD (spec 24) | [AUDITORIA-MEJORAS-GESTION-SOCIOS.md](club/AUDITORIA-MEJORAS-GESTION-SOCIOS.md) |
-| 8     | Calendario de competiciones        | En PROD desde el 12 de diciembre de 2026 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
+| 8     | Calendario de competiciones        | En PROD desde el 12 de diciembre de 2026; calendario del entrenador (§19) definido, sin implementar | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 9     | Primas con importe y monedero      | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 10    | Competiciones propias fuera de la FATRI | Sin definir            | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
 | 11    | Valoración tras la competición     | Sin definir                 | [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md)           |
@@ -75,6 +75,8 @@ La auditoría no es una spec. Cada fase necesita su propio documento antes de im
 ## 8. Calendario de competiciones
 
 Añadido el 11 de diciembre de 2026. [SPEC-CALENDARIO-COMPETICIONES.md](club/SPEC-CALENDARIO-COMPETICIONES.md) (decisiones K1 a K55), definida con el club ese día y ampliada el 27 de diciembre. El club carga el calendario de la FATRI (también desde CSV), el deportista marca las competiciones que quiere hacer y el club le marca las de objetivo o las pactadas, con prioridad A/B/C. Todo sale en Mi cuenta → Calendario, con el color de su categoría y un icono que dice si la hizo (con su resultado del ranking interno), no la confirmó o no terminó. Incluye avisos de cierre de inscripción, «Objetivos de temporada» para el gestor deportivo, suscripción iCal, resumen de temporada y un bloque público de próximas competiciones. Es un plugin aparte, `sulayr-competition`, que depende de `club-triatlon-sulayr`. Fases 1 a 5 implementadas y probadas en local el 12 de diciembre de 2026 y desplegadas en PROD ese mismo día. K50 a K55 (calendario de todos los deportistas y colores): hechos el 27 de diciembre de 2026 (rama `calendario-panel-y-colores`); en `main` (`93b116df8`), staging y PROD desde ese día.
+
+Ampliado el 30 de diciembre de 2026, definido y sin implementar: el calendario anual para el entrenador externo, con enlace privado (K56 a K66, sección 19 de esa spec), y el grupo de Competición en el listado por tarifa de «Sulayr Info» (sección 21.6 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md)).
 
 ## 9. Primas con importe y monedero
 
