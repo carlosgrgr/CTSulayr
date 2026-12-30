@@ -2,6 +2,7 @@
 namespace ClubTriatlonSulayr\Modules\Members\Lifecycle;
 
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
+use ClubTriatlonSulayr\Modules\Members\Documents\MemberDocuments;
 use ClubTriatlonSulayr\Modules\Members\Join\JoinRequests;
 use ClubTriatlonSulayr\Modules\Members\Receipts\BoardPayments;
 use ClubTriatlonSulayr\Modules\Members\Receipts\Receipts;
@@ -27,7 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 6. genera los recibos del mes en curso desde el día configurado si nadie
  *    los ha generado (D39). Si un día no hay visitas, lo hace el siguiente;
  * 7. pago con tarjeta (SPEC-COBROS §6.2, Payments\MonthlyCharges): avisos,
- *    cobro del mes aprobado, reintentos, bajas y caducidad de tarjetas.
+ *    cobro del mes aprobado, reintentos, bajas y caducidad de tarjetas;
+ * 8. borra los documentos que subieron los socios cuya baja pasó el plazo
+ *    (SPEC-DOCUMENTOS D17).
  *
  * Los pasos 5 y 6 no hacen nada hasta que hay «Primer mes con recibos» en
  * Socios → Ajustes. Ejecutarla dos veces el mismo día no cambia nada la
@@ -69,7 +72,7 @@ class MembersDailyTask {
     /**
      * Ejecuta la tarea.
      *
-     * @return 	array{applied: int, returned: int, updated: int, purged: int, board: int, receipts: int, tpv: array<string, int>}
+     * @return 	array{applied: int, returned: int, updated: int, purged: int, board: int, receipts: int, documents: int, tpv: array<string, int>}
      * @access 	public
      * @package	club-triatlon-sulayr
      */
@@ -96,11 +99,13 @@ class MembersDailyTask {
             (int) MemberSettings::get( 'retention_pending_days' )
         );
 
+        $documents = MemberDocuments::purge_former( (int) MemberSettings::get( 'retention_documents_months' ) );
+
         $board = BoardPayments::run();
         $receipts = self::auto_generate();
         $tpv = MonthlyCharges::run();
 
-        $result = [ 'applied' => $applied, 'returned' => $returned, 'updated' => $updated, 'purged' => $purged, 'board' => $board, 'receipts' => $receipts, 'tpv' => $tpv ];
+        $result = [ 'applied' => $applied, 'returned' => $returned, 'updated' => $updated, 'purged' => $purged, 'board' => $board, 'receipts' => $receipts, 'documents' => $documents, 'tpv' => $tpv ];
         update_option( self::LAST_RUN_OPTION, [ 'at' => current_time( 'mysql' ), 'result' => $result ], false );
 
         return $result;

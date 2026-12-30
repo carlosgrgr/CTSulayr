@@ -25,6 +25,9 @@ class MemberConsents {
      */
     public const RECURRING_CHARGES = 'cargos_recurrentes';
 
+    /** Consent of each document the member uploads (SPEC-DOCUMENTOS D12). Not in types() either. */
+    public const DOCUMENTS = 'documentos';
+
     public const BY_MEMBER = 'socio';
     public const BY_GUARDIAN = 'tutor';
 
@@ -180,6 +183,10 @@ class MemberConsents {
     public static function label( string $type ): string {
         if ( self::RECURRING_CHARGES === $type ) {
             return __( 'Autorización de cargos recurrentes', SULAYR_TEXTDOMAIN );
+        }
+
+        if ( self::DOCUMENTS === $type ) {
+            return __( 'Subida de un documento propio', SULAYR_TEXTDOMAIN );
         }
 
         return self::types()[ $type ]['label'] ?? $type;
