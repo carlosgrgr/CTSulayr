@@ -76,9 +76,9 @@ button.cc-name:focus-visible::after { outline: 3px solid var(--acento); }
 .cc-dialog h2 { font: 800 1.35rem/1.2 var(--display); margin: .4rem 0; }
 
 @media (max-width: 700px) {
-    /* A phone shows a list by months. */
-    .cc-month table, .cc-month.is-empty { display: none; }
+    /* The same months as on a computer, one per row, with chips that are easier to tap. */
     .cc-year { grid-template-columns: minmax(0, 1fr); }
+    .cc-chip { line-height: 1.75rem; }
     .cc-item { padding-bottom: .6rem; padding-top: .6rem; }
     .cc-filters label { flex: 1 1 100%; }
 }

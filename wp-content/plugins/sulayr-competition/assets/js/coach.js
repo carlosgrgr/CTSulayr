@@ -80,9 +80,6 @@
             item.chip.setAttribute( 'aria-label', item.chip.title );
             shown += visible ? 1 : 0;
         } );
-        document.querySelectorAll( '.cc-month' ).forEach( ( month ) => {
-            month.classList.toggle( 'is-empty', ! month.querySelector( '.cc-item:not( [hidden] )' ) );
-        } );
         if ( ! athlete.value && ! category.value ) {
             total.textContent = initialTotal;
         } else if ( 0 === shown ) {
