@@ -2,7 +2,7 @@
 
 Plugin del calendario de competiciones y los objetivos de temporada. Implementa `docs/club/SPEC-CALENDARIO-COMPETICIONES.md`, que manda sobre este documento.
 
-**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local. En `main`, staging y PROD desde ese día. Calendario de todos los deportistas y colores de las categorías (K50 a K55): hechos el 27 de diciembre de 2026 (rama `calendario-panel-y-colores`); en `main` (`93b116df8`), staging y PROD desde ese día. Calendario del entrenador (K56 a K66): en `main` (`d1354bb3a`), staging y PROD desde el 30 de diciembre de 2026, aceptado por el club; la cuadrícula en el móvil, en `main` (`9a5ecf399`) desde ese mismo día.
+**Estado (12 de diciembre de 2026):** fases 1 a 5 hechas y probadas en local. En `main`, staging y PROD desde ese día. Calendario de todos los deportistas y colores de las categorías (K50 a K55): hechos el 27 de diciembre de 2026 (rama `calendario-panel-y-colores`); en `main` (`93b116df8`), staging y PROD desde ese día. Calendario del entrenador (K56 a K66): en `main` (`d1354bb3a`), staging y PROD desde el 30 de diciembre de 2026, aceptado por el club; la cuadrícula en el móvil, en `main` (`9a5ecf399`) desde ese mismo día, igual que las etiquetas Open Graph (`b01383692`).
 
 ## Dependencia del club
 
@@ -58,6 +58,7 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
   - Quién sale lo decide `Roster::for_season()`, que sin el servicio de la sección no devuelve a nadie. `section()` devuelve a todos: no la uses ahí.
   - No llames a `wp_head()`, `wp_footer()` ni al tema: los códigos de seguimiento registrarían la clave, que va en la dirección.
   - La clave (`sulayr_competition_coach_token`) no va nunca al registro. `serve()` responde en `parse_request`, también el 404, antes del tema y de las redirecciones de WordPress a direcciones parecidas.
+  - Las etiquetas Open Graph no llevan `og:url`, porque tendría la clave, ni datos de deportistas. La imagen es `assets/img/coach-share.png`.
   - La regla de reescritura se refresca sola al subir `CoachCalendar::RULES_VERSION`.
 - **Formularios del deportista:** a la misma página, con nonce. No usan `admin-post.php`, porque los deportistas no entran en wp-admin.
 - **Esquema:** `Schema`, con `dbDelta` y la opción `sulayr_competition_db_version`.
@@ -75,7 +76,7 @@ Los scripts de WordPress son solo para local. Crean y borran sus datos e interce
 
 Las fases van una detrás de otra: usan los mismos usuarios de prueba. La 7 también abre la página del entrenador por HTTP en la web local.
 
-El 30 de diciembre de 2026, con el calendario del entrenador: 50 pruebas PHPUnit y 345 comprobaciones con WordPress (95, 49, 35, 43, 29, 41 y 53), en verde.
+El 30 de diciembre de 2026, con el calendario del entrenador: 50 pruebas PHPUnit y 345 comprobaciones con WordPress (95, 49, 35, 43, 29, 41 y 53), en verde. Ese día, con las etiquetas Open Graph, la fase 7 pasa a 56.
 
 El 28 de diciembre de 2026, con la paleta de 15 colores: las mismas pruebas, en verde.
 
