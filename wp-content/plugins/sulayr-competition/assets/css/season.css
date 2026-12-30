@@ -1,0 +1,69 @@
+/* [sulayr_calendario_competiciones]. Inside a page of the theme: every rule stays under .sulayr-season or .ss-dialog. */
+.sulayr-season, .ss-dialog {
+    --ss-noche: var(--sulayr-noche, #0B1638); --ss-nieve: var(--sulayr-nieve, #F3F7FA); --ss-texto2: var(--sulayr-texto2, #566079); --ss-acento: var(--sulayr-acento, #0A7C8A); --ss-linea: #D6DCE5;
+    --ss-display: var(--sulayr-display, "Archivo", "Arial Narrow", Arial, sans-serif); --ss-mono: var(--sulayr-mono, "JetBrains Mono", Consolas, monospace);
+    color: var(--ss-noche);
+}
+.sulayr-season { margin: 1.5rem 0 2rem; }
+.sulayr-season [hidden] { display: none !important; }
+.sulayr-season a:focus-visible, .sulayr-season select:focus-visible, .ss-dialog button:focus-visible { outline: 3px solid var(--ss-acento); outline-offset: 2px; }
+.ss-filter { margin: 1rem 0 0; max-width: 320px; }
+.ss-filter label { color: var(--ss-texto2); display: block; font: 12px/1.6 var(--ss-mono); }
+.ss-filter select { background-color: #fff; border: 1px solid var(--ss-texto2); border-radius: 4px; color: var(--ss-noche); font: inherit; min-height: 44px; width: 100%; }
+.sulayr-season .ss-total { font-weight: 600; margin: 1rem 0 .5rem; }
+.sulayr-season .ss-legend { display: flex; flex-wrap: wrap; font-size: .9rem; gap: .3rem 1.1rem; list-style: none; margin: 0 0 1.25rem; padding: 0; }
+.sulayr-season .sulayr-cat-dot, .ss-dialog .sulayr-cat-dot { background: var(--cat, #A9B2C2); border-radius: 50%; display: inline-block; height: .7em; margin-right: .4em; width: .7em; }
+
+/* Year */
+.ss-year { align-items: start; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.ss-month { background: #fff; border: 1px solid var(--ss-linea); border-radius: 6px; min-width: 0; padding: .9rem; }
+.sulayr-season .ss-month h3 { font: 800 1.2rem/1.2 var(--ss-display); margin: 0 0 .6rem; }
+.sulayr-season .ss-month table { border: 0; border-collapse: collapse; margin: 0 0 .75rem; table-layout: fixed; width: 100%; }
+.sulayr-season .ss-month th { background: none; border: 0; color: var(--ss-texto2); font: 12px/1.6 var(--ss-mono); padding: 0; text-align: center; }
+.sulayr-season .ss-month abbr { border: 0; text-decoration: none; }
+.sulayr-season .ss-month td { border: 1px solid var(--ss-linea); height: 2.9rem; padding: 2px; text-align: center; vertical-align: top; }
+.sulayr-season .ss-month td.is-out { background: var(--ss-nieve); }
+.ss-day { color: var(--ss-texto2); display: block; font: 11px/1.4 var(--ss-mono); }
+.ss-chip { background: var(--cat, #A9B2C2); border: 2px solid var(--cat, #A9B2C2); border-radius: 4px; display: block; height: 1.35rem; margin-bottom: 2px; }
+.ss-chip:hover { border-color: var(--ss-noche); }
+.ss-chip.is-cancelled { background: linear-gradient(to top right, #fff calc(50% - 1px), var(--ss-noche) 0 calc(50% + 1px), #fff 0); }
+
+/* Competition */
+.ss-item { border-left: 5px solid var(--cat, #A9B2C2); margin-top: .5rem; overflow-wrap: anywhere; padding: .3rem 0 .3rem .7rem; position: relative; }
+.ss-item:target { background: var(--ss-nieve); }
+.sulayr-season .ss-title { font: 600 1rem/1.3 var(--sulayr-texto, "Instrument Sans", system-ui, sans-serif); letter-spacing: normal; margin: 0; }
+.ss-date { color: var(--ss-texto2); font: 12px/1.3 var(--ss-mono); margin-right: .3rem; white-space: nowrap; }
+.is-cancelled .ss-name, .ss-dialog.is-cancelled h2 { text-decoration: line-through; }
+.sulayr-season .ss-meta, .ss-dialog .ss-meta { color: var(--ss-texto2); display: flex; flex-wrap: wrap; font-size: .85rem; gap: 0 .8rem; margin: .1rem 0 0; }
+.is-list .ss-item { background: #fff; border-bottom: 1px solid var(--ss-linea); border-right: 1px solid var(--ss-linea); border-top: 1px solid var(--ss-linea); border-radius: 6px; margin-top: .75rem; padding: .9rem 1rem; }
+.sulayr-season.is-list .ss-title { font-size: 1.1rem; }
+/* The whole card opens the detail. */
+.sulayr-season button.ss-name { background: none; border: 0; border-radius: 0; box-shadow: none; color: inherit; cursor: pointer; font: inherit; letter-spacing: inherit; padding: 0; text-align: left; }
+.sulayr-season button.ss-name::after { content: ""; inset: 0; position: absolute; }
+.sulayr-season button.ss-name:focus-visible { outline: 0; }
+.sulayr-season button.ss-name:focus-visible::after { outline: 3px solid var(--ss-acento); }
+.has-dialog .ss-item:hover { background: var(--ss-nieve); }
+.has-dialog .ss-detail { display: none; }
+
+/* Detail, in the page or in the dialog */
+.ss-detail dl { display: grid; gap: .5rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); margin: .75rem 0 0; }
+.ss-detail dt { color: var(--ss-texto2); font: 12px/1.5 var(--ss-mono); }
+.ss-detail dd { margin: 0; }
+.ss-detail p { margin: .75rem 0 0; }
+.ss-dialog { border: 0; border-radius: 8px; border-top: 8px solid var(--cat, #A9B2C2); margin: auto; max-height: calc(100dvh - 2rem); max-width: 560px; overflow-wrap: anywhere; overflow-y: auto; padding: 0; width: calc(100% - 2rem); }
+.ss-dialog::backdrop { background: rgb(11 22 56 / .6); }
+.ss-dialog-box { padding: 1.25rem; }
+.ss-dialog-head { align-items: start; display: flex; gap: 1rem; justify-content: space-between; }
+.ss-dialog h2 { font: 800 1.35rem/1.2 var(--ss-display); margin: .4rem 0; }
+.ss-dialog .ss-dialog-head button { background: #fff; border: 1px solid var(--ss-noche); border-radius: 4px; color: var(--ss-noche); cursor: pointer; flex: none; font: inherit; min-height: 44px; padding: .4rem .9rem; }
+
+@media (max-width: 700px) {
+    .ss-year { grid-template-columns: minmax(0, 1fr); }
+    .ss-chip { height: 1.75rem; }
+    .is-year .ss-item { padding-bottom: .6rem; padding-top: .6rem; }
+    .ss-filter { max-width: none; }
+}
+@media print {
+    .ss-filter { display: none !important; }
+    .ss-month, .ss-item { break-inside: avoid; }
+}

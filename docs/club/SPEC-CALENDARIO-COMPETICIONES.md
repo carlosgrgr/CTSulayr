@@ -507,3 +507,19 @@ Decidido por el club el 30 de diciembre de 2026: la política de privacidad no s
 10. La página no carga Analytics ni GTM, y lleva las cabeceras de 19.2.
 11. A 360 px no se sale de la pantalla. Sin JavaScript se ve la lista completa.
 12. Un usuario sin `sulayr_manage_calendar` no ve el bloque del enlace ni puede cambiarlo. La clave no sale en el registro.
+
+## 20. Calendario público de la temporada (30 de diciembre de 2026)
+
+**Estado:** definido con el club el 30 de diciembre de 2026. Implementado ese día en la rama `feature/public-season-calendar` y probado por el club en local.
+
+Es el contenido de `/calendario-competiciones/` y de la lista de `/triatlones-granada/` (contenido local de la [auditoría SEO](auditoria-seo.md)).
+
+| # | Decisión |
+|---|---|
+| K67 | Shortcode público `[sulayr_calendario_competiciones]` con **todas** las competiciones publicadas de la temporada, las haya marcado o no algún deportista. La página se titula «Calendario de la temporada» y no dice que el club vaya a estar en todas. |
+| K68 | No sale nada de los deportistas: ni quién va ni cuántos. El código no lee las marcas. |
+| K69 | Los mismos colores, leyenda y cuadrícula de 12 meses que el calendario del entrenador (K63), con filtro por categoría y el detalle al pulsar. En la leyenda pública, «Sin color» se llama «Otras categorías». |
+| K70 | `provincia` filtra por palabras completas de «Lugar», sin distinguir mayúsculas ni tildes. `vista="lista"` enseña una lista con el detalle a la vista. `temporada` fija el año; sin él, es la de la próxima competición. |
+| K71 | Las canceladas salen tachadas y las pasadas dicen «Ya celebrada». La página se guarda en la caché y se vacía al cambiar una competición o una categoría. |
+
+**Aceptación:** sin sesión se ven todas las publicadas y ningún borrador; con `provincia="Granada"`, solo las de Granada; no hay nombres de deportistas en el código fuente; a 360 px no se sale de la pantalla; sin JavaScript se ve cada competición con su detalle. Pruebas: `check-phase-8.php`.

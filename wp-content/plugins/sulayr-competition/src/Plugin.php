@@ -29,6 +29,7 @@ class Plugin {
         new ResultNotices();
         new IcsFeed();
         new Front\UpcomingShortcode();
+        new Front\SeasonShortcode();
         new Front\CoachCalendar();
 
         if ( is_admin() ) {
