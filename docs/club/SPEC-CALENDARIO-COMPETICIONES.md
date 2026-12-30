@@ -454,7 +454,7 @@ El grupo «Competición» en el listado por tarifa de «Sulayr Info», pedido a 
 |---|---|
 | K56 | **Acceso con un enlace privado**, sin usuario ni contraseña. Hay un solo enlace para todo el club. Quien lo tenga ve la página, también si se lo reenvían. |
 | K57 | El enlace no existe hasta que un gestor lo crea. En Competiciones → Calendario, quien tenga `sulayr_manage_calendar` ve el bloque «Enlace para el entrenador», con «Crear enlace», «Copiar enlace», «Regenerar» y «Desactivar». Al regenerar o desactivar, el enlace anterior deja de funcionar al momento. La web no lo envía: lo manda el gestor. |
-| K58 | **Quién sale:** los deportistas **activos** que hoy tienen el servicio de la sección de competición (K38). Los congelados no salen, como en el listado del entrenador (D54). Vale para todas las temporadas: quien deja la sección desaparece también de las pasadas. |
+| K58 | **Quién sale depende de la temporada elegida**, no de quién está hoy en la sección (K38). **Pasadas:** quienes tuvieron el servicio de la sección algún día de ese año, aunque ya no lo tengan, estén congelados o se hayan dado de baja del club. **Actual:** los activos que lo tienen hoy. **Siguiente:** los que lo tendrán activo el 1 de enero, con los cambios ya programados. Los congelados no salen en la actual ni en la siguiente, como en el listado del entrenador (D54). Ejemplo: quien está en la sección en 2026 y no sigue en 2027 sale en 2026 y no en 2027. Corregido con el club el 30 de diciembre de 2026. |
 | K59 | Si el servicio de la sección no está configurado o ya no existe, **no sale nadie** y la página lo dice. El resto de pantallas enseña en ese caso a todos los socios (`Roster::section()`); aquí no puede pasar. El bloque de K57 avisa al gestor. |
 | K60 | **Qué competiciones salen:** todas las que tenga marcadas alguno de esos deportistas, las suyas y las del club. |
 | K61 | **Qué se ve de cada deportista:** nombre, prioridad, «Objetivo del club» si la marca es del club, si está inscrito, el estado (K17) y, si lo hay, el puesto en su sexo o las siglas (DNF, DSQ, DNS, NC). |
@@ -480,7 +480,7 @@ Referencias del 30 de diciembre de 2026, en `wp-content/plugins/sulayr-competiti
 |---|---|---|
 | Clave | Clase nueva `CoachLink` | Opción `sulayr_competition_coach_token`, sin autocarga y tal cual, para que «Copiar enlace» funcione siempre. Comparar con `hash_equals()`. El registro apunta quién la crea, regenera o desactiva, **nunca la clave**. |
 | Página | Clase nueva `Front\CoachCalendar` y su plantilla | Regla de reescritura; al desplegarla hay que refrescar las reglas, como hace `CalendarAccount` con `sulayr_wc_flush_rewrite_rules`. |
-| Deportistas | `Roster` | Método nuevo con K58 y K59. No cambiar `section()`: la usan otras pantallas. |
+| Deportistas | `Roster` | Método nuevo por temporada, con K58 y K59. No cambiar `section()`: la usan otras pantallas. Pasadas: filas de `MembersSchema::SERVICES` que se solapan con el año, sin mirar el estado; no partir de `Roster::members()`, que quita a los de baja. Siguiente: `MemberSummary::projected()` el 1 de enero. |
 | Datos | `CalendarData::rows()`, `Marks::for_competitions()`, `Competitions::for_season()` | Lectura en bloque, sin consultas por deportista. Las filas traen la nota, el tipo y los puntos: pasar a la plantilla y al JavaScript solo los campos de K61. No usar `Labels::badge()`, `Labels::result()` ni `Labels::short_result()`, que enseñan el tipo o los puntos. |
 | Cuadrícula | `Calc\MonthGrid` | Reutilizable para cada mes. |
 | Bloque del gestor | `Admin\CalendarPage` | Formularios con nonce y capacidad. |
@@ -488,21 +488,15 @@ Referencias del 30 de diciembre de 2026, en `wp-content/plugins/sulayr-competiti
 
 El plugin del club no cambia.
 
-### 19.4. Antes de subirlo a PROD
+### 19.4. Protección de datos
 
-El entrenador es una persona externa que verá datos de socios, y puede haber menores. No se crea el enlace en PROD hasta tener esto, que se define en [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md):
-
-- el acceso del entrenador en el registro de actividades, dentro del tratamiento «calendario de competiciones»;
-- si el entrenador es encargado o destinatario, y el acuerdo que haga falta;
-- la política de privacidad revisada, para que los deportistas sepan que el entrenador ve su calendario.
-
-El código sí puede subirse antes: sin enlace creado, la página no existe (K57).
+Decidido por el club el 30 de diciembre de 2026: la política de privacidad no se cambia por esta página. De cada deportista solo se enseñan el nombre, los apellidos y su participación en competiciones (K61 y K62). El enlace se puede crear en cuanto el código esté en PROD.
 
 ### 19.5. Criterios de aceptación
 
 1. Sin enlace creado, cualquier dirección `/calendario-entrenador/…` da 404. Creado, se abre sin sesión en una ventana privada.
 2. Tras «Regenerar», el enlace anterior da 404 y el nuevo funciona. Tras «Desactivar», ninguno funciona.
-3. Salen los deportistas activos con el servicio de la sección. No salen los congelados, los de baja ni los socios sin el servicio.
+3. En la temporada actual salen los activos con el servicio de la sección, y no los congelados, los de baja ni los socios sin el servicio. Quien estuvo en la sección en 2026 y la dejó al acabar el año sale en 2026 y no en 2027, también si se ha dado de baja del club. Con la baja del servicio programada para el 1 de enero, ya no sale en la temporada siguiente.
 4. Sin servicio de la sección configurado, la página no enseña a nadie.
 5. Salen las marcas del deportista y las del club. Una «Pactada» se ve igual que un «Objetivo».
 6. El código fuente de la página no contiene «Pactada», notas, emails, teléfonos, fotos ni puntos.
