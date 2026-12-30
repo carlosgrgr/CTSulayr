@@ -76,6 +76,14 @@ El entrenador de la sección no tiene usuario: entra en una página de solo lect
 
 Si en **Ajustes** no está elegido el servicio de la sección, la página no enseña a nadie y el bloque te avisa.
 
-## 9. Bloque para la web
+## 9. Bloques para la web
 
 `[sulayr_proximas_pruebas limite="5" categoria="circuito-andaluz"]` muestra las próximas competiciones con alguien del club y cuántos van, sin nombres. Los dos atributos son opcionales.
+
+`[sulayr_calendario_competiciones]` muestra los 12 meses de la temporada con **todas** las competiciones publicadas, con los colores de las categorías y un filtro. No dice quién va ni cuántos. La temporada cambia sola: es la de la próxima competición.
+
+- `provincia="Granada"` deja solo las que tienen esa palabra en «Lugar».
+- `vista="lista"` las enseña en una lista, sin cuadrícula.
+- `temporada="2027"` fija el año.
+
+Todo lo que publiques en Competiciones sale aquí: revisa el nombre, el lugar y la modalidad. Un borrador no sale. El año del título de la página se cambia a mano.

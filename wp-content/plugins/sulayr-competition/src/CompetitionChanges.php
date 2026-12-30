@@ -20,6 +20,7 @@ class CompetitionChanges {
         if ( null === $after ) {
             return;
         }
+        do_action( 'sulayr_competition_changed', $after->id );
         if ( null === $before || '' === $before->date ) {
             Log::record( Log::COMPETITION, $after->id, $after->id, 0, 'created', '', $after->name . ' · ' . $after->date );
             return;

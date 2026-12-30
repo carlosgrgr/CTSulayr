@@ -38,6 +38,7 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
 | `DailyTask` | Avisos de inscripción y resultados pendientes, a las 09:10 |
 | `CoachLink`, `Front\CoachCalendar`, `Calc\CoachView` | Calendario del entrenador (spec §19): clave del enlace, página y reglas puras (temporadas y campos que se pueden ver). Plantillas `coach*.php`, `coach.css` y `coach.js` |
 | `IcsFeed`, `Front\UpcomingShortcode` | iCal y `[sulayr_proximas_pruebas]` |
+| `Front\SeasonShortcode` | Calendario público `[sulayr_calendario_competiciones]` (spec §20). Plantillas `season*.php`, `season.css` y `season.js` |
 | `Roles`, `Roster` | Capacidad y rol; quién sale en el calendario |
 | `Settings`, `Mailer`, `Log`, `Privacy`, `Schema`, `Labels`, `Clock` | Ajustes, envío, registro, anonimización, tablas, textos y fecha |
 | `Front\*` y `templates/` | Pestaña de Mi cuenta |
@@ -60,6 +61,7 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
   - La clave (`sulayr_competition_coach_token`) no va nunca al registro. `serve()` responde en `parse_request`, también el 404, antes del tema y de las redirecciones de WordPress a direcciones parecidas.
   - Las etiquetas Open Graph no llevan `og:url`, porque tendría la clave, ni datos de deportistas. La imagen es `assets/img/coach-share.png`.
   - La regla de reescritura se refresca sola al subir `CoachCalendar::RULES_VERSION`.
+- **Calendario público (K67 a K71).** `SeasonShortcode` no lee marcas, resultados ni usuarios, y así debe seguir. Su CSS va siempre bajo `.sulayr-season` o `.ss-dialog`, porque convive con el tema; `coach.css` no se puede cargar ahí. La página queda en la caché de LiteSpeed con la etiqueta `SeasonShortcode::CACHE_TAG`, que se vacía al cambiar una competición o una categoría. Quien escriba competiciones debe acabar en `CompetitionChanges::process()`, que lanza `sulayr_competition_changed`.
 - **Formularios del deportista:** a la misma página, con nonce. No usan `admin-post.php`, porque los deportistas no entran en wp-admin.
 - **Esquema:** `Schema`, con `dbDelta` y la opción `sulayr_competition_db_version`.
 - **CSS y JS** con `Plugin::asset_version()`: PROD los guarda en caché siete días.
@@ -69,12 +71,14 @@ Plugin del calendario de competiciones y los objetivos de temporada. Implementa 
 ```bash
 cd wp-content/plugins/sulayr-competition/tests && composer install && vendor/bin/phpunit
 cd /var/www/html/CTSulayr
-for n in 1 2 3 4 5 6 7; do wp eval-file wp-content/plugins/sulayr-competition/tests/wp/check-phase-$n.php; done
+for n in 1 2 3 4 5 6 7 8; do wp eval-file wp-content/plugins/sulayr-competition/tests/wp/check-phase-$n.php; done
 ```
 
 Los scripts de WordPress son solo para local. Crean y borran sus datos e interceptan los emails. `tests/` no se sube a PROD.
 
 Las fases van una detrás de otra: usan los mismos usuarios de prueba. La 7 también abre la página del entrenador por HTTP en la web local.
+
+El 30 de diciembre de 2026, con el calendario público: 51 pruebas PHPUnit y 368 comprobaciones con WordPress (95, 49, 35, 43, 29, 41, 56 y 20), en verde.
 
 El 30 de diciembre de 2026, con el calendario del entrenador: 50 pruebas PHPUnit y 345 comprobaciones con WordPress (95, 49, 35, 43, 29, 41 y 53), en verde. Ese día, con las etiquetas Open Graph, la fase 7 pasa a 56.
 
