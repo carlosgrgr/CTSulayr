@@ -220,7 +220,7 @@ class CoachCalendar {
     /**
      * Files of the page. The fonts and the logo belong to the theme of the club; without them it still works.
      *
-     * @return array{css: string[], js: string, logo: string}
+     * @return array{css: string[], js: string, logo: string, share: string}
      */
     private static function assets(): array {
         $theme = function ( string $file ): string {
@@ -236,6 +236,7 @@ class CoachCalendar {
             'css' => array_filter( [ $theme( '/assets/css/fonts.css' ), $own( 'assets/css/coach.css' ) ] ),
             'js' => $own( 'assets/js/coach.js' ),
             'logo' => $theme( '/assets/img/CTSulayrlogo.png' ),
+            'share' => $own( 'assets/img/coach-share.png' ),
         ];
     }
 }
