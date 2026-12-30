@@ -81,6 +81,7 @@
 | 22 | **Baja** | Higiene del `<head>` | En la portada: `meta generator` de WordPress 7.2 y WooCommerce 11.3.2, `xmlrpc.php?rsd`, `rel=shortlink`, feed de comentarios y emojis. En `wpseo`, todas las opciones `remove_*` del rastreo están a `false`. | Ruido de rastreo y exposición de versiones. | Yoast → Ajustes → Optimización del rastreo: quitar el *shortlink*, RSD/WLW, *generator*, los emojis, el feed de comentarios y los feeds de etiquetas y autores. |
 | 23 | **Baja** | Paginación | `https://clubtriatlonsulayr.com/page/2/` da 200 con la portada repetida y `canonical` a `/`. | Bajo, porque el `canonical` lo resuelve. | Opcional: devolver 404 en `/page/N/` de una portada estática. |
 | 24 | **Baja** | Verificación | En el volcado, `wpseo`: `googleverify` y `msverify` vacíos y `semrush_country_code = "us"`. | Solo afecta si Search Console no está verificado por DNS. | Confirmar la verificación de la propiedad de dominio en Search Console y Bing Webmaster Tools (importable desde GSC). Si se usa Semrush, poner el país `es`. |
+| 25 | **Baja** | Rendimiento / CLS | `/tienda/` en móvil: CLS de 0,208 en PageSpeed (29 de diciembre de 2026). La portada y `/hazte-socio/` dan 0. | El contenido se mueve al cargar. Sin datos de usuarios reales, solo es una medida de laboratorio. | Buscar qué elemento se mueve antes de decidir nada; la causa no se ha investigado. |
 
 **Correcto (sin acción):**
 - `robots.txt` mínimo y con su sitemap.
@@ -149,21 +150,67 @@
    - `cnnazari` tiene marcada «Disuadir a los motores de búsqueda» (Ajustes → Lectura) y responde `noindex, nofollow`. Su única página solo muestra a un visitante «Entra con tu cuenta para ver las reservas». El sitio del club sigue indexable.
    - El `robots.txt` físico de `public_html`, que compartían los dos sitios, se renombró a `robots.txt.bak`. Ahora WordPress genera el de cada sitio al vuelo, sin crear ningún archivo, y cada uno apunta a su propio sitemap. No hay que volver a crear el archivo físico ni bloquear `cnnazari` en `robots.txt`: Google no vería el `noindex`.
 7. Sudaderas (#21): aparcado el 29 de diciembre de 2026. Cuando se retome, la decisión es diferenciarlas en wp-admin (pasos en la sección 5). Son dos prendas distintas, sin ningún pedido: `/product/sudadera/` (2700) con cremallera, a 53,50 €, y `/product/sudadera-2/` (2886) cerrada, a 46,50 €.
-8. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada».
+8. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada». Siguiente paso; los datos de partida están en la sección 4.
 9. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
+10. ✅ Search Console y Bing (#24), revisados el 29 de diciembre de 2026. Resultados en la sección 4.
+11. ✅ Redirección 301 de las entradas con fecha en la URL (`/blog/AAAA/MM/DD/entrada/` → `/blog/entrada/`), que daban 404. En el `.htaccess` de PROD desde el 29 de diciembre de 2026 (regla en la sección 5), comprobada con las seis entradas: un solo salto y 200.
+12. CLS de la tienda en móvil (#25): sin investigar.
 
-## 4. Comprobaciones pendientes (fuera de alcance desde aquí)
+## 4. Search Console, Bing y comprobaciones pendientes
+
+### Resultados del 29 de diciembre de 2026
+
+**Propiedad.** La propiedad de dominio está verificada por DNS, con la cuenta del club y una segunda cuenta propietaria añadida ese día. Incluye `cnnazari` y `la-joya-escondida` (la web del triatlón de Béznar, otra instalación), así que los informes mezclan los tres sitios: para ver solo el club hay que filtrar por `https://clubtriatlonsulayr.com/`. No se debe borrar el TXT `google-site-verification`.
+
+**Sitemaps.** `sitemap_index.xml` del club y de la web del triatlón estaban enviados, pero Google no los leía desde enero de 2026 y figuraban con 0 páginas. Reenviados los dos; falta comprobar la nueva lectura. El del club tiene 40 URLs distintas, todas con 200, canonical propia y sin `noindex`.
+
+**Páginas** (informe del 25 de diciembre): 49 indexadas y 63 sin indexar.
+
+| Motivo | Páginas | Conclusión |
+|---|---|---|
+| 404 | 17 | 4 entradas con fecha en la URL, ya con 301. 12 son patrones con `*` de las reglas de precarga de WordPress (`speculationrules`), no páginas. 1 es un enlace a `/blog/` en la portada de la web del triatlón. |
+| Rastreada, sin indexar | 20 | Normal: feeds, scripts, `/wp-json/` y carpetas de plugins. Ningún producto ni entrada. |
+| `noindex` | 16 | Normal: acceso, carrito, Mi cuenta, feeds. 4 son entradas de demostración de la web del triatlón, que ya dan 404. |
+| Redirección, otro 4xx, 403 y `robots.txt` | 10 | Normal: `www`, `http`, `admin-ajax.php` y similares. |
+
+- Indexadas 37 de las 40 URLs del sitemap. Pedida la indexación de las otras tres: las entradas de los hidratos y del entrenamiento polarizado, y `/product-category/ciclismo/`.
+- `/blog/category/sin-categoria/` estaba vacía e indexada: `noindex` en Yoast desde ese día, comprobado.
+- Saldrán solas del índice: `cnnazari` (rastreada el 2 de diciembre, antes del `noindex`), `/iniciar-sesion/` (404), el archivo de autor (301) y tres de `/talla-wabiks/` (`noindex`). `/iniciar-sesion/` y `/perfil-deportista/` no necesitan 301.
+
+**Rendimiento** (solo hay datos del 25 de noviembre al 27 de diciembre de 2026):
+
+| Sitio | Clics | Impresiones (suma por página) |
+|---|---|---|
+| Club | 69 | 520 |
+| Web del triatlón | 7 | 119 |
+| `cnnazari` | 0 | 22 |
+
+- La portada tiene 62 de los 69 clics (226 impresiones, posición media 6,4). `/hazte-socio/`: 1 clic y 6 impresiones.
+- Consultas del club con más interés (clics / impresiones / posición): «triatlon granada» 0 / 24 / 6,5; «club triatlon» 2 / 9 / 8,1; «sulayr granada» 1 / 6 / 12,5; «equipo triatlon» 0 / 3 / 18; «club de triatlon» 0 / 2 / 5,5; «danielitos» 0 / 2 / 11.
+- La tienda sale en búsquedas genéricas («maillot largo ciclismo», «cortavientos correr») sin clics.
+- Entradas, sumando la URL con fecha y la actual (clics / impresiones): Caye 1 / 23, polarizado 0 / 23, danielitos 0 / 21, Úbeda 0 / 17, triatlón de Béznar 0 / 9, hidratos 0 / 1.
+- Google oculta las consultas poco frecuentes: las visibles solo explican 3 de los 69 clics.
+
+**Datos estructurados.** Migas: 10 válidas y 0 no válidas. No hay informe de productos, aunque suman 32 impresiones como «Fragmentos de productos»; las 17 fichas tienen un solo `Product` y una sola miga. Merchant Center: no se usa.
+
+**Core Web Vitals.** Sin datos de usuarios reales. PageSpeed en móvil:
+
+| Página | Rendimiento | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|
+| Portada | 83 | 3,2 s | 3,7 s | 20 ms | 0 |
+| `/hazte-socio/` | 75 | 3,2 s | 5,2 s | 60 ms | 0 |
+| `/tienda/` | 68 | 3,0 s | 4,6 s | 60 ms | 0,208 |
+
+SEO y prácticas recomendadas: 100 en las tres. Accesibilidad: 97, 100 y 97.
+
+**Bing Webmaster Tools.** Sitio dado de alta con la cuenta del club. La importación no trajo los sitemaps, así que `sitemap_index.xml` se envió a mano; quedó en «Processing».
+
+### Pendiente
 
 | Comprobación | Herramienta | Por qué |
 |---|---|---|
-| Cobertura de indexación («Rastreada, no indexada», «Enviada con noindex», duplicados sin canonical seleccionado) | Search Console → Páginas | Confirmar el efecto de #3 y #9 y detectar URLs antiguas de la web anterior. |
-| Estado del sitemap enviado y fecha de la última lectura | Search Console → Sitemaps | Comprobar que se envió `sitemap_index.xml` y no `wp-sitemap.xml`. |
-| URLs antiguas con estructura de fecha o del sitio anterior que den 404 | Search Console → Páginas (404) y enlaces externos | Desde aquí solo se pudo probar una muestra. Los 404 con enlaces entrantes necesitan una 301. |
-| LCP, INP y CLS de usuarios reales | CrUX / PageSpeed Insights (campo), informe CWV de GSC | Con este tráfico es probable que no haya datos de campo; habrá que usar los de laboratorio. |
-| LCP en laboratorio y elemento LCP real en móvil | PageSpeed Insights / Lighthouse | Confirmar que el LCP es la imagen del Cover (#2) y medir el antes y el después de la caché (#1). |
-| Resultados enriquecidos (Product, Breadcrumb) | Prueba de resultados enriquecidos y GSC → Mejoras | Validar #12 tras el cambio. |
+| Nueva lectura de los sitemaps, salida del índice de `cnnazari` y las demás, y entrada de las tres URLs pedidas | Search Console → Sitemaps y Páginas; Bing → Sitemaps | A finales de enero de 2027. Repetir entonces la exportación de Rendimiento para ver el efecto de los títulos nuevos (#19). |
 | Rastreo completo: huérfanas, enlaces rotos, profundidad, títulos y descripciones duplicados | Screaming Frog / Sitebulb | Aquí solo se analizaron las 58 URLs de los sitemaps y una muestra de rutas. |
-| Verificación de la propiedad y del subdominio `cnnazari` | Search Console (propiedad de dominio) | Ver #18 y #24. El 29 de diciembre de 2026 el DNS tiene un registro `google-site-verification`; falta confirmar en Search Console que la propiedad sigue activa. De Bing no hay ninguna señal pública. |
 | Ficha de Google Business Profile coherente con `Organization` (nombre, web, Instagram) | Google Business Profile | Clave para las búsquedas locales en Granada. |
 | Reglas reales de `.htaccess` y servidor en PROD (redirección `www`) | SSH a Hostinger | El `.htaccess` del repositorio solo tiene el bloque de WordPress; la redirección de HTTP a HTTPS la hace el servidor o hPanel. |
 
@@ -260,3 +307,13 @@ RewriteRule ^ https://clubtriatlonsulayr.com%{REQUEST_URI} [R=301,L]
 ```
 
 Si `http://www.` sigue dando dos saltos, la redirección a HTTPS la hace el servidor antes del `.htaccess` y no se puede evitar desde aquí.
+
+### Redirección de las entradas con fecha
+
+En el `.htaccess` de la raíz de PROD, justo después del bloque de `www`. Aplicada el 29 de diciembre de 2026; copia previa en `~/deploy-backups/htaccess-prod-20261229.bak`, en el servidor. No afecta a los archivos por fecha, a los feeds ni a los subdominios:
+
+```apache
+# Old dated post URLs -> current permalink
+RewriteCond %{HTTP_HOST} ^clubtriatlonsulayr\.com$ [NC]
+RewriteRule ^blog/[0-9]{4}/[0-9]{2}/[0-9]{2}/(?!feed/?$)([^/]+)/?$ https://clubtriatlonsulayr.com/blog/$1/ [R=301,L]
+```

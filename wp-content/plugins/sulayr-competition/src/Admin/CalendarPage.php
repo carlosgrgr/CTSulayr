@@ -6,6 +6,7 @@ use SulayrCompetition\Calc\MonthGrid;
 use SulayrCompetition\CalendarData;
 use SulayrCompetition\CategoryStyles;
 use SulayrCompetition\Clock;
+use SulayrCompetition\CoachLink;
 use SulayrCompetition\Competition;
 use SulayrCompetition\CompetitionPostType;
 use SulayrCompetition\Competitions;
@@ -13,6 +14,7 @@ use SulayrCompetition\Front\CalendarAccount;
 use SulayrCompetition\Front\Template;
 use SulayrCompetition\Labels;
 use SulayrCompetition\Marks;
+use SulayrCompetition\Plugin;
 use SulayrCompetition\Roles;
 use SulayrCompetition\Roster;
 
@@ -21,11 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Calendario: the competitions of every athlete in a season, by month or as a list (K50). Read only.
+ * Calendario: the competitions of every athlete in a season, by month or as a list (K50). Read only,
+ * except for the private link of the coach (K57).
  */
 class CalendarPage {
 
     public const SLUG = 'sulayr-calendar-calendario';
+
+    private const ACTION_LINK = 'sulayr_calendar_coach_link';
 
     private const VIEW_MONTH = 'mes';
     private const VIEW_LIST = 'lista';
@@ -39,6 +44,7 @@ class CalendarPage {
 
     public function __construct() {
         add_action( 'admin_menu', [ $this, 'register' ], 9 );
+        add_action( 'admin_post_' . self::ACTION_LINK, [ $this, 'handle_link' ] );
         // After the styles of Menu.
         add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ], 11 );
     }
@@ -57,6 +63,8 @@ class CalendarPage {
 
         if ( self::SLUG === $plugin_page ) {
             CalendarAccount::enqueue_style();
+            // «Copiar enlace» and the confirmations.
+            wp_enqueue_script( 'sulayr-calendar', SULAYR_COMPETITION_URL . 'assets/js/calendar.js', [], Plugin::asset_version( 'assets/js/calendar.js' ), true );
         }
     }
 
@@ -77,6 +85,64 @@ class CalendarPage {
         } else {
             echo Template::render( 'month', [ 'month' => $this->month( $items ) ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Template.
         }
+        echo '</div>';
+        $this->render_link();
+        echo '</div>';
+    }
+
+    /**
+     * Creates, regenerates or disables the link of the coach.
+     */
+    public function handle_link(): void {
+        check_admin_referer( self::ACTION_LINK );
+        Menu::require_cap( Roles::MANAGE );
+
+        switch ( MarkFields::text( wp_unslash( $_POST ), 'operacion' ) ) {
+            case 'crear':
+                $done = CoachLink::create();
+                $text = __( 'Enlace creado. Cópialo y mándaselo al entrenador.', 'sulayr-competition' );
+                break;
+            case 'regenerar':
+                $done = CoachLink::regenerate();
+                $text = __( 'Enlace nuevo creado. El anterior ya no funciona: manda el nuevo al entrenador.', 'sulayr-competition' );
+                break;
+            case 'desactivar':
+                $done = CoachLink::disable();
+                $text = __( 'Enlace desactivado. Ya no funciona.', 'sulayr-competition' );
+                break;
+            default:
+                $done = false;
+                $text = '';
+        }
+        $url = self::url() . '#sulayr-coach-link';
+        if ( $done ) {
+            Menu::redirect( $url, 'success', $text );
+        }
+        Menu::redirect( $url, 'warning', __( 'No se ha cambiado nada: otra persona ya había creado o desactivado el enlace.', 'sulayr-competition' ) );
+    }
+
+    private function render_link(): void {
+        $button = function ( string $operation, string $label, string $class = '', string $confirm = '' ): void {
+            Menu::form( self::ACTION_LINK, [ 'operacion' => $operation ] );
+            printf( '<button class="button %s"%s>%s</button></form>', esc_attr( $class ), '' !== $confirm ? ' data-sulayr-cal-confirm="' . esc_attr( $confirm ) . '"' : '', esc_html( $label ) );
+        };
+
+        echo '<div class="sulayr-brand-block" id="sulayr-coach-link"><h2>' . esc_html__( 'Enlace para el entrenador', 'sulayr-competition' ) . '</h2>';
+        echo '<p>' . esc_html__( 'Página de solo lectura con la temporada completa de la sección de competición. Se abre sin usuario ni contraseña: la ve cualquiera que tenga el enlace. La web no lo envía; mándaselo tú.', 'sulayr-competition' ) . '</p>';
+        if ( false === Roster::has_section_service() ) {
+            echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'El servicio de la sección de competición no está configurado o ya no existe, así que esa página no enseña a nadie. Un administrador puede elegirlo en Competiciones → Ajustes.', 'sulayr-competition' ) . '</p></div>';
+        }
+        if ( false === CoachLink::exists() ) {
+            $button( 'crear', __( 'Crear enlace', 'sulayr-competition' ), 'button-primary sulayr-cta' );
+            echo '</div>';
+            return;
+        }
+
+        echo '<div class="sulayr-coach-link">';
+        printf( '<input type="text" id="sulayr-coach-url" readonly value="%s" aria-label="%s">', esc_url( CoachLink::url() ), esc_attr__( 'Enlace para el entrenador', 'sulayr-competition' ) );
+        printf( '<button type="button" class="button button-primary" data-sulayr-cal-copy="sulayr-coach-url" data-done="%s" hidden>%s</button>', esc_attr__( 'Copiado', 'sulayr-competition' ), esc_html__( 'Copiar enlace', 'sulayr-competition' ) );
+        $button( 'regenerar', __( 'Regenerar', 'sulayr-competition' ), '', __( '¿Crear un enlace nuevo? El anterior dejará de funcionar.', 'sulayr-competition' ) );
+        $button( 'desactivar', __( 'Desactivar', 'sulayr-competition' ), '', __( '¿Desactivar el enlace? El entrenador dejará de ver el calendario.', 'sulayr-competition' ) );
         echo '</div></div>';
     }
 

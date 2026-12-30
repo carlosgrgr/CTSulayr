@@ -2,6 +2,7 @@
 namespace SulayrCompetition\Admin;
 
 use SulayrCompetition\Calc\MarkState;
+use SulayrCompetition\CoachLink;
 use SulayrCompetition\CompetitionPostType;
 use SulayrCompetition\Competitions;
 use SulayrCompetition\Labels;
@@ -136,6 +137,7 @@ class LogPage {
             'distance' => Labels::distances(),
             'origin' => Labels::origins(),
             'club_type' => Labels::club_types(),
+            CoachLink::LOG_FIELD => [ CoachLink::CREATED => __( 'Creado', 'sulayr-competition' ), CoachLink::REGENERATED => __( 'Regenerado', 'sulayr-competition' ), CoachLink::DISABLED => __( 'Desactivado', 'sulayr-competition' ) ],
             'outcome' => [ MarkState::OUTCOME_DONE => __( 'Hecha', 'sulayr-competition' ), MarkState::OUTCOME_NOT_DONE => __( 'No la hice', 'sulayr-competition' ) ],
         ];
         if ( in_array( $field, [ 'created', 'removed' ], true ) ) {
