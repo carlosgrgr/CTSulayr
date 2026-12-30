@@ -126,6 +126,7 @@
    - Fuera las migas JSON-LD de WooCommerce: queda solo el `BreadcrumbList` de Yoast.
    - `Product` con `brand` (el nombre del sitio) y `hasMerchantReturnPolicy` en cada oferta: sin devoluciones, porque todo se fabrica bajo pedido. Enlaza la página de WooCommerce → Ajustes → Avanzado → «Términos y condiciones», que hoy es `/politica-de-devoluciones/`. No se añade `shippingDetails`, porque la política no fija envíos.
    - `Organization` pasa a `Organization` + `SportsOrganization`, con descripción, correo y dirección. El correo y la dirección salen de los ajustes de WooCommerce («Dirección del remitente» en Correos electrónicos y «Dirección de la tienda» en Generales); si están vacíos, no se publican.
+   - Desde el 30 de diciembre de 2026 (`1a7314756`, en PROD), la dirección lleva solo localidad, provincia y país. La calle y el código postal no se publican ahí porque es un domicilio particular; siguen, a propósito, en las políticas de privacidad y de devoluciones.
 6. ✅ Meta descripciones (#4) y textos alternativos (#17), pegados en wp-admin el 22 de diciembre de 2026 y comprobados en PROD:
    - Las 11 meta descripciones de la sección 5 (también la de la ruta a Cónchar, publicada después de la auditoría), de 137 a 149 caracteres.
    - Textos alternativos de las 18 imágenes de la biblioteca y de las imágenes insertadas en las entradas. En la crónica de la Carrera Urbana se ajustaron siete textos al ver las fotos; la tabla de la sección 5 recoge los publicados en la entrada, y la biblioteca conserva la primera versión de esos siete.
@@ -150,7 +151,15 @@
    - `cnnazari` tiene marcada «Disuadir a los motores de búsqueda» (Ajustes → Lectura) y responde `noindex, nofollow`. Su única página solo muestra a un visitante «Entra con tu cuenta para ver las reservas». El sitio del club sigue indexable.
    - El `robots.txt` físico de `public_html`, que compartían los dos sitios, se renombró a `robots.txt.bak`. Ahora WordPress genera el de cada sitio al vuelo, sin crear ningún archivo, y cada uno apunta a su propio sitemap. No hay que volver a crear el archivo físico ni bloquear `cnnazari` en `robots.txt`: Google no vería el `noindex`.
 7. Sudaderas (#21): aparcado el 29 de diciembre de 2026. Cuando se retome, la decisión es diferenciarlas en wp-admin (pasos en la sección 5). Son dos prendas distintas, sin ningún pedido: `/product/sudadera/` (2700) con cremallera, a 53,50 €, y `/product/sudadera-2/` (2886) cerrada, a 46,50 €.
-8. Contenido local: páginas de entrenamientos y grupos, calendario público de competiciones, «triatlón en Granada». Siguiente paso; los datos de partida están en la sección 4.
+8. ✅ Contenido local. En PROD desde el 30 de diciembre de 2026, comprobado en escritorio y móvil (títulos y metas en la sección 5):
+   - `/entrenamientos/` (página 3077): semana tipo, grupos, lugares y preguntas frecuentes.
+   - `/hazte-socio/` (2835): texto nuevo alrededor del formulario de alta. Los precios solo están en el formulario, a propósito: ningún otro texto los lleva.
+   - `/calendario-competiciones/` (3082): todas las competiciones de la temporada, sin decir quién va ni que el club vaya a estar en todas.
+   - `/triatlones-granada/` (3083): las pruebas de la provincia, que salen solas del calendario, y consejos para elegir la primera.
+   - Las dos últimas usan el shortcode `[sulayr_calendario_competiciones]` ([spec §20](SPEC-CALENDARIO-COMPETICIONES.md)). La temporada de la lista cambia sola, pero **el año de sus títulos, metas y H1 se cambia a mano cada temporada**.
+   - Portada (2539): resumen de la semana, con botones a los entrenamientos y al calendario.
+   - Enlaces: «Entrenamientos» y «Calendario» en el menú principal; los dos y «Triatlones en Granada» en el pie; y uno a `/triatlones-granada/` en la crónica del triatlón de Béznar. «Perfil de deportista» ya no está en el menú (#8).
+   - Tema hijo: las tablas de hasta cuatro columnas caben en el móvil, las preguntas frecuentes tienen diseño propio y el menú de la cabecera no se parte en dos líneas (`cf2607f0f`).
 9. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
 10. ✅ Search Console y Bing (#24), revisados el 29 de diciembre de 2026. Resultados en la sección 4.
 11. ✅ Redirección 301 de las entradas con fecha en la URL (`/blog/AAAA/MM/DD/entrada/` → `/blog/entrada/`), que daban 404. En el `.htaccess` de PROD desde el 29 de diciembre de 2026 (regla en la sección 5), comprobada con las seis entradas: un solo salto y 200.
@@ -205,13 +214,20 @@ SEO y prácticas recomendadas: 100 en las tres. Accesibilidad: 97, 100 y 97.
 
 **Bing Webmaster Tools.** Sitio dado de alta con la cuenta del club. La importación no trajo los sitemaps, así que `sitemap_index.xml` se envió a mano; quedó en «Processing».
 
+### Novedades del 30 de diciembre de 2026
+
+- **Search Console.** El índice de sitemaps del club se leyó el 29 de diciembre, correcto y con 41 URLs descubiertas. Era antes de publicar las páginas nuevas: `page-sitemap.xml` pasa de 6 a 9. Pedida la indexación de `/entrenamientos/`, `/hazte-socio/`, `/triatlones-granada/` y `/calendario-competiciones/`.
+- **Ficha de Google.** No existía. Creada con la cuenta del club como empresa de servicios, categoría «Club deportivo», con zona de servicio en Granada y sin dirección visible, porque es un domicilio particular. Tiene logo, fotos y descripción, y espera la verificación de Google (hasta 5 días).
+- **Federación Andaluza (FATRI).** Su directorio de clubes tenía otra dirección y otro teléfono. Pedida la corrección.
+
 ### Pendiente
 
 | Comprobación | Herramienta | Por qué |
 |---|---|---|
-| Nueva lectura de los sitemaps, salida del índice de `cnnazari` y las demás, y entrada de las tres URLs pedidas | Search Console → Sitemaps y Páginas; Bing → Sitemaps | A finales de enero de 2027. Repetir entonces la exportación de Rendimiento para ver el efecto de los títulos nuevos (#19). |
+| Salida del índice de `cnnazari` y las demás, y entrada de las siete URLs pedidas (tres el 29 de diciembre y cuatro el 30); en Bing, lectura del sitemap | Search Console → Sitemaps y Páginas; Bing → Sitemaps | A finales de enero de 2027. Repetir entonces la exportación de Rendimiento para ver el efecto de los títulos nuevos (#19) y del contenido local. |
 | Rastreo completo: huérfanas, enlaces rotos, profundidad, títulos y descripciones duplicados | Screaming Frog / Sitebulb | Aquí solo se analizaron las 58 URLs de los sitemaps y una muestra de rutas. |
-| Ficha de Google Business Profile coherente con `Organization` (nombre, web, Instagram) | Google Business Profile | Clave para las búsquedas locales en Granada. |
+| Verificación de la ficha de Google. Después: comprobar en incógnito que no sale la calle y añadir servicios (sin precios), redes, un segundo propietario y reseñas | Google Business Profile | Clave para las búsquedas locales en Granada. |
+| Corrección de los datos del club en el directorio de la FATRI | Web de la FATRI | Que la dirección y el teléfono coincidan con los del club. |
 | Reglas reales de `.htaccess` y servidor en PROD (redirección `www`) | SSH a Hostinger | El `.htaccess` del repositorio solo tiene el bloque de WordPress; la redirección de HTTP a HTTPS la hace el servidor o hPanel. |
 
 ## 5. Textos y reglas para pegar en PROD
@@ -222,7 +238,10 @@ En cada página o entrada: Yoast → «Meta descripción». Todas tienen entre 1
 
 | Página | Meta descripción |
 |---|---|
-| `/hazte-socio/` | Hazte socio del Club Triatlón Sulayr en Granada: plan de entrenamiento, sesiones en grupo de natación, ciclismo y carrera, y entrenador. Alta online. |
+| `/hazte-socio/` (cambiada el 30 de diciembre de 2026) | Únete al Club Triatlón Sulayr, en Granada. Qué incluye ser socio, qué complementos puedes añadir y cómo pedir el alta online. Prueba gratuita. |
+| `/entrenamientos/` | Entrena triatlón en Granada en grupo: natación en Bola de Oro, series en pista, transiciones y salidas en bici. Horarios, niveles y prueba gratuita. |
+| `/triatlones-granada/` (el año, a mano) | Triatlones, duatlones y acuatlones en la provincia de Granada en 2027: fechas, modalidades y distancias, con consejos para elegir tu primera prueba. |
+| `/calendario-competiciones/` (el año, a mano) | Calendario de la temporada 2027: triatlones, duatlones y acuatlones mes a mes, con categoría, modalidad y distancia. Club Triatlón Sulayr, Granada. |
 | `/blog/` | Noticias y artículos del Club Triatlón Sulayr: crónicas de carreras, salidas en grupo y consejos de entrenamiento y nutrición para triatletas en Granada. |
 | `/tienda/` | Equipación oficial del Club Triatlón Sulayr: triatlón, ciclismo, running y casual con el diseño del club. Tienda para socios, prendas bajo pedido. |
 | `/politica-de-privacidad/` | Cómo trata el Club Triatlón Sulayr tus datos personales: responsable, finalidades, plazos de conservación y cómo ejercer tus derechos según el RGPD. |
@@ -242,6 +261,10 @@ En cada página o entrada: Yoast → «Título SEO». Se borra lo que haya y se 
 | Página | Título SEO | Caracteres |
 |---|---|---|
 | Portada | Club Triatlón Sulayr · Club de triatlón en Granada | 50 |
+| `/hazte-socio/` | Hazte socio del club de triatlón en Granada \| CT Sulayr | 55 |
+| `/entrenamientos/` | Entrenamientos de triatlón en Granada \| CT Sulayr | 49 |
+| `/triatlones-granada/` | Triatlones en Granada 2027: calendario \| CT Sulayr | 50 |
+| `/calendario-competiciones/` | Calendario de la temporada 2027 \| Club Triatlón Sulayr | 54 |
 | II Triatlón Valle de Lecrín | II Triatlón Valle de Lecrín «La Joya Escondida» \| CT Sulayr | 59 |
 | Hidratos, líquidos y cafeína | Hidratos, líquidos y cafeína en competición \| CT Sulayr | 55 |
 | ¿Polarizado o piramidal? | ¿Entrenamiento polarizado o piramidal? \| CT Sulayr | 50 |
