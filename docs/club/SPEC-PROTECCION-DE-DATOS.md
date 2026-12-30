@@ -40,7 +40,7 @@ Decidido con el club el 17 de noviembre de 2026 (L2):
 
 - El sitio de reservas de CN Nazarí (página de privacidad, banner y responsable). Sí se anonimizan allí los datos de los socios del club (L15). El registro de actividades lo nombra como tratamiento (sección 8).
 - Exportación y borrado a petición del interesado desde las herramientas de WordPress. Mientras tanto, los derechos se atienden a mano por email (sección 8.4). La anonimización de esta spec (sección 5) sirve también para atender una petición de supresión.
-- Datos de salud: el club no los pide en el alta (D8 de la spec de altas). Desde el 30 de diciembre de 2026 se admiten en los documentos que sube el propio socio, con consentimiento explícito ([SPEC-DOCUMENTOS.md](SPEC-DOCUMENTOS.md) §14, sin desplegar). Exige la política de privacidad v3: [borrador](documentos-del-socio/politica-privacidad-v3.html), pendiente de la junta.
+- Datos de salud: el club no los pide en el alta (D8 de la spec de altas). Desde el 30 de diciembre de 2026 se admiten en los documentos que sube el propio socio, con consentimiento explícito ([SPEC-DOCUMENTOS.md](SPEC-DOCUMENTOS.md) §14, en staging, sin desplegar en PROD). Exige la política de privacidad v3: [borrador](documentos-del-socio/politica-privacidad-v3.html), pendiente de la junta.
 
 ---
 

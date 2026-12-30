@@ -1,7 +1,7 @@
 # SPEC — Documentos en el perfil del deportista
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8). Documentos que sube el propio socio (sección 14): hechos en local el 30 de diciembre de 2026 en la rama `feature/member-documents`; sin desplegar, a la espera de la política de privacidad v3.
+**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8). Documentos que sube el propio socio (sección 14): hechos el 30 de diciembre de 2026 en la rama `feature/member-documents` y en staging desde ese día; sin desplegar en PROD, a la espera de la política de privacidad v3.
 **Fecha:** octubre 2026
 
 > Nota del 11 de noviembre de 2026: la parte A de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) quita «Mis pagos» (Stripe) de Mi cuenta, así que «Documentos» va detrás de «Mi monedero». Los estados pasan a ser `active`, `pendiente`, `congelado` y `baja` (`standby` → `congelado`; `moroso` deja de existir). La regla D2 no cambia: solo `active` (o vacío) ve los documentos. El resto de este documento describe la situación de octubre de 2026.
@@ -1071,14 +1071,15 @@ La v2, publicada en PROD, dice que el club «no solicita ni trata datos de salud
 
 ### 14.7. Estado
 
-Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/member-documents`; revisada por el club en local ese día; sin merge en `main` y sin desplegar en PROD. Comprobado:
+Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/member-documents`; revisada por el club en local ese día. En `staging` (`d0332f877`) y desplegada en staging ese día (copia `20261230-125438`); sin merge en `main` y sin desplegar en PROD. Comprobado:
 
 - `tests/wp/check-member-documents.php` (26 comprobaciones): validación, consentimiento, edad y tutor, URL directa con 403, email y registro sin el título, límite, borrado y plazo tras la baja.
 - En el navegador (Playwright, 20 comprobaciones): subir, abrir y borrar como socio y como gestor; otro socio, el gestor de tienda, un socio congelado y alguien sin sesión no abren el archivo; menor de 14 años; móvil sin desbordamiento.
+- En staging, con un socio temporal ya borrado: subida y descarga de un PDF de casi 10 MB, URL directa con 403 y aviso sin sesión.
 - Sin regresiones en las demás pruebas del plugin.
 
 Pendiente antes de PROD:
 
 - Aprobación de la junta de la política v3 y de los textos de la casilla y del aviso; publicar la política y subir su versión a 3 en Socios → Ajustes.
-- Comprobar en staging y PROD que el servidor admite subidas de 10 MB. El formulario enseña el límite real si es menor.
-- Comprobar en staging y PROD que la URL directa de `uploads/sulayr-documentos-socios/` da 403.
+- Comprobar en PROD que el servidor admite subidas de 10 MB. El formulario enseña el límite real si es menor.
+- Comprobar en PROD que la URL directa de `uploads/sulayr-documentos-socios/` da 403.
