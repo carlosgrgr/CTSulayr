@@ -21,12 +21,13 @@ Criterios de aceptación de [SPEC-CALENDARIO-COMPETICIONES.md](../SPEC-CALENDARI
 
 ### Calendario para el entrenador (30 de diciembre de 2026)
 
-Criterios de la sección 19.5 de la spec, solo en local:
+Criterios de la sección 19.5 de la spec, en local:
 
 - **PHPUnit:** 50 pruebas. **Con WordPress:** fases 1 a 6 sin regresiones y `check-phase-7.php`, 53 comprobaciones.
 - **Criterios 1 a 7, 9, 10 y 12:** con el script, que también abre la página por HTTP sin sesión. El 2, además, en el navegador.
 - **Criterios 8 y 11:** en Chromium sin interfaz, a 1366 y a 360 px, con y sin JavaScript. También el detalle con el teclado y «Crear», «Copiar», «Regenerar» y «Desactivar» con un gestor deportivo.
-- **Sin comprobar:** móvil real, Safari y Firefox. LiteSpeed no está activo en local: el criterio 9 con la caché del servidor y las cabeceras del 10 hay que repetirlos en staging.
+- **Sin comprobar:** móvil real, Safari y Firefox. El criterio 9 con la caché del servidor, que pide un enlace creado.
+- **Staging y PROD:** desplegado el 30 de diciembre de 2026 (copias `20261230-111805` y `20261230-111952`), tras probarlo el club en local. Con WP-CLI, sin escribir datos: regla de la dirección, 404 sin enlace y nadie sin el servicio de la sección; en staging, además, con un servicio elegido solo en memoria, 48 deportistas y nada de K62. Por HTTP en PROD, con LiteSpeed activo y una clave no válida: 404, las cabeceras de 19.2, sin caché y sin códigos de seguimiento.
 
 ### El CSV de la FATRI
 
