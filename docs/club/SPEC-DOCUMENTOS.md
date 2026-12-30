@@ -1078,4 +1078,4 @@ Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/m
 - En PROD, con un socio temporal ya borrado: subida, descarga idéntica y borrado de un PDF de casi 10 MB; URL directa y carpeta con 403; avisos sin sesión y sin permiso; política publicada igual a la v3.
 - Sin regresiones en las demás pruebas del plugin.
 
-Pendiente: aceptación del club en PROD y lo que queda en §14.6 (evaluación de impacto y firma del registro).
+Aceptada por el club en PROD el 30 de diciembre de 2026, con el aviso por email recibido. Solo queda lo de §14.6 (evaluación de impacto y firma del registro), que depende del club.
