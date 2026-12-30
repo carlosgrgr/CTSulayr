@@ -213,7 +213,9 @@ body.ast-header-break-point.woocommerce.ast-left-sidebar #secondary .widget-titl
 	outline: 2px solid var(--sulayr-acento);
 	outline-offset: 3px;
 }
-body.ast-header-break-point.woocommerce.ast-left-sidebar #secondary .sulayr-cat-panel {
+/* The second selector folds the panel before shop-categories.js adds its class, so the list does not jump. */
+body.ast-header-break-point.woocommerce.ast-left-sidebar #secondary .sulayr-cat-panel,
+body.ast-header-break-point.woocommerce.ast-left-sidebar #secondary .widget:not(.is-open) .widget-title ~ .wp-widget-group__inner-blocks {
 	display: none;
 }
 body.ast-header-break-point.woocommerce.ast-left-sidebar #secondary .widget.is-open .sulayr-cat-panel {
