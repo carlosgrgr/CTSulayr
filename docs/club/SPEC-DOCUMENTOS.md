@@ -1065,7 +1065,7 @@ Quien abre ese enlace sin permiso ve «Documento privado» con el motivo: sin se
 
 La v2, publicada en PROD, dice que el club «no solicita ni trata datos de salud». Con D11 deja de ser cierto, así que hace falta la versión 3: [politica-privacidad-v3.html](documentos-del-socio/politica-privacidad-v3.html). **Aprobada el 30 de diciembre de 2026**, igual que los textos del formulario; se publica antes de activar esto en PROD. Quita también SportEasy, que el club ya no usa. Sale del texto publicado en PROD, donde el club ya había quitado TrainingPeaks. También hay que:
 
-- añadir los datos de salud a la ficha «documentos del socio» del registro de actividades (Drive);
+- añadir los datos de salud a la ficha «Documentos del socio» del registro de actividades: hecho el 30 de diciembre de 2026 en la versión del registro de esa fecha (Drive), pendiente de la firma de la junta;
 - decidir con el asesor si hace falta una evaluación de impacto (art. 35 RGPD).
 
 ### 14.7. Estado
@@ -1079,6 +1079,6 @@ Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/m
 
 Pendiente antes de PROD:
 
-- Publicar la política v3 (aprobada) y subir su versión a 3 en Socios → Ajustes.
+- Publicar la política v3 (aprobada; la publica el club) y subir su versión a 3 en Socios → Ajustes.
 - Comprobar en PROD que el servidor admite subidas de 10 MB. El formulario enseña el límite real si es menor.
 - Comprobar en PROD que la URL directa de `uploads/sulayr-documentos-socios/` da 403.
