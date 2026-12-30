@@ -261,9 +261,11 @@ Desplegado en staging y PROD el 28 de diciembre de 2026 (copias `20261228-115727
 
 ### 16. Grupo propio en «Sulayr Info» por tarifa (spec 21.6)
 
-Comprobado en local el 30 de diciembre de 2026 en la rama `feature/public-comp-calendar` con `tests/wp/check-plan-groups.php`, 20 comprobaciones (S-j a S-m). Sin desplegar.
+Comprobado en local el 30 de diciembre de 2026 en la rama `feature/public-comp-calendar` con `tests/wp/check-plan-groups.php`, 20 comprobaciones (S-j a S-m).
 
-En el navegador:
+- [x] Local, en el navegador: el grupo «Competición» sale detrás de los de Entrenamientos, con cuántos son, en «Mes actual». (30/12/2026)
 
-- [ ] Sulayr Info → Listar deportistas por tarifa: Competición tiene su grupo entre Entrenamientos y «Otros», con cuántos son, en «Mes actual» y «Mes siguiente».
-- [ ] El total del título es el mismo que antes del cambio.
+Desplegado en staging y PROD el 30 de diciembre de 2026 (copias `20261230-104914` y `20261230-105210`). Comprobado con WP-CLI, sin crear datos:
+
+- [x] Staging: con dos deportistas en Competición dentro de una transacción deshecha, sale el grupo con 2 y el total no cambia (48).
+- [x] PROD: en «Mes siguiente» (enero de 2027), Competición sale con 8, que antes estaban en «Básica», y el total sigue en 45. En «Mes actual» nadie lo tiene todavía y no sale el grupo.
