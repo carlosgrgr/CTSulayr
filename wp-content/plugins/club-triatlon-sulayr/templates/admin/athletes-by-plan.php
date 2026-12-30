@@ -2,7 +2,7 @@
 /**
  * Template: Listado de atletas por tarifa
  *
- * @var array  $grouped Atletas agrupados por categoría
+ * @var array  $grouped Atletas agrupados por categoría ('manager_only': un grupo por servicio que solo asigna un gestor)
  * @var string $current_month Nombre del mes actual
  * @var int    $total_count Total de atletas
  * @var bool   $next Previsión del mes siguiente
@@ -59,6 +59,16 @@ if ( ! defined( 'ABSPATH' ) ) {
                 'group_key' => 'training_olimpic',
                 'athletes' => $grouped['training_olimpic'],
                 'title' => __( 'Entrenamientos olímpico', SULAYR_TEXTDOMAIN ),
+                'bold' => true,
+            ] );
+        }
+        
+        // Sin deportistas, el partial no muestra nada.
+        foreach ( $grouped['manager_only'] ?? [] as $group ) {
+            sulayr_load_template( 'admin/athletes-group', [
+                'group_key' => 'manager_only',
+                'athletes' => $group['athletes'],
+                'title' => $group['title'],
                 'bold' => true,
             ] );
         }

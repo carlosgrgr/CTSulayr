@@ -163,7 +163,7 @@
 | LCP en laboratorio y elemento LCP real en móvil | PageSpeed Insights / Lighthouse | Confirmar que el LCP es la imagen del Cover (#2) y medir el antes y el después de la caché (#1). |
 | Resultados enriquecidos (Product, Breadcrumb) | Prueba de resultados enriquecidos y GSC → Mejoras | Validar #12 tras el cambio. |
 | Rastreo completo: huérfanas, enlaces rotos, profundidad, títulos y descripciones duplicados | Screaming Frog / Sitebulb | Aquí solo se analizaron las 58 URLs de los sitemaps y una muestra de rutas. |
-| Verificación de la propiedad y del subdominio `cnnazari` | Search Console (propiedad de dominio) | Ver #18 y #24. |
+| Verificación de la propiedad y del subdominio `cnnazari` | Search Console (propiedad de dominio) | Ver #18 y #24. El 29 de diciembre de 2026 el DNS tiene un registro `google-site-verification`; falta confirmar en Search Console que la propiedad sigue activa. De Bing no hay ninguna señal pública. |
 | Ficha de Google Business Profile coherente con `Organization` (nombre, web, Instagram) | Google Business Profile | Clave para las búsquedas locales en Granada. |
 | Reglas reales de `.htaccess` y servidor en PROD (redirección `www`) | SSH a Hostinger | El `.htaccess` del repositorio solo tiene el bloque de WordPress; la redirección de HTTP a HTTPS la hace el servidor o hPanel. |
 

@@ -1,10 +1,12 @@
 <?php
 namespace ClubTriatlonSulayr\Modules\SettingsPages;
 
+use ClubTriatlonSulayr\Services\HelperService;
 use ClubTriatlonSulayr\Services\UserService;
 use ClubTriatlonSulayr\Services\CsvImporterService;
 use ClubTriatlonSulayr\Modules\PostTypes\DocumentPostType;
 use ClubTriatlonSulayr\Modules\Members\Admin\MembersMenu;
+use ClubTriatlonSulayr\Modules\Members\ServiceRoster;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -269,10 +271,12 @@ class SulayrSettingsPage {
     }
 
     /**
-     * Agrupa los atletas por plan y tipo de entrenamiento
+     * Agrupa los atletas por plan y tipo de entrenamiento. Quien tiene un
+     * servicio que solo asigna un gestor va al grupo de ese servicio (spec
+     * 21.6): al primero en el orden del catálogo si tiene varios.
      *
      * @param array $athletes Lista de atletas
-     * @return array Atletas agrupados por categoría
+     * @return array Atletas agrupados por categoría; 'manager_only' es una lista de [ 'title' => string, 'athletes' => array ]
      * @access private
      */
     private function group_athletes_by_plan( array $athletes ): array {
@@ -282,8 +286,20 @@ class SulayrSettingsPage {
             'training_olimpic' => [],
             'other' => [],
         ];
+
+        // En el orden del catálogo.
+        $manager_only = [];
+        foreach ( ServiceRoster::manager_only_services() as $service ) {
+            $manager_only[ $service->id ] = [ 'title' => $service->title, 'athletes' => [] ];
+        }
         
         foreach ( $athletes as $athlete ) {
+            $own = array_intersect( array_keys( $manager_only ), $athlete['service_ids'] ?? [] );
+            if ( ! empty( $own ) ) {
+                $manager_only[ reset( $own ) ]['athletes'][] = $athlete;
+                continue;
+            }
+
             $plan_value = $athlete['plan_value'] ?? '';
             $training_type = $athlete['training_type_value'] ?? '';
             
@@ -291,13 +307,17 @@ class SulayrSettingsPage {
             $grouped[ $group_key ][] = $athlete;
         }
         
-        // Ordenar alfabéticamente cada grupo por nombre
-        foreach ( $grouped as $key => $group ) {
-            usort( $group, function( $a, $b ) {
-                return strcmp( $a['name'], $b['name'] );
-            } );
-            $grouped[ $key ] = $group;
+        // Ordenar alfabéticamente cada grupo por nombre, sin contar las tildes
+        $by_name = function ( $a, $b ) {
+            return HelperService::compare_names( $a['name'], $b['name'] );
+        };
+        foreach ( array_keys( $grouped ) as $key ) {
+            usort( $grouped[ $key ], $by_name );
         }
+        foreach ( array_keys( $manager_only ) as $id ) {
+            usort( $manager_only[ $id ]['athletes'], $by_name );
+        }
+        $grouped['manager_only'] = array_values( $manager_only );
         
         return $grouped;
     }
