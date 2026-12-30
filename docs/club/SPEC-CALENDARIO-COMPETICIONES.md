@@ -510,7 +510,7 @@ Decidido por el club el 30 de diciembre de 2026: la política de privacidad no s
 
 ## 20. Calendario público de la temporada (30 de diciembre de 2026)
 
-**Estado:** definido con el club el 30 de diciembre de 2026. Implementado ese día en la rama `feature/public-season-calendar` y probado por el club en local.
+**Estado:** definido con el club el 30 de diciembre de 2026. Implementado ese día en la rama `feature/public-season-calendar` y probado por el club en local. En `main` (`638ef4ad5`), staging y PROD desde el 30 de diciembre de 2026, con las dos páginas publicadas.
 
 Es el contenido de `/calendario-competiciones/` y de la lista de `/triatlones-granada/` (contenido local de la [auditoría SEO](auditoria-seo.md)).
 

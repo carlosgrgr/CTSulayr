@@ -125,6 +125,22 @@ add_action( 'wp_enqueue_scripts', function () {
 	);
 }, 30 );
 
+// Astra and WooCommerce set these body classes at the end of the page. Setting
+// them before the first paint keeps the product list from moving (CLS).
+add_action( 'wp_body_open', function () {
+	if ( ! function_exists( 'is_shop' ) || ! ( is_shop() || is_product_taxonomy() ) ) {
+		return;
+	}
+
+	$break_point = function_exists( 'astra_header_break_point' ) ? (int) astra_header_break_point() : 921;
+	// Same query as updateHeaderBreakPoint() in Astra's frontend.js.
+	$query = sprintf( '(max-width: %d.98px)', $break_point );
+	wp_print_inline_script_tag(
+		"(function(b){if(window.matchMedia('" . $query . "').matches){b.classList.add('ast-header-break-point');}"
+		. "b.classList.replace('woocommerce-no-js','woocommerce-js');})(document.body);"
+	);
+}, 1 );
+
 // Limitar menú sidebar a las páginas de productos (no carrito, checkout, cuenta)
 add_filter( 'astra_page_layout', function ( $layout ) {
 	if ( is_shop() || is_product_taxonomy() ) {
