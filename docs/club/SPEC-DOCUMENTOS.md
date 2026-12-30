@@ -1,7 +1,7 @@
 # SPEC — Documentos en el perfil del deportista
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8). Documentos que sube el propio socio (sección 14): hechos el 30 de diciembre de 2026 en la rama `feature/member-documents` y en staging desde ese día; sin desplegar en PROD, a la espera de publicar la política de privacidad v3 (aprobada ese día).
+**Estado:** Decisiones D1–D8 tomadas (sección 12). Fases D1 a D7 en `main`. D1 a D4 también en producción (`cfed7450`). D5 a D7 en `deb5398e` (11.8). Documentos que sube el propio socio (sección 14): hechos y en `main` (`2f31c0d16`), staging y PROD desde el 30 de diciembre de 2026, con la política de privacidad v3 publicada antes.
 **Fecha:** octubre 2026
 
 > Nota del 11 de noviembre de 2026: la parte A de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md) quita «Mis pagos» (Stripe) de Mi cuenta, así que «Documentos» va detrás de «Mi monedero». Los estados pasan a ser `active`, `pendiente`, `congelado` y `baja` (`standby` → `congelado`; `moroso` deja de existir). La regla D2 no cambia: solo `active` (o vacío) ve los documentos. El resto de este documento describe la situación de octubre de 2026.
@@ -1063,22 +1063,19 @@ Quien abre ese enlace sin permiso ve «Documento privado» con el motivo: sin se
 
 ### 14.6. Política de privacidad
 
-La v2, publicada en PROD, dice que el club «no solicita ni trata datos de salud». Con D11 deja de ser cierto, así que hace falta la versión 3: [politica-privacidad-v3.html](documentos-del-socio/politica-privacidad-v3.html). **Aprobada el 30 de diciembre de 2026**, igual que los textos del formulario; se publica antes de activar esto en PROD. Quita también SportEasy, que el club ya no usa. Sale del texto publicado en PROD, donde el club ya había quitado TrainingPeaks. También hay que:
+La v2, publicada en PROD, dice que el club «no solicita ni trata datos de salud». Con D11 deja de ser cierto, así que hace falta la versión 3: [politica-privacidad-v3.html](documentos-del-socio/politica-privacidad-v3.html). **Aprobada el 30 de diciembre de 2026**, igual que los textos del formulario; publicada en PROD ese mismo día, antes del despliegue y con la versión 3 puesta en Socios → Ajustes. Quita también SportEasy, que el club ya no usa. Sale del texto publicado en PROD, donde el club ya había quitado TrainingPeaks. También hay que:
 
 - añadir los datos de salud a la ficha «Documentos del socio» del registro de actividades: hecho el 30 de diciembre de 2026 en la versión del registro de esa fecha (Drive), pendiente de la firma de la junta;
 - decidir con el asesor si hace falta una evaluación de impacto (art. 35 RGPD).
 
 ### 14.7. Estado
 
-Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/member-documents`; revisada por el club en local ese día. En `staging` (`d0332f877`) y desplegada en staging ese día (copia `20261230-125438`); sin merge en `main` y sin desplegar en PROD. Comprobado:
+Implementada y probada en local el 30 de diciembre de 2026 en la rama `feature/member-documents`; revisada por el club en local ese día. En `staging` (`d0332f877`) y desplegada en staging ese día (copia `20261230-125438`). En `main` (`2f31c0d16`) y en PROD desde ese mismo día (copia `20261230-131523`). Comprobado:
 
 - `tests/wp/check-member-documents.php` (26 comprobaciones): validación, consentimiento, edad y tutor, URL directa con 403, email y registro sin el título, límite, borrado y plazo tras la baja.
 - En el navegador (Playwright, 20 comprobaciones): subir, abrir y borrar como socio y como gestor; otro socio, el gestor de tienda, un socio congelado y alguien sin sesión no abren el archivo; menor de 14 años; móvil sin desbordamiento.
 - En staging, con un socio temporal ya borrado: subida y descarga de un PDF de casi 10 MB, URL directa con 403 y aviso sin sesión.
+- En PROD, con un socio temporal ya borrado: subida, descarga idéntica y borrado de un PDF de casi 10 MB; URL directa y carpeta con 403; avisos sin sesión y sin permiso; política publicada igual a la v3.
 - Sin regresiones en las demás pruebas del plugin.
 
-Pendiente antes de PROD:
-
-- Publicar la política v3 (aprobada; la publica el club) y subir su versión a 3 en Socios → Ajustes.
-- Comprobar en PROD que el servidor admite subidas de 10 MB. El formulario enseña el límite real si es menor.
-- Comprobar en PROD que la URL directa de `uploads/sulayr-documentos-socios/` da 403.
+Pendiente: aceptación del club en PROD y lo que queda en §14.6 (evaluación de impacto y firma del registro).
