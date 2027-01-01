@@ -115,6 +115,13 @@ class TpvTransactions {
     }
 
     /**
+     * MySQL lock that every payment of a receipt started by the web holds.
+     */
+    public static function lock_name( int $receipt_id ): string {
+        return 'sulayr_tpv_receipt_' . $receipt_id;
+    }
+
+    /**
      * El recibo tiene una operación «enviada» sin cerrar (§5.2, paso 3).
      *
      * Las de redirección (pago manual y validación) solo cuentan durante

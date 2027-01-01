@@ -526,10 +526,10 @@ class MonthlyCharges {
      * @param   int    $user_id Socio.
      * @param   string $today   Y-m-d.
      * @return 	bool
-     * @access 	private
+     * @access 	public
      * @package	club-triatlon-sulayr
      */
-    private static function has_usable_card( int $user_id, string $today ): bool {
+    public static function has_usable_card( int $user_id, string $today ): bool {
         $card = PaymentCards::active( $user_id );
 
         return null !== $card && '' !== trim( (string) $card->identifier ) && false === PaymentCards::is_expired( $card, $today );

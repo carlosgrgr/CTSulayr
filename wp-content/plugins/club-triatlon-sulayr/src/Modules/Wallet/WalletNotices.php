@@ -7,6 +7,7 @@ use ClubTriatlonSulayr\Modules\Members\Join\MemberMailer;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\Receipts\Receipts;
 use ClubTriatlonSulayr\Modules\Members\Receipts\WalletLedger;
+use ClubTriatlonSulayr\Modules\Payments\WalletPayments;
 use ClubTriatlonSulayr\Modules\PostTypes\WalletPostType;
 use ClubTriatlonSulayr\Modules\WooCommerce\WooCommerceIntegration;
 use ClubTriatlonSulayr\Services\HelperService;
@@ -96,8 +97,19 @@ class WalletNotices {
             'importe' => ( $amount > 0 ? '+' : '' ) . self::money( $amount ),
             'fecha' => MemberDates::show( MemberDates::acf_to_iso( (string) get_post_meta( $post_id, CustomFields::WALLET_DATE, true ) ) ),
             'saldo' => self::money( WalletLedger::balance( $user_id ) ),
+            'estado_recibo_html' => self::receipt_status( $post_id, $amount ),
             'enlace_mi_monedero_html' => MemberMailer::button( WooCommerceIntegration::wallet_url(), __( 'Ver mi monedero', SULAYR_TEXTDOMAIN ) ),
         ], true, $user_id );
+    }
+
+    /**
+     * When the movement pays a receipt: whether it is paid or how much is left (SPEC-COBROS §18).
+     */
+    private static function receipt_status( int $post_id, float $amount ): string {
+        $receipt_id = (int) get_post_meta( $post_id, WalletLedger::META_RECEIPT, true );
+        $receipt = $amount < 0 && $receipt_id > 0 ? Receipts::get( $receipt_id ) : null;
+
+        return null !== $receipt ? '<p>' . esc_html( WalletPayments::status_text( $receipt ) ) . '</p>' : '';
     }
 
     /**

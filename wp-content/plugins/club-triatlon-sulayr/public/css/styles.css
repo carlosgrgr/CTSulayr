@@ -1609,6 +1609,33 @@ nav.woocommerce-MyAccount-navigation {
 .sulayr-fees .sulayr-card-terms p {
     margin: .35rem 0 0;
 }
+/* «Pagar con tu monedero» (SPEC-COBROS §18). */
+.sulayr-fees .sulayr-wallet-pay {
+    border-top: 1px solid var(--sj-linea);
+    margin-top: .75rem;
+    padding-top: .75rem;
+}
+.sulayr-fees .sulayr-wallet-pay p {
+    margin: .35rem 0 0;
+}
+.sulayr-fees .sulayr-wallet-pay-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem .75rem;
+    margin-top: .5rem;
+}
+.sulayr-fees .sulayr-wallet-pay-row label {
+    margin: 0;
+}
+.sulayr-fees .sulayr-wallet-pay-row input[type="text"] {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    width: 7rem;
+}
+.sulayr-fees .sulayr-wallet-pay-row .button {
+    margin: 0;
+}
 /* «Quitar tarjeta»: discreto, un enlace pequeño dentro de un desplegable cerrado. */
 .sulayr-fees .sulayr-card-remove {
     font-size: .8rem;

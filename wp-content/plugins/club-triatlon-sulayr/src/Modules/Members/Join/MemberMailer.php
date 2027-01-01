@@ -43,9 +43,11 @@ class MemberMailer {
 
         $subject = wp_strip_all_tags( self::fill( (string) MemberSettings::get( "email_{$key}_subject" ), $placeholders, false ) );
         $template = (string) MemberSettings::get( "email_{$key}_body" );
-        // Texts saved before this placeholder existed still get the notice, at the end.
-        if ( ! empty( $placeholders['otros_servicios_html'] ) && false === strpos( $template, '{otros_servicios}' ) ) {
-            $template .= "\n{otros_servicios}";
+        // Texts saved before these placeholders existed still get the notice, at the end.
+        foreach ( [ 'otros_servicios', 'estado_recibo' ] as $tag ) {
+            if ( ! empty( $placeholders[ $tag . '_html' ] ) && false === strpos( $template, '{' . $tag . '}' ) ) {
+                $template .= "\n{" . $tag . '}';
+            }
         }
         $body = wpautop( self::fill( $template, $placeholders, true ) );
 

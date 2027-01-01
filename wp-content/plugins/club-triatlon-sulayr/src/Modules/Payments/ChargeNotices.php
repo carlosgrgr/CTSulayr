@@ -41,6 +41,7 @@ class ChargeNotices {
         return self::send( 'tpv_notice', $receipt, Receipts::outstanding( $receipt ), [
             'dia_cargo' => date_i18n( 'j \d\e F', strtotime( $charge_on ) ),
             'desglose_html' => empty( $items ) ? '' : '<ul>' . implode( '', $items ) . '</ul>',
+            'aviso_monedero_html' => WalletPayments::notice_html( $receipt, $charge_on ),
         ] );
     }
 

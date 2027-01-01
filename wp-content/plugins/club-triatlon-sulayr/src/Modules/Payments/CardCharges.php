@@ -70,7 +70,7 @@ class CardCharges {
         }
 
         // Un cobro a la vez por recibo: dos ejecuciones simultáneas no pasan juntas de aquí.
-        $lock = 'sulayr_tpv_receipt_' . $receipt_id;
+        $lock = TpvTransactions::lock_name( $receipt_id );
         if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) {
             return new \WP_Error( 'sulayr_tpv_in_flight', __( 'Este recibo ya tiene un cobro con tarjeta en curso.', SULAYR_TEXTDOMAIN ) );
         }

@@ -157,7 +157,7 @@ Cerradas con el club el 11 de noviembre de 2026.
 | D44 | Numeración `R-AAAA-NNNN`, correlativa por año, asignada al generar, nunca reutilizada. |
 | D45 | Líneas manuales con concepto e importe positivo o negativo. |
 | D46 | Penalización por retraso con un botón «Aplicar penalización a impagados» desde el día configurado (20 por defecto, 2 € por defecto). |
-| D47 | Pago con el saldo del monedero, total o parcial, marcado por un gestor. Genera un cargo en el monedero. |
+| D47 | Pago con el saldo del monedero, total o parcial, marcado por un gestor. Genera un cargo en el monedero. Ampliada el 1 de enero de 2027: también lo puede hacer el socio desde Mis recibos ([SPEC-COBROS](SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md), sección 18). |
 | D48 | Cuando el precio del tipo de socio es más bajo que el general, el recibo muestra el precio general y una línea «Bonificación <tipo>» con la diferencia. Si es igual o más alto, muestra el precio del tipo. |
 | D49 | Es un recibo, no una factura. Sin IVA. Datos del club configurables (nombre, CIF, dirección, logo). |
 | D50 | La junta siempre tiene recibo, aunque salga a 0 €. Congelados y bajas, no. Un recibo de total 0 queda en «no aplica». |
@@ -422,7 +422,7 @@ Ver D55. Desde la ficha del socio: «Registrar entrega» con casillas de artícu
 
 Se mantiene el CPT `sulayr_wallet`. Sus capacidades pasan a ser propias y solo las tienen el administrador y el gestor de socios. Nuevos conceptos automáticos: retribución de la junta y pago de recibo.
 
-**Aviso por email (28 de diciembre de 2026).** Cada movimiento nuevo, a mano o automático, envía un email al socio (y a su tutor, si tiene) con el tipo (ingreso o cargo), el concepto, el importe con su signo, la fecha y el saldo. Sale una sola vez, al publicar el movimiento: no al editarlo, borrarlo ni restaurarlo. El texto está en Socios → Ajustes → Emails y el envío queda en el registro del socio. Código: `Wallet\WalletNotices`, en `main` (`2d872ce32`), staging y PROD desde el 28 de diciembre de 2026.
+**Aviso por email (28 de diciembre de 2026).** Cada movimiento nuevo, a mano o automático, envía un email al socio (y a su tutor, si tiene) con el tipo (ingreso o cargo), el concepto, el importe con su signo, la fecha y el saldo. Sale una sola vez, al publicar el movimiento: no al editarlo, borrarlo ni restaurarlo. El texto está en Socios → Ajustes → Emails y el envío queda en el registro del socio. Código: `Wallet\WalletNotices`, en `main` (`2d872ce32`), staging y PROD desde el 28 de diciembre de 2026. Si el cargo paga un recibo, el email dice además si queda pagado o cuánto falta ([SPEC-COBROS](SPEC-COBROS_DE_CUOTAS_DESDE_LA_WEB.md), sección 18; pendiente de desplegar).
 
 ---
 

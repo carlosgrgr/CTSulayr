@@ -952,9 +952,26 @@ class Receipts {
             return new \WP_Error( 'sulayr_payment_method', __( 'Los pagos con tarjeta los apunta solo la web cuando el banco los confirma.', SULAYR_TEXTDOMAIN ) );
         }
 
-        $result = self::insert_payment( $id, $amount, $date, $method, $note, get_current_user_id() );
+        if ( self::METHOD_WALLET !== $method ) {
+            $result = self::insert_payment( $id, $amount, $date, $method, $note, get_current_user_id() );
 
-        return is_wp_error( $result ) ? $result : true;
+            return is_wp_error( $result ) ? $result : true;
+        }
+
+        // One wallet payment at a time per member: two at once could spend the same balance.
+        global $wpdb;
+        $receipt = self::get( $id );
+        $lock = 'sulayr_wallet_' . ( null !== $receipt ? (int) $receipt->user_id : 0 );
+        if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 3)', $lock ) ) ) {
+            return new \WP_Error( 'sulayr_payment_wallet', __( 'Hay otro pago con este monedero en curso. Vuelve a intentarlo.', SULAYR_TEXTDOMAIN ) );
+        }
+        try {
+            $result = self::insert_payment( $id, $amount, $date, $method, $note, get_current_user_id() );
+
+            return is_wp_error( $result ) ? $result : true;
+        } finally {
+            $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+        }
     }
 
     /**

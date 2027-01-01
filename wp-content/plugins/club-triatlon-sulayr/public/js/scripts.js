@@ -137,3 +137,50 @@
         window.acf.addAction('ready', lockPlanFields);
     }
 })();
+/* Mi cuenta → Mis recibos: «Pagar con tu monedero». The server checks everything again. */
+document.querySelectorAll( '.sulayr-wallet-pay' ).forEach( function ( form ) {
+    var input = form.querySelector( 'input[name="amount"]' );
+    var note = form.querySelector( '[aria-live]' );
+    var button = form.querySelector( 'button[type="submit"]' );
+    var outstanding = Number( form.dataset.outstanding );
+    var max = Number( form.dataset.max );
+
+    // Same formats as WalletPayments::parse_amount(), in cents; 0 if not valid.
+    function cents() {
+        var text = input.value.replace( /[\s€]/g, '' );
+        if ( /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test( text ) ) {
+            text = text.replace( /\./g, '' );
+        } else if ( ! /^\d{1,6}([.,]\d{1,2})?$/.test( text ) ) {
+            return 0;
+        }
+        var value = Math.round( parseFloat( text.replace( ',', '.' ) ) * 100 );
+        return value <= max ? value : 0;
+    }
+
+    function money( value ) {
+        var parts = ( value / 100 ).toFixed( 2 ).split( '.' );
+        return parts[ 0 ].replace( /\B(?=(\d{3})+$)/g, '.' ) + ',' + parts[ 1 ] + ' €';
+    }
+
+    function rest( value ) {
+        return value >= outstanding ? form.dataset.full : form.dataset.rest.replace( '{importe}', money( outstanding - value ) );
+    }
+
+    function update() {
+        var value = cents();
+        note.textContent = value > 0 ? rest( value ) : form.dataset.invalid;
+        input.setCustomValidity( value > 0 ? '' : form.dataset.invalid );
+    }
+
+    input.addEventListener( 'input', update );
+    update();
+
+    form.addEventListener( 'submit', function ( event ) {
+        var value = cents();
+        if ( ! window.confirm( form.dataset.confirm.replace( '{importe}', money( value ) ).replace( '{resto}', rest( value ) ) ) ) {
+            event.preventDefault();
+            return;
+        }
+        button.disabled = true;
+    } );
+} );

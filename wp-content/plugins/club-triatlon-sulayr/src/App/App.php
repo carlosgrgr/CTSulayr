@@ -185,6 +185,7 @@ class App {
             new \ClubTriatlonSulayr\Modules\Members\Lifecycle\AccountDetails();
             new ImageConsentAccount();
             new \ClubTriatlonSulayr\Modules\Payments\CardAccount();
+            new \ClubTriatlonSulayr\Modules\Payments\WalletAccount();
         }
     }
 

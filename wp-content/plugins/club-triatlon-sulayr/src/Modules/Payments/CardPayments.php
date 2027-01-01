@@ -203,32 +203,44 @@ class CardPayments {
      * @package	club-triatlon-sulayr
      */
     public static function start( int $user_id, int $receipt_id, bool $authorized, string $given_by = MemberConsents::BY_MEMBER ) {
+        global $wpdb;
+
         $config = self::config();
         if ( false === self::is_enabled() ) {
             return new \WP_Error( 'sulayr_tpv_disabled', __( 'El pago con tarjeta todavía no está disponible.', SULAYR_TEXTDOMAIN ) );
         }
 
-        $receipt = Receipts::get( $receipt_id );
-        if ( null === $receipt || (int) $receipt->user_id !== $user_id ) {
-            return new \WP_Error( 'sulayr_tpv_receipt', __( 'Recibo no encontrado.', SULAYR_TEXTDOMAIN ) );
-        }
-        $outstanding = Receipts::outstanding( $receipt );
-        if ( false === Receipts::is_editable( $receipt ) || $outstanding <= 0 ) {
-            return new \WP_Error( 'sulayr_tpv_paid', __( 'Este recibo no tiene nada pendiente.', SULAYR_TEXTDOMAIN ) );
+        // Same lock as the wallet payments and the automatic charges: what is left cannot change before the operation exists.
+        $lock = TpvTransactions::lock_name( $receipt_id );
+        if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 3)', $lock ) ) ) {
+            return new \WP_Error( 'sulayr_tpv_in_flight', __( 'Este recibo ya tiene un cobro con tarjeta en curso.', SULAYR_TEXTDOMAIN ) );
         }
 
-        // Se guarda la tarjeta salvo en una baja (C14), y para guardarla hace falta la autorización (C12).
-        $save_card = false === self::is_left( $user_id );
-        if ( $save_card && false === $authorized ) {
-            return new \WP_Error( 'sulayr_tpv_authorization', __( 'Marca la autorización de cargos para pagar con tarjeta.', SULAYR_TEXTDOMAIN ) );
-        }
-        if ( MemberConsents::BY_GUARDIAN === $given_by && '' === self::guardian_name( $user_id ) ) {
-            $given_by = MemberConsents::BY_MEMBER;
-        }
+        try {
+            $receipt = Receipts::get( $receipt_id );
+            if ( null === $receipt || (int) $receipt->user_id !== $user_id ) {
+                return new \WP_Error( 'sulayr_tpv_receipt', __( 'Recibo no encontrado.', SULAYR_TEXTDOMAIN ) );
+            }
+            $outstanding = Receipts::outstanding( $receipt );
+            if ( false === Receipts::is_editable( $receipt ) || $outstanding <= 0 ) {
+                return new \WP_Error( 'sulayr_tpv_paid', __( 'Este recibo no tiene nada pendiente.', SULAYR_TEXTDOMAIN ) );
+            }
 
-        $transaction = TpvTransactions::create( $user_id, TpvTransactions::TYPE_MANUAL, $outstanding, $receipt_id );
-        if ( is_wp_error( $transaction ) ) {
-            return $transaction;
+            // Se guarda la tarjeta salvo en una baja (C14), y para guardarla hace falta la autorización (C12).
+            $save_card = false === self::is_left( $user_id );
+            if ( $save_card && false === $authorized ) {
+                return new \WP_Error( 'sulayr_tpv_authorization', __( 'Marca la autorización de cargos para pagar con tarjeta.', SULAYR_TEXTDOMAIN ) );
+            }
+            if ( MemberConsents::BY_GUARDIAN === $given_by && '' === self::guardian_name( $user_id ) ) {
+                $given_by = MemberConsents::BY_MEMBER;
+            }
+
+            $transaction = TpvTransactions::create( $user_id, TpvTransactions::TYPE_MANUAL, $outstanding, $receipt_id );
+            if ( is_wp_error( $transaction ) ) {
+                return $transaction;
+            }
+        } finally {
+            $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
         }
 
         if ( $save_card ) {

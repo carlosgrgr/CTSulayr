@@ -1,7 +1,7 @@
 # SPEC — Pago online: cuotas y tienda con TPV virtual
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr` (web del club, blog 1)
-**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Subido a staging y probado allí con el TPV del club en el entorno de pruebas el 1 de diciembre de 2026, con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md): todo correcto (secciones 13.3 y 14.3). En la rama `staging` (merge `8f0fc5da3`). No está en `main` ni en PROD. El 1 de diciembre de 2026 la junta aprobó los textos legales (autorización y política v2) y el club pidió las credenciales reales; el despliegue en PROD sigue [pago-online/despliegue-prod.md](pago-online/despliegue-prod.md). **En PROD desde el 1 de diciembre de 2026** (`main`, `0e0245a87` y `a2adfb3bc`), con el TPV en el entorno real: la tienda cobra con tarjeta (compra aceptada y denegada probadas); el pago de cuotas está **en pausa** (`SULAYR_REDSYS_FEES_PAUSED`) porque el terminal real da `SIS0298` al guardar la tarjeta (sin «Tarjeta en Archivo»), pendiente de que lo active CBNK (sección 16). **El 9 de diciembre de 2026 CBNK activó el pago recurrente**, se quitó la pausa, la tarjeta guardada y el cobro MIT con dinero real fueron correctos y empezó el piloto (C25, sección 16.2).
+**Estado:** Definida el 17 de noviembre de 2026. Decisiones C1 a C30 cerradas con el club (sección 3). Parte B en desarrollo en la rama `pago-online-parte-b`: pasos B1 y B2 hechos y probados en local el 17 de noviembre de 2026, también a mano en el navegador; paso B3 (cobro con la tarjeta guardada) hecho el 23 de noviembre de 2026 y probado contra el entorno de pruebas de Redsys (sección 11). Parte C en desarrollo en la rama `pago-online-parte-c`, que sale de `pago-online-parte-b`: pasos C1 (cobro mensual) y C2 (pantallas) hechos y probados en local el 23 de noviembre de 2026 (sección 12). No está en `main` ni en PROD. El banco dio de alta el TPV virtual el 23 de noviembre de 2026, con el contrato ya firmado. Las credenciales de pruebas del club llegaron por email el 24 de noviembre de 2026 (comercio 186032504, terminal 001) y la prueba de punta a punta con ellas salió bien ese día, cobro MIT incluido (sección 11.2). El terminal sigue en el entorno de pruebas. Subido a staging el 25 de noviembre de 2026 con la guía [pago-online/despliegue-staging.md](pago-online/despliegue-staging.md). Allí fueron correctos el pago desde Mis recibos, el cobro con la tarjeta guardada y la venta denegada (sección 11.2). El cobro mensual, lanzado con `wp-cron.php`, también fue correcto. Pruebas en staging terminadas. El 1 de diciembre de 2026 el club respondió las preguntas al técnico (sección 10): la validación sin importe para guardar o cambiar la tarjeta (C11) se puede hacer. C11 implementado en la rama `pago-online-c11` (sale de `pago-online-parte-c`) y probado en local el 1 de diciembre de 2026 (sección 13). En la misma rama, ese día: parte A, la tienda con tarjeta, configurada y probada en local (sección 14), y L18 y L19 de [SPEC-PROTECCION-DE-DATOS.md](SPEC-PROTECCION-DE-DATOS.md). Subido a staging y probado allí con el TPV del club en el entorno de pruebas el 1 de diciembre de 2026, con [pago-online/despliegue-staging-2.md](pago-online/despliegue-staging-2.md): todo correcto (secciones 13.3 y 14.3). En la rama `staging` (merge `8f0fc5da3`). No está en `main` ni en PROD. El 1 de diciembre de 2026 la junta aprobó los textos legales (autorización y política v2) y el club pidió las credenciales reales; el despliegue en PROD sigue [pago-online/despliegue-prod.md](pago-online/despliegue-prod.md). **En PROD desde el 1 de diciembre de 2026** (`main`, `0e0245a87` y `a2adfb3bc`), con el TPV en el entorno real: la tienda cobra con tarjeta (compra aceptada y denegada probadas); el pago de cuotas está **en pausa** (`SULAYR_REDSYS_FEES_PAUSED`) porque el terminal real da `SIS0298` al guardar la tarjeta (sin «Tarjeta en Archivo»), pendiente de que lo active CBNK (sección 16). **El 9 de diciembre de 2026 CBNK activó el pago recurrente**, se quitó la pausa, la tarjeta guardada y el cobro MIT con dinero real fueron correctos y empezó el piloto (C25, sección 16.2). **Pago de recibos con el monedero desde Mis recibos** (sección 18): programado y probado el 1 de enero de 2027 en la rama `feature/wallet-receipt-payment`; pendiente de merge en `staging` y `main` y de desplegar, después del 11 de enero de 2027.
 **Fecha:** 17 de noviembre de 2026 (borrador inicial del 28 de octubre de 2026)
 
 El club cobrará con el TPV virtual de su banco (Redsys) dos cosas: las cuotas mensuales de los socios, con la tarjeta guardada y sin que el socio tenga que hacer nada cada mes, y los pedidos de la tienda. Esta spec se apoya en [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md), que ya genera los recibos mensuales y lleva el control manual de pagos. Esta spec no cambia cómo se calcula un recibo: solo cómo se paga.
@@ -122,7 +122,7 @@ Cerradas con el club el 17 de noviembre de 2026. C2, C5, C9, C12, C13, C17, C22 
 | C15 | Los recibos se siguen generando el día 1 (D39). El cobro con tarjeta es el **día 5**. Los dos días son configurables. |
 | C16 | El cobro necesita aprobación: un gestor pulsa **«Aprobar cobro de <mes>»** después de revisar los recibos. Si se aprueba antes del día de cobro, se cobra ese día. Si se aprueba después, se cobra al momento. Si el día de cobro llega sin aprobar, no se cobra nada y se avisa al email del club. |
 | C17 | Entran en el cobro los recibos del mes en estado pendiente o parcial, de socios con medio «Tarjeta (TPV)» y tarjeta activa. Se cobra lo pendiente (total menos pagos ya apuntados). No entran los recibos «no aplica», anulados ni pagados, ni los de meses anteriores. |
-| C18 | El monedero no se descuenta solo. Si hay que pagar con monedero, el gestor lo apunta antes de aprobar, como hoy (D47). |
+| C18 | El monedero no se descuenta solo. Lo usa el socio desde Mis recibos (sección 18) o lo apunta un gestor, como hasta ahora (D47). |
 | C19 | Si falla un cobro: email al socio con enlace para pagar o cambiar la tarjeta y **2 reintentos**, a los 3 y a los 6 días. Tras el último fallo se avisa al club. La penalización del día 20 no cambia (D46). |
 
 ### Altas y pagos manuales
@@ -225,7 +225,7 @@ Lo usan el cobro mensual, los reintentos y el cobro de un recibo concreto (C22).
 | Día | Qué pasa |
 |---|---|
 | 1 | Se generan los recibos (como hoy). |
-| 1 a 4 | El gestor revisa: recibos desfasados, pagos con monedero, excepciones. Pulsa «Aprobar cobro». Cada socio con medio «Tarjeta (TPV)» recibe el aviso previo (C23). |
+| 1 a 4 | El gestor revisa: recibos desfasados, pagos con monedero, excepciones. Pulsa «Aprobar cobro». Cada socio con medio «Tarjeta (TPV)» recibe el aviso previo (C23). Desde la aprobación, el socio puede pagar todo o parte con su monedero (sección 18). |
 | 5 | La tarea diaria cobra los recibos aprobados (C17). Email de cobro realizado o fallido. |
 | 8 y 11 | Reintentos de los fallidos (C19). Tras el último, aviso al club. |
 | 20 | Día límite: impagado y penalización, como hoy (D46). |
@@ -257,6 +257,7 @@ WP-Cron depende de las visitas. En PROD se usa una tarea cron del servidor que l
 En la pestaña «Mis recibos» (20.8 de la spec de altas):
 
 - Botón «Pagar con tarjeta» en cada recibo pendiente o parcial (C21), salvo que tenga una transacción en curso.
+- «Pagar con tu monedero» en los recibos que lo admitan, si el socio tiene saldo (sección 18).
 - Bloque «Mi tarjeta»: tarjeta enmascarada y caducidad, «Cambiar tarjeta» (guardar otra, C11 y C13) y «Quitar tarjeta» (discreto, dentro del desplegable «Dejar de pagar con tarjeta»; sección 17). Si no tiene, «Guardar tarjeta», con la casilla de autorización (C12).
 - Si el medio de cobro es «Tarjeta (TPV)», texto con el día de cobro del mes y aviso si no hay tarjeta activa.
 
@@ -668,3 +669,49 @@ Pedido por el club: que los socios no quiten la tarjeta con facilidad. No se qui
 Sin cambios en la autorización, en la política de privacidad ni en lo que pasa al quitarla (revocación en `cargos_recurrentes` y email al club, C13). Textos aprobados por el club el 11 de diciembre de 2026.
 
 Pruebas: `check-pagos.php` pasa a 134 comprobaciones (una nueva: «Quitar tarjeta» dentro del desplegable cerrado y sin aspecto de botón), en verde.
+
+---
+
+## 18. Pagar recibos con el monedero desde Mis recibos (1 de enero de 2027)
+
+**Estado:** Programado y probado el 1 de enero de 2027 en la rama `feature/wallet-receipt-payment`; pendiente de merge en `staging` y `main` y de desplegar. Se desplegará después del 11 de enero de 2027, cuando acaben los reintentos de enero, para no tocar los pagos durante el primer cobro mensual completo. Hasta entonces, el monedero lo apunta un gestor.
+
+Pedido por el club: que el socio pague todo o parte de un recibo con su saldo, sin pedírselo a un gestor. Amplía D47 y C18.
+
+### 18.1. Decisiones
+
+| # | Decisión |
+|---|---|
+| W1 | El recibo del mes se puede pagar con el monedero desde que se aprueba el cobro hasta las 23:59 del día anterior al día de cobro. Sin aprobar, no. Si se anula la aprobación, se cierra y los pagos hechos se conservan. |
+| W2 | El día de cobro se cierra hasta que termina el cobro. Después se abre otra vez si queda algo pendiente (cobro fallido o socio sin tarjeta). Si se aprueba en el día de cobro o más tarde, no hay plazo previo. |
+| W3 | Los recibos de meses anteriores con algo pendiente se pueden pagar siempre. |
+| W4 | Lo puede usar cualquier socio con saldo: activo, congelado o de baja, con tarjeta o con «Otro medio». Los de baja conservan el acceso a Mi cuenta (C-j de la spec de altas). |
+| W5 | El socio elige el importe. Sale puesto el máximo (lo pendiente o su saldo, lo que sea menor) y debajo se ve cuánto quedará y si irá a la tarjeta. Antes de pagar hay una confirmación. |
+| W6 | El socio no puede deshacerlo. Un gestor borra el pago con motivo y el importe vuelve al monedero, como hasta ahora. |
+| W7 | El cobro del día 5 y los reintentos cargan solo lo que falte. Si el monedero lo cubre todo, no hay cargo. |
+| W8 | El email del movimiento del monedero dice además si el recibo queda pagado o cuánto queda y, si toca, qué día se cargará en la tarjeta. Vale también para los pagos que apunta un gestor. El club no recibe email: lo ve en el recibo y en el registro. |
+| W9 | El aviso previo del cobro (C23) gana el marcador `{aviso_monedero}`: saldo, último día y enlace a Mis recibos. Solo sale a quien tiene saldo y si aún hay plazo. |
+
+### 18.2. Implementación
+
+| Qué | Dónde | Notas |
+|---|---|---|
+| Reglas y pago | `Payments\WalletPayments` | `is_open()` (W1 a W3), `max_amount()`, `pay()`, `status_text()`, `notice_html()`. El pago se apunta con `Receipts::add_payment()` y el medio `monedero`, a nombre del socio y con la nota «Pagado por el socio desde Mis recibos». |
+| Pantalla | `Payments\WalletAccount`, `public/js/scripts.js`, `public/css/styles.css` | Formulario dentro de cada recibo, antes de «Pagar con tarjeta» (ganchos `sulayr_receipt_account_actions` y `sulayr_receipts_account_top`). El script solo actualiza el texto y pide confirmación; el servidor lo comprueba todo otra vez. |
+| Bloqueos | `TpvTransactions::lock_name()`, `Receipts::add_payment()` | El pago con monedero, el inicio del pago con tarjeta (`CardPayments::start()`) y el cobro con la tarjeta guardada usan el mismo bloqueo de MySQL por recibo. Los pagos con monedero, también los del gestor, llevan además uno por socio, para no gastar dos veces el mismo saldo. Con una operación de tarjeta en curso no se puede pagar (30 minutos como máximo si se abandonó la página del banco). |
+| Formulario repetido | `WalletPayments::pay()` | El formulario envía lo pendiente que enseñaba. Si ya no coincide, no se paga nada y se pide revisarlo. |
+| Emails | `Wallet\WalletNotices`, `ChargeNotices::notice()` | `{estado_recibo}` sale al final si el texto guardado no lo tiene. `{aviso_monedero}` no: hay que ponerlo en Socios → Ajustes → Emails. |
+
+Sin cambios de esquema ni datos personales nuevos.
+
+### 18.3. Pruebas
+
+Hechas el 1 de enero de 2027 en un WordPress temporal de un solo sitio, con datos inventados y Redsys simulado: `tests/wp/check-wallet-payments.php` (37 comprobaciones), `check-pagos.php`, `check-cobro-mensual.php`, `check-gestion-socios-fase2.php`, `check-subsidies.php` y PHPUnit, en verde. Las 15 comprobaciones de `check-wallet-notices.php` pasan, pero su limpieza final necesita multisitio. En el navegador, a 1280 y 390 px: cambiar el importe, importes no válidos, cancelar, pagar una parte y pagar el resto del saldo.
+
+Pendiente en staging: ver el formulario con los estilos reales de la web y hacer un pago.
+
+### 18.4. Despliegue
+
+1. Desplegar después del 11 de enero de 2027. No hay migraciones.
+2. En Socios → Ajustes → Emails, en «Tarjeta: aviso previo del cargo», sustituir el párrafo escrito a mano sobre el monedero por `{aviso_monedero}`, solo en una línea. Hay que hacerlo antes de aprobar el cobro de febrero.
+3. Opcional: en «Nuevo movimiento del monedero», poner `{estado_recibo}` donde se quiera; si no, sale al final.
