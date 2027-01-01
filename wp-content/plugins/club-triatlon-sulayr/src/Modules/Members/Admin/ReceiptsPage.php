@@ -777,13 +777,13 @@ class ReceiptsPage {
         } else {
             echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Subvención', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Motivo', SULAYR_TEXTDOMAIN ) . '</th><th></th></tr></thead><tbody>';
             foreach ( $subsidies as $subsidy ) {
-                printf( '<tr><td>%s</td><td>%s</td><td>', esc_html( Subsidies::describe( $subsidy ) ), esc_html( (string) $subsidy->reason ) );
+                printf( '<tr><td>%s</td><td>%s</td><td><div class="sulayr-subsidy-actions">', esc_html( Subsidies::describe( $subsidy ) ), esc_html( (string) $subsidy->reason ) );
                 if ( null === $subsidy->end_date || (string) $subsidy->end_date >= current_time( 'Y-m-d' ) ) {
                     $this->open_form( 'subvencion_fin', [ 'user_id' => $user_id, 'subsidy_id' => (int) $subsidy->id, 'back' => $back . '#subvenciones' ], 'sulayr-inline' );
                     printf( '%s <input type="month" name="end_month" value="%s" required> <button type="submit" class="button button-small">%s</button></form>', esc_html__( 'Último mes:', SULAYR_TEXTDOMAIN ), esc_attr( current_time( 'Y-m' ) ), esc_html__( 'Terminar', SULAYR_TEXTDOMAIN ) );
                 }
                 $this->button( 'subvencion_borrar', __( 'Eliminar', SULAYR_TEXTDOMAIN ), [ 'user_id' => $user_id, 'subsidy_id' => (int) $subsidy->id, 'back' => $back . '#subvenciones' ], 'button-small', __( '¿Eliminar esta subvención desde su primer mes? El recibo de este mes se vuelve a calcular sin ella si no está pagado. Los de meses anteriores en los que se aplicó saldrán como desfasados.', SULAYR_TEXTDOMAIN ) );
-                echo '</td></tr><tr><td colspan="3">';
+                echo '</div></td></tr><tr><td colspan="3">';
                 printf( '<details><summary>%s</summary>', esc_html( sprintf( __( 'Editar «%s»', SULAYR_TEXTDOMAIN ), (string) $subsidy->reason ) ) );
                 $this->render_subsidy_form( $user_id, $back, $subsidy );
                 echo '</details></td></tr>';
