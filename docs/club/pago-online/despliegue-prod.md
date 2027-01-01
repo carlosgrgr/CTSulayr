@@ -52,7 +52,7 @@ El piloto fue bien y el club decidió pasar a todos a la tarjeta **ya en diciemb
 3. Aviso a todos el 9 de diciembre de 2026 por email (CCO) y WhatsApp: [EMAIL-SOCIOS-PAGO-TARJETA.html](EMAIL-SOCIOS-PAGO-TARJETA.html) y [WHATSAPP-SOCIOS-PAGO-TARJETA.txt](WHATSAPP-SOCIOS-PAGO-TARJETA.txt), con la fecha límite para guardar la tarjeta.
 4. **Pendiente:** cuando hayan guardado la tarjeta, cobrar cada recibo de diciembre desde Socios → Recibos (apuntar antes como pagado lo que se haya pagado por otro medio). Un cobro fallido antes del 12 de diciembre se reintenta solo el 12 y el 15 (son los reintentos del cobro aprobado el 9); después, sin reintento automático. Quien no guarde la tarjeta paga desde Mis recibos.
 5. **Enero:** primer mes con el flujo completo para todos (aprobar del 1 al 4, aviso y cargo el día 5).
-6. Dar de baja las cuotas en SportEasy y, después, quitarlo de la política de privacidad, del RAT y de la documentación.
+6. ~~Dar de baja las cuotas en SportEasy y, después, quitarlo de la política de privacidad, del RAT y de la documentación.~~ Hecho: baja confirmada por el club el 1 de enero de 2027. La política v3 y el RAT del 30 de diciembre de 2026 ya no lo nombran (el RAT está pendiente de la firma de la junta). También se quitó de Socios → Ajustes en PROD (confirmado por el club el 1 de enero de 2027).
 
 Durante el despliegue, la junta preparó también el borrador del registro de actividades de tratamiento (SPEC-PROTECCION-DE-DATOS §8.1), en Drive.
 
