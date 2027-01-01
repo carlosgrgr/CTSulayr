@@ -124,6 +124,9 @@ class BrandStyles {
             .sulayr-brand-block{background:#fff;border:1px solid var(--s-linea);border-radius:6px;padding:4px 20px 16px;margin:20px 0;max-width:1100px}
             .sulayr-brand .sulayr-daily{background:var(--s-nieve);border-left:3px solid var(--s-menta);padding:2px 12px;margin:8px 0 12px;max-width:1100px}
             .sulayr-inline{display:inline-block;margin:0 4px 4px 0}
+            .sulayr-subsidy-actions,.sulayr-subsidy-actions .sulayr-inline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+            .sulayr-subsidy-actions .sulayr-inline{margin:0}
+            .sulayr-subsidy-actions .button.button-small{margin:0}
             .sulayr-receipt-status,.sulayr-receipt-outdated{display:inline-block;padding:2px 8px;border-radius:4px;font-family:"JetBrains Mono",Consolas,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:#F3F7FA;color:#0B1638;border:1px solid #D6DCE5}
             .sulayr-receipt-pagado{background:#1EE8A3;border-color:#1EE8A3}
             .sulayr-receipt-parcial{background:#4FE6F2;border-color:#4FE6F2}

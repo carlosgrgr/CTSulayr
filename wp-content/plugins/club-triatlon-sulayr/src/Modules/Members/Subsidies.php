@@ -38,6 +38,106 @@ class Subsidies {
     public static function create( int $user_id, string $mode, float $value, array $service_ids, string $start, string $end, string $reason ) {
         global $wpdb;
 
+        $data = self::validated( $mode, $value, $service_ids, $start, $end, $reason );
+        if ( is_wp_error( $data ) ) {
+            return $data;
+        }
+
+        $wpdb->insert( self::table(), $data + [
+            'user_id' => $user_id,
+            'created_by' => get_current_user_id(),
+            'created_at' => current_time( 'mysql' ),
+        ] );
+        $id = (int) $wpdb->insert_id;
+
+        MemberLog::record( $user_id, MemberLog::AREA_RECEIPTS, __( 'Subvención', SULAYR_TEXTDOMAIN ), '', self::describe( self::get( $id ) ), $data['reason'] );
+        do_action( 'sulayr_member_history_changed', $user_id );
+
+        return $id;
+    }
+
+    /**
+     * Edits a subsidy in place, from its first month.
+     *
+     * Past months are recalculated with the new data too: their receipts are
+     * flagged as outdated when the amounts no longer match.
+     *
+     * @param   int    $id          Subsidy.
+     * @param   string $mode        MODE_*.
+     * @param   float  $value       Percentage or amount.
+     * @param   int[]  $service_ids Services (empty = all).
+     * @param   string $start       From (Y-m-d).
+     * @param   string $end         To (Y-m-d) or ''.
+     * @param   string $reason      Reason, shown on the receipt.
+     * @return 	true|\WP_Error
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function update( int $id, string $mode, float $value, array $service_ids, string $start, string $end, string $reason ) {
+        global $wpdb;
+
+        $row = self::get( $id );
+        if ( null === $row ) {
+            return new \WP_Error( 'sulayr_subsidy', __( 'Subvención no encontrada.', SULAYR_TEXTDOMAIN ) );
+        }
+        $data = self::validated( $mode, $value, $service_ids, $start, $end, $reason );
+        if ( is_wp_error( $data ) ) {
+            return $data;
+        }
+
+        if ( false === $wpdb->update( self::table(), $data, [ 'id' => $id ] ) ) {
+            return new \WP_Error( 'sulayr_subsidy', __( 'No se ha podido guardar la subvención.', SULAYR_TEXTDOMAIN ) );
+        }
+
+        $old = self::describe_with_reason( $row );
+        $new = self::describe_with_reason( self::get( $id ) );
+        if ( $old !== $new ) {
+            MemberLog::record( (int) $row->user_id, MemberLog::AREA_RECEIPTS, __( 'Subvención', SULAYR_TEXTDOMAIN ), $old, $new, __( 'Editada', SULAYR_TEXTDOMAIN ) );
+            do_action( 'sulayr_member_history_changed', (int) $row->user_id );
+        }
+
+        return true;
+    }
+
+    /**
+     * Deletes a subsidy as if it had never existed. The member log keeps it.
+     *
+     * @param   int $id Subsidy.
+     * @return 	true|\WP_Error
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function delete( int $id ) {
+        global $wpdb;
+
+        $row = self::get( $id );
+        if ( null === $row ) {
+            return new \WP_Error( 'sulayr_subsidy', __( 'Subvención no encontrada.', SULAYR_TEXTDOMAIN ) );
+        }
+
+        if ( false === $wpdb->delete( self::table(), [ 'id' => $id ], [ '%d' ] ) ) {
+            return new \WP_Error( 'sulayr_subsidy', __( 'No se ha podido eliminar la subvención.', SULAYR_TEXTDOMAIN ) );
+        }
+        MemberLog::record( (int) $row->user_id, MemberLog::AREA_RECEIPTS, __( 'Subvención', SULAYR_TEXTDOMAIN ), self::describe_with_reason( $row ), __( 'Eliminada', SULAYR_TEXTDOMAIN ) );
+        do_action( 'sulayr_member_history_changed', (int) $row->user_id );
+
+        return true;
+    }
+
+    /**
+     * Checks the data of a subsidy and returns it as table columns.
+     *
+     * @param   string $mode        MODE_*.
+     * @param   float  $value       Percentage or amount.
+     * @param   int[]  $service_ids Services (empty = all).
+     * @param   string $start       From (Y-m-d).
+     * @param   string $end         To (Y-m-d) or ''.
+     * @param   string $reason      Reason.
+     * @return 	array<string, mixed>|\WP_Error
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function validated( string $mode, float $value, array $service_ids, string $start, string $end, string $reason ) {
         $reason = trim( $reason );
         if ( false === in_array( $mode, [ self::MODE_PERCENT, self::MODE_AMOUNT ], true ) || $value <= 0 || ( self::MODE_PERCENT === $mode && $value > 100 ) ) {
             return new \WP_Error( 'sulayr_subsidy_value', __( 'Indica un porcentaje entre 0 y 100 o un importe mayor que 0.', SULAYR_TEXTDOMAIN ) );
@@ -49,23 +149,14 @@ class Subsidies {
             return new \WP_Error( 'sulayr_subsidy_reason', __( 'Escribe el motivo de la subvención.', SULAYR_TEXTDOMAIN ) );
         }
 
-        $wpdb->insert( self::table(), [
-            'user_id' => $user_id,
+        return [
             'mode' => $mode,
             'value' => round( $value, 2 ),
             'service_ids' => implode( ',', array_map( 'intval', $service_ids ) ),
             'start_date' => $start,
             'end_date' => '' !== $end ? $end : null,
-            'reason' => substr( $reason, 0, 255 ),
-            'created_by' => get_current_user_id(),
-            'created_at' => current_time( 'mysql' ),
-        ] );
-        $id = (int) $wpdb->insert_id;
-
-        MemberLog::record( $user_id, MemberLog::AREA_RECEIPTS, __( 'Subvención', SULAYR_TEXTDOMAIN ), '', self::describe( self::get( $id ) ), $reason );
-        do_action( 'sulayr_member_history_changed', $user_id );
-
-        return $id;
+            'reason' => mb_substr( $reason, 0, 255 ),
+        ];
     }
 
     /**
@@ -151,6 +242,21 @@ class Subsidies {
     }
 
     /**
+     * True if the subsidy applies in a month.
+     *
+     * @param   object|null $row    Subsidy.
+     * @param   string      $period YYYY-MM.
+     * @return 	bool
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function covers_month( ?object $row, string $period ): bool {
+        return null !== $row
+            && substr( (string) $row->start_date, 0, 7 ) <= $period
+            && ( null === $row->end_date || substr( (string) $row->end_date, 0, 7 ) >= $period );
+    }
+
+    /**
      * Servicios afectados (vacío = todos).
      *
      * @param   object $row Subvención.
@@ -187,6 +293,18 @@ class Subsidies {
             MemberDates::show( (string) $row->start_date ),
             null === $row->end_date ? __( 'sin fin', SULAYR_TEXTDOMAIN ) : MemberDates::show( (string) $row->end_date )
         );
+    }
+
+    /**
+     * Short text with the reason, for the member log.
+     *
+     * @param   object|null $row Subsidy.
+     * @return 	string
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function describe_with_reason( ?object $row ): string {
+        return null === $row ? '' : sprintf( '«%s»: %s', (string) $row->reason, self::describe( $row ) );
     }
 
     /**
