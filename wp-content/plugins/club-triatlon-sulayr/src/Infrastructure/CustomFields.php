@@ -16,6 +16,7 @@ class CustomFields
     const USER_PROFILE_MEMBERSHIP_PLAN = 'sulayr_user_membership_plan';
     const USER_PROFILE_TRAINING_TYPE = 'sulayr_user_training_type';
     const USER_PROFILE_SWIMMING = 'sulayr_user_swimming';
+    const USER_SWIMMING_REDUCED = 'sulayr_user_swimming_reduced';
     const USER_PROFILE_ATHLETE_STATUS = 'sulayr_user_athlete_status';
     /** Miembro de la directiva: solo paga suscripción natación directiva (29,50 €). Solo editable por administrador. */
     const USER_PROFILE_IS_DIRECTIVE = 'sulayr_user_is_directive';
@@ -55,6 +56,8 @@ class CustomFields
     const SERVICE_PRICE_MEMBER_TYPE = 'member_type';
     const SERVICE_PRICE_AMOUNT = 'amount';
     const SERVICE_PRICE_VALID_FROM = 'valid_from';
+    const SERVICE_COMBO_PRICES = 'sulayr_service_combo_prices';
+    const SERVICE_COMBO_WITH = 'with_service';
     const SERVICE_PRORATED = 'sulayr_service_prorated';
     const SERVICE_CANCEL_ON_FREEZE = 'sulayr_service_cancel_on_freeze';
     const SERVICE_PUBLIC = 'sulayr_service_public';

@@ -11,8 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * La sincronización automática de sulayr-reservas solo corre cuando guarda un
  * administrador. Para que también funcione cuando aprueba un gestor de socios
  * o la tarea diaria, se llama a su servicio directamente si el plugin está
- * activo. Reservas no se modifica: sigue leyendo sulayr_user_swimming y
- * sulayr_user_athlete_status.
+ * activo. Reservas lee sulayr_user_swimming, sulayr_user_athlete_status y
+ * sulayr_user_swimming_reduced (spec 26).
  */
 class ReservationsSync {
 
@@ -39,5 +39,19 @@ class ReservationsSync {
         }
 
         return is_object( $result ) && method_exists( $result, 'result' ) && 'failed' !== $result->result();
+    }
+
+    /**
+     * Weekly sessions the bookings site gives a club swimmer.
+     *
+     * @param   bool $reduced Reduced rate.
+     * @return 	int|null null if the bookings plugin is not active.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function weekly_limit( bool $reduced ): ?int {
+        $class = '\\SulayrReservas\\Swimmers\\WeeklyLimit';
+
+        return class_exists( $class ) && method_exists( $class, 'forClub' ) ? (int) $class::forClub( $reduced ) : null;
     }
 }

@@ -285,6 +285,13 @@ class ChangeComparison {
             $first = 0 === $i ? $period . '-01' : MemberDates::first_of_month_after( $today, $i );
             $month = substr( $first, 0, 7 );
             $amounts = [];
+            $combos = [];
+            foreach ( array_keys( $services ) as $id ) {
+                $combo = ServiceCatalog::combo_amounts( ServiceCatalog::get( $id ), $first );
+                if ( ! empty( $combo ) ) {
+                    $combos[ $id ] = $combo;
+                }
+            }
             foreach ( $types as $type ) {
                 foreach ( ReceiptCalculator::catalog_for( array_keys( $services ), $type, $first ) as $id => $entry ) {
                     if ( null !== $entry['price'] ) {
@@ -294,6 +301,9 @@ class ChangeComparison {
             }
             $months[ $month ] = [
                 'amounts' => $amounts,
+                'combos' => (object) array_map( function ( array $combo ) {
+                    return (object) $combo;
+                }, $combos ),
                 'subsidies' => ReceiptCalculator::subsidies_in( $user_id, $first, ( new \DateTimeImmutable( $first ) )->format( 'Y-m-t' ) ),
                 'label' => MemberDates::show( $first ),
             ];

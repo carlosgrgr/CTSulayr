@@ -2,6 +2,8 @@
 
 namespace SulayrReservas\Swimmers;
 
+use SulayrReservas\Billing\SummaryFormatter;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -66,7 +68,7 @@ class CsvExporter {
 			$lines[] = array(
 				(string) $row->first_name,
 				(string) $row->last_name,
-				1 === (int) $row->linked_to_club ? 'Sulayr' : 'CN Nazarí',
+				SummaryFormatter::userType( $row ),
 			);
 		}
 

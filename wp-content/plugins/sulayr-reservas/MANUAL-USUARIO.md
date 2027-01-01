@@ -256,7 +256,7 @@ También se lanza al guardar el perfil de un deportista, si quien guarda es admi
 
 El resultado aparece en un aviso. Si algo falla, se puede volver a pulsar el botón. No se reintenta solo.
 
-Un campo que en el club esté vacío sustituye al valor que hubiera en reservas. La próxima sincronización vuelve a copiar nombre, apellidos, correo, teléfono y DNI del club. No cambia el límite semanal ni la fotografía de reservas. Si la sincronización crea la ficha, el límite empieza en 2.
+Un campo que en el club esté vacío sustituye al valor que hubiera en reservas. La próxima sincronización vuelve a copiar nombre, apellidos, correo, teléfono y DNI del club. No cambia el límite semanal ni la fotografía de reservas. Si el deportista entra en la tarifa reducida del club (natación y competición), su límite pasa a 1 sesión; si sale de ella, vuelve a 2. Si la sincronización crea la ficha, el límite empieza en 2.
 
 Si alguien confirma un correo nuevo y después el club sigue teniendo el anterior, la siguiente sincronización deja otra vez el correo del club.
 

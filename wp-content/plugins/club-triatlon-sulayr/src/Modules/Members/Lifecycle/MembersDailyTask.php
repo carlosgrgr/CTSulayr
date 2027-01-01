@@ -94,6 +94,8 @@ class MembersDailyTask {
             }
         }
 
+        $updated += ReservationsAccess::refresh_reduced();
+
         $purged = JoinRequests::purge_expired(
             (int) MemberSettings::get( 'retention_rejected_days' ),
             (int) MemberSettings::get( 'retention_pending_days' )
