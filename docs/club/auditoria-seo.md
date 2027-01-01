@@ -81,7 +81,7 @@
 | 22 | **Baja** | Higiene del `<head>` | En la portada: `meta generator` de WordPress 7.2 y WooCommerce 11.3.2, `xmlrpc.php?rsd`, `rel=shortlink`, feed de comentarios y emojis. En `wpseo`, todas las opciones `remove_*` del rastreo están a `false`. | Ruido de rastreo y exposición de versiones. | Yoast → Ajustes → Optimización del rastreo: quitar el *shortlink*, RSD/WLW, *generator*, los emojis, el feed de comentarios y los feeds de etiquetas y autores. |
 | 23 | **Baja** | Paginación | `https://clubtriatlonsulayr.com/page/2/` da 200 con la portada repetida y `canonical` a `/`. | Bajo, porque el `canonical` lo resuelve. | Opcional: devolver 404 en `/page/N/` de una portada estática. |
 | 24 | **Baja** | Verificación | En el volcado, `wpseo`: `googleverify` y `msverify` vacíos y `semrush_country_code = "us"`. | Solo afecta si Search Console no está verificado por DNS. | Confirmar la verificación de la propiedad de dominio en Search Console y Bing Webmaster Tools (importable desde GSC). Si se usa Semrush, poner el país `es`. |
-| 25 | **Baja** | Rendimiento / CLS | `/tienda/` en móvil: CLS de 0,208 en PageSpeed (29 de diciembre de 2026). La portada y `/hazte-socio/` dan 0. | El contenido se mueve al cargar. Sin datos de usuarios reales, solo es una medida de laboratorio. | Buscar qué elemento se mueve antes de decidir nada; la causa no se ha investigado. |
+| 25 | **Baja** | Rendimiento / CLS | `/tienda/` en móvil: CLS de 0,208 en PageSpeed (29 de diciembre de 2026). La portada y `/hazte-socio/` dan 0. | El contenido se mueve al cargar. Sin datos de usuarios reales, solo es una medida de laboratorio. | ✅ Resuelto en PROD el 30 de diciembre de 2026: 0,256 → 0,015 en laboratorio propio (sección 3, punto 12). |
 
 **Correcto (sin acción):**
 - `robots.txt` mínimo y con su sitemap.
@@ -163,7 +163,7 @@
 9. Refrescar el contenido local desde `docs/db_prod/` si se quiere auditar el contenido en local.
 10. ✅ Search Console y Bing (#24), revisados el 29 de diciembre de 2026. Resultados en la sección 4.
 11. ✅ Redirección 301 de las entradas con fecha en la URL (`/blog/AAAA/MM/DD/entrada/` → `/blog/entrada/`), que daban 404. En el `.htaccess` de PROD desde el 29 de diciembre de 2026 (regla en la sección 5), comprobada con las seis entradas: un solo salto y 200.
-12. CLS de la tienda en móvil (#25): sin investigar.
+12. ✅ CLS de la tienda en móvil (#25). En PROD desde el 30 de diciembre de 2026, en el tema hijo. El panel «Categorías» se pintaba desplegado y se plegaba después (0,209), y la rejilla cambiaba cuando WooCommerce pone `woocommerce-js` en el `<body>` (0,031). Ahora las dos clases del `<body>` se ponen antes del primer pintado (`wp_body_open`) y el panel se pliega por CSS. Medido con Playwright (412 px, 4G lenta, CPU ×4) en `/tienda/` y una categoría: de 0,256 a 0,015; el resto es el aviso de cookies. PageSpeed en móvil, el mismo día: CLS 0 (antes 0,208) y rendimiento 79 (antes 68); FCP 3,0 s, LCP 4,5 s y TBT 30 ms.
 
 ## 4. Search Console, Bing y comprobaciones pendientes
 

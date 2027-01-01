@@ -147,7 +147,7 @@ En la página 2817:
 2. **Sección 3, finalidades.** Añadir una fila: «Cobrar las cuotas mensuales con la tarjeta que has guardado, sin que tengas que hacer nada cada mes, después de avisarte por email. | Ejecución de la relación asociativa (art. 6.1.b RGPD), con tu autorización previa de los cargos recurrentes, que puedes retirar en cualquier momento».
 3. **Sección 4, conservación.** Añadir: «La referencia de la tarjeta se borra en cuanto la quitas o la cambias, y al darte de baja. Los recibos, los pagos y los cobros con tarjeta se conservan 6 años desde el último movimiento, por obligación contable. Pasado ese plazo, el club anonimiza tus datos: quedan solo importes y fechas, sin nada que te identifique».
 4. **Sección 5, destinatarios.** Cambiar «Entidades bancarias y pasarelas de pago» por: «La entidad bancaria del TPV virtual del club y Redsys (Servicios de Procesamiento), para cobrar con tarjeta las cuotas y los pedidos de la tienda».
-5. **Sección 5, encargados.** Quitar «y cobro de cuotas» de SportEasy al terminar el piloto (parte D del pago online, C26). Si el club deja de usar SportEasy del todo, se quita la línea entera.
+5. **Sección 5, encargados.** Quitar «y cobro de cuotas» de SportEasy al terminar el piloto (parte D del pago online, C26). Si el club deja de usar SportEasy del todo, se quita la línea entera. **Hecho:** línea quitada en la política v3, publicada el 30 de diciembre de 2026; baja de SportEasy confirmada por el club el 1 de enero de 2027.
 6. Fecha de «Última actualización».
 
 Falta confirmar con el contrato del TPV si el banco trata los datos como responsable propio o como encargado del club (sección 9). Según la respuesta, el punto 4 va en «destinatarios» o en «encargados».
@@ -279,7 +279,7 @@ Modelo de una página que firman los miembros de la junta y los colaboradores co
 
 - [ ] Confirmar las propuestas L10 a L27.
 - [x] Revisar los borradores de 4.1, 4.2 y 4.3: aprobados por la junta el 1 de diciembre de 2026.
-- [x] ¿Sigue SportEasy para algo después del piloto del pago online (gestión deportiva) o se deja del todo? **No:** se da de baja cuando el nuevo sistema esté funcionando, y entonces se quita la línea entera de la política (§4.3, punto 5). Respondido por el club el 23 de noviembre de 2026.
+- [x] ¿Sigue SportEasy para algo después del piloto del pago online (gestión deportiva) o se deja del todo? **No:** se da de baja cuando el nuevo sistema esté funcionando, y entonces se quita la línea entera de la política (§4.3, punto 5). Respondido por el club el 23 de noviembre de 2026. Baja hecha, confirmada el 1 de enero de 2027.
 - [x] ¿Qué relación hay con CN Nazarí en cuanto a datos? ¿Recibe datos de los nadadores del club o solo ve el sistema de reservas? **Solo ve el sistema de reservas**; no tiene acceso a la web del club. Respondido el 23 de noviembre de 2026.
 - [x] Quién de la junta es el contacto de privacidad y recibe los avisos de brechas. **El club:** clubtriatlonsulayr@gmail.com, 613 091 095. Respondido el 23 de noviembre de 2026.
 
