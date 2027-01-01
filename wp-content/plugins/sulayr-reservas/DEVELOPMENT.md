@@ -435,7 +435,7 @@ Implementa [SPEC-FACTURACION-RESERVAS.md](../../../docs/reservas/SPEC-FACTURACIO
 - `sulayr_billing_changes`: registro de cambios de la tarifa y del importe por deportista. Valores guardados como texto (`9.00`, `25` o vacío). Las cuatro filas iniciales tienen `user_id = 0`, `user_name = 'sistema'` y valor anterior vacío; se muestran como «valor inicial».
 - Opciones del blog 2: `sulayr_billing_tariff` (array en céntimos) y `sulayr_billing_start_month` (mes de instalación). Las crea `BillingSettings::bootstrapIfNeeded()` en la primera carga del blog 2 con el esquema `3`.
 
-### Tarifa reducida (1 de enero de 2027, sin desplegar)
+### Tarifa reducida (en PROD desde el 1 de enero de 2027)
 
 El club marca con la meta `sulayr_user_swimming_reduced` a quien tiene Natación y Competición. `SyncService` la copia en `reduced_rate` de la ficha; `updateSynced()` cambia `weekly_limit` (`WeeklyLimit::forClub()`) solo si cambia esa marca. El esquema 4 añade `reduced_rate` a las fichas y a `sulayr_billing_users`, y `reduced_athletes` y `reduced_amount_cents` a los resúmenes. `club_athletes` sigue siendo el total. El importe es `reduced_amount` de la tarifa; sin él, y con algún deportista reducido, la liquidación queda pendiente. Pruebas: `check-combined-price.php`, en `tests/wp/` del plugin del club.
 
