@@ -278,4 +278,4 @@ Desplegado en staging y PROD el 1 de enero de 2027 (copias `20270101-090656` y `
 
 - [x] Staging: probado por el club. (01/01/2027)
 - [x] PROD: archivos iguales a `main`, código nuevo cargado y páginas principales correctas, sin tocar ninguna subvención. (01/01/2027)
-- [ ] PROD: la primera edición de una subvención real recalcula el recibo del mes.
+- [x] PROD: probado por el club, todo correcto. (01/01/2027)
