@@ -15,7 +15,7 @@ Amplía dos decisiones de la spec de altas: D41 (se añade el medio de pago «Ta
 ### 1.1. Cuotas
 
 - Los recibos mensuales los genera la web el día 1 (Socios → Recibos, `sulayr_receipts`). En noviembre de 2026: 45 pendientes (1.776,50 €) y 1 «no aplica».
-- Los socios pagan por SportEasy, que solo se usa para cobrar. Un gestor apunta cada pago a mano en el recibo, con su medio: SportEasy, Bizum, efectivo, transferencia o monedero (`Receipts::add_payment`).
+- (Situación al escribir la spec; el club ya no usa SportEasy, sección 16.3.) Los socios pagan por SportEasy, que solo se usa para cobrar. Un gestor apunta cada pago a mano en el recibo, con su medio: SportEasy, Bizum, efectivo, transferencia o monedero (`Receipts::add_payment`).
 - Un recibo pendiente pasa a verse como «impagado» el día 20 (`limit_date`). Ese día el gestor puede aplicar la penalización de 2 € (D46).
 - Stripe se eliminó el 11 de noviembre de 2026 (D57 de la spec de altas).
 
@@ -648,7 +648,7 @@ Empezado el 9 de diciembre de 2026. Los socios del piloto tienen medio «Tarjeta
 
 ### 16.3. Paso a todos los socios (C26)
 
-Decidido el 9 de diciembre de 2026, tras el piloto, y adelantado a diciembre: SportEasy no cobró diciembre. El cobro automático de diciembre ya se había ejecutado con el piloto y solo se lanza una vez por mes, así que diciembre se cobra recibo a recibo (C22), sin aviso previo. Se descartó añadir un botón para volver a lanzar el cobro del mes. Ese día se cambió el medio por defecto a «Tarjeta (TPV)» (C8) y se avisó a todos por email y WhatsApp (`pago-online/EMAIL-SOCIOS-PAGO-TARJETA.html`, `pago-online/WHATSAPP-SOCIOS-PAGO-TARJETA.txt`). Pendiente: cobrar diciembre cuando hayan guardado la tarjeta, enero como primer mes completo y la baja de SportEasy (que sale de la política de privacidad y del RAT).
+Decidido el 9 de diciembre de 2026, tras el piloto, y adelantado a diciembre: SportEasy no cobró diciembre. El cobro automático de diciembre ya se había ejecutado con el piloto y solo se lanza una vez por mes, así que diciembre se cobra recibo a recibo (C22), sin aviso previo. Se descartó añadir un botón para volver a lanzar el cobro del mes. Ese día se cambió el medio por defecto a «Tarjeta (TPV)» (C8) y se avisó a todos por email y WhatsApp (`pago-online/EMAIL-SOCIOS-PAGO-TARJETA.html`, `pago-online/WHATSAPP-SOCIOS-PAGO-TARJETA.txt`). Pendiente: cobrar diciembre cuando hayan guardado la tarjeta y enero como primer mes completo. **Baja de SportEasy hecha** (confirmada por el club el 1 de enero de 2027). Ya no está en la política de privacidad v3, publicada el 30 de diciembre de 2026, ni en el RAT de esa fecha, pendiente de la firma de la junta.
 
 ---
 
