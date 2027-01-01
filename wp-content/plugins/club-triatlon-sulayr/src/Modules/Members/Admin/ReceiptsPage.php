@@ -5,6 +5,7 @@ use ClubTriatlonSulayr\Infrastructure\CustomFields;
 use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
+use ClubTriatlonSulayr\Modules\Members\MemberServices;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
 use ClubTriatlonSulayr\Modules\Members\Receipts\Outstanding;
 use ClubTriatlonSulayr\Modules\Members\Receipts\ReceiptCalculator;
@@ -156,6 +157,7 @@ class ReceiptsPage {
         $reason = sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) );
         $back = '' !== (string) ( $_POST['back'] ?? '' ) ? esc_url_raw( wp_unslash( $_POST['back'] ) ) : self::url( $period, $id );
         $done = '';
+        $notice = 'success';
 
         switch ( $do ) {
             case 'generar':
@@ -212,6 +214,24 @@ class ReceiptsPage {
                 $result = null === $subsidy || (int) $subsidy->user_id !== $user_id ? $this->not_found() : ( '' === $end ? new \WP_Error( 'sulayr_date', __( 'Elige el último mes.', SULAYR_TEXTDOMAIN ) ) : Subsidies::end( (int) $subsidy->id, $end ) );
                 $done = __( 'Subvención terminada.', SULAYR_TEXTDOMAIN );
                 break;
+            case 'subvencion_editar':
+            case 'subvencion_borrar':
+                $subsidy = Subsidies::get( absint( $_POST['subsidy_id'] ?? 0 ) );
+                if ( null === $subsidy || (int) $subsidy->user_id !== $user_id ) {
+                    $result = $this->not_found();
+                    break;
+                }
+                $deleting = 'subvencion_borrar' === $do;
+                $result = $deleting ? Subsidies::delete( (int) $subsidy->id ) : Subsidies::update( (int) $subsidy->id, ...$this->subsidy_input() );
+                if ( false === is_wp_error( $result ) ) {
+                    // A subsidy that never applied this month leaves the receipt alone.
+                    $month = current_time( 'Y-m' );
+                    $applies = Subsidies::covers_month( $subsidy, $month ) || Subsidies::covers_month( Subsidies::get( (int) $subsidy->id ), $month );
+                    $refresh = $applies ? Receipts::refresh_after_subsidy( $user_id ) : [ 'receipt' => null, 'error' => '' ];
+                    $done = ( $deleting ? __( 'Subvención eliminada.', SULAYR_TEXTDOMAIN ) : __( 'Subvención guardada.', SULAYR_TEXTDOMAIN ) ) . $this->refresh_text( $refresh );
+                    $notice = '' !== $refresh['error'] ? 'warning' : 'success';
+                }
+                break;
             case 'retribucion':
                 $result = $this->save_board_payment( $user_id );
                 $done = __( 'Retribución guardada.', SULAYR_TEXTDOMAIN );
@@ -223,7 +243,7 @@ class ReceiptsPage {
         if ( is_wp_error( $result ) ) {
             RequestsPage::set_notice( 'error', $result->get_error_message() );
         } else {
-            RequestsPage::set_notice( 'success', $done );
+            RequestsPage::set_notice( $notice, $done );
         }
         wp_safe_redirect( $back );
         exit;
@@ -757,40 +777,23 @@ class ReceiptsPage {
         } else {
             echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Subvención', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Motivo', SULAYR_TEXTDOMAIN ) . '</th><th></th></tr></thead><tbody>';
             foreach ( $subsidies as $subsidy ) {
-                printf( '<tr><td>%s</td><td>%s</td><td>', esc_html( Subsidies::describe( $subsidy ) ), esc_html( (string) $subsidy->reason ) );
+                printf( '<tr><td>%s</td><td>%s</td><td><div class="sulayr-subsidy-actions">', esc_html( Subsidies::describe( $subsidy ) ), esc_html( (string) $subsidy->reason ) );
                 if ( null === $subsidy->end_date || (string) $subsidy->end_date >= current_time( 'Y-m-d' ) ) {
                     $this->open_form( 'subvencion_fin', [ 'user_id' => $user_id, 'subsidy_id' => (int) $subsidy->id, 'back' => $back . '#subvenciones' ], 'sulayr-inline' );
                     printf( '%s <input type="month" name="end_month" value="%s" required> <button type="submit" class="button button-small">%s</button></form>', esc_html__( 'Último mes:', SULAYR_TEXTDOMAIN ), esc_attr( current_time( 'Y-m' ) ), esc_html__( 'Terminar', SULAYR_TEXTDOMAIN ) );
                 }
-                echo '</td></tr>';
+                $this->button( 'subvencion_borrar', __( 'Eliminar', SULAYR_TEXTDOMAIN ), [ 'user_id' => $user_id, 'subsidy_id' => (int) $subsidy->id, 'back' => $back . '#subvenciones' ], 'button-small', __( '¿Eliminar esta subvención desde su primer mes? El recibo de este mes se vuelve a calcular sin ella si no está pagado. Los de meses anteriores en los que se aplicó saldrán como desfasados.', SULAYR_TEXTDOMAIN ) );
+                echo '</div></td></tr><tr><td colspan="3">';
+                printf( '<details><summary>%s</summary>', esc_html( sprintf( __( 'Editar «%s»', SULAYR_TEXTDOMAIN ), (string) $subsidy->reason ) ) );
+                $this->render_subsidy_form( $user_id, $back, $subsidy );
+                echo '</details></td></tr>';
             }
             echo '</tbody></table>';
         }
         // Formularios de uso raro, plegados (spec 24, I2).
         printf( '<details class="sulayr-actions-box"><summary>%s</summary>', esc_html__( 'Nueva subvención', SULAYR_TEXTDOMAIN ) );
-        $this->open_form( 'subvencion', [ 'user_id' => $user_id, 'back' => $back . '#subvenciones' ] );
-        echo '<table class="form-table" role="presentation"><tbody>';
-        printf(
-            '<tr><th>%1$s</th><td><select name="mode"><option value="%2$s">%3$s</option><option value="%4$s">%5$s</option></select> <input type="number" name="value" step="0.01" min="0.01" required></td></tr>',
-            esc_html__( 'Nueva subvención', SULAYR_TEXTDOMAIN ),
-            esc_attr( Subsidies::MODE_PERCENT ),
-            esc_html__( 'Porcentaje (%)', SULAYR_TEXTDOMAIN ),
-            esc_attr( Subsidies::MODE_AMOUNT ),
-            esc_html__( 'Importe al mes (€)', SULAYR_TEXTDOMAIN )
-        );
-        echo '<tr><th>' . esc_html__( 'Servicios', SULAYR_TEXTDOMAIN ) . '</th><td>';
-        foreach ( ServiceCatalog::all() as $service ) {
-            printf( '<label><input type="checkbox" name="services[]" value="%d"> %s</label><br>', (int) $service->id, esc_html( $service->title ) );
-        }
-        echo '<p class="description">' . esc_html__( 'Sin marcar ninguno, se aplica a todos.', SULAYR_TEXTDOMAIN ) . '</p></td></tr>';
-        printf(
-            '<tr><th>%1$s</th><td><input type="month" name="start_month" value="%2$s" required> – <input type="month" name="end_month"> <span class="description">%3$s</span></td></tr>',
-            esc_html__( 'Meses', SULAYR_TEXTDOMAIN ),
-            esc_attr( current_time( 'Y-m' ) ),
-            esc_html__( 'El último puede quedar vacío.', SULAYR_TEXTDOMAIN )
-        );
-        printf( '<tr><th>%s</th><td><input type="text" name="reason" class="regular-text" required></td></tr>', esc_html__( 'Motivo', SULAYR_TEXTDOMAIN ) );
-        printf( '</tbody></table><p><button type="submit" class="button">%s</button></p></form></details>', esc_html__( 'Guardar subvención', SULAYR_TEXTDOMAIN ) );
+        $this->render_subsidy_form( $user_id, $back );
+        echo '</details>';
 
         // Retribución de la junta (D34).
         $board = (float) get_user_meta( $user_id, CustomFields::MEMBER_BOARD_PAYMENT, true );
@@ -803,6 +806,93 @@ class ReceiptsPage {
             esc_html__( 'Se apunta sola en su monedero el día 1 de cada mes si está activo ese día. 0 o vacío: no se apunta nada.', SULAYR_TEXTDOMAIN )
         );
         echo '</details></div>';
+    }
+
+    /**
+     * Form to create a subsidy or edit an existing one.
+     *
+     * @param   int         $user_id Member.
+     * @param   string      $back    Member page.
+     * @param   object|null $subsidy Subsidy to edit, or null for a new one.
+     * @return 	void
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function render_subsidy_form( int $user_id, string $back, ?object $subsidy = null ): void {
+        $hidden = [ 'user_id' => $user_id, 'back' => $back . '#subvenciones' ];
+        $mode = null !== $subsidy ? (string) $subsidy->mode : Subsidies::MODE_PERCENT;
+        $checked = null !== $subsidy ? Subsidies::service_ids( $subsidy ) : [];
+
+        $this->open_form( null !== $subsidy ? 'subvencion_editar' : 'subvencion', null !== $subsidy ? $hidden + [ 'subsidy_id' => (int) $subsidy->id ] : $hidden );
+        echo '<table class="form-table" role="presentation"><tbody>';
+        printf(
+            '<tr><th>%1$s</th><td><select name="mode" aria-label="%1$s"><option value="%2$s"%3$s>%4$s</option><option value="%5$s"%6$s>%7$s</option></select> <input type="number" name="value" step="0.01" min="0.01" value="%8$s" aria-label="%9$s" required></td></tr>',
+            esc_html__( 'Descuento', SULAYR_TEXTDOMAIN ),
+            esc_attr( Subsidies::MODE_PERCENT ),
+            selected( $mode, Subsidies::MODE_PERCENT, false ),
+            esc_html__( 'Porcentaje (%)', SULAYR_TEXTDOMAIN ),
+            esc_attr( Subsidies::MODE_AMOUNT ),
+            selected( $mode, Subsidies::MODE_AMOUNT, false ),
+            esc_html__( 'Importe al mes (€)', SULAYR_TEXTDOMAIN ),
+            esc_attr( null !== $subsidy ? (string) $subsidy->value : '' ),
+            esc_attr__( 'Valor', SULAYR_TEXTDOMAIN )
+        );
+
+        $services = [];
+        foreach ( ServiceCatalog::all() as $service ) {
+            $services[ (int) $service->id ] = $service->title;
+        }
+        // Keep services that left the catalog: dropping the last one would turn the subsidy into «all services».
+        foreach ( $checked as $service_id ) {
+            $services[ $service_id ] = $services[ $service_id ] ?? MemberServices::label( $service_id );
+        }
+        echo '<tr><th>' . esc_html__( 'Servicios', SULAYR_TEXTDOMAIN ) . '</th><td>';
+        foreach ( $services as $service_id => $title ) {
+            printf( '<label><input type="checkbox" name="services[]" value="%d"%s> %s</label><br>', (int) $service_id, checked( in_array( $service_id, $checked, true ), true, false ), esc_html( $title ) );
+        }
+        echo '<p class="description">' . esc_html__( 'Sin marcar ninguno, se aplica a todos.', SULAYR_TEXTDOMAIN ) . '</p></td></tr>';
+        printf(
+            '<tr><th>%1$s</th><td><input type="month" name="start_month" value="%2$s" aria-label="%3$s" required> – <input type="month" name="end_month" value="%4$s" aria-label="%5$s"> <span class="description">%6$s</span></td></tr>',
+            esc_html__( 'Meses', SULAYR_TEXTDOMAIN ),
+            esc_attr( null !== $subsidy ? substr( (string) $subsidy->start_date, 0, 7 ) : current_time( 'Y-m' ) ),
+            esc_attr__( 'Primer mes', SULAYR_TEXTDOMAIN ),
+            esc_attr( null !== $subsidy ? substr( (string) $subsidy->end_date, 0, 7 ) : '' ),
+            esc_attr__( 'Último mes', SULAYR_TEXTDOMAIN ),
+            esc_html__( 'El último puede quedar vacío.', SULAYR_TEXTDOMAIN )
+        );
+        printf(
+            '<tr><th>%1$s</th><td><input type="text" name="reason" class="regular-text" maxlength="255" value="%2$s" aria-label="%1$s" required><p class="description">%3$s</p></td></tr>',
+            esc_html__( 'Motivo', SULAYR_TEXTDOMAIN ),
+            esc_attr( null !== $subsidy ? (string) $subsidy->reason : '' ),
+            esc_html__( 'Sale en el recibo del socio.', SULAYR_TEXTDOMAIN )
+        );
+        echo '</tbody></table>';
+        if ( null !== $subsidy ) {
+            echo '<p class="description">' . esc_html__( 'El cambio vale desde el primer mes de la subvención. El recibo de este mes se vuelve a calcular si no está pagado. Si cambia el importe de meses anteriores, sus recibos saldrán como desfasados: para no tocarlos, termina esta subvención y crea otra.', SULAYR_TEXTDOMAIN ) . '</p>';
+        }
+        printf( '<p><button type="submit" class="button">%s</button></p></form>', null !== $subsidy ? esc_html__( 'Guardar cambios', SULAYR_TEXTDOMAIN ) : esc_html__( 'Guardar subvención', SULAYR_TEXTDOMAIN ) );
+    }
+
+    /**
+     * What happened to the receipt of the month after changing a subsidy.
+     *
+     * @param   array $refresh Result of Receipts::refresh_after_subsidy().
+     * @return 	string Text with a leading space, or '' if there is no receipt.
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function refresh_text( array $refresh ): string {
+        $receipt = $refresh['receipt'];
+        if ( null === $receipt ) {
+            return '';
+        }
+        if ( '' !== $refresh['error'] ) {
+            /* translators: 1: receipt number, 2: why it was not recalculated. */
+            return ' ' . sprintf( __( 'El recibo %1$s no se ha vuelto a calcular: %2$s', SULAYR_TEXTDOMAIN ), $receipt->number, $refresh['error'] );
+        }
+
+        /* translators: 1: receipt number, 2: total. */
+        return ' ' . sprintf( __( 'Recibo %1$s calculado de nuevo: total %2$s.', SULAYR_TEXTDOMAIN ), $receipt->number, Receipts::money( (float) $receipt->total ) );
     }
 
     /**
@@ -836,20 +926,30 @@ class ReceiptsPage {
             return $this->not_found();
         }
 
+        return Subsidies::create( $user_id, ...$this->subsidy_input() );
+    }
+
+    /**
+     * Subsidy fields of the form, in the order Subsidies::create() and update() take them.
+     *
+     * @return 	array{0: string, 1: float, 2: int[], 3: string, 4: string, 5: string}
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private function subsidy_input(): array {
         $start = $this->month_start( (string) wp_unslash( $_POST['start_month'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce en handle().
         $end_input = (string) wp_unslash( $_POST['end_month'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
         $end = '' !== $end_input ? $this->month_end( $end_input ) : '';
         $services = array_map( 'absint', (array) wp_unslash( $_POST['services'] ?? [] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-        return Subsidies::create(
-            $user_id,
+        return [
             sanitize_key( wp_unslash( $_POST['mode'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
             $this->amount( 'value' ),
             $services,
             $start,
             $end,
-            sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) ) // phpcs:ignore WordPress.Security.NonceVerification.Missing
-        );
+            sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        ];
     }
 
     /**

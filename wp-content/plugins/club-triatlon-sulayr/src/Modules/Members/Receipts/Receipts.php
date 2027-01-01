@@ -9,6 +9,7 @@ use ClubTriatlonSulayr\Modules\Members\Lifecycle\FeesAccount;
 use ClubTriatlonSulayr\Modules\Members\MemberDates;
 use ClubTriatlonSulayr\Modules\Members\MemberLog;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
+use ClubTriatlonSulayr\Modules\Payments\TpvTransactions;
 use ClubTriatlonSulayr\Services\HelperService;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -549,6 +550,38 @@ class Receipts {
                 self::regenerate( (int) $receipt->id );
             } );
         }
+    }
+
+    /**
+     * After editing or deleting a subsidy: regenerates the receipt of the
+     * current month when it can be edited.
+     *
+     * It always regenerates, because a change of reason alone does not flag
+     * the receipt as outdated. Older receipts are never touched here. A
+     * receipt with a card charge in progress is left as it is.
+     *
+     * @param   int $user_id Member.
+     * @return 	array{receipt: object|null, error: string} Receipt of the month, and why it was not regenerated ('' if it was).
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function refresh_after_subsidy( int $user_id ): array {
+        $receipt = self::find( $user_id, current_time( 'Y-m' ) );
+        if ( null === $receipt || self::STATUS_ANNULLED === $receipt->status ) {
+            return [ 'receipt' => null, 'error' => '' ];
+        }
+        if ( false === self::is_editable( $receipt ) ) {
+            return [ 'receipt' => $receipt, 'error' => __( 'ya está pagado. Si cambia el importe, crea una corrección desde el recibo.', SULAYR_TEXTDOMAIN ) ];
+        }
+        if ( TpvTransactions::in_flight( (int) $receipt->id ) ) {
+            return [ 'receipt' => $receipt, 'error' => __( 'tiene un cobro con tarjeta en curso. Cuando termine, si no se ha cobrado, pulsa «Volver a calcular» en el recibo.', SULAYR_TEXTDOMAIN ) ];
+        }
+
+        $result = MemberLog::with_note( __( 'Cambio de subvención', SULAYR_TEXTDOMAIN ), function () use ( $receipt ) {
+            return self::regenerate( (int) $receipt->id );
+        } );
+
+        return [ 'receipt' => self::get( (int) $receipt->id ), 'error' => is_wp_error( $result ) ? $result->get_error_message() : '' ];
     }
 
     /**
