@@ -4,7 +4,7 @@
 
 **Proyecto:** Club Triatlón Sulayr / sulayr-reservas  
 **Estado:** Cerrada. Implementada, probada y desplegada en PROD el 28 de octubre de 2026. El enlace «Facturación» del menú del panel está visible para quien tenga `sulayr_view_billing`. Decisiones cerradas (sección 12). Pruebas en `ACEPTACION.md`.  
-**Ampliación:** tarifa reducida (sección 13), en `main` (`62f82d0e6`), staging y PROD desde el 1 de enero de 2027; falta configurar el importe.  
+**Ampliación:** tarifa reducida (sección 13), en `main` (`62f82d0e6`), staging y PROD desde el 1 de enero de 2027; importe configurado ese día.  
 **Fecha:** octubre 2026
 
 ---
@@ -355,7 +355,7 @@ La fórmula completa, paso a paso, y quién generó el resumen del mes en curso 
 
 # 13. Tarifa reducida (1 de enero de 2027)
 
-**Estado:** Implementado y probado en local el 1 de enero de 2027 en la rama `feature/competition-swimming-rate`; en `main` (`62f82d0e6`), staging y PROD desde el 1 de enero de 2027 (copias `20270101-102500` en staging y `20270101-102623` en PROD). En PROD falta hacer la puesta en marcha (26.3 de SPEC-ALTAS). Cambia la sección 6.1 y la decisión P2. El origen está en la sección 26 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](../club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md).
+**Estado:** Implementado y probado en local el 1 de enero de 2027 en la rama `feature/competition-swimming-rate`; en `main` (`62f82d0e6`), staging y PROD desde el 1 de enero de 2027 (copias `20270101-102500` en staging y `20270101-102623` en PROD). Puesta en marcha (26.3 de SPEC-ALTAS) hecha por el club en PROD ese día y comprobada con WP-CLI, solo lectura. Cambia la sección 6.1 y la decisión P2. El origen está en la sección 26 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](../club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md).
 
 Los deportistas del club con Natación y Competición tienen 1 sesión a la semana y el Sulayr paga por ellos otro importe:
 
