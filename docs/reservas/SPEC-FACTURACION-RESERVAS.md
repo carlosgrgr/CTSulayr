@@ -4,6 +4,7 @@
 
 **Proyecto:** Club Triatlón Sulayr / sulayr-reservas  
 **Estado:** Cerrada. Implementada, probada y desplegada en PROD el 28 de octubre de 2026. El enlace «Facturación» del menú del panel está visible para quien tenga `sulayr_view_billing`. Decisiones cerradas (sección 12). Pruebas en `ACEPTACION.md`.  
+**Ampliación:** tarifa reducida (sección 13), implementada en local el 1 de enero de 2027; sin desplegar.  
 **Fecha:** octubre 2026
 
 ---
@@ -349,3 +350,23 @@ La fórmula completa, paso a paso, y quién generó el resumen del mes en curso 
 | D16 | Primer mes                                        | El mes de instalación (7.4).                                                                                                                                                              |
 
 
+
+---
+
+# 13. Tarifa reducida (1 de enero de 2027)
+
+**Estado:** Implementado y probado en local el 1 de enero de 2027 en la rama `feature/competition-swimming-rate`. Sin mergear ni desplegar. Cambia la sección 6.1 y la decisión P2. El origen está en la sección 26 de [SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md](../club/SPEC-ALTAS-Y-CICLO-DE-VIDA-SOCIO.md).
+
+Los deportistas del club con Natación y Competición tienen 1 sesión a la semana y el Sulayr paga por ellos otro importe:
+
+```
+Pago = deportistas con tarifa normal × importe por deportista
+     + deportistas con tarifa reducida × importe con tarifa reducida
+```
+
+- El importe reducido se configura junto a los demás y queda en el registro de cambios. Empieza vacío.
+- Si está vacío y hay algún deportista con tarifa reducida, la liquidación queda «pendiente».
+- Cuenta la tarifa que tenga la ficha al generar. No depende del límite semanal que ponga el gestor.
+- El resumen, el histórico, la lista de usuarios y el CSV dicen quién tiene tarifa reducida.
+- El coste del sistema no cambia: esos deportistas siguen siendo usuarios facturables.
+- Los meses terminados no cambian.

@@ -124,7 +124,7 @@ class BillingView {
 				echo '<td>' . $this->detailLink( $month, ucfirst( SummaryFormatter::month( $month ) ) ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				echo '<td>' . esc_html( SummaryService::statusLabel( SummaryService::STATUS_FINAL ) ) . '</td>';
 				echo '<td>' . esc_html( (string) (int) $summary->billable_users ) . '</td>';
-				echo '<td>' . esc_html( (string) (int) $summary->club_athletes ) . '</td>';
+				echo '<td>' . esc_html( SummaryFormatter::athletes( $summary ) ) . '</td>';
 				echo '<td>' . esc_html( SummaryFormatter::sessions( $summary ) ) . '</td>';
 				echo '<td>' . esc_html( SummaryFormatter::cost( $summary ) ) . '</td>';
 				echo '<td>' . esc_html( SummaryFormatter::payment( $summary ) ) . '</td>';
@@ -160,7 +160,7 @@ class BillingView {
 			echo '<div class="sulayr-table-wrap"><table class="sulayr-table sulayr-table-compact">';
 			echo '<thead><tr><th scope="col">Nombre</th><th scope="col">Apellidos</th><th scope="col">Tipo</th></tr></thead><tbody>';
 			foreach ( $users as $row ) {
-				echo '<tr><td>' . esc_html( (string) $row->first_name ) . '</td><td>' . esc_html( (string) $row->last_name ) . '</td><td>' . esc_html( self::typeName( $row->linked_to_club ) ) . '</td></tr>';
+				echo '<tr><td>' . esc_html( (string) $row->first_name ) . '</td><td>' . esc_html( (string) $row->last_name ) . '</td><td>' . esc_html( SummaryFormatter::userType( $row ) ) . '</td></tr>';
 			}
 			echo '</tbody></table></div>';
 		}
@@ -182,7 +182,7 @@ class BillingView {
 		echo '<dl class="sulayr-profile">';
 		$this->pair( 'Estado', SummaryService::statusLabel( $status ) );
 		$this->pair( 'Nadadores', (string) $users );
-		$this->pair( 'Deportistas CT Sulayr', (string) $athletes );
+		$this->pair( 'Deportistas CT Sulayr', SummaryFormatter::athletes( $summary ) );
 		$this->pair( 'Nadadores CN Nazarí', (string) max( 0, $users - $athletes ) );
 		$this->pair( 'Tarifa aplicada', SummaryFormatter::tariff( $tariff ) );
 		echo '</dl>';
@@ -243,14 +243,6 @@ class BillingView {
 	 */
 	private function pair( $label, $value ) {
 		echo '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $value ) . '</dd>';
-	}
-
-	/**
-	 * @param int|string $linked Vinculado al club.
-	 * @return string
-	 */
-	public static function typeName( $linked ) {
-		return 1 === (int) $linked ? 'Sulayr' : 'CN Nazarí';
 	}
 
 	/**

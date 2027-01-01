@@ -117,6 +117,7 @@ class BillingSettingsPage {
 					$this->field( Tariff::EXTRA_PRICE, $input, '€ por usuario y mes.' );
 					$this->field( Tariff::MAX_FEE, $input, '€ al mes. No puede ser menor que la cuota base.' );
 					$this->field( Tariff::ATHLETE_AMOUNT, $input, '€ que paga el Sulayr a CN Nazarí por cada deportista vinculado al club. Vacío: liquidación pendiente.' );
+					$this->field( Tariff::REDUCED_AMOUNT, $input, '€ por cada deportista del club con natación y competición (1 sesión a la semana). Vacío: la liquidación queda pendiente si hay alguno.' );
 					?>
 				</table>
 				<?php submit_button( 'Guardar valores' ); ?>
@@ -194,7 +195,7 @@ class BillingSettingsPage {
 				<tr><th scope="row">Estado</th><td><strong>Provisional</strong></td></tr>
 				<tr><th scope="row">Generado</th><td><?php echo esc_html( SummaryFormatter::generated( $summary ) ); ?></td></tr>
 				<tr><th scope="row">Usuarios facturables</th><td><?php echo esc_html( (string) (int) $summary->billable_users ); ?></td></tr>
-				<tr><th scope="row">Deportistas Sulayr</th><td><?php echo esc_html( (string) (int) $summary->club_athletes ); ?></td></tr>
+				<tr><th scope="row">Deportistas Sulayr</th><td><?php echo esc_html( SummaryFormatter::athletes( $summary ) ); ?></td></tr>
 				<tr><th scope="row">Mes con sesiones</th><td><?php echo esc_html( SummaryFormatter::sessions( $summary ) ); ?></td></tr>
 				<tr><th scope="row">Coste del sistema</th><td><?php echo esc_html( SummaryFormatter::cost( $summary ) ); ?></td></tr>
 				<tr><th scope="row">Pago por deportistas</th><td><?php echo esc_html( SummaryFormatter::payment( $summary ) ); ?></td></tr>

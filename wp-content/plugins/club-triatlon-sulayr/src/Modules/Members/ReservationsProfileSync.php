@@ -2,6 +2,8 @@
 namespace ClubTriatlonSulayr\Modules\Members;
 
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
+use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
+use ClubTriatlonSulayr\Modules\Members\Catalog\ServicePostType;
 use ClubTriatlonSulayr\Modules\Members\Join\ReservationsSync;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,6 +38,23 @@ class ReservationsProfileSync {
         add_action( 'added_user_meta', [ $this, 'on_meta' ], 20, 3 );
         add_action( 'updated_user_meta', [ $this, 'on_meta' ], 20, 3 );
         add_action( 'shutdown', [ $this, 'flush' ] );
+        add_action( 'acf/save_post', [ $this, 'on_service_saved' ], 40 );
+    }
+
+    /**
+     * A service was saved: its combined price may move members in or out of
+     * the reduced swimming rate (spec 26).
+     *
+     * @param   mixed $post_id Post.
+     * @return 	void
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public function on_service_saved( $post_id ): void {
+        if ( is_numeric( $post_id ) && ServicePostType::POST_TYPE_NAME === get_post_type( (int) $post_id ) ) {
+            ServiceCatalog::flush();
+            ReservationsAccess::refresh_reduced();
+        }
     }
 
     /**

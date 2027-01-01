@@ -251,7 +251,7 @@ class FeesAccount {
             echo '<dl class="sulayr-info-list">';
             foreach ( $current as $row ) {
                 $service = ServiceCatalog::get( (int) $row->service_id );
-                $price = null !== $service ? ServiceCatalog::price_for( $service, '' !== $type ? $type : ServiceCatalog::GENERAL, $today ) : null;
+                $price = null !== $service ? ServiceCatalog::price_with( $service, '' !== $type ? $type : ServiceCatalog::GENERAL, $today, array_column( $current, 'service_id' ) ) : null;
                 printf(
                     '<div class="sulayr-info-row"><dt>%s</dt><dd>%s</dd></div>',
                     esc_html( MemberServices::label( (int) $row->service_id, (string) $row->option_key ) ),

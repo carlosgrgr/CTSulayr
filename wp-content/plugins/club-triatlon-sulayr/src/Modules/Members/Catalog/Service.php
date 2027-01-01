@@ -16,6 +16,8 @@ class Service {
     public bool $is_base;
     /** @var array<int, array{member_type: string, amount: float, valid_from: string}> */
     public array $prices;
+    /** @var array<int, array{with: int, amount: float, valid_from: string}> Prices when the member also has another service (spec 26). */
+    public array $combo_prices = [];
     public bool $prorated;
     public bool $cancel_on_freeze;
     public bool $public;

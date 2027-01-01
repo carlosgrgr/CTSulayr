@@ -91,12 +91,14 @@ class BillingSettings {
 			$values[ Tariff::INCLUDED_USERS ] = (int) $included;
 		}
 
-		$athlete = isset( $input[ Tariff::ATHLETE_AMOUNT ] ) ? trim( (string) $input[ Tariff::ATHLETE_AMOUNT ] ) : '';
-		$values[ Tariff::ATHLETE_AMOUNT ] = null;
-		if ( '' !== $athlete ) {
-			$values[ Tariff::ATHLETE_AMOUNT ] = Money::parse( $athlete );
-			if ( null === $values[ Tariff::ATHLETE_AMOUNT ] ) {
-				$errors[] = $labels[ Tariff::ATHLETE_AMOUNT ] . ': escribe un importe mayor o igual que 0, con dos decimales como máximo, o déjalo vacío.';
+		foreach ( array( Tariff::ATHLETE_AMOUNT, Tariff::REDUCED_AMOUNT ) as $field ) {
+			$text             = isset( $input[ $field ] ) ? trim( (string) $input[ $field ] ) : '';
+			$values[ $field ] = null;
+			if ( '' !== $text ) {
+				$values[ $field ] = Money::parse( $text );
+				if ( null === $values[ $field ] ) {
+					$errors[] = $labels[ $field ] . ': escribe un importe mayor o igual que 0, con dos decimales como máximo, o déjalo vacío.';
+				}
 			}
 		}
 

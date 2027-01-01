@@ -3,7 +3,7 @@
  *
  * El servidor pasa en data-preview los importes de cada servicio por tipo de
  * socio y mes (ya con el precio del tipo, como el recibo), las subvenciones de
- * cada mes y las marcas del catálogo. Aquí solo se suman: no hay reglas de
+ * cada mes, los precios combinados (spec 26) y las marcas del catálogo. Aquí solo se suman: no hay reglas de
  * precios. Al guardar, el servidor valida y calcula como siempre.
  *
  * Con data-mode="member" (Mis cuotas, §24 I8) el tipo no cambia, el mes es
@@ -119,6 +119,18 @@
 			Object.keys( sel.items ).forEach( function ( id ) {
 				if ( undefined !== amounts[ id ] ) {
 					net[ id ] = amounts[ id ];
+				}
+			} );
+			// Combined prices, as FeeCalculator::combined_price().
+			Object.keys( net ).forEach( function ( id ) {
+				var combos = ( month.combos || {} )[ id ] || {};
+				var matches = Object.keys( combos ).filter( function ( other ) {
+					return undefined !== net[ other ];
+				} ).map( function ( other ) {
+					return Number( combos[ other ] );
+				} );
+				if ( matches.length ) {
+					net[ id ] = Math.min.apply( null, matches );
 				}
 			} );
 			var subs = subsidies( month.subsidies, net );

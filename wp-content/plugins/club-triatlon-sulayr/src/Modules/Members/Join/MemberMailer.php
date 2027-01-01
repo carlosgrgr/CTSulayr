@@ -42,7 +42,12 @@ class MemberMailer {
         }
 
         $subject = wp_strip_all_tags( self::fill( (string) MemberSettings::get( "email_{$key}_subject" ), $placeholders, false ) );
-        $body = wpautop( self::fill( (string) MemberSettings::get( "email_{$key}_body" ), $placeholders, true ) );
+        $template = (string) MemberSettings::get( "email_{$key}_body" );
+        // Texts saved before this placeholder existed still get the notice, at the end.
+        if ( ! empty( $placeholders['otros_servicios_html'] ) && false === strpos( $template, '{otros_servicios}' ) ) {
+            $template .= "\n{otros_servicios}";
+        }
+        $body = wpautop( self::fill( $template, $placeholders, true ) );
 
         if ( false === $branded ) {
             $sent = (bool) wp_mail( $to, $subject, $body, [ 'Content-Type: text/html; charset=UTF-8' ] );

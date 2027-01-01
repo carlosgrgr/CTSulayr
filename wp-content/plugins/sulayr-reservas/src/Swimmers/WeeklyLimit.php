@@ -18,6 +18,19 @@ class WeeklyLimit {
 	/** Starting limit for a record created by the club sync. */
 	const CLUB_DEFAULT_LIMIT = 2;
 
+	/** Limit of a club swimmer with the reduced rate (Natación plus Competición). */
+	const CLUB_REDUCED_LIMIT = 1;
+
+	/**
+	 * Limit the club sync gives to a swimmer.
+	 *
+	 * @param bool $reduced Reduced rate.
+	 * @return int
+	 */
+	public static function forClub( $reduced ) {
+		return $reduced ? self::CLUB_REDUCED_LIMIT : self::CLUB_DEFAULT_LIMIT;
+	}
+
 	/**
 	 * @param mixed $value Valor ya almacenado o recibido.
 	 * @return bool

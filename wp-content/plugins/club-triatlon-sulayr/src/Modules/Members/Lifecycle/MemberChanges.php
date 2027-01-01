@@ -2,6 +2,8 @@
 namespace ClubTriatlonSulayr\Modules\Members\Lifecycle;
 
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
+use ClubTriatlonSulayr\Modules\Members\Catalog\Service;
+use ClubTriatlonSulayr\Modules\Members\Join\ReservationsSync;
 use ClubTriatlonSulayr\Modules\Members\Catalog\ServiceCatalog;
 use ClubTriatlonSulayr\Modules\Members\Admin\RequestsPage;
 use ClubTriatlonSulayr\Modules\Members\Join\JoinForm;
@@ -1048,11 +1050,48 @@ class MemberChanges {
                     'fecha_efectiva' => MemberDates::show( $date ),
                     'cambio' => 'added' === $kind ? __( 'el alta', SULAYR_TEXTDOMAIN ) : __( 'la baja', SULAYR_TEXTDOMAIN ),
                 ];
+                $placeholders['otros_servicios_html'] = 'cancelled' === $when ? '' : self::combo_notice( $service, (array) ( $row->fields['services'] ?? [] ), $type, $date, 'added' === $kind );
                 $mail = 'cancelled' === $when ? 'service_change_cancelled' : $key;
                 MemberMailer::send( $mail, $to, $placeholders, true, $user_id );
                 MemberMailer::send( $mail, $club, $placeholders, true, $user_id );
             }
         }
+    }
+
+    /**
+     * Paragraphs about the services whose price changes because a service is
+     * added or removed (spec 26), or ''.
+     *
+     * @param   Service $service  Service added or removed.
+     * @param   array   $services Services the member will have.
+     * @param   string  $type     Member type that month.
+     * @param   string  $date     Effective date Y-m-d.
+     * @param   bool    $added    Added or removed.
+     * @return 	string HTML.
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function combo_notice( Service $service, array $services, string $type, string $date, bool $added ): string {
+        $ids = array_map( 'intval', array_column( $services, 'service_id' ) );
+        $html = '';
+        foreach ( $ids as $id ) {
+            $other = ServiceCatalog::get( $id );
+            if ( null === $other || ! isset( ServiceCatalog::combo_amounts( $other, $date )[ $service->id ] ) ) {
+                continue;
+            }
+            $price = ServiceCatalog::price_with( $other, '' !== $type ? $type : ServiceCatalog::GENERAL, $date, $ids );
+            if ( null === $price ) {
+                continue;
+            }
+            $text = sprintf( __( 'Además, tu servicio de %1$s pasa a costar %2$s € al mes.', SULAYR_TEXTDOMAIN ), $other->title, number_format_i18n( $price['amount'], 2 ) );
+            $limit = $other->grants_swimming ? ReservationsSync::weekly_limit( $added ) : null;
+            if ( null !== $limit ) {
+                $text .= ' ' . sprintf( _n( 'Tu límite en la web de reservas será de %d sesión a la semana.', 'Tu límite en la web de reservas será de %d sesiones a la semana.', $limit, SULAYR_TEXTDOMAIN ), $limit );
+            }
+            $html .= '<p>' . esc_html( $text ) . '</p>';
+        }
+
+        return $html;
     }
 
     /**
