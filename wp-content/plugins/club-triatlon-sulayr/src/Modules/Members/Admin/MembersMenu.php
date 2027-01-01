@@ -1264,7 +1264,7 @@ class MembersMenu {
         echo '<table class="widefat striped sulayr-t-dates"><thead><tr><th>' . esc_html__( 'Servicio', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Desde', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Hasta', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Precio hoy', SULAYR_TEXTDOMAIN ) . '</th><th>' . esc_html__( 'Origen', SULAYR_TEXTDOMAIN ) . '</th></tr></thead><tbody>';
         foreach ( $open as $row ) {
             $service = ServiceCatalog::get( (int) $row->service_id );
-            $price = null !== $service ? ServiceCatalog::price_for( $service, $type, $today ) : null;
+            $price = null !== $service ? ServiceCatalog::price_with( $service, $type, $today, array_column( MemberServices::active_on( $user_id, $today ), 'service_id' ) ) : null;
             printf(
                 '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
                 esc_html( MemberServices::label( (int) $row->service_id, (string) $row->option_key ) ),
@@ -1309,7 +1309,7 @@ class MembersMenu {
                 $service = ServiceCatalog::get( (int) $row->service_id );
                 $start = (string) $row->start_date;
                 // El precio del catálogo el día que empezó, con el tipo de ese mes (como el recibo).
-                $price = null !== $service ? ServiceCatalog::price_for( $service, ReceiptCalculator::type_for_month( $user_id, substr( $start, 0, 7 ) ), $start ) : null;
+                $price = null !== $service ? ServiceCatalog::price_with( $service, ReceiptCalculator::type_for_month( $user_id, substr( $start, 0, 7 ) ), $start, array_column( MemberServices::active_on( $user_id, $start ), 'service_id' ) ) : null;
                 printf(
                     '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
                     esc_html( MemberServices::label( (int) $row->service_id, (string) $row->option_key ) ),

@@ -22,7 +22,7 @@ class SwimmerRepository {
 
 		return $this->row(
 			$wpdb->prepare(
-				'SELECT user_id, active, linked_to_club, first_name, last_name, email, phone, dni, weekly_limit, photo_id, pending_email, email_token_hash, email_token_expires, created_at FROM ' . $this->swimmers() . ' WHERE user_id = %d',
+				'SELECT user_id, active, linked_to_club, first_name, last_name, email, phone, dni, weekly_limit, reduced_rate, photo_id, pending_email, email_token_hash, email_token_expires, created_at FROM ' . $this->swimmers() . ' WHERE user_id = %d',
 				$user_id
 			)
 		);
@@ -163,14 +163,15 @@ class SwimmerRepository {
 		$suppressed = $wpdb->suppress_errors( true );
 		$inserted   = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO ' . $this->swimmers() . ' (user_id, active, linked_to_club, first_name, last_name, email, phone, dni, weekly_limit, created_at, updated_at) VALUES (%d, 1, 1, %s, %s, %s, %s, %s, %d, %s, %s)',
+				'INSERT INTO ' . $this->swimmers() . ' (user_id, active, linked_to_club, first_name, last_name, email, phone, dni, weekly_limit, reduced_rate, created_at, updated_at) VALUES (%d, 1, 1, %s, %s, %s, %s, %s, %d, %d, %s, %s)',
 				$row['user_id'],
 				$row['first_name'],
 				$row['last_name'],
 				$row['email'],
 				$row['phone'],
 				$row['dni'],
-				WeeklyLimit::CLUB_DEFAULT_LIMIT,
+				WeeklyLimit::forClub( 1 === (int) $row['reduced_rate'] ),
+				(int) $row['reduced_rate'],
 				$row['stamp'],
 				$row['stamp']
 			)
@@ -200,15 +201,19 @@ class SwimmerRepository {
 	public function updateSynced( $user_id, array $row ) {
 		global $wpdb;
 
+		// The limit only changes when the rate does: otherwise the one set by a manager stays.
 		$updated = $wpdb->query(
 			$wpdb->prepare(
-				'UPDATE ' . $this->swimmers() . ' SET active = %d, linked_to_club = 1, first_name = %s, last_name = %s, email = %s, phone = %s, dni = %s, updated_at = %s WHERE user_id = %d',
+				'UPDATE ' . $this->swimmers() . ' SET active = %d, linked_to_club = 1, first_name = %s, last_name = %s, email = %s, phone = %s, dni = %s, weekly_limit = IF(reduced_rate <> %d, %d, weekly_limit), reduced_rate = %d, updated_at = %s WHERE user_id = %d',
 				1,
 				$row['first_name'],
 				$row['last_name'],
 				$row['email'],
 				$row['phone'],
 				$row['dni'],
+				(int) $row['reduced_rate'],
+				WeeklyLimit::forClub( 1 === (int) $row['reduced_rate'] ),
+				(int) $row['reduced_rate'],
 				$row['stamp'],
 				(int) $user_id
 			)

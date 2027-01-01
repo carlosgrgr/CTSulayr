@@ -113,4 +113,35 @@ class FeeCalculatorTest extends TestCase {
         $this->assertSame( [ self::BASE => -22.0 ], $month['bonus'] );
         $this->assertSame( [ [ 'reason' => 'Ayuda', 'amount' => -5.0 ] ], $month['subsidies'] );
     }
+
+    /** Combined price: 15 for swimming when TRAIN is charged the same month (SPEC-ALTAS section 26). */
+    private function combo_catalog( string $type = 'general' ): array {
+        $catalog = $this->catalog( $type );
+        $catalog[ self::SWIM ]['combos'] = [ self::TRAIN => 15.0 ];
+        return $catalog;
+    }
+
+    public function test_combined_price_replaces_the_price_in_one_line(): void {
+        $rows = [ $this->row( self::SWIM, '2026-09-01' ), $this->row( self::TRAIN, '2026-09-01' ) ];
+        $lines = FeeCalculator::lines( '2027-01', $rows, $this->combo_catalog( 'junta' ) );
+        $this->assertSame( [ 'servicio', 'servicio' ], array_column( $lines, 'type' ) );
+        $this->assertSame( [ 15.0, 11.0 ], array_column( $lines, 'amount' ) );
+    }
+
+    public function test_combined_price_needs_the_other_service(): void {
+        $lines = FeeCalculator::lines( '2027-01', [ $this->row( self::SWIM, '2026-09-01' ), $this->row( self::TRAIN, '2026-09-01', '2026-12-31' ) ], $this->combo_catalog() );
+        $this->assertSame( [ 25.0 ], array_column( $lines, 'amount' ) );
+    }
+
+    public function test_combined_price_when_the_other_service_is_charged_part_of_the_month(): void {
+        $left = FeeCalculator::lines( '2027-01', [ $this->row( self::SWIM, '2026-09-01' ), $this->row( self::TRAIN, '2026-09-01', '2027-01-09' ) ], $this->combo_catalog() );
+        $joined = FeeCalculator::lines( '2027-01', [ $this->row( self::SWIM, '2026-09-01' ), $this->row( self::TRAIN, '2027-01-20' ) ], $this->combo_catalog() );
+        $this->assertSame( 26.0, $this->sum( $left ) );
+        $this->assertSame( 26.0, $this->sum( $joined ) );
+    }
+
+    public function test_combined_price_ignores_a_cancelled_service(): void {
+        $lines = FeeCalculator::lines( '2027-01', [ $this->row( self::SWIM, '2026-09-01' ), $this->row( self::TRAIN, '2026-09-01' ) ], $this->combo_catalog(), [ self::TRAIN ] );
+        $this->assertSame( 25.0, $this->sum( $lines ) );
+    }
 }

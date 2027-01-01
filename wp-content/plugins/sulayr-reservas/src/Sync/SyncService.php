@@ -186,6 +186,7 @@ class SyncService {
 		return array(
 			'user_id'    => (int) $user->ID,
 			'eligible'   => $athlete && '1' === $swimming && 'active' === $status,
+			'reduced'    => '1' === (string) get_user_meta( $user->ID, 'sulayr_user_swimming_reduced', true ),
 			'first_name' => $this->text( get_user_meta( $user->ID, 'first_name', true ), 100 ),
 			'last_name'  => $this->text( get_user_meta( $user->ID, 'last_name', true ), 100 ),
 			'email'      => $this->email( $user->user_email ),
@@ -209,6 +210,7 @@ class SyncService {
 			'email'      => (string) $profile['email'],
 			'phone'      => (string) $profile['phone'],
 			'dni'        => (string) $profile['dni'],
+			'reduced_rate' => $profile['reduced'] ? 1 : 0,
 			'stamp'      => $stamp,
 		);
 
@@ -303,7 +305,8 @@ class SyncService {
 			&& (string) $current->last_name === (string) $row['last_name']
 			&& (string) $current->email === (string) $row['email']
 			&& (string) $current->phone === (string) $row['phone']
-			&& (string) $current->dni === (string) $row['dni'];
+			&& (string) $current->dni === (string) $row['dni']
+			&& (int) $current->reduced_rate === (int) $row['reduced_rate'];
 	}
 
 	/**

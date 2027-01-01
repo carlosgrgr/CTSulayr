@@ -89,7 +89,7 @@ class SummaryService {
 		$table = $wpdb->prefix . 'sulayr_billing_users';
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT user_id, first_name, last_name, linked_to_club FROM {$table} WHERE billing_month = %s ORDER BY last_name ASC, first_name ASC, user_id ASC", $month ) );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT user_id, first_name, last_name, linked_to_club, reduced_rate FROM {$table} WHERE billing_month = %s ORDER BY last_name ASC, first_name ASC, user_id ASC", $month ) );
 
 		return is_array( $rows ) ? $rows : array();
 	}
@@ -186,7 +186,8 @@ class SummaryService {
 			(int) $summary->included_users,
 			(int) $summary->extra_price_cents,
 			(int) $summary->max_fee_cents,
-			null === $summary->athlete_amount_cents ? null : (int) $summary->athlete_amount_cents
+			null === $summary->athlete_amount_cents ? null : (int) $summary->athlete_amount_cents,
+			null === $summary->reduced_amount_cents ? null : (int) $summary->reduced_amount_cents
 		);
 	}
 
@@ -245,7 +246,7 @@ class SummaryService {
 		}
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$active = $wpdb->get_results( "SELECT user_id, first_name, last_name, linked_to_club FROM {$swimmers} WHERE active = 1" );
+		$active = $wpdb->get_results( "SELECT user_id, first_name, last_name, linked_to_club, reduced_rate FROM {$swimmers} WHERE active = 1" );
 		$failed = ! is_array( $active ) || '' !== $wpdb->last_error;
 		$found  = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$sessions} WHERE enabled = 1 AND session_date BETWEEN %s AND %s LIMIT 1", $first_day, $last_day ) );
 		$failed = $failed || '' !== $wpdb->last_error;
@@ -258,15 +259,17 @@ class SummaryService {
 
 		$users        = count( $active );
 		$athletes     = 0;
+		$reduced      = 0;
 		foreach ( $active as $row ) {
 			if ( 1 === (int) $row->linked_to_club ) {
 				++$athletes;
+				$reduced += 1 === (int) $row->reduced_rate ? 1 : 0;
 			}
 		}
 		$has_sessions = null !== $found;
 		$tariff       = $this->settings->tariff();
 		$cost         = Calculator::cost( $tariff, $users, $has_sessions );
-		$payment      = Calculator::athletesPayment( $tariff, $athletes );
+		$payment      = Calculator::athletesPayment( $tariff, $athletes, $reduced );
 		$net          = Calculator::net( $payment, $cost );
 
 		$by_id   = $user instanceof \WP_User ? (int) $user->ID : 0;
@@ -285,12 +288,14 @@ class SummaryService {
 					'billing_month'          => $month,
 					'billable_users'         => $users,
 					'club_athletes'          => $athletes,
+					'reduced_athletes'       => $reduced,
 					'has_sessions'           => $has_sessions ? 1 : 0,
 					'base_fee_cents'         => $tariff->baseFee(),
 					'included_users'         => $tariff->includedUsers(),
 					'extra_price_cents'      => $tariff->extraPrice(),
 					'max_fee_cents'          => $tariff->maxFee(),
 					'athlete_amount_cents'   => $tariff->athleteAmount(),
+					'reduced_amount_cents'   => $tariff->reducedAmount(),
 					'cost_cents'             => $cost,
 					'athletes_payment_cents' => $payment,
 					'net_cents'              => $net,
@@ -313,8 +318,9 @@ class SummaryService {
 					'first_name'     => (string) $row->first_name,
 					'last_name'      => (string) $row->last_name,
 					'linked_to_club' => 1 === (int) $row->linked_to_club ? 1 : 0,
+					'reduced_rate'   => 1 === (int) $row->linked_to_club && 1 === (int) $row->reduced_rate ? 1 : 0,
 				),
-				array( '%s', '%d', '%s', '%s', '%d' )
+				array( '%s', '%d', '%s', '%s', '%d', '%d' )
 			);
 		}
 

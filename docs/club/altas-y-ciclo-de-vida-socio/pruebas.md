@@ -269,3 +269,13 @@ Desplegado en staging y PROD el 30 de diciembre de 2026 (copias `20261230-104914
 
 - [x] Staging: con dos deportistas en Competición dentro de una transacción deshecha, sale el grupo con 2 y el total no cambia (48).
 - [x] PROD: en «Mes siguiente» (enero de 2027), Competición sale con 8, que antes estaban en «Básica», y el total sigue en 45. En «Mes actual» nadie lo tiene todavía y no sale el grupo.
+
+### 17. Editar y eliminar subvenciones (spec 25)
+
+Comprobado en local el 1 de enero de 2027 en la rama `feature/edit-subsidies` con `tests/wp/check-subsidies.php`, 16 comprobaciones. También correctas las de gestión de socios (fases 1 a 3), pagos y cobro mensual.
+
+Desplegado en staging y PROD el 1 de enero de 2027 (copias `20270101-090656` y `20270101-090930`), sin cambios de esquema:
+
+- [x] Staging: probado por el club. (01/01/2027)
+- [x] PROD: archivos iguales a `main`, código nuevo cargado y páginas principales correctas, sin tocar ninguna subvención. (01/01/2027)
+- [x] PROD: probado por el club, todo correcto. (01/01/2027)

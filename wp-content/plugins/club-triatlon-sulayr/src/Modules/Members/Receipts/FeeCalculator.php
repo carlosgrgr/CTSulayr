@@ -19,6 +19,8 @@ namespace ClubTriatlonSulayr\Modules\Members\Receipts;
  *   mismo servicio estaba antes en el mes con otra opción, ya está cobrado.
  * - Precio del tipo más bajo que el general: línea al precio general y
  *   bonificación con la diferencia.
+ * - Combined price (spec 26): when the member is also charged another service
+ *   that month, its amount replaces the price, in a single line with no bonus.
  * - Servicios anulados por congelación inmediata: la línea sale anulada y no
  *   cuenta para las subvenciones.
  * - Subvenciones en porcentaje o importe fijo sobre los servicios a los que
@@ -43,7 +45,7 @@ class FeeCalculator {
      *
      * @param   string   $period    Mes AAAA-MM.
      * @param   array    $rows      Filas de servicio vigentes algún día del mes: service_id, option_key, start_date (Y-m-d), end_date (Y-m-d o null), en orden de inicio.
-     * @param   array    $catalog   Por service_id: is_base (bool), prorated (bool) y price (null si no tiene precio ese mes, o amount, general y member_type, como `ServiceCatalog::price_for()`).
+     * @param   array    $catalog   Por service_id: is_base (bool), prorated (bool), combos (opcional: servicio => importe si también se cobra ese servicio) y price (null si no tiene precio ese mes, o amount, general y member_type, como `ServiceCatalog::price_for()`).
      * @param   int[]    $cancelled ID de servicios anulados ese mes por una congelación inmediata.
      * @param   float[]  $fees      Matrículas del mes.
      * @param   array    $subsidies Subvenciones vigentes en el mes: mode, value, service_ids (int[]) y reason.
@@ -76,12 +78,15 @@ class FeeCalculator {
         $cancelled = array_flip( array_map( 'intval', $cancelled ) );
         $lines = [];
         $service_net = [];
+        $charged = array_values( array_filter( array_keys( $by_service ), function ( int $id ) use ( $catalog, $cancelled ): bool {
+            return ! empty( $catalog[ $id ]['price'] ) && ! isset( $cancelled[ $id ] );
+        } ) );
         foreach ( $by_service as $service_id => $service_rows ) {
             $service = $catalog[ $service_id ] ?? null;
             if ( null === $service || empty( $service['price'] ) ) {
                 continue;
             }
-            $price = $service['price'];
+            $price = self::combined_price( $service['price'], $service['combos'] ?? [], $charged );
 
             $start = $last;
             $latest = $service_rows[0];
@@ -148,6 +153,27 @@ class FeeCalculator {
         }
 
         return $lines;
+    }
+
+    /**
+     * Price of a service for a member who also has other services. If several
+     * combined prices apply, the lowest one wins.
+     *
+     * @param   array|null        $price       Price, as `ServiceCatalog::price_for()`.
+     * @param   array<int, float> $combos      Other service ID => amount.
+     * @param   int[]             $service_ids Services the member has.
+     * @return 	array|null
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function combined_price( ?array $price, array $combos, array $service_ids ): ?array {
+        $amounts = array_intersect_key( $combos, array_flip( array_map( 'intval', $service_ids ) ) );
+        if ( null === $price || empty( $amounts ) ) {
+            return $price;
+        }
+        $amount = (float) min( $amounts );
+
+        return [ 'amount' => $amount, 'general' => $amount, 'member_type' => self::GENERAL ];
     }
 
     /**

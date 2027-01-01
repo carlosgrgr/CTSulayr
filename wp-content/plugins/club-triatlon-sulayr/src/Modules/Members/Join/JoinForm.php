@@ -388,7 +388,7 @@ class JoinForm {
         foreach ( $services as $service ) {
             $fixed = $service->is_base || in_array( $service->id, $locked, true );
             $checked = $fixed || isset( $selected[ $service->id ] );
-            $price = ServiceCatalog::price_for( $service, $member_type, $price_date );
+            $price = ServiceCatalog::price_with( $service, $member_type, $price_date, array_merge( array_keys( $selected ), $locked ) );
             $note = '';
             if ( $service->is_base ) {
                 $note = __( '(incluida siempre)', SULAYR_TEXTDOMAIN );

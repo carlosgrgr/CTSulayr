@@ -1,7 +1,7 @@
 # SPEC — Alta y ciclo de vida del socio
 
 **Proyecto:** Club Triatlón Sulayr / plugin `club-triatlon-sulayr`
-**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026. Listados de socios y recibos ordenables (20.10) en `staging` y `main` (`5cb917667`), desplegados en staging y PROD el 1 de diciembre de 2026. Servicios que solo asigna un gestor (Competición, sección 21) definidos e implementados el 2 de diciembre de 2026, en `main` y desplegados en staging y PROD ese día. Gestión de socios, fase 1 (sección 22: búsqueda y filtros en el listado, edición de datos por el gestor, email con confirmación en Mi cuenta, sincronización con reservas y fecha límite de las solicitudes) definida el 4 de diciembre de 2026, implementada y probada en local ese día en la rama `gestion-socios-fase1` (sección 22.6), en `main` (`9044fc1b3` y `c56c477e0`) y desplegada en staging y PROD el 4 de diciembre de 2026, con las comprobaciones de PROD hechas ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 12). Gestión de socios, fase 2 (sección 23: comparativa antes y después, resumen de la ficha, bandeja de solicitudes, registro de emails, «Pendiente de cobro» y vista previa del cambio) aprobada, implementada y probada en local el 11 de diciembre de 2026 en la rama `gestion-socios-fase2` (23.6), en `main` (`b68c2e4a8`) y desplegada y probada en staging y PROD ese día, con los textos nuevos de los emails pegados ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 13). Grupo propio de Competición en «Sulayr Info» por tarifa (21.6): definido e implementado el 30 de diciembre de 2026; en `main` (`391bed699`), staging y PROD desde ese día. Editar y eliminar subvenciones (sección 25): implementado y probado el 1 de enero de 2027 en la rama `feature/edit-subsidies`; en `staging` y `main` desde ese día, pendiente de desplegar en staging y PROD.
+**Estado:** Definida el 11 de noviembre de 2026. Decisiones D1 a D58 cerradas con el club (sección 3). Parte A en `main` (`fab85c343` y `892d6fcff`) y desplegada en PROD el 11 de noviembre de 2026 con FileZilla. Stripe limpiado y migración terminada en PROD ese día (sección 16.5). Partes B, C y D (secciones 18, 19 y 20, con la identidad Sulayr) implementadas y probadas en local el 11 y 12 de noviembre de 2026, en `main` (merge `21914c88d`) y su código subido a PROD el 12 de noviembre de 2026 con FileZilla (pasos 1 a 4 de [despliegue-prod.md](altas-y-ciclo-de-vida-socio/despliegue-prod.md): esquema en la versión 4 y menú Socios completo). Pasos 5 a 7 hechos ese día (archivos retirados borrados, Socios → Ajustes configurado con los datos reales y comprobaciones con un alta de prueba). Recibos en marcha desde noviembre de 2026 (paso 8). Pruebas manuales de local y PROD hechas el 12 de noviembre de 2026; quedan las que dependen de una fecha (penalización del día 20, generación automática del 1 de diciembre, baja de Diego Lardón el 1 de enero de 2027), en [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md). Pestaña «Mis recibos» (20.8) hecha, probada y subida a PROD el 12 de noviembre de 2026. Listados de socios y recibos ordenables (20.10) en `staging` y `main` (`5cb917667`), desplegados en staging y PROD el 1 de diciembre de 2026. Servicios que solo asigna un gestor (Competición, sección 21) definidos e implementados el 2 de diciembre de 2026, en `main` y desplegados en staging y PROD ese día. Gestión de socios, fase 1 (sección 22: búsqueda y filtros en el listado, edición de datos por el gestor, email con confirmación en Mi cuenta, sincronización con reservas y fecha límite de las solicitudes) definida el 4 de diciembre de 2026, implementada y probada en local ese día en la rama `gestion-socios-fase1` (sección 22.6), en `main` (`9044fc1b3` y `c56c477e0`) y desplegada en staging y PROD el 4 de diciembre de 2026, con las comprobaciones de PROD hechas ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 12). Gestión de socios, fase 2 (sección 23: comparativa antes y después, resumen de la ficha, bandeja de solicitudes, registro de emails, «Pendiente de cobro» y vista previa del cambio) aprobada, implementada y probada en local el 11 de diciembre de 2026 en la rama `gestion-socios-fase2` (23.6), en `main` (`b68c2e4a8`) y desplegada y probada en staging y PROD ese día, con los textos nuevos de los emails pegados ([pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 13). Grupo propio de Competición en «Sulayr Info» por tarifa (21.6): definido e implementado el 30 de diciembre de 2026; en `main` (`391bed699`), staging y PROD desde ese día. Editar y eliminar subvenciones (sección 25): implementado y probado el 1 de enero de 2027 en la rama `feature/edit-subsidies`; en `main` (`285ab66a4`), staging y PROD desde ese día. Natación con Competición (sección 26): implementado y probado en local el 1 de enero de 2027 en la rama `feature/competition-swimming-rate`, sin mergear ni desplegar.
 **Fecha:** 11 de noviembre de 2026
 
 Esta spec sustituye el alta manual de socios (WhatsApp + Excel + alta a mano en la web) por un proceso en la web del club (blog 1): solicitud, aprobación, cambios, congelaciones, bajas, recibos mensuales y listados. Conserva el histórico de altas, bajas y cambios de servicios, y deja los Excel de Drive solo para ingresos y gastos del club.
@@ -1636,7 +1636,7 @@ Rama `gestion-socios-fase2`, que sale de `main`; en `main` (`b68c2e4a8`) y despl
 
 ## 25. Editar y eliminar subvenciones (1 de enero de 2027)
 
-**Estado:** Implementado y probado el 1 de enero de 2027 en la rama `feature/edit-subsidies`; en `staging` y `main` desde ese día, pendiente de desplegar en staging y PROD.
+**Estado:** Implementado y probado el 1 de enero de 2027 en la rama `feature/edit-subsidies`; en `main` (`285ab66a4`), staging y PROD desde ese día.
 
 Hasta ahora una subvención (D35) solo se podía terminar, y como pronto en su primer mes. No había forma de corregir el motivo, que sale en el recibo, ni de quitarla del mes en curso. Pedido por el club antes de aprobar el cobro con tarjeta de enero de 2027.
 
@@ -1649,4 +1649,49 @@ Hasta ahora una subvención (D35) solo se podía terminar, y como pronto en su p
 
 **Código.** `Subsidies::update()`, `delete()` y `covers_month()`; `Receipts::refresh_after_subsidy()`; `Admin\ReceiptsPage` (acciones `subvencion_editar` y `subvencion_borrar`, `render_subsidy_form()`). Sin cambios de esquema. Un servicio que ya no está en el catálogo sigue marcado al editar, para que la subvención no pase a aplicarse a todos.
 
-**Pruebas.** `tests/wp/check-subsidies.php` (16 comprobaciones), las pruebas de PHPUnit y las de gestión de socios (fases 2 y 3), pagos y cobro mensual, correctas el 1 de enero de 2027 en un WordPress temporal de un solo sitio con PHP 8.5. En el navegador (Playwright), editar el motivo, editar todo y eliminar.
+**Pruebas.** `tests/wp/check-subsidies.php` (16 comprobaciones), las pruebas de PHPUnit y las de gestión de socios (fases 2 y 3), pagos y cobro mensual, correctas el 1 de enero de 2027 en un WordPress temporal de un solo sitio con PHP 8.5. En el navegador (Playwright), editar el motivo, editar todo y eliminar. Despliegue y pruebas en staging y PROD: [pruebas.md](altas-y-ciclo-de-vida-socio/pruebas.md), sección 17.
+
+## 26. Natación con Competición: precio, límite y pago a CN Nazarí (1 de enero de 2027)
+
+**Estado:** Implementado y probado en local el 1 de enero de 2027 en la rama `feature/competition-swimming-rate`. Sin mergear ni desplegar.
+
+| | Solo Natación | Natación y Competición |
+|---|---|---|
+| El socio paga al club | 25 € (junta, 29,50 €) | 15 €, también la junta |
+| Sesiones a la semana en reservas | 2 | 1 |
+| El club paga a CN Nazarí | 29,50 € | 15 € |
+
+### 26.1. Decisiones cerradas con el club
+
+| # | Decisión |
+|---|---|
+| X1 | El precio se configura en el servicio Natación, en «Precio si también tiene otro servicio»: servicio, importe y fecha «desde». No hay ningún caso especial de Competición en el código. |
+| X2 | Ese precio sustituye al del tipo de socio, también al de la junta. Sale en una sola línea del recibo, sin bonificación. |
+| X3 | Vale en todo mes en que al socio se le cobre también el otro servicio, aunque lo tenga solo parte del mes. Manda el precio vigente el día 1. |
+| X4 | La tarifa reducida da 1 sesión a la semana. El límite solo cambia cuando el socio entra en la tarifa reducida o sale de ella (vuelve a 2); el que ponga a mano el gestor de CN Nazarí se respeta mientras tanto. |
+| X5 | Las reservas ya hechas no se borran al bajar el límite. |
+| X6 | El pago a CN Nazarí separa los dos grupos (SPEC-FACTURACION-RESERVAS, sección 13). Usa la situación del día en que se genera el resumen. |
+| X7 | Los emails al asignar o quitar Competición dicen el nuevo precio de Natación y el límite, si el socio la tiene. |
+| X8 | Las subvenciones que hacían este descuento las quita el club al desplegar. |
+
+### 26.2. Código
+
+- `Catalog\ServiceFields` (campo `sulayr_service_combo_prices`), `ServiceCatalog::combo_amounts()` y `price_with()`, `Receipts\FeeCalculator::combined_price()`. La vista previa (`change-preview.js`) recibe los precios combinados de cada mes.
+- `ReservationsAccess::apply()` escribe la meta `sulayr_user_swimming_reduced`. `refresh_reduced()` la revisa al guardar un servicio y en la tarea diaria, solo en los socios a los que puede afectar.
+- `MemberChanges::combo_notice()` y el marcador `{otros_servicios}`. Si el texto guardado en Ajustes no lo lleva, el aviso sale al final del email.
+- Reservas: columna `reduced_rate` de la ficha y esquema 4.
+
+### 26.3. Puesta en marcha
+
+Desplegar no cambia ningún precio ni límite: todo empieza al guardar el precio en Natación.
+
+1. Desplegar los dos plugins. El esquema de reservas sube solo a la versión 4.
+2. En la web de reservas → Facturación, poner 15 € en «Importe por deportista con tarifa reducida».
+3. En Socios → Servicios → Natación, añadir el precio con Competición: 15 € y su fecha «desde». Al guardar, los socios afectados pasan a 1 sesión.
+4. Quitar las subvenciones. **Terminar**, no eliminar, las que ya se aplicaron en meses anteriores a la fecha «desde»: al eliminarlas, esos recibos saldrían desfasados.
+5. Volver a calcular los recibos del mes que salgan desfasados y sin pagar.
+6. Generar el resumen del mes en curso en Facturación. Los meses terminados no se pueden regenerar.
+
+### 26.4. Pruebas
+
+`tests/Unit/FeeCalculatorTest.php` (4 pruebas nuevas) y `tests/wp/check-combined-price.php`, correctas en local el 1 de enero de 2027. Pendiente: la prueba en el navegador.

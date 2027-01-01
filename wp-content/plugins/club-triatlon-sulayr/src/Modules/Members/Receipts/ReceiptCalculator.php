@@ -100,7 +100,7 @@ class ReceiptCalculator {
      * @param   int[]  $service_ids Servicios.
      * @param   string $type        Tipo de socio ('' = general).
      * @param   string $date        Y-m-d (día 1 del mes).
-     * @return 	array<int, array{is_base: bool, prorated: bool, price: array|null}>
+     * @return 	array<int, array{is_base: bool, prorated: bool, price: array|null, combos: array<int, float>}>
      * @access 	public
      * @package	club-triatlon-sulayr
      */
@@ -116,6 +116,7 @@ class ReceiptCalculator {
                 'is_base' => $service->is_base,
                 'prorated' => $service->prorated,
                 'price' => ServiceCatalog::price_for( $service, $type, $date ),
+                'combos' => ServiceCatalog::combo_amounts( $service, $date ),
             ];
         }
 

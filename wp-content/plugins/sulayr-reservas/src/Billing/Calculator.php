@@ -35,15 +35,17 @@ class Calculator {
 	 * Pago del Sulayr a CN Nazarí por sus deportistas.
 	 *
 	 * @param Tariff $tariff   Tarifa vigente al generar.
-	 * @param int    $athletes Deportistas Sulayr.
-	 * @return int|null Céntimos, o null si no hay importe por deportista.
+	 * @param int    $athletes Deportistas Sulayr, including the reduced ones.
+	 * @param int    $reduced  How many of them have the reduced rate.
+	 * @return int|null Céntimos, o null si falta un importe que hace falta.
 	 */
-	public static function athletesPayment( Tariff $tariff, $athletes ) {
-		if ( null === $tariff->athleteAmount() ) {
+	public static function athletesPayment( Tariff $tariff, $athletes, $reduced = 0 ) {
+		$reduced = (int) $reduced;
+		if ( null === $tariff->athleteAmount() || ( $reduced > 0 && null === $tariff->reducedAmount() ) ) {
 			return null;
 		}
 
-		return (int) $athletes * $tariff->athleteAmount();
+		return ( (int) $athletes - $reduced ) * $tariff->athleteAmount() + $reduced * (int) $tariff->reducedAmount();
 	}
 
 	/**

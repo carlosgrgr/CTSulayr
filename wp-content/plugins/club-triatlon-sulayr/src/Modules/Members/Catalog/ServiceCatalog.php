@@ -3,6 +3,7 @@ namespace ClubTriatlonSulayr\Modules\Members\Catalog;
 
 use ClubTriatlonSulayr\Infrastructure\CustomFields;
 use ClubTriatlonSulayr\Modules\Members\MemberSettings;
+use ClubTriatlonSulayr\Modules\Members\Receipts\FeeCalculator;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -55,6 +56,7 @@ class ServiceCatalog {
         $service->title = (string) get_the_title( $post );
         $service->is_base = (bool) get_field( CustomFields::SERVICE_IS_BASE, $id );
         $service->prices = self::read_prices( $id );
+        $service->combo_prices = self::read_combo_prices( $id );
         $service->prorated = self::read_bool( CustomFields::SERVICE_PRORATED, $id, true );
         $service->cancel_on_freeze = (bool) get_field( CustomFields::SERVICE_CANCEL_ON_FREEZE, $id );
         $service->manager_only = (bool) get_field( CustomFields::SERVICE_MANAGER_ONLY, $id );
@@ -179,6 +181,45 @@ class ServiceCatalog {
     }
 
     /**
+     * Combined prices in force on a date, by the other service (spec 26).
+     *
+     * @param   Service $service Service.
+     * @param   string  $date    Date Y-m-d.
+     * @return 	array<int, float> Other service ID => monthly amount.
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function combo_amounts( Service $service, string $date ): array {
+        $out = [];
+        $from = [];
+        foreach ( $service->combo_prices as $row ) {
+            if ( $row['valid_from'] > $date || ( isset( $from[ $row['with'] ] ) && $row['valid_from'] < $from[ $row['with'] ] ) ) {
+                continue;
+            }
+            $out[ $row['with'] ] = $row['amount'];
+            $from[ $row['with'] ] = $row['valid_from'];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Like price_for(), for a member who also has other services: a combined
+     * price replaces the price of the member type.
+     *
+     * @param   Service $service     Service.
+     * @param   string  $member_type Member type key.
+     * @param   string  $date        Date Y-m-d.
+     * @param   int[]   $service_ids Services the member has.
+     * @return 	array{amount: float, general: float|null, member_type: string}|null
+     * @access 	public
+     * @package	club-triatlon-sulayr
+     */
+    public static function price_with( Service $service, string $member_type, string $date, array $service_ids ): ?array {
+        return FeeCalculator::combined_price( self::price_for( $service, $member_type, $date ), self::combo_amounts( $service, $date ), $service_ids );
+    }
+
+    /**
      * Importe de la entrada más reciente de un tipo con fecha ≤ $date.
      *
      * @param   array  $prices      Filas de precio.
@@ -227,6 +268,30 @@ class ServiceCatalog {
                 'amount' => round( (float) $row[ CustomFields::SERVICE_PRICE_AMOUNT ], 2 ),
                 'valid_from' => $from,
             ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Normalized combined price rows.
+     *
+     * @param   int $id Service.
+     * @return 	array<int, array{with: int, amount: float, valid_from: string}>
+     * @access 	private
+     * @package	club-triatlon-sulayr
+     */
+    private static function read_combo_prices( int $id ): array {
+        $rows = [];
+        foreach ( (array) ( get_field( CustomFields::SERVICE_COMBO_PRICES, $id ) ?: [] ) as $row ) {
+            $with = (int) ( $row[ CustomFields::SERVICE_COMBO_WITH ] ?? 0 );
+            $from = (string) ( $row[ CustomFields::SERVICE_PRICE_VALID_FROM ] ?? '' );
+            $amount = $row[ CustomFields::SERVICE_PRICE_AMOUNT ] ?? '';
+            if ( $with <= 0 || $with === $id || '' === $from || ! is_numeric( $amount ) ) {
+                continue;
+            }
+
+            $rows[] = [ 'with' => $with, 'amount' => round( (float) $amount, 2 ), 'valid_from' => $from ];
         }
 
         return $rows;

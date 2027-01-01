@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Schema {
 
-	const VERSION        = 3;
+	const VERSION        = 4;
 	const OPTION_VERSION = 'sulayr_reservas_db_version';
 
 	/** @var SiteConfig */
@@ -143,6 +143,7 @@ class Schema {
 			phone varchar(50) NOT NULL DEFAULT '',
 			dni varchar(20) NOT NULL DEFAULT '',
 			weekly_limit tinyint(3) unsigned NOT NULL DEFAULT 3,
+			reduced_rate tinyint(1) NOT NULL DEFAULT 0,
 			photo_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			pending_email varchar(100) NOT NULL DEFAULT '',
 			email_token_hash char(64) NOT NULL DEFAULT '',
@@ -155,12 +156,14 @@ class Schema {
 			billing_month char(7) NOT NULL,
 			billable_users int(10) unsigned NOT NULL DEFAULT 0,
 			club_athletes int(10) unsigned NOT NULL DEFAULT 0,
+			reduced_athletes int(10) unsigned NOT NULL DEFAULT 0,
 			has_sessions tinyint(1) NOT NULL DEFAULT 0,
 			base_fee_cents int(10) unsigned NOT NULL DEFAULT 0,
 			included_users int(10) unsigned NOT NULL DEFAULT 0,
 			extra_price_cents int(10) unsigned NOT NULL DEFAULT 0,
 			max_fee_cents int(10) unsigned NOT NULL DEFAULT 0,
 			athlete_amount_cents int(10) unsigned NULL,
+			reduced_amount_cents int(10) unsigned NULL,
 			cost_cents int(10) unsigned NOT NULL DEFAULT 0,
 			athletes_payment_cents int(10) unsigned NULL,
 			net_cents int(11) NULL,
@@ -176,6 +179,7 @@ class Schema {
 			first_name varchar(100) NOT NULL DEFAULT '',
 			last_name varchar(100) NOT NULL DEFAULT '',
 			linked_to_club tinyint(1) NOT NULL DEFAULT 0,
+			reduced_rate tinyint(1) NOT NULL DEFAULT 0,
 			PRIMARY KEY  (id),
 			UNIQUE KEY month_user (billing_month, user_id)
 		) {$this->charset()};

@@ -3,6 +3,7 @@ namespace ClubTriatlonSulayr\Modules\Members\Catalog;
 
 use ClubTriatlonSulayr\Modules\Members\Admin\MembersMenu;
 use ClubTriatlonSulayr\Modules\Members\MemberRoles;
+use ClubTriatlonSulayr\Modules\Members\MemberServices;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -119,6 +120,9 @@ class ServicePostType {
                 if ( null !== $price ) {
                     $parts[] = esc_html( $label ) . ': ' . esc_html( number_format_i18n( $price['amount'], 2 ) ) . ' €';
                 }
+            }
+            foreach ( ServiceCatalog::combo_amounts( $service, $today ) as $with => $amount ) {
+                $parts[] = esc_html( sprintf( __( 'Con %1$s: %2$s €', SULAYR_TEXTDOMAIN ), MemberServices::label( $with ), number_format_i18n( $amount, 2 ) ) );
             }
             echo $parts ? implode( '<br>', $parts ) : '—'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             return;

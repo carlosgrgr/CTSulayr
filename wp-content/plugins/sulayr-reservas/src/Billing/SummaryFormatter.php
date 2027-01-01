@@ -13,7 +13,7 @@ class SummaryFormatter {
 
 	const MISSING_ATHLETE_AMOUNT = 'Importe por deportista sin configurar';
 
-	const STALE_PENDING = 'Este resumen se generó cuando aún no había importe por deportista. El importe ya está configurado:';
+	const STALE_PENDING = 'Este resumen se generó cuando faltaba un importe por deportista. Ya está configurado:';
 
 	/**
 	 * @param string $month `YYYY-MM`.
@@ -36,7 +36,34 @@ class SummaryFormatter {
 	 * @return bool
 	 */
 	public static function isStalePending( $summary, Tariff $current ) {
-		return null === $summary->net_cents && null !== $current->athleteAmount();
+		return null === $summary->net_cents
+			&& null !== Calculator::athletesPayment( $current, (int) $summary->club_athletes, (int) $summary->reduced_athletes );
+	}
+
+	/**
+	 * Club athletes of a summary, with how many have the reduced rate.
+	 *
+	 * @param object $summary Summary row.
+	 * @return string
+	 */
+	public static function athletes( $summary ) {
+		$reduced = (int) $summary->reduced_athletes;
+
+		return (int) $summary->club_athletes . ( $reduced > 0 ? ' (' . $reduced . ' con tarifa reducida)' : '' );
+	}
+
+	/**
+	 * Type of a billed user.
+	 *
+	 * @param object $row Row of `sulayr_billing_users`.
+	 * @return string
+	 */
+	public static function userType( $row ) {
+		if ( 1 !== (int) $row->linked_to_club ) {
+			return 'CN Nazarí';
+		}
+
+		return 1 === (int) $row->reduced_rate ? 'Sulayr (tarifa reducida)' : 'Sulayr';
 	}
 
 	/**
@@ -125,6 +152,9 @@ class SummaryFormatter {
 			. Money::format( $tariff->maxFee() ) . '. Importe por deportista: ';
 
 		$text .= null === $tariff->athleteAmount() ? 'sin configurar cuando se generó.' : Money::format( $tariff->athleteAmount() ) . '.';
+		if ( null !== $tariff->reducedAmount() ) {
+			$text .= ' Con tarifa reducida: ' . Money::format( $tariff->reducedAmount() ) . '.';
+		}
 
 		return $text;
 	}
@@ -149,10 +179,13 @@ class SummaryFormatter {
 				. ', ' . Money::format( $tariff->maxFee() ) . ') = ' . Money::format( (int) $summary->cost_cents ) . '.';
 		}
 
-		if ( null === $tariff->athleteAmount() ) {
-			$lines[] = 'Liquidación pendiente: cuando se generó este resumen no había importe por deportista.';
+		if ( null === $summary->net_cents ) {
+			$missing = null === $tariff->athleteAmount() ? 'importe por deportista' : 'importe por deportista con tarifa reducida';
+			$lines[] = 'Liquidación pendiente: cuando se generó este resumen no había ' . $missing . '.';
 		} else {
-			$lines[] = 'Pago por deportistas = ' . (int) $summary->club_athletes . ' × ' . Money::format( $tariff->athleteAmount() )
+			$reduced = (int) $summary->reduced_athletes;
+			$lines[] = 'Pago por deportistas = ' . ( (int) $summary->club_athletes - $reduced ) . ' × ' . Money::format( $tariff->athleteAmount() )
+				. ( $reduced > 0 ? ' + ' . $reduced . ' × ' . Money::format( (int) $tariff->reducedAmount() ) : '' )
 				. ' = ' . self::payment( $summary ) . '.';
 			$lines[] = 'Neto = ' . self::payment( $summary ) . ' − ' . self::cost( $summary ) . ' = ' . Money::format( (int) $summary->net_cents ) . '.';
 		}
